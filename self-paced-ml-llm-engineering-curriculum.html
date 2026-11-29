@@ -73,6 +73,7 @@ li.task input:checked + span{color:var(--muted);text-decoration:line-through}
   nav{position:static;height:auto;border-right:none;border-bottom:1px solid var(--line);padding:20px 16px}
   main{padding:24px 16px 60px}
   section.module, section.block{padding:18px 16px}
+  .module td:last-child{min-width:13rem}
   header.hero h1{font-size:1.8rem}
 }
 @media print{
@@ -139,7 +140,7 @@ li.task input:checked + span{color:var(--muted);text-decoration:line-through}
 <main>
 <header class="hero">
   <h1>ML &amp; AI Engineering Curriculum</h1>
-  <p>One track in two parts · 26 courses · 232 weeks (about 4.5 years) at about 12 hours a week · Updated November 21, 2026</p>
+  <p>One track in two parts · 26 courses · 232 weeks (about 4.5 years) at about 12 hours a week · Updated November 29, 2026</p>
 </header>
 <h2 id="program-overview">Program overview</h2>
 <p>This curriculum takes a learner from programming basics to the knowledge and portfolio expected of a doctoral-level ML researcher or a principal ML engineer. It is one track in two parts. Part I (Terms 1–6, 128 weeks) reaches master's level and ends in a thesis. Part II (Terms 7–10, 104 weeks) reaches doctoral and principal level and ends in a dissertation. In total: 26 courses over 232 weeks, about 4.5 years at about 12 hours a week.</p>
@@ -403,6 +404,7 @@ li.task input:checked + span{color:var(--muted);text-decoration:line-through}
 <li><strong>Papers:</strong> start the paper of the week in Term 2. Use the three-pass method from <a href="https://web.stanford.edu/class/ee384m/Handouts/HowtoReadPaper.pdf" target="_blank" rel="noopener">How to Read a Paper</a> (S. Keshav), and keep a one-paragraph summary of each in a searchable notes file. By Term 9 this gives 150+ summaries to draw on.</li>
 <li><strong>Engineering standards:</strong> every project gets type hints, tests, a linter, continuous integration (CI) and a README with results. Coding agents are now a standard tool: use them for routine work once a topic is understood, but write each course's core exercises by hand first, and review every line an agent writes as carefully as a colleague's pull request.</li>
 <li><strong>Compute plan:</strong> free notebook GPUs (<a href="https://www.kaggle.com/docs/notebooks" target="_blank" rel="noopener">Kaggle notebooks</a>, <a href="https://colab.research.google.com/" target="_blank" rel="noopener">Google Colab</a>) are enough through Term 4. Rent cloud GPUs by the hour for the larger projects in Terms 5 and 8. Set a monthly budget and a billing alert first.</li>
+<li><strong>Versions:</strong> checked November 29, 2026: NumPy 2.5, pandas 3.1, scikit-learn 1.9 and PyTorch 2.15. Use Python 3.12–3.14 (vLLM and Presidio don't support 3.15 yet), and pin versions in every project so results can be repeated. Older books and tutorials may use APIs that have since changed.</li>
 <li><strong>Community:</strong> join a study group, online forum or local meetup, and find one mentor further along. Teaching others is the strongest test of understanding.</li>
 <li><strong>Open source:</strong> make small contributions (documentation, bug fixes) from Term 2, so the larger contribution required at Part I's graduation isn't the first.</li>
 <li><strong>Rest:</strong> take one lighter week after each term to review flashcards and catch up. Long plans fail from burnout more often than from difficulty.</li>
@@ -778,7 +780,7 @@ li.task input:checked + span{color:var(--muted);text-decoration:line-through}
 <tr>
 <td>41</td>
 <td><a href="https://shop.elsevier.com/books/programming-massively-parallel-processors/hwu/978-0-443-43900-1" target="_blank" rel="noopener">Programming Massively Parallel Processors, 5th ed.</a></td>
-<td>Wen-mei Hwu et al.</td>
+<td>Wen-mei Hwu et al., 2026</td>
 <td>Core</td>
 <td>SCALE 1101</td>
 <td>No</td>
@@ -878,7 +880,7 @@ li.task input:checked + span{color:var(--muted);text-decoration:line-through}
 <tr>
 <td><a href="https://pandas.pydata.org/docs/user_guide/" target="_blank" rel="noopener">pandas user guide</a></td>
 <td>Documentation</td>
-<td>Reference</td>
+<td>Reference; read the <a href="https://pandas.pydata.org/docs/user_guide/copy_on_write.html" target="_blank" rel="noopener">Copy-on-Write</a> page, the default behavior since pandas 3.0</td>
 </tr>
 <tr>
 <td><a href="https://www.oreilly.com/library/view/python-crash-course/9781098156664/" target="_blank" rel="noopener">Python Crash Course, 3rd ed.</a> — Eric Matthes</td>
@@ -948,7 +950,7 @@ C06,Consumer,2026-02-20
 <ul class="checklist">
 <li class="task"><label><input type="checkbox" data-id="c1"><span>Complete Exercise 5 in under 2 hours with no tutorial open</span></label></li>
 <li class="task"><label><input type="checkbox" data-id="c2"><span>The broadcasting version in Exercise 4 is at least 50× faster than the loops</span></label></li>
-<li class="task"><label><input type="checkbox" data-id="c3"><span>Explain in plain words what broadcasting is, and when pandas returns a view versus a copy</span></label></li>
+<li class="task"><label><input type="checkbox" data-id="c3"><span>Explain in plain words what broadcasting is, and why, under pandas 3's Copy-on-Write, changing a selected subset never changes the original table</span></label></li>
 </ul>
 </section><section class="module kind-ml" data-mod="ml-501-math-for-ml-weeks-312"><h3 id="ml-501-math-for-ml-weeks-312">ML 501 — Math for ML (Weeks 3–12)</h3>
 <p><strong>Summary:</strong> Working intuition for the math every ML method runs on: linear algebra, calculus, probability and optimization. The goal is to read the notation and use it in code, not to write formal proofs.</p>
@@ -1076,7 +1078,7 @@ C06,Consumer,2026-02-20
 </tr>
 </tbody>
 </table></div>
-<p><strong>Project:</strong> NumPy-only logistic regression with hand-derived gradients on <code>sklearn.datasets.load_breast_cancer()</code>, checked against scikit-learn.</p>
+<p><strong>Project:</strong> NumPy-only logistic regression with hand-derived gradients on <code>sklearn.datasets.load_breast_cancer()</code>, checked against scikit-learn. To turn regularization off in scikit-learn 1.8 or later, set <code>C=np.inf</code>; the older <code>penalty=None</code> is deprecated and will be removed in 1.10 (<a href="https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html" target="_blank" rel="noopener">LogisticRegression docs</a>).</p>
 <p><strong>Exercises</strong></p>
 <p>Sample data (synthetic) — word counts for four short documents:</p>
 <pre><code class="language-csv">doc,model,soccer,data,goal,training,match
@@ -1248,7 +1250,7 @@ specificity,0.90
 <li><strong>Imbalanced classification.</strong> Data: <a href="https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud" target="_blank" rel="noopener">Credit Card Fraud Detection</a> (284,807 transactions, 492 frauds). Show that predicting "not fraud" every time scores 99.8% accuracy, then compare models on PR-AUC and recall at a fixed false-positive rate. Try class weights and threshold tuning.</li>
 <li><strong>Model comparison on census data.</strong> Data: <a href="https://archive.ics.uci.edu/dataset/2/adult" target="_blank" rel="noopener">UCI Adult</a> (48,842 people; predict income above $50K). Compare logistic regression, a random forest and gradient boosting with cross-validation. Encode categorical columns inside the pipeline, and plot feature importances for the best model.</li>
 <li><strong>Customer segmentation.</strong> Data: <a href="https://archive.ics.uci.edu/dataset/292/wholesale+customers" target="_blank" rel="noopener">UCI Wholesale customers</a> (440 clients, annual spending in 6 product categories). Log-transform and scale, choose k with silhouette scores, run k-means, and describe each segment in one sentence. Visualize the clusters with PCA.</li>
-<li><strong>Find the leak.</strong> Generate synthetic loan data with the script below. The <code>collections_flag</code> column is recorded <em>after</em> a default, so it leaks the target. Train logistic regression with and without it and compare ROC-AUC on a 30% test split. Check: about 0.96 with the leak and about 0.68 without. Write a paragraph on how to catch this kind of leak before deployment.</li>
+<li><strong>Find the leak.</strong> Generate synthetic loan data with the script below. The <code>collections_flag</code> column is recorded <em>after</em> a default, so it leaks the target. Train logistic regression with and without it and compare ROC-AUC on a 30% test split (<code>test_size=0.3, random_state=0</code>, no stratification). Check: with that split, about 0.96 with the leak and about 0.68 without. Other splits give different numbers, so keep the seed. Write a paragraph on how to catch this kind of leak before deployment.</li>
 </ol>
 <pre><code class="language-python">import numpy as np, pandas as pd
 rng = np.random.default_rng(42); n = 2000
@@ -1277,7 +1279,7 @@ loans = pd.DataFrame(dict(income=income.round(1), debt_ratio=debt.round(3), cred
 <li>Explain tokens, context windows, temperature, embeddings and why models hallucinate</li>
 <li>Call at least two providers' APIs, with streaming</li>
 <li>Get reliable structured JSON output and use tool (function) calling</li>
-<li>Use prompt caching and batching, set reasoning effort or thinking budgets on reasoning models, and estimate the cost and latency of a feature</li>
+<li>Use prompt caching and batching, set the reasoning effort or thinking level on reasoning models (manual thinking-token budgets are being phased out), and estimate the cost and latency of a feature</li>
 </ul>
 <p><strong>Focus:</strong> tool calling and structured output, which every later course builds on. Use the providers' SDKs directly rather than frameworks, to see what happens on the wire.</p>
 <p><strong>Resources</strong></p>
@@ -1301,27 +1303,28 @@ loans = pd.DataFrame(dict(income=income.round(1), debt_ratio=debt.round(3), cred
 <td>Ch. 1–3: tokens and embeddings</td>
 </tr>
 <tr>
-<td><a href="https://platform.openai.com/docs" target="_blank" rel="noopener">OpenAI API documentation</a></td>
+<td><a href="https://developers.openai.com/api/docs" target="_blank" rel="noopener">OpenAI API documentation</a></td>
 <td>Documentation</td>
-<td>Responses, structured outputs, function calling</td>
+<td>Responses, structured outputs, function calling. GPT-6.2 Astra and Sol need the Responses API for tool calling</td>
 </tr>
 <tr>
-<td><a href="https://docs.claude.com" target="_blank" rel="noopener">Anthropic API documentation</a></td>
+<td><a href="https://platform.claude.com/docs/en/home" target="_blank" rel="noopener">Anthropic API documentation</a></td>
 <td>Documentation</td>
-<td>Messages, tool use, prompt caching</td>
+<td>Messages, tool use, prompt caching. <a href="https://platform.claude.com/docs/en/api/migration-2026-10-21" target="_blank" rel="noopener">API version 2026-10-21</a> (used by Python SDK 2.0 and later) removes <code>temperature</code>, <code>top_p</code> and <code>top_k</code></td>
 </tr>
 <tr>
-<td><a href="https://ai.google.dev/gemini-api/docs" target="_blank" rel="noopener">Google Gemini API documentation</a></td>
+<td><a href="https://aistudio.google.com/docs" target="_blank" rel="noopener">Google Gemini API documentation</a></td>
 <td>Documentation</td>
-<td>A third provider for comparison</td>
+<td>A third provider for comparison. Use the Interactions API for new code; <code>generateContent</code> is now legacy</td>
 </tr>
 <tr>
 <td><a href="https://github.com/openai/tiktoken" target="_blank" rel="noopener">tiktoken</a></td>
 <td>Documentation</td>
-<td>Counting tokens locally</td>
+<td>Counting tokens locally for OpenAI models; for other providers, use their token-counting endpoints</td>
 </tr>
 </tbody>
 </table></div>
+<p><strong>Models to use</strong> (checked November 29, 2026; names change every few weeks, so confirm on each page). Hosted: <a href="https://platform.claude.com/docs/en/models/overview" target="_blank" rel="noopener">Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5</a>; <a href="https://developers.openai.com/api/docs/models" target="_blank" rel="noopener">GPT-6.2 Astra, GPT-6.2 Sol and GPT-6 Luna</a>; <a href="https://aistudio.google.com/docs/latest-model" target="_blank" rel="noopener">Gemini 4 Carbon, Neon and Hydrogen</a>. Start with a smaller, cheaper one. Small open-weight models for local work (all Apache 2.0): <a href="https://huggingface.co/Qwen/Qwen3.5-4B" target="_blank" rel="noopener">Qwen3.5 4B</a> (also 9B), <a href="https://huggingface.co/google/gemma-4-E4B-it" target="_blank" rel="noopener">Gemma 4 E4B</a>, <a href="https://huggingface.co/HuggingFaceTB/SmolLM3-3B" target="_blank" rel="noopener">SmolLM3 3B</a> and <a href="https://huggingface.co/ibm-granite/granite-4.2-3b" target="_blank" rel="noopener">Granite 4.2 3B</a> (also 8B).</p>
 <p><strong>Weekly schedule</strong></p>
 <div class="tbl"><table>
 <thead>
@@ -1372,7 +1375,7 @@ JPY,0.0068
 <ol>
 <li><strong>Tokens and cost.</strong> Count tokens for each receipt and for chapter 1 of <a href="https://www.gutenberg.org/ebooks/1342" target="_blank" rel="noopener">Pride and Prejudice</a> (Project Gutenberg). Using the current per-token prices on two providers' pricing pages, build a table of cost per 1,000 calls for each input.</li>
 <li><strong>Structured extraction.</strong> Extract <code>merchant</code>, <code>date</code> (ISO 8601), <code>total</code>, <code>currency</code> and <code>items</code> from every receipt into a JSON schema, and validate with Pydantic or JSON Schema. Check: totals are 7.75 USD, 6.00 EUR, 3.57 USD, 1130 JPY and 64.80 GBP. Note how the model handles the ambiguous date in R2 and R5, and fix it with an instruction.</li>
-<li><strong>Temperature and consistency.</strong> Ask the same open question 20 times at temperatures 0, 0.7 and 1.0. Measure how many distinct answers appear at each setting, and write down two ways to make output more consistent.</li>
+<li><strong>Temperature and consistency.</strong> Use a model that still accepts <code>temperature</code>, such as a small open model run locally with <a href="https://docs.ollama.com/modelfile" target="_blank" rel="noopener">Ollama</a>: the newest hosted models reject or ignore it (<a href="https://platform.claude.com/docs/en/api/migration-2026-10-21" target="_blank" rel="noopener">Claude</a>, <a href="https://developers.openai.com/api/docs/guides/latest-model" target="_blank" rel="noopener">OpenAI</a>, <a href="https://aistudio.google.com/docs/text-generation" target="_blank" rel="noopener">Gemini</a>). Ask the same open question 20 times at temperatures 0, 0.7 and 1.0. Measure how many distinct answers appear at each setting, and write down two ways to make output more consistent.</li>
 <li><strong>Tool calling.</strong> Give the model a <code>convert(amount, from_currency)</code> tool backed by <code>rates.csv</code>, then ask: "What did all five receipts cost in USD?" Check: 109.84 USD (to the cent). Log every tool call the model makes.</li>
 <li><strong>Caching and batching.</strong> Put the first 10 chapters of Pride and Prejudice in a system prompt and ask 10 questions about them. Compare latency and cost with and without prompt caching, and again through a batch API.</li>
 <li><strong>Streaming CLI.</strong> Build a command-line tool that streams answers token by token and handles rate-limit errors with exponential backoff.</li>
@@ -1416,7 +1419,7 @@ JPY,0.0068
 <td>Prompt and context design in depth</td>
 </tr>
 <tr>
-<td><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener">Effective context engineering for AI agents</a> — Anthropic</td>
+<td><a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener">Effective context engineering for AI agents</a> — Anthropic</td>
 <td>Article</td>
 <td>Curating what goes into the context window over long tasks</td>
 </tr>
@@ -1548,17 +1551,17 @@ T12,API returns 500 errors for bulk requests,technical
 <td>Main text: agent design, tools, orchestration, memory, multi-agent systems, evaluation and security</td>
 </tr>
 <tr>
-<td><a href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener">Building effective agents</a> — Anthropic</td>
+<td><a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener">Building effective agents</a> — Anthropic</td>
 <td>Article</td>
 <td>Workflow and agent patterns</td>
 </tr>
 <tr>
-<td><a href="https://www.anthropic.com/engineering/writing-tools-for-agents" target="_blank" rel="noopener">Writing effective tools for agents</a> — Anthropic</td>
+<td><a href="https://www.anthropic.com/research/writing-tools-for-agents" target="_blank" rel="noopener">Writing effective tools for agents</a> — Anthropic</td>
 <td>Article</td>
 <td>Tool design</td>
 </tr>
 <tr>
-<td><a href="https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents" target="_blank" rel="noopener">Effective harnesses for long-running agents</a> — Anthropic</td>
+<td><a href="https://www.anthropic.com/research/effective-harnesses-for-long-running-agents" target="_blank" rel="noopener">Effective harnesses for long-running agents</a> — Anthropic</td>
 <td>Article</td>
 <td>The code around the model: state, progress tracking and recovery over long tasks</td>
 </tr>
@@ -1580,7 +1583,7 @@ T12,API returns 500 errors for bulk requests,technical
 <tr>
 <td><a href="https://modelcontextprotocol.io" target="_blank" rel="noopener">Model Context Protocol specification</a></td>
 <td>Documentation</td>
-<td>Specification (the 2026-07-28 version makes requests stateless), SDKs and the MCP Inspector</td>
+<td>Specification (the 2026-07-28 version makes requests stateless and deprecates Roots, Sampling and Logging), SDKs and the MCP Inspector. The next release is <a href="https://blog.modelcontextprotocol.io/posts/mcp-release-cycle/" target="_blank" rel="noopener">targeted for March 30, 2027</a>. Python SDK 2.x renamed <code>FastMCP</code> to <a href="https://py.sdk.modelcontextprotocol.io/migration/" target="_blank" rel="noopener"><code>MCPServer</code></a></td>
 </tr>
 <tr>
 <td><a href="https://agentskills.io/specification" target="_blank" rel="noopener">Agent Skills specification</a></td>
@@ -1590,10 +1593,10 @@ T12,API returns 500 errors for bulk requests,technical
 <tr>
 <td><a href="https://github.com/a2aproject/A2A" target="_blank" rel="noopener">Agent2Agent (A2A) protocol</a></td>
 <td>Documentation</td>
-<td>Communication between independent agents</td>
+<td>Communication between independent agents (version 1.0 released in March 2026)</td>
 </tr>
 <tr>
-<td><a href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener">How we built our multi-agent research system</a> — Anthropic</td>
+<td><a href="https://www.anthropic.com/research/multi-agent-research-system" target="_blank" rel="noopener">How we built our multi-agent research system</a> — Anthropic</td>
 <td>Article</td>
 <td>When an orchestrator with worker agents pays off, and what it costs</td>
 </tr>
@@ -1655,7 +1658,7 @@ Who is our top support rep by sales?,database
 <li><strong>Routing.</strong> Build a router that sends each request in <code>requests.csv</code> to one of four handlers. Report accuracy against <code>expected_route</code>, then add three new tricky requests and fix any misroutes.</li>
 <li><strong>Agent loop from scratch.</strong> Give a model one tool, <code>run_sql(query)</code>, over a read-only copy of Chinook, and write the loop by hand (no framework). Check answers: 59 customers; 3,503 tracks; total sales 2,328.60; the top country by revenue is the USA (523.06); Rock has the most tracks (1,297); Iron Maiden has the most albums (21); the top support rep by sales is Jane Peacock (833.04).</li>
 <li><strong>Workflow patterns.</strong> Summarize chapters 1–5 of <a href="https://www.gutenberg.org/ebooks/1342" target="_blank" rel="noopener">Pride and Prejudice</a> with three patterns: one long prompt, prompt chaining (summarize each chapter, then combine), and parallelization (all chapters at once, then combine). Compare quality, latency and cost.</li>
-<li><strong>MCP server.</strong> Build an MCP server exposing <code>list_tables</code>, <code>describe_table</code> and <code>run_readonly_query</code> for Chinook, targeting the current specification (2026-07-28 or later, with stateless requests). Test every tool with the MCP Inspector, then connect it to an MCP-capable client and ask the questions from Exercise 2.</li>
+<li><strong>MCP server.</strong> Build an MCP server exposing <code>list_tables</code>, <code>describe_table</code> and <code>run_readonly_query</code> for Chinook, targeting the current specification (2026-07-28 or later, with stateless requests and none of the deprecated features). Test every tool with the MCP Inspector, then connect it to an MCP-capable client and ask the questions from Exercise 2.</li>
 <li><strong>Agent evaluation.</strong> Write 20 Chinook questions with known answers (start with Exercise 2's seven). Compare the agent against a fixed workflow (one text-to-SQL call, then execution) on accuracy, average steps and cost per question.</li>
 <li><strong>Guardrails.</strong> Add a step limit, a cost cap and a fake <code>delete_invoice(id)</code> tool that requires human confirmation. Write tests showing the agent stops at each limit and never deletes without confirmation.</li>
 <li><strong>Skills.</strong> Write a skill following the Agent Skills specification that packages Chinook know-how: a schema summary, three tested query recipes (revenue by country, top artists, sales by support rep) and a rule to return at most 50 rows. Run Exercise 5's 20 questions with and without the skill available, and report accuracy, average steps and tokens used.</li>
@@ -1724,12 +1727,12 @@ Who is our top support rep by sales?,database
 <tr>
 <td><a href="https://github.com/zilliztech/GPTCache" target="_blank" rel="noopener">GPTCache</a></td>
 <td>Documentation</td>
-<td>Reusing answers for questions that mean the same thing</td>
+<td>Reusing answers for questions that mean the same thing. Read it for the design: its README says support for new APIs and models is no longer added</td>
 </tr>
 <tr>
-<td><a href="https://genai.owasp.org/llm-top-10/" target="_blank" rel="noopener">OWASP Top 10 for LLM Applications</a></td>
+<td><a href="https://genai.owasp.org/top-10-for-llm-applications-2026/" target="_blank" rel="noopener">OWASP Top 10 for LLM Applications</a></td>
 <td>Article</td>
-<td>Security risks checklist</td>
+<td>Security risks checklist (2026 edition, published August 2026)</td>
 </tr>
 <tr>
 <td><a href="https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/" target="_blank" rel="noopener">OWASP Top 10 for Agentic Applications</a></td>
@@ -1883,7 +1886,7 @@ Which album has the most tracks?,Which album has the fewest tracks?,no
 <td>Gemini, Model Garden and agent runtime (formerly Vertex AI, renamed in April 2026)</td>
 </tr>
 <tr>
-<td><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html" target="_blank" rel="noopener">AWS Well-Architected Framework</a></td>
+<td><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/framework.html" target="_blank" rel="noopener">AWS Well-Architected Framework</a></td>
 <td>Documentation</td>
 <td>Security, reliability and cost pillars (concepts apply to any cloud)</td>
 </tr>
@@ -1904,7 +1907,7 @@ Which album has the most tracks?,Which album has the fewest tracks?,no
 </tr>
 </tbody>
 </table></div>
-<p><strong>Certification (choose one):</strong> <a href="https://aws.amazon.com/certification/certified-generative-ai-developer-professional/" target="_blank" rel="noopener">AWS Certified Generative AI Developer – Professional</a> (AIP-C01), <a href="https://learn.microsoft.com/credentials/certifications/azure-ai-apps-and-agents-developer-associate/" target="_blank" rel="noopener">Microsoft Certified: Azure AI Apps and Agents Developer Associate</a> (exam AI-103, which centers on Foundry and agents), or <a href="https://cloud.google.com/learn/certification/machine-learning-engineer" target="_blank" rel="noopener">Google Cloud Professional Machine Learning Engineer</a>. Each vendor publishes a written exam guide; use it as the study outline, and check the current exam code before booking, since AI exams are revised often.</p>
+<p><strong>Certification (choose one):</strong> <a href="https://aws.amazon.com/certification/certified-generative-ai-developer-professional/" target="_blank" rel="noopener">AWS Certified Generative AI Developer – Professional</a> (AIP-C01), <a href="https://learn.microsoft.com/credentials/certifications/azure-ai-apps-and-agents-developer-associate/" target="_blank" rel="noopener">Microsoft Certified: Azure AI Apps and Agents Developer Associate</a> (exam AI-103, which centers on Foundry and agents), <a href="https://cloud.google.com/learn/certification/machine-learning-engineer" target="_blank" rel="noopener">Google Cloud Professional Machine Learning Engineer</a>, or <a href="https://cloud.google.com/learn/certification/agentic-architect" target="_blank" rel="noopener">Google Cloud Professional Agentic Architect</a> (a multiple-choice exam, then hands-on labs). Each vendor publishes a written exam guide; use it as the study outline, and check the current exam code before booking, since AI exams are revised often.</p>
 <p><strong>Weekly schedule</strong></p>
 <div class="tbl"><table>
 <thead>
@@ -1980,7 +1983,7 @@ Which album has the most tracks?,Which album has the fewest tracks?,no
 </code></pre>
 <ol>
 <li><strong>Least privilege.</strong> The app in <code>policy.json</code> only needs to read objects from one bucket and invoke one model. Rewrite the policy to allow exactly that, validate it with the cloud's policy checker (for AWS, IAM Access Analyzer policy validation), and test that a forbidden call fails.</li>
-<li><strong>Managed RAG.</strong> Load the <a href="https://huggingface.co/datasets/BeIR/scifact" target="_blank" rel="noopener">BEIR SciFact</a> corpus into a managed knowledge base (Bedrock Knowledge Bases, Azure AI Search, or Google Agent Platform search, formerly Vertex AI Search). Compare recall@5 and latency with the self-built RAG from AIE 602.</li>
+<li><strong>Managed RAG.</strong> Load the <a href="https://huggingface.co/datasets/BeIR/scifact" target="_blank" rel="noopener">BEIR SciFact</a> corpus into a managed knowledge base (Bedrock Knowledge Bases, Foundry IQ (Azure AI Search), or Google Agent Platform search, formerly Vertex AI Search). Compare recall@5 and latency with the self-built RAG from AIE 602.</li>
 <li><strong>Infrastructure as code.</strong> Provision storage, a vector index and a private endpoint with Terraform. Destroy and recreate the whole stack, and record how long it takes.</li>
 <li><strong>Cost analysis.</strong> Using <code>billing.csv</code>, find the top three cost drivers and their share of the total. Check: total 2,731.00 USD; model inference is 66.0%; output tokens alone are 46.5%. Propose two savings (for example, caching or a cheaper model for simple requests) and estimate each one's monthly impact.</li>
 <li><strong>Kubernetes.</strong> Deploy the AIE 602 API on a local cluster (kind or k3d) with two replicas and a horizontal autoscaler. Load-test it with <a href="https://grafana.com/docs/k6/latest/" target="_blank" rel="noopener">k6</a> using SciFact claims as requests, and report p50 and p95 latency.</li>
@@ -2154,7 +2157,7 @@ dee,contractor
 <li>Answer security questionnaires and explain SOC 2 and ISO/IEC 27001 reports to a security team</li>
 <li>Explain provider data-handling options: zero data retention, regional processing and training opt-outs</li>
 <li>Apply privacy law to a deployment: GDPR, sector rules such as HIPAA, and the data protection law of each deployment country (for example Brazil's LGPD, India's DPDP Act, the Philippines' Data Privacy Act or Singapore's PDPA)</li>
-<li>Explain the EU AI Act's risk tiers and timeline (general-purpose model duties since August 2025; most high-risk duties from December 2027 after the 2026 Digital Omnibus amendments), and use the NIST AI Risk Management Framework and ISO/IEC 42001 for governance</li>
+<li>Explain the EU AI Act's risk tiers and timeline (first bans since February 2025, with a new one from December 2026; general-purpose model duties since August 2025; transparency duties since August 2026; high-risk duties from December 2027 for sensitive uses and August 2028 for AI inside regulated products, after the 2026 Digital Omnibus amendments), and use the NIST AI Risk Management Framework and ISO/IEC 42001 for governance</li>
 <li>Measure bias, design human-in-the-loop review, and write model cards, risk registers and an incident response plan</li>
 </ul>
 <p><strong>Focus:</strong> prompt injection, agent permissions and the privacy law of the target market.</p>
@@ -2169,7 +2172,7 @@ dee,contractor
 </thead>
 <tbody>
 <tr>
-<td><a href="https://genai.owasp.org/llm-top-10/" target="_blank" rel="noopener">OWASP Top 10 for LLM Applications</a></td>
+<td><a href="https://genai.owasp.org/top-10-for-llm-applications-2026/" target="_blank" rel="noopener">OWASP Top 10 for LLM Applications</a></td>
 <td>Article</td>
 <td>Main threat checklist</td>
 </tr>
@@ -2201,7 +2204,7 @@ dee,contractor
 <tr>
 <td><a href="https://www.nist.gov/itl/ai-risk-management-framework" target="_blank" rel="noopener">NIST AI Risk Management Framework</a></td>
 <td>Standard</td>
-<td>Govern, Map, Measure, Manage</td>
+<td>Govern, Map, Measure, Manage (version 1.0 is being revised)</td>
 </tr>
 <tr>
 <td><a href="https://www.iso.org/standard/81230.html" target="_blank" rel="noopener">ISO/IEC 42001</a></td>
@@ -2209,9 +2212,9 @@ dee,contractor
 <td>AI management systems</td>
 </tr>
 <tr>
-<td><a href="https://microsoft.github.io/presidio/" target="_blank" rel="noopener">Microsoft Presidio</a></td>
+<td><a href="https://presidio.dataprivacystack.org/" target="_blank" rel="noopener">Presidio</a></td>
 <td>Documentation</td>
-<td>Personal data detection and redaction</td>
+<td>Personal data detection and redaction (community-run since moving from Microsoft)</td>
 </tr>
 <tr>
 <td><a href="https://fairlearn.org/" target="_blank" rel="noopener">Fairlearn</a></td>
@@ -2614,7 +2617,7 @@ the same. We need a decision on whether to buy the OCR add-on (about 6,000 USD/y
 <td>Foundational papers for the course</td>
 </tr>
 <tr>
-<td><a href="https://pytorch.org/docs/stable/index.html" target="_blank" rel="noopener">PyTorch documentation</a></td>
+<td><a href="https://docs.pytorch.org/docs/stable/index.html" target="_blank" rel="noopener">PyTorch documentation</a></td>
 <td>Documentation</td>
 <td>API reference</td>
 </tr>
@@ -2730,7 +2733,7 @@ for epoch in range(5):
 <li><strong>Autograd from scratch.</strong> Write a tiny scalar automatic-differentiation engine (values, operations, a <code>backward()</code> method), build a 2–4–1 network with it, and train it on <code>xor.csv</code> until all four predictions round correctly. Verify the gradients against PyTorch on three functions.</li>
 <li><strong>MLP on Fashion-MNIST.</strong> Data: <a href="https://github.com/zalandoresearch/fashion-mnist" target="_blank" rel="noopener">Fashion-MNIST</a> (70,000 grayscale clothing images, 10 classes). Train an MLP in PyTorch to at least 88% test accuracy, with training and validation curves.</li>
 <li><strong>Optimizers.</strong> On Fashion-MNIST, compare SGD, SGD with momentum and Adam, each with a constant rate and a cosine schedule. Plot all six loss curves on one chart and explain the differences.</li>
-<li><strong>CNN on CIFAR-10.</strong> Data: <a href="https://www.cs.toronto.edu/~kriz/cifar.html" target="_blank" rel="noopener">CIFAR-10</a> (60,000 color images, 10 classes). Train a small residual CNN with data augmentation to at least 85% test accuracy.</li>
+<li><strong>CNN on CIFAR-10.</strong> Data: <a href="https://cave.cs.toronto.edu/kriz/cifar.html" target="_blank" rel="noopener">CIFAR-10</a> (60,000 color images, 10 classes). Train a small residual CNN with data augmentation to at least 85% test accuracy.</li>
 <li><strong>Transfer learning.</strong> Data: <a href="https://www.robots.ox.ac.uk/~vgg/data/pets/" target="_blank" rel="noopener">Oxford-IIIT Pet</a> (about 7,400 images, 37 breeds). Fine-tune a pretrained ResNet, compare it with training from scratch, and serve the best model behind an API in a container.</li>
 <li><strong>Sequence models.</strong> Data: <a href="https://raw.githubusercontent.com/karpathy/char-rnn/master/data/tinyshakespeare/input.txt" target="_blank" rel="noopener">Tiny Shakespeare</a> (about 1 MB of text). (a) Train a character-level RNN and sample from it. (b) Replace it with a small decoder-only transformer built from scratch, and compare validation loss and sample quality.</li>
 <li><strong>Debugging drill.</strong> Find and fix the three bugs in <code>buggy_train.py</code>, run it on Fashion-MNIST, and explain how each bug would have shown up in the training curves.</li>
@@ -2865,7 +2868,7 @@ M,6,256,,,
 L,8,384,,,
 </code></pre>
 <ol>
-<li><strong>Contrastive learning.</strong> On <a href="https://www.cs.toronto.edu/~kriz/cifar.html" target="_blank" rel="noopener">CIFAR-10</a>, train a small SimCLR-style encoder without labels, then train a linear classifier on the frozen embeddings. Compare its accuracy with a supervised CNN of the same size.</li>
+<li><strong>Contrastive learning.</strong> On <a href="https://cave.cs.toronto.edu/kriz/cifar.html" target="_blank" rel="noopener">CIFAR-10</a>, train a small SimCLR-style encoder without labels, then train a linear classifier on the frozen embeddings. Compare its accuracy with a supervised CNN of the same size.</li>
 <li><strong>VAE.</strong> On <a href="https://huggingface.co/datasets/ylecun/mnist" target="_blank" rel="noopener">MNIST</a>, train a VAE with a 2D latent space. Plot the latent space colored by digit, interpolate between two digits, and track the two ELBO terms separately during training.</li>
 <li><strong>GAN.</strong> On <a href="https://github.com/zalandoresearch/fashion-mnist" target="_blank" rel="noopener">Fashion-MNIST</a>, train a DCGAN. Save sample grids every epoch, and document at least one instance of instability or mode collapse and what changed it.</li>
 <li><strong>Diffusion.</strong> On MNIST, implement DDPM from scratch (noise schedule, U-Net, training and sampling). Produce a 10 × 10 grid of samples and plot loss against timestep.</li>
@@ -3111,7 +3114,7 @@ L,8,384,,,
 <tr>
 <td><a href="https://huggingface.co/docs/peft/index" target="_blank" rel="noopener">PEFT</a> and <a href="https://huggingface.co/docs/trl/index" target="_blank" rel="noopener">TRL</a> documentation</td>
 <td>Documentation</td>
-<td>Libraries for LoRA, DPO and GRPO</td>
+<td>Libraries for LoRA, DPO and GRPO. TRL 1.0 (March 2026) changed APIs; check the <a href="https://github.com/huggingface/trl/blob/main/MIGRATION.md" target="_blank" rel="noopener">migration guide</a> when following older code</td>
 </tr>
 <tr>
 <td><a href="https://gymnasium.farama.org/" target="_blank" rel="noopener">Gymnasium documentation</a></td>
@@ -3273,7 +3276,7 @@ D,0.30
 <td>Why ML systems decay</td>
 </tr>
 <tr>
-<td><a href="https://mlflow.org/docs/latest/index.html" target="_blank" rel="noopener">MLflow</a>, <a href="https://dvc.org/doc" target="_blank" rel="noopener">DVC</a>, <a href="https://docs.evidentlyai.com/" target="_blank" rel="noopener">Evidently</a>, <a href="https://docs.vllm.ai/" target="_blank" rel="noopener">vLLM</a></td>
+<td><a href="https://mlflow.org/docs/latest/index.html" target="_blank" rel="noopener">MLflow</a>, <a href="https://doc.dvc.org/" target="_blank" rel="noopener">DVC</a>, <a href="https://docs.evidentlyai.com/" target="_blank" rel="noopener">Evidently</a>, <a href="https://docs.vllm.ai/" target="_blank" rel="noopener">vLLM</a></td>
 <td>Documentation</td>
 <td>Tracking, data versioning, monitoring, LLM serving</td>
 </tr>
@@ -3818,7 +3821,7 @@ H,12,18
 <td>Memory-aware attention; 8-bit inference</td>
 </tr>
 <tr>
-<td><a href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/" target="_blank" rel="noopener">CUDA C++ Programming Guide</a></td>
+<td><a href="https://docs.nvidia.com/cuda/cuda-programming-guide/index.html" target="_blank" rel="noopener">CUDA Programming Guide</a></td>
 <td>Documentation</td>
 <td>Official CUDA reference</td>
 </tr>
@@ -3828,7 +3831,7 @@ H,12,18
 <td>Writing kernels in Python</td>
 </tr>
 <tr>
-<td><a href="https://pytorch.org/tutorials/recipes/recipes/profiler_recipe.html" target="_blank" rel="noopener">PyTorch profiler recipe</a></td>
+<td><a href="https://docs.pytorch.org/tutorials/recipes/recipes/profiler_recipe.html" target="_blank" rel="noopener">PyTorch profiler recipe</a></td>
 <td>Documentation</td>
 <td>Profiling PyTorch code</td>
 </tr>
@@ -3972,7 +3975,7 @@ matmul_fp16_4096x4096x4096,1.374e11,1.007e8
 <td>Serving efficiency</td>
 </tr>
 <tr>
-<td><a href="https://pytorch.org/tutorials/intermediate/FSDP_tutorial.html" target="_blank" rel="noopener">PyTorch FSDP tutorial</a></td>
+<td><a href="https://docs.pytorch.org/tutorials/intermediate/FSDP_tutorial.html" target="_blank" rel="noopener">PyTorch FSDP tutorial</a></td>
 <td>Documentation</td>
 <td>Sharded data-parallel training</td>
 </tr>
@@ -4257,7 +4260,7 @@ M3,70,80,8192,64,8
 <tr>
 <td>Agents and tool use</td>
 <td>Planning, memory, tool use, harnesses and agent evaluation</td>
-<td><a href="https://huggingface.co/datasets/princeton-nlp/SWE-bench_Verified" target="_blank" rel="noopener">SWE-bench Verified</a></td>
+<td><a href="https://huggingface.co/datasets/princeton-nlp/SWE-bench_Verified" target="_blank" rel="noopener">SWE-bench Verified</a> for practice, or <a href="https://www.tbench.ai/" target="_blank" rel="noopener">Terminal-Bench</a>. Check tasks by hand: OpenAI <a href="https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/" target="_blank" rel="noopener">stopped reporting SWE-bench Verified</a> in February 2026 (flawed tests, training leakage) and <a href="https://openai.com/index/separating-signal-from-noise-coding-evaluations/" target="_blank" rel="noopener">estimated about 30% of SWE-bench Pro tasks are broken</a></td>
 </tr>
 <tr>
 <td>Retrieval and knowledge</td>
@@ -4648,7 +4651,7 @@ Reviewer 3: The paper is clearly written, but Figure 3 is hard to read in graysc
 </code></pre>
 <ol>
 <li><strong>Locked baselines.</strong> Reproduce all baselines with at least 5 seeds each on the final datasets, and freeze the evaluation code before running the proposed method.</li>
-<li><strong>Power analysis.</strong> Using the paired differences from RES 1201's <code>seeds.csv</code> as a pilot, estimate how many seeds are needed to detect a 0.2-point improvement at 5% significance and 80% power. Check: about 8 seeds. Repeat with the dissertation's own pilot runs.</li>
+<li><strong>Power analysis.</strong> Using the paired differences from RES 1201's <code>seeds.csv</code> as a pilot, estimate how many seeds are needed to detect a 0.2-point improvement at 5% significance and 80% power. Check: about 8 seeds by the normal approximation, 10 with an exact paired t-test power calculation. Repeat with the dissertation's own pilot runs.</li>
 <li><strong>Ablation grid.</strong> Remove or replace each component of the proposed method in turn, and report the effect on every dataset with confidence intervals.</li>
 <li><strong>Figures.</strong> Redraw the paper's three main figures following the ten rules, check them in grayscale, and have one person outside the field explain each figure back.</li>
 <li><strong>Rebuttal.</strong> Write a one-page rebuttal to the sample reviewer comments: concede what is fair, add the experiments that answer the rest, and stay within the venue's length limit. Repeat for the real reviews when they arrive.</li>
@@ -4717,6 +4720,14 @@ Reviewer 3: The paper is clearly written, but Figure 3 is hard to read in graysc
 <li><a href="https://blog.modelcontextprotocol.io/posts/2026-07-28/" target="_blank" rel="noopener">MCP specification 2026-07-28 release notes — MCP blog</a></li>
 <li><a href="https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/" target="_blank" rel="noopener">OWASP Top 10 for Agentic Applications for 2026 — OWASP GenAI Security Project</a></li>
 <li><a href="https://www.orrick.com/en/Insights/2026/07/EU-AI-Act-Update-Digital-Omnibus-Finalizes-8-Compliance-Changes" target="_blank" rel="noopener">EU AI Act: Digital Omnibus finalizes compliance changes — Orrick</a></li>
+<li><a href="https://platform.claude.com/docs/en/models/overview" target="_blank" rel="noopener">Models overview — Anthropic</a></li>
+<li><a href="https://platform.claude.com/docs/en/api/migration-2026-10-21" target="_blank" rel="noopener">Migrating to API version 2026-10-21 — Anthropic</a></li>
+<li><a href="https://developers.openai.com/api/docs/guides/latest-model" target="_blank" rel="noopener">Latest model guide — OpenAI</a></li>
+<li><a href="https://aistudio.google.com/docs/text-generation" target="_blank" rel="noopener">Text generation and sampling settings — Google Gemini API</a></li>
+<li><a href="https://pandas.pydata.org/docs/whatsnew/v3.0.0.html" target="_blank" rel="noopener">What's new in pandas 3.0.0 — pandas</a></li>
+<li><a href="https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/" target="_blank" rel="noopener">OWASP GenAI LLM Top 10 2026 — OWASP GenAI Security Project</a></li>
+<li><a href="https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai" target="_blank" rel="noopener">AI Act application timeline — European Commission</a></li>
+<li><a href="https://cloud.google.com/learn/certification/agentic-architect" target="_blank" rel="noopener">Professional Agentic Architect — Google Cloud</a></li>
 <li><a href="https://www.hireinsouth.com/post/what-does-an-ai-solutions-engineer-do" target="_blank" rel="noopener">What does an AI solutions engineer do? — South</a></li>
 <li><a href="https://jobdescription.org/jobs/artificial-intelligence/ai-solutions-engineer" target="_blank" rel="noopener">AI solutions engineer job description — jobdescription.org</a></li>
 <li><a href="https://blog.eleuther.ai/transformer-math/" target="_blank" rel="noopener">Transformer Math 101 — EleutherAI</a></li>

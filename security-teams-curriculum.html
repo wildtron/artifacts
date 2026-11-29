@@ -32,7 +32,7 @@
   .barrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:.9rem;color:var(--muted)}
   .chips{display:flex;gap:6px;flex-wrap:wrap}
   .chip{border:1px solid var(--line);background:var(--chip);color:var(--fg);border-radius:99px;padding:3px 11px;font-size:.82rem;cursor:pointer}
-  .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:var(--on-team)}
   button.link{background:none;border:none;color:var(--accent);cursor:pointer;font-size:.88rem;padding:0;text-decoration:underline}
   .tbl{overflow-x:auto}
   table{width:100%;border-collapse:collapse;font-size:.92rem;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -46,10 +46,11 @@
   .map small{color:var(--muted);display:block;margin:2px 0 8px}
   .mini{height:4px;background:var(--chip);border-radius:9px;overflow:hidden}
   .mini>i{display:block;height:100%;background:var(--ok);width:0}
-  .phase{margin-top:36px;scroll-margin-top:110px}
+  .phase{margin-top:36px}
+  .phase,details.proj,h2[id]{scroll-margin-top:calc(var(--bar-h,110px) + 8px)}
   .phase>h2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
   .phase .tag{font-size:.75rem;font-weight:600;background:var(--accent-soft);color:var(--accent);padding:2px 9px;border-radius:99px}
-  details.proj{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:12px 0;overflow:hidden;scroll-margin-top:110px}
+  details.proj{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:12px 0;overflow:hidden}
   details.proj>summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
   details.proj>summary::-webkit-details-marker{display:none}
   .ptitle{font-weight:650;font-size:1.05rem}
@@ -133,25 +134,53 @@ const CONFIG = {
   key: "security-teams-curriculum-v1",
   title: "Security Teams Curriculum: Blue, Red, Purple",
   h1: "Security Teams Curriculum",
-  intro: "One curriculum for three teams, from secure software to securing LLMs and AI agents. <b>Blue</b> modules build defences, <b>Red</b> modules test them on authorized targets, and <b>Purple</b> modules cover the overlap, where both teams work together to measure and close the gaps. Every module maps to MITRE ATT&amp;CK, D3FEND and ATLAS, the OWASP Top 10s, NIST and CIS. Each has a hands-on lab, milestone checklists and a clear \"done when\", and links to its counterparts on the other teams. Progress is saved in your browser.",
+  intro: "One curriculum for three teams, from secure software to securing LLMs and AI agents. <b>Blue</b> modules build defences, <b>Red</b> modules test them on authorized targets, and <b>Purple</b> modules cover the overlap, where both teams work together to measure and close the gaps. Modules map to frameworks such as MITRE ATT&amp;CK, D3FEND and ATLAS, the OWASP Top 10s, NIST and CIS. Each has a hands-on lab, milestone checklists and a clear \"done when\", and links to its counterparts on the other teams. Progress is saved in your browser.",
   pre: `<div class="legend"><span><i style="background:var(--blue)"></i><span><b>Blue team</b>: prevent, detect, respond</span></span><span><i style="background:var(--red)"></i><span><b>Red team</b>: assess and emulate, with authorisation</span></span><span><i style="background:var(--purple)"></i><span><b>Purple team</b>: where both overlap</span></span></div>
   <div class="note"><b>Ground rules:</b> Red Team work happens only on systems you own or are explicitly authorized in writing to test: your own lab, a cloud sandbox account, or intentionally vulnerable training targets. Start with <a href="#r-roe">Ethics, law and rules of engagement</a>. Every Red module ends with a handoff to Blue: the evidence, the fix, and the detection that should have fired.</div>
-  <div class="note"><b>How to use this:</b> use the team filter to follow one track, or work a phase across all three teams. The \"Linked modules\" in each card go both ways, so jump between the attack, the defence and the joint exercise for the same surface.</div>
+  <div class="note"><b>How to use this:</b> use the team filter to follow one track, or work a phase across all three teams. The \"Linked modules\" in each card go both ways, so jump between the attack, the defence and the joint exercise for the same surface. Optional <a href="#certs">certifications</a> and <a href="#versions">tool versions</a> are at the end.</div>
   <h2>Frameworks you will use</h2>
   <div class="tbl"><table><thead><tr><th>Framework</th><th>What it is for</th><th>Where it shows up</th></tr></thead><tbody>
-  <tr><td><a href="https://attack.mitre.org/" target="_blank" rel="noopener">MITRE ATT&amp;CK</a></td><td>Adversary tactics and techniques, observed in the wild</td><td>Detection coverage, hunting, purple teaming</td></tr>
-  <tr><td><a href="https://d3fend.mitre.org/" target="_blank" rel="noopener">MITRE D3FEND</a></td><td>Defensive countermeasures mapped to ATT&amp;CK</td><td>Hardening, control selection</td></tr>
-  <tr><td><a href="https://atlas.mitre.org/" target="_blank" rel="noopener">MITRE ATLAS</a></td><td>Adversary techniques against AI/ML systems</td><td>Phase 6</td></tr>
-  <tr><td><a href="https://cwe.mitre.org/top25/" target="_blank" rel="noopener">CWE Top 25</a> / <a href="https://capec.mitre.org/" target="_blank" rel="noopener">CAPEC</a></td><td>Weakness and attack-pattern catalogues</td><td>Secure coding, code review</td></tr>
-  <tr><td><a href="https://owasp.org/Top10/" target="_blank" rel="noopener">OWASP Top 10</a>, <a href="https://owasp.org/www-project-application-security-verification-standard/" target="_blank" rel="noopener">ASVS</a>, <a href="https://owasp.org/API-Security/" target="_blank" rel="noopener">API Top 10</a>, <a href="https://owaspsamm.org/" target="_blank" rel="noopener">SAMM</a></td><td>Web/API risks, verification requirements, program maturity</td><td>Phase 1</td></tr>
-  <tr><td><a href="https://genai.owasp.org/llm-top-10/" target="_blank" rel="noopener">OWASP Top 10 for LLM Applications</a> and the Agentic Top 10</td><td>Risks specific to LLM apps and autonomous agents</td><td>Phase 6</td></tr>
-  <tr><td><a href="https://www.nist.gov/cyberframework" target="_blank" rel="noopener">NIST CSF 2.0</a>, <a href="https://csrc.nist.gov/pubs/sp/800/218/final" target="_blank" rel="noopener">SSDF</a>, <a href="https://csrc.nist.gov/pubs/sp/800/61/r3/final" target="_blank" rel="noopener">SP 800-61r3</a>, <a href="https://www.nist.gov/itl/ai-risk-management-framework" target="_blank" rel="noopener">AI RMF</a></td><td>Program structure, secure development, incident response, AI risk</td><td>Throughout</td></tr>
-  <tr><td><a href="https://www.cisecurity.org/controls" target="_blank" rel="noopener">CIS Controls</a> / <a href="https://www.cisecurity.org/cis-benchmarks" target="_blank" rel="noopener">Benchmarks</a></td><td>Prioritised safeguards and hardening baselines</td><td>Phase 5</td></tr>
-  <tr><td><a href="https://slsa.dev/" target="_blank" rel="noopener">SLSA</a>, <a href="https://www.sigstore.dev/" target="_blank" rel="noopener">Sigstore</a>, <a href="https://scorecard.dev/" target="_blank" rel="noopener">OpenSSF Scorecard</a></td><td>Software supply chain integrity</td><td>Phase 2</td></tr>
+  <tr><td><a href="https://attack.mitre.org/" target="_blank" rel="noopener">MITRE ATT&amp;CK</a><br><small class="ra">v20 (October 2026)</small></td><td>Adversary tactics and techniques, observed in the wild</td><td>Detection coverage, hunting, purple teaming</td></tr>
+  <tr><td><a href="https://d3fend.mitre.org/" target="_blank" rel="noopener">MITRE D3FEND</a><br><small class="ra">1.6.0 (August 2026)</small></td><td>Defensive countermeasures mapped to ATT&amp;CK</td><td>Hardening, control selection</td></tr>
+  <tr><td><a href="https://atlas.mitre.org/" target="_blank" rel="noopener">MITRE ATLAS</a><br><small class="ra">2026.11</small></td><td>Adversary techniques against AI/ML systems</td><td>Phase 6</td></tr>
+  <tr><td><a href="https://cwe.mitre.org/top25/" target="_blank" rel="noopener">CWE Top 25</a> / <a href="https://capec.mitre.org/" target="_blank" rel="noopener">CAPEC</a><br><small class="ra">CWE Top 25: 2025 list</small></td><td>Weakness and attack-pattern catalogues</td><td>Secure coding, code review</td></tr>
+  <tr><td><a href="https://top10.owasp.org/2025/" target="_blank" rel="noopener">OWASP Top 10</a>, <a href="https://asvs.owasp.org/" target="_blank" rel="noopener">ASVS</a>, <a href="https://api-security.owasp.org/" target="_blank" rel="noopener">API Top 10</a>, <a href="https://owaspsamm.org/" target="_blank" rel="noopener">SAMM</a><br><small class="ra">Top 10:2025, ASVS 5.0.0, API 2023</small></td><td>Web/API risks, verification requirements, program maturity</td><td>Phase 1</td></tr>
+  <tr><td><a href="https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/" target="_blank" rel="noopener">OWASP Top 10 for LLM Applications</a> and the Agentic Top 10<br><small class="ra">LLM 2026 (August 2026), Agentic 2026 (December 2025)</small></td><td>Risks specific to LLM apps and autonomous agents</td><td>Phase 6</td></tr>
+  <tr><td><a href="https://www.nist.gov/cyberframework" target="_blank" rel="noopener">NIST CSF 2.0</a>, <a href="https://csrc.nist.gov/pubs/sp/800/218/final" target="_blank" rel="noopener">SSDF</a>, <a href="https://csrc.nist.gov/pubs/sp/800/61/r3/final" target="_blank" rel="noopener">SP 800-61r3</a>, <a href="https://www.nist.gov/itl/ai-risk-management-framework" target="_blank" rel="noopener">AI RMF</a><br><small class="ra">CSF 2.0, SSDF 1.1 (1.2 in draft), 800-61r3, AI RMF 1.0 (being revised)</small></td><td>Program structure, secure development, incident response, AI risk</td><td>Throughout</td></tr>
+  <tr><td><a href="https://www.cisecurity.org/controls" target="_blank" rel="noopener">CIS Controls</a> / <a href="https://www.cisecurity.org/cis-benchmarks" target="_blank" rel="noopener">Benchmarks</a><br><small class="ra">Controls v8.1</small></td><td>Prioritised safeguards and hardening baselines</td><td>Phase 5</td></tr>
+  <tr><td><a href="https://slsa.dev/" target="_blank" rel="noopener">SLSA</a>, <a href="https://www.sigstore.dev/" target="_blank" rel="noopener">Sigstore</a>, <a href="https://scorecard.dev/" target="_blank" rel="noopener">OpenSSF Scorecard</a><br><small class="ra">SLSA 1.2</small></td><td>Software supply chain integrity</td><td>Phase 2</td></tr>
+  </tbody></table></div>
+  <div class="note"><b>Using older material?</b> IDs and names have moved. ATT&amp;CK v18 (October 2025) replaced Data Sources with Detection Strategies and Analytics. ATT&amp;CK v19 (April 2026) split Defense Evasion into Stealth and Defense Impairment. The <a href="https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/" target="_blank" rel="noopener">2026 LLM Top 10</a> renumbered most entries, so write the year next to an ID (LLM03:2026). Versions change often: check the linked page before you quote one.</div>
+  `,
+  post: `
+  <h2 id="certs">Certifications (optional)</h2>
+  <p class="sub">No module needs an exam. If you want one, pick by team. A purple teamer gains most from one blue and one red. Exam codes and dates change: confirm on the provider page before you book.</p>
+  <div class="tbl"><table><thead><tr><th>Track</th><th>Certification</th><th>Notes</th></tr></thead><tbody>
+  <tr><td>Everyone</td><td><a href="https://www.isc2.org/certifications/cc" target="_blank" rel="noopener">ISC2 Certified in Cybersecurity (CC)</a></td><td>Entry level. <a href="https://www.isc2.org/certifications/cc/cc-certification-exam-outline" target="_blank" rel="noopener">New exam outline</a> since 1 September 2026.</td></tr>
+  <tr><td>Everyone</td><td><a href="https://www.comptia.org/en-us/certifications/security/" target="_blank" rel="noopener">CompTIA Security+</a></td><td>SY0-801 launched 17 November 2026. The English SY0-701 exam retires 11 June 2027.</td></tr>
+  <tr><td>Blue</td><td><a href="https://www.comptia.org/en-us/certifications/cybersecurity-analyst/v4/" target="_blank" rel="noopener">CompTIA CySA+</a></td><td>CS0-004 launched 23 June 2026. The English CS0-003 exam <a href="https://www.comptia.org/en-us/certifications/cybersecurity-analyst/v3/" target="_blank" rel="noopener">retires 22 December 2026</a>.</td></tr>
+  <tr><td>Blue</td><td><a href="https://www.centri.org/certifications/blue-team-level-1" target="_blank" rel="noopener">Blue Team Level 1 (BTL1)</a></td><td>Practical exam. The provider, Security Blue Team, is <a href="https://www.centri.org/about" target="_blank" rel="noopener">now called Centri</a>.</td></tr>
+  <tr><td>Blue</td><td><a href="https://academy.hackthebox.com/preview/certifications" target="_blank" rel="noopener">HTB CDSA and CDEP</a></td><td>Hands-on: defensive security analyst, and detection engineering.</td></tr>
+  <tr><td>Red</td><td><a href="https://www.comptia.org/en-us/certifications/pentest/" target="_blank" rel="noopener">CompTIA PenTest+</a></td><td>PT0-003, launched December 2024.</td></tr>
+  <tr><td>Red</td><td><a href="https://www.offsec.com/courses/pen-200/" target="_blank" rel="noopener">OffSec OSCP / OSCP+ (PEN-200)</a></td><td>From 1 December 2026 OSCP+ uses <a href="https://www.offsec.com/blog/oscp-grading-update/" target="_blank" rel="noopener">scaled scoring</a> instead of one raw pass mark.</td></tr>
+  <tr><td>Red</td><td><a href="https://academy.hackthebox.com/preview/certifications" target="_blank" rel="noopener">HTB CPTS</a></td><td>Hands-on penetration testing.</td></tr>
+  <tr><td>Red</td><td><a href="https://portswigger.net/web-security/certification" target="_blank" rel="noopener">Burp Suite Certified Practitioner</a></td><td>Web testing. Pairs with the Web Security Academy.</td></tr>
+  <tr><td>AI</td><td><a href="https://www.comptia.org/en-us/certifications/secai/" target="_blank" rel="noopener">CompTIA SecAI+</a></td><td>CY0-001, launched 17 February 2026.</td></tr>
+  <tr><td>AI</td><td><a href="https://www.offsec.com/courses/ai-300/" target="_blank" rel="noopener">OffSec OSAI (AI-300)</a></td><td>AI red teaming with a 24-hour practical exam.</td></tr>
+  </tbody></table></div>
+  <h2 id="versions">Tool versions</h2>
+  <p class="sub">Latest releases on 29 November 2026, so you can tell how old a guide is. Install the newest release and verify what you download.</p>
+  <div class="tbl"><table><thead><tr><th>Area</th><th>Latest release</th></tr></thead><tbody>
+  <tr><td>Logs, detection, network</td><td><a href="https://github.com/Security-Onion-Solutions/securityonion/releases" target="_blank" rel="noopener">Security Onion</a> 3.4.0, <a href="https://github.com/zeek/zeek/releases" target="_blank" rel="noopener">Zeek</a> 9.0.1, <a href="https://github.com/OISF/suricata/releases" target="_blank" rel="noopener">Suricata</a> 8.0.8, <a href="https://github.com/Yamato-Security/hayabusa/releases" target="_blank" rel="noopener">Hayabusa</a> 4.5.0</td></tr>
+  <tr><td>Forensics</td><td><a href="https://github.com/Velocidex/velociraptor/releases" target="_blank" rel="noopener">Velociraptor</a> 0.77.4, <a href="https://github.com/volatilityfoundation/volatility3/releases" target="_blank" rel="noopener">Volatility 3</a> 2.28.2, <a href="https://github.com/NationalSecurityAgency/ghidra/releases" target="_blank" rel="noopener">Ghidra</a> 12.2</td></tr>
+  <tr><td>Code and supply chain</td><td><a href="https://github.com/semgrep/semgrep/releases" target="_blank" rel="noopener">Semgrep</a> 1.187.0, <a href="https://github.com/zaproxy/zaproxy/releases" target="_blank" rel="noopener">ZAP</a> 2.17.0, <a href="https://github.com/google/osv-scanner/releases" target="_blank" rel="noopener">OSV-Scanner</a> 2.7.1, <a href="https://github.com/aquasecurity/trivy/releases" target="_blank" rel="noopener">Trivy</a> 0.76.2, <a href="https://github.com/sigstore/cosign/releases" target="_blank" rel="noopener">cosign</a> 3.1.6</td></tr>
+  <tr><td>Cloud, containers, identity</td><td><a href="https://github.com/prowler-cloud/prowler/releases" target="_blank" rel="noopener">Prowler</a> 5.53.0, <a href="https://github.com/falcosecurity/falco/releases" target="_blank" rel="noopener">Falco</a> 0.45.2, <a href="https://github.com/cilium/tetragon/releases" target="_blank" rel="noopener">Tetragon</a> 1.8.0, <a href="https://github.com/aquasecurity/kube-bench/releases" target="_blank" rel="noopener">kube-bench</a> 0.16.0, <a href="https://github.com/SpecterOps/BloodHound/releases" target="_blank" rel="noopener">BloodHound CE</a> 9.10.1, <a href="https://github.com/netwrix/pingcastle/releases" target="_blank" rel="noopener">PingCastle</a> 4.1.2.0</td></tr>
+  <tr><td>Emulation and purple</td><td><a href="https://github.com/apache/caldera/releases" target="_blank" rel="noopener">Caldera</a> 5.3.0, <a href="https://github.com/DataDog/stratus-red-team/releases" target="_blank" rel="noopener">Stratus Red Team</a> 2.38.2, <a href="https://github.com/SecurityRiskAdvisors/VECTR/releases" target="_blank" rel="noopener">VECTR CE</a> 9.14.1, <a href="https://github.com/rabobank-cdc/DeTTECT/releases" target="_blank" rel="noopener">DeTT&amp;CT</a> 2.2.0, <a href="https://github.com/mitre-attack/attack-navigator/releases" target="_blank" rel="noopener">ATT&amp;CK Navigator</a> 5.3.2</td></tr>
+  <tr><td>Practice targets</td><td><a href="https://github.com/juice-shop/juice-shop/releases" target="_blank" rel="noopener">Juice Shop</a> 20.5.0, <a href="https://github.com/OWASP/crAPI/releases" target="_blank" rel="noopener">crAPI</a> 1.1.6, <a href="https://github.com/RhinoSecurityLabs/cloudgoat/releases" target="_blank" rel="noopener">CloudGoat</a> 2.5.0, <a href="https://github.com/madhuakula/kubernetes-goat/releases" target="_blank" rel="noopener">Kubernetes Goat</a> 2.3.0</td></tr>
+  <tr><td>AI testing</td><td><a href="https://github.com/NVIDIA/garak/releases" target="_blank" rel="noopener">garak</a> 0.17.1, <a href="https://github.com/microsoft/PyRIT/releases" target="_blank" rel="noopener">PyRIT</a> 1.2.1</td></tr>
   </tbody></table></div>
   `,
-  post: "",
-  foot: "Core shelf: Security Engineering (Anderson), Threat Modeling (Shostack), The Practice of Network Security Monitoring (Bejtlich), Intelligence-Driven Incident Response (Roberts and Brown), Real-World Bug Hunting (Yaworski), Red Team Development and Operations (Vest and Tubberville), Not with a Bug, But with a Sticker (Siva Kumar and Anderson), and Developer's Playbook for Large Language Model Security (Wilson).",
+  foot: "Core shelf: Security Engineering (Anderson), Threat Modeling (Shostack), The Practice of Network Security Monitoring (Bejtlich), Intelligence-Driven Incident Response (Roberts and Brown), Real-World Bug Hunting (Yaworski), Red Team Development and Operations (Vest and Tubberville), Not with a Bug, But with a Sticker (Siva Kumar and Anderson), and Developer's Playbook for Large Language Model Security (Wilson).<br>Checked 29 November 2026: versions, dates, exam codes and links.",
   nav: [["← All pages", "index.html"]],
   labels: { a: "What you will learn", b: "Hands-on lab", checks: "Milestones", c: "Stretch goals", links: "Linked modules", done: "Done when:", unit: "milestones" }
 };
@@ -175,9 +204,9 @@ const ITEMS = [
   b:["Build a home lab: hypervisor, one Linux server, one Windows client, and a small domain controller on an isolated network","Capture your own traffic in Wireshark and identify DNS, the TLS handshake and HTTP","Map your lab against the six NIST CSF 2.0 functions"],
   checks:[{h:"M1: Lab", items:["Isolated lab network with snapshots so you can reset","Linux and Windows hosts reachable only inside the lab","Network diagram and an asset inventory in a README"]},
           {h:"M2: Concepts", items:["Explain each CSF 2.0 function with one control from your lab","Annotated packet capture of a full HTTPS page load","Write a one-page risk register for the lab (5 risks, owner, treatment)"]}],
-  c:["Earn a fundamentals certification such as Security+ or ISC2 CC","Rebuild the lab as code (Vagrant, Ludus or Terraform)"],
+  c:["Earn a fundamentals certification such as Security+ (SY0-801) or ISC2 CC (see Certifications at the end)","Rebuild the lab as code (Vagrant, Ludus or Terraform)"],
   links:["r-roe","r-foundations","b-telemetry"],
-  refs:[["Book","Security Engineering, 3rd ed.","Ross Anderson","https://www.cl.cam.ac.uk/~rja14/book.html"],["Spec","NIST Cybersecurity Framework 2.0","NIST","https://www.nist.gov/cyberframework"],["Docs","CIS Critical Security Controls","CIS","https://www.cisecurity.org/controls"],["Book","The Linux Command Line","William Shotts","https://linuxcommand.org/tlcl.php"]],
+  refs:[["Book","Security Engineering, 3rd ed.","Ross Anderson","https://www.cl.cam.ac.uk/archive/rja14/book.html"],["Spec","NIST Cybersecurity Framework 2.0","NIST","https://www.nist.gov/cyberframework"],["Docs","CIS Critical Security Controls","CIS","https://www.cisecurity.org/controls"],["Book","The Linux Command Line (7th Internet Edition)","William Shotts","https://linuxcommand.org/tlcl.php"]],
   done:"You can sketch your lab from memory, explain where each kind of log comes from, and justify each item in your risk register." },
 
 { id:"p-threatmodel", phase:"p0", title:"Threat modeling", tags:["MITRE","OWASP"], time:"2 weeks",
@@ -189,20 +218,20 @@ const ITEMS = [
           {h:"M2: Use it", items:["Top 5 threats turned into tickets with test cases","Lightweight threat-model template your team could use in a 30-minute review"]}],
   c:["Run a threat-modeling session with someone else and facilitate it","Try Elevation of Privilege, the card game"],
   links:["r-method"],
-  refs:[["Book","Threat Modeling: Designing for Security","Adam Shostack",""],["Docs","Threat Modeling Manifesto","","https://www.threatmodelingmanifesto.org/"],["Docs","OWASP Threat Modeling Cheat Sheet","OWASP","https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html"],["Tool","OWASP Threat Dragon","OWASP","https://owasp.org/www-project-threat-dragon/"]],
+  refs:[["Book","Threat Modeling: Designing for Security","Adam Shostack",""],["Docs","Threat Modeling Manifesto","","https://www.threatmodelingmanifesto.org/"],["Docs","OWASP Threat Modeling Cheat Sheet","OWASP","https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html"],["Tool","OWASP Threat Dragon","OWASP","https://owasp.org/projects/threat-dragon"]],
   done:"Someone can hand you an architecture diagram and in an hour you produce a ranked list of threats with a mitigation for each." },
 
 /* ---------- P1 ---------- */
 { id:"b-ssdlc", phase:"p1", title:"Secure SDLC and AppSec programs", tags:["NIST","OWASP"], time:"1 to 2 weeks",
   summary:"Security as part of how software gets built: requirements, design review, secure defaults, security gates in CI, and measuring program maturity.",
-  fw:[["NIST SSDF (SP 800-218)","PO, PS, PW, RV"],["OWASP SAMM","5 business functions"],["OWASP ASVS","as requirements"]],
+  fw:[["NIST SSDF (SP 800-218) 1.1","PO, PS, PW, RV; 1.2 in draft"],["OWASP SAMM","5 business functions"],["OWASP ASVS","as requirements"]],
   a:["SSDF practice groups and how they map onto a real pipeline","SAMM assessment and a roadmap to improve","Security champions, paved roads, guardrails rather than gates","Shift-left versus shift-everywhere, and how to measure it"],
   b:["Run a SAMM self-assessment for a real or imagined team","Write a one-page secure SDLC policy mapped to SSDF tasks"],
   checks:[{h:"M1: Assess", items:["SAMM scorecard with current and target maturity","Gap list mapped to SSDF practices"]},
           {h:"M2: Plan", items:["12-month roadmap with 3 quick wins","Definition of done for security in pull requests"]}],
   c:["Compare SSDF with Microsoft SDL and BSIMM"],
   links:["r-method"],
-  refs:[["Spec","NIST SP 800-218 Secure Software Development Framework","NIST","https://csrc.nist.gov/pubs/sp/800/218/final"],["Docs","OWASP SAMM","OWASP","https://owaspsamm.org/"],["Book","Alice and Bob Learn Application Security","Tanya Janca",""]],
+  refs:[["Spec","NIST SP 800-218 Secure Software Development Framework","NIST","https://csrc.nist.gov/pubs/sp/800/218/final"],["Docs","OWASP SAMM","OWASP","https://owaspsamm.org/"],["Book","Alice and Bob Learn Application Security","Tanya Janca",""],["Spec","NIST SP 800-218 Rev. 1 (SSDF 1.2, draft)","NIST","https://csrc.nist.gov/pubs/sp/800/218/r1/ipd"]],
   done:"You can explain how a commit becomes a release and point to the security control at each step." },
 
 { id:"b-securecode", phase:"p1", title:"Secure coding: OWASP Top 10 and ASVS", tags:["OWASP","CWE"], time:"3 weeks",
@@ -214,7 +243,7 @@ const ITEMS = [
           {h:"M2: Fix", items:["10 fixes merged, each with a failing-then-passing test","Security headers and CSP set up and scored","ASVS L1 checklist completed for the app"]}],
   c:["Do the same exercise in a second language or framework","Contribute a fix or doc improvement to an OWASP project"],
   links:["r-web","r-auth"],
-  refs:[["Spec","OWASP Top 10","OWASP","https://owasp.org/Top10/"],["Spec","OWASP ASVS","OWASP","https://owasp.org/www-project-application-security-verification-standard/"],["Docs","OWASP Cheat Sheet Series","OWASP","https://cheatsheetseries.owasp.org/"],["Docs","Web Security Academy","PortSwigger","https://portswigger.net/web-security"],["Docs","CWE Top 25","MITRE","https://cwe.mitre.org/top25/"]],
+  refs:[["Spec","OWASP Top 10","OWASP","https://top10.owasp.org/2025/"],["Spec","OWASP ASVS","OWASP","https://asvs.owasp.org/"],["Docs","OWASP Cheat Sheet Series","OWASP","https://cheatsheetseries.owasp.org/"],["Docs","Web Security Academy","PortSwigger","https://portswigger.net/web-security"],["Docs","CWE Top 25","MITRE","https://cwe.mitre.org/top25/"]],
   done:"For every Top 10 category you can show a fix in code and a test that would catch a regression." },
 
 { id:"b-api", phase:"p1", title:"API security", tags:["OWASP"], time:"2 weeks",
@@ -226,50 +255,50 @@ const ITEMS = [
           {h:"M2: Govern", items:["OpenAPI spec for every endpoint, enforced in CI","API inventory with owner and data classification"]}],
   c:["Add API contract tests that fuzz against the schema"],
   links:["r-api"],
-  refs:[["Spec","OWASP API Security Top 10","OWASP","https://owasp.org/API-Security/"],["Tool","OWASP crAPI","OWASP","https://github.com/OWASP/crAPI"],["Book","Hacking APIs","Corey Ball",""]],
+  refs:[["Spec","OWASP API Security Top 10","OWASP","https://api-security.owasp.org/"],["Tool","OWASP crAPI","OWASP","https://github.com/OWASP/crAPI"],["Book","Hacking APIs","Corey Ball",""]],
   done:"Every endpoint in your API is in the inventory, has an owner, and has an authorisation test." },
 
 { id:"b-appsec-tools", phase:"p1", title:"AppSec tooling: SAST, DAST, SCA and secrets scanning", tags:["OWASP","CWE"], time:"2 weeks",
   summary:"Automate what can be automated, tune it so developers trust it, and send findings to the people who can fix them.",
   fw:[["NIST SSDF","PW.7, PW.8, RV.1"],["CWE","rule mapping"]],
-  a:["SAST with Semgrep and CodeQL, and writing your own rules","DAST with OWASP ZAP in CI","SCA with OSV-Scanner or Trivy; reachability and noise","Secrets scanning and pre-commit hooks","Triage, false-positive budgets, metrics (MTTR, escape rate)"],
+  a:["SAST with Semgrep and CodeQL, and writing your own rules","DAST with OWASP ZAP in CI","SCA with OSV-Scanner or Trivy; reachability and noise","Secrets scanning and pre-commit hooks","Scanners are dependencies too: pin and verify them (Trivy releases and its GitHub Actions were compromised in March 2026)","Triage, false-positive budgets, metrics (MTTR, escape rate)"],
   b:["Build a CI pipeline for a sample app that runs SAST, SCA, secrets scanning and a ZAP baseline scan","Write 3 custom Semgrep rules for patterns specific to your code"],
   checks:[{h:"M1: Pipeline", items:["All four scanners run on every PR","Results land in one place (SARIF, code scanning)","Build fails only on high-confidence, high-severity findings"]},
           {h:"M2: Tune", items:["3 custom rules with test cases","False-positive rate measured and reduced","Triage runbook for developers"]}],
   c:["Add fuzzing (OSS-Fuzz style) for one parser"],
   links:["r-codereview","r-binary"],
-  refs:[["Docs","Semgrep docs","Semgrep","https://semgrep.dev/docs/"],["Docs","CodeQL docs","GitHub","https://codeql.github.com/docs/"],["Tool","OWASP ZAP","ZAP","https://www.zaproxy.org/"],["Tool","OSV-Scanner","Google","https://google.github.io/osv-scanner/"]],
+  refs:[["Docs","Semgrep docs","Semgrep","https://docs.semgrep.dev/"],["Docs","CodeQL docs","GitHub","https://codeql.github.com/docs/"],["Tool","OWASP ZAP","ZAP","https://www.zaproxy.org/"],["Tool","OSV-Scanner","Google","https://google.github.io/osv-scanner/"],["Docs","Trivy supply chain compromise (GHSA-69fq-xp46-6x23)","GitHub advisory","https://github.com/advisories/GHSA-69fq-xp46-6x23"]],
   done:"Developers see useful findings in their PR within minutes, and you can show the false-positive rate going down." },
 
 { id:"b-crypto", phase:"p1", title:"Applied cryptography, secrets and identity protocols", tags:["OWASP","NIST"], time:"2 weeks",
   summary:"Use well-tested building blocks correctly: TLS, password hashing, encryption at rest, key management, and getting OAuth 2.0 and OIDC right.",
-  fw:[["OWASP Top 10","A04 Cryptographic Failures, A07 Authentication Failures"],["ASVS","V6, V11 crypto and auth"],["NIST SP 800-63B","authenticators"]],
-  a:["Symmetric vs asymmetric, AEAD, why you never write your own crypto","Password storage: Argon2id, bcrypt; MFA and passkeys (WebAuthn)","TLS configuration and certificate lifecycle","Secrets management: Vault or cloud KMS, rotation, short-lived credentials","OAuth 2.0 / OIDC flows, PKCE, token storage and validation; post-quantum migration planning"],
+  fw:[["OWASP Top 10","A04 Cryptographic Failures, A07 Authentication Failures"],["ASVS","V6, V11 crypto and auth"],["NIST SP 800-63B-4","authenticators"]],
+  a:["Symmetric vs asymmetric, AEAD, why you never write your own crypto","Password storage: Argon2id, bcrypt; MFA and passkeys (WebAuthn)","TLS configuration and certificate lifecycle: public certificates last at most 200 days since March 2026, 100 from March 2027 and 47 from March 2029, so automate renewal","Secrets management: Vault or cloud KMS, rotation, short-lived credentials","OAuth 2.0 / OIDC flows, PKCE, token storage and validation","Post-quantum migration: ML-KEM (FIPS 203), ML-DSA (FIPS 204) and SLH-DSA (FIPS 205). NIST plans to deprecate quantum-vulnerable public-key algorithms after 2030 and disallow them after 2035"],
   b:["Move a sample app from secrets in environment variables to a secrets manager with rotation","Add passkey login to a demo app","Score your TLS configuration and fix the findings"],
   checks:[{h:"M1: Secrets", items:["No secrets in the repo or images (scanner proves it)","Database credentials rotate automatically"]},
           {h:"M2: Identity", items:["OIDC login with PKCE, with tokens validated correctly","Passkey or WebAuthn second factor","Passwords hashed with Argon2id using recommended settings"]}],
   c:["Build a crypto inventory and plan for post-quantum algorithms"],
   links:["r-auth"],
-  refs:[["Book","Serious Cryptography, 2nd ed.","Jean-Philippe Aumasson",""],["Spec","NIST SP 800-63B","NIST","https://pages.nist.gov/800-63-4/sp800-63b.html"],["Docs","OAuth 2.0 Security Best Current Practice (RFC 9700)","IETF","https://www.rfc-editor.org/rfc/rfc9700"],["Docs","Password Storage Cheat Sheet","OWASP","https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html"]],
+  refs:[["Book","Serious Cryptography, 2nd ed.","Jean-Philippe Aumasson",""],["Spec","NIST SP 800-63B","NIST","https://pages.nist.gov/800-63-4/sp800-63b.html"],["Docs","OAuth 2.0 Security Best Current Practice (RFC 9700)","IETF","https://www.rfc-editor.org/rfc/rfc9700"],["Docs","Password Storage Cheat Sheet","OWASP","https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html"],["Spec","NIST IR 8547 Transition to Post-Quantum Cryptography Standards","NIST","https://csrc.nist.gov/pubs/ir/8547/final"],["Spec","Ballot SC-081v3: shorter TLS certificate lifetimes","CA/Browser Forum","https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/"]],
   done:"You can review any auth flow or crypto use in a codebase and say whether it is correct, and why." },
 
 /* ---------- P2 ---------- */
 { id:"b-supply", phase:"p2", title:"Software supply chain security", tags:["OWASP","NIST"], time:"2 weeks",
   summary:"Dependencies, build systems and artifacts are part of your attack surface. Make builds provable, artifacts signed and dependencies known.",
-  fw:[["SLSA","build levels 1 to 3"],["OWASP Top 10","A03 Software Supply Chain Failures, A08 Integrity Failures"],["OWASP Top 10 CI/CD Risks","CICD-SEC-1 to 10"],["ATT&CK","T1195 Supply Chain Compromise"]],
-  a:["SBOMs (CycloneDX, SPDX) and VEX","Signing and verifying with Sigstore (cosign), provenance attestations","Hardening CI/CD: pinned actions, least-privilege tokens, ephemeral runners, OIDC to the cloud","Dependency confusion and typosquatting, and how to defend against them","OpenSSF Scorecard for judging dependencies"],
+  fw:[["SLSA 1.2","Build track L1 to L3; Source track"],["OWASP Top 10","A03 Software Supply Chain Failures, A08 Integrity Failures"],["OWASP Top 10 CI/CD Risks","CICD-SEC-1 to 10"],["ATT&CK","T1195 Supply Chain Compromise"]],
+  a:["SBOMs (CycloneDX 1.7, SPDX 3.0) and VEX","Signing and verifying with Sigstore (cosign), provenance attestations","Hardening CI/CD: actions pinned to full commit SHAs, least-privilege tokens, ephemeral runners, OIDC to the cloud","Trusted publishing to package registries (OIDC instead of long-lived tokens)","Dependency confusion and typosquatting, and how to defend against them","OpenSSF Scorecard for judging dependencies"],
   b:["Take a repo to SLSA Build L2 or L3: generate an SBOM, sign the container image, attach provenance, and verify them at deploy time","Run Scorecard on your top 10 dependencies"],
   checks:[{h:"M1: Know", items:["SBOM generated on every build","Scorecard results for key dependencies, with decisions recorded"]},
           {h:"M2: Prove", items:["Images signed with cosign and verified by an admission policy","Provenance attestation attached","CI uses OIDC with no long-lived cloud keys"]}],
   c:["Run a private package mirror with an allowlist"],
   links:["r-supply"],
-  refs:[["Spec","SLSA","OpenSSF","https://slsa.dev/"],["Docs","Sigstore","OpenSSF","https://www.sigstore.dev/"],["Tool","OpenSSF Scorecard","OpenSSF","https://scorecard.dev/"],["Spec","OWASP Top 10 CI/CD Security Risks","OWASP","https://owasp.org/www-project-top-10-ci-cd-security-risks/"],["Book","Software Supply Chain Security","Cassie Crossley",""]],
+  refs:[["Spec","SLSA","OpenSSF","https://slsa.dev/"],["Docs","Sigstore","OpenSSF","https://www.sigstore.dev/"],["Tool","OpenSSF Scorecard","OpenSSF","https://scorecard.dev/"],["Spec","OWASP Top 10 CI/CD Security Risks","OWASP","https://owasp.org/projects/top-10-cicd-security-risks"],["Book","Software Supply Chain Security","Cassie Crossley",""],["Docs","Trusted publishing for npm packages","npm","https://docs.npmjs.com/trusted-publishers/"]],
   done:"A production deploy is refused unless its image is signed and has provenance from your own CI." },
 
 { id:"b-cloud", phase:"p2", title:"Cloud security posture and IAM", tags:["MITRE","CIS"], time:"3 weeks",
   summary:"In the cloud, identity is the new perimeter. Learn the shared responsibility model, IAM, logging and posture management. The Cloud Security Review page on this site goes deeper on IAM, compliance and IaC.",
-  fw:[["ATT&CK Cloud matrix","IaaS, SaaS, Identity Provider"],["CIS Benchmarks","AWS / Azure / GCP foundations"],["CSA CCM","control mapping"]],
-  a:["Shared responsibility, account and organization structure, guardrails (SCPs, policies)","IAM least privilege, workload identity, access analysis","Cloud audit logs (CloudTrail, Activity Log, Audit Logs) and where they go","Posture management with Prowler or similar; IaC scanning (Checkov, tfsec)","Data protection: KMS, bucket policies, public access blocks"],
+  fw:[["ATT&CK Cloud matrix","IaaS, SaaS, Identity Provider, Office Suite"],["CIS Benchmarks","AWS / Azure / GCP foundations"],["CSA CCM","control mapping"]],
+  a:["Shared responsibility, account and organization structure, guardrails (SCPs, policies)","IAM least privilege, workload identity, access analysis","Cloud audit logs (CloudTrail, Activity Log, Audit Logs) and where they go","Posture management with Prowler or similar; IaC scanning (Checkov or Trivy; tfsec has moved into Trivy)","Data protection: KMS, bucket policies, public access blocks"],
   b:["In a sandbox account, deploy a deliberately misconfigured environment with Terraform, scan it with Prowler, and fix it back to the CIS baseline","Centralise audit logs into your SIEM (see Logging and telemetry pipelines)"],
   checks:[{h:"M1: Baseline", items:["Prowler report before and after, with findings fixed","Org-level guardrails that prevent public buckets and root use"]},
           {h:"M2: Observe", items:["Audit logs centralised and tamper-resistant","Alert on 3 high-risk IAM events"]}],
@@ -281,32 +310,32 @@ const ITEMS = [
 { id:"b-k8s", phase:"p2", title:"Container and Kubernetes security", tags:["MITRE","CIS"], time:"2 to 3 weeks",
   summary:"Harden the image, the cluster and the runtime. Then detect what gets past those controls.",
   fw:[["ATT&CK Containers matrix",""],["Microsoft Threat Matrix for Kubernetes",""],["CIS Kubernetes Benchmark",""],["NSA/CISA Kubernetes Hardening Guide",""]],
-  a:["Minimal and distroless images, image scanning with Trivy","Pod Security Standards, RBAC, NetworkPolicies, secrets","Admission control (Kyverno or OPA Gatekeeper)","Runtime detection with Falco or Tetragon (eBPF)","Cluster audit logging"],
+  a:["Minimal and distroless images, image scanning with Trivy","Pod Security Standards, RBAC, NetworkPolicies, secrets","Admission control (the built-in ValidatingAdmissionPolicy, Kyverno or OPA Gatekeeper)","Runtime detection with Falco or Tetragon (eBPF)","Cluster audit logging"],
   b:["Spin up a local cluster (kind or k3d), run kube-bench, fix the findings, enforce Pod Security Standards (restricted) and a default-deny network policy","Deploy Falco and trigger its rules safely with test events"],
   checks:[{h:"M1: Harden", items:["kube-bench report before and after","Restricted pod security on app namespaces","Default-deny NetworkPolicy"]},
           {h:"M2: Detect", items:["Falco alerts forwarded to the SIEM","Audit log policy turned on and collected"]}],
   c:["Practise on Kubernetes Goat from the defender's side"],
   links:["r-k8s"],
-  refs:[["Docs","Threat Matrix for Kubernetes","Microsoft","https://microsoft.github.io/Threat-Matrix-for-Kubernetes/"],["Tool","Falco","CNCF","https://falco.org/"],["Book","Container Security","Liz Rice",""],["Book","Hacking Kubernetes","Andrew Martin and Michael Hausenblas",""]],
+  refs:[["Docs","Threat Matrix for Kubernetes","Microsoft","https://microsoft.github.io/Threat-Matrix-for-Kubernetes/"],["Tool","Falco","CNCF","https://falco.org/"],["Book","Container Security, 2nd ed. (2025)","Liz Rice","https://containersecurity.tech/"],["Book","Hacking Kubernetes","Andrew Martin and Michael Hausenblas",""]],
   done:"A pod that tries to run privileged is refused, and an unexpected shell in a container raises an alert." },
 
 /* ---------- P3 ---------- */
 { id:"b-telemetry", phase:"p3", title:"Logging and telemetry pipelines", tags:["MITRE","NIST"], time:"2 to 3 weeks",
   summary:"You can't detect what you don't collect. Choose data sources based on ATT&CK data components, then normalise them and keep costs under control.",
-  fw:[["ATT&CK","Data Sources and Data Components"],["OWASP Top 10:2025","A09 Security Logging and Alerting Failures"],["CIS Control 8","Audit Log Management"]],
-  a:["Sysmon with a community config; Windows audit policy","auditd, journald and osquery on Linux","Shipping and normalising logs: Elastic Common Schema, OCSF","Retention, sampling, cost and privacy","Application security logging (what to log and what never to log)"],
+  fw:[["ATT&CK","Detection Strategies, Analytics and Data Components"],["OWASP Top 10:2025","A09 Security Logging and Alerting Failures"],["CIS Control 8","Audit Log Management"]],
+  a:["Sysmon with a community config (standalone, or the optional feature built into Windows 11 and Server 2025; the two cannot run together); Windows audit policy","auditd, journald and osquery on Linux","Shipping and normalising logs: Elastic Common Schema, OCSF","Retention, sampling, cost and privacy","Application security logging (what to log and what never to log)"],
   b:["Stand up a SIEM (Elastic, Wazuh or Security Onion) and send it Sysmon, Linux, cloud and app logs from your lab","Build a data-source coverage map in ATT&CK Navigator"],
   checks:[{h:"M1: Collect", items:["Windows (Sysmon + Security log) and Linux logs arriving","Application auth events logged in structured JSON"]},
           {h:"M2: Map", items:["Navigator layer showing which techniques you have data for","Retention and cost notes per data source"]}],
   c:["Use OpenTelemetry to correlate app traces with security events"],
   links:["r-emulation"],
-  refs:[["Tool","Sysmon","Microsoft","https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon"],["Tool","ATT&CK Navigator","MITRE","https://mitre-attack.github.io/attack-navigator/"],["Docs","Security Onion documentation","Security Onion","https://docs.securityonion.net/"],["Docs","Logging Cheat Sheet","OWASP","https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"]],
+  refs:[["Tool","Sysmon","Microsoft","https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon"],["Tool","ATT&CK Navigator","MITRE","https://mitre-attack.github.io/attack-navigator/"],["Docs","Security Onion documentation","Security Onion","https://docs.securityonion.net/"],["Docs","Logging Cheat Sheet","OWASP","https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"],["Docs","Built-in Sysmon in Windows","Microsoft","https://learn.microsoft.com/en-us/windows/security/operating-system-security/sysmon/overview"]],
   done:"For any ATT&CK technique you're asked about, you can say whether you have the data to see it." },
 
 { id:"b-detect", phase:"p3", title:"Detection engineering", tags:["MITRE"], time:"3 to 4 weeks",
   summary:"Treat detections as code: write them, test them against real emulated behaviour, version them and measure them.",
   fw:[["ATT&CK","technique-level coverage"],["Pyramid of Pain","target behaviours, not hashes"],["Palantir ADS","alert documentation"]],
-  a:["Sigma rules and converting them to your SIEM's query language","Behaviour-based vs indicator-based detection","Testing detections with Atomic Red Team in your own lab","Detection-as-code: repo, CI, unit tests with recorded logs","Alert tuning, severity, and tracking precision and recall"],
+  a:["Sigma rules and converting them to your SIEM's query language","ATT&CK Detection Strategies and Analytics as a starting point for each technique","Behaviour-based vs indicator-based detection","Testing detections with Atomic Red Team in your own lab","Detection-as-code: repo, CI, unit tests with recorded logs","Alert tuning, severity, and tracking precision and recall"],
   b:["Write 10 Sigma detections across at least 4 ATT&CK tactics, validate each by running the matching Atomic test in your lab, and document each with the ADS template"],
   checks:[{h:"M1: Write", items:["10 Sigma rules in a git repo","Each has an ADS document: goal, blind spots, false positives, response"]},
           {h:"M2: Prove", items:["Each rule fires on its Atomic test in the lab","CI converts and lints the rules","Coverage layer updated in Navigator"]}],
@@ -331,25 +360,25 @@ const ITEMS = [
 { id:"b-ir", phase:"p4", title:"Incident response", tags:["NIST"], time:"2 to 3 weeks",
   summary:"Prepare, detect and analyse, contain, eradicate, recover, learn. Under pressure, process is what keeps people calm.",
   fw:[["NIST SP 800-61r3","mapped to CSF 2.0"],["SANS PICERL",""],["ATT&CK","scoping by technique"]],
-  a:["IR plans, roles, communication and legal/regulatory notification","Playbooks for common cases: phishing, ransomware, cloud key leak, insider","Triage and scoping; containment options and their trade-offs","Evidence handling and chain of custody","Blameless post-incident reviews"],
+  a:["IR plans, roles, communication and legal/regulatory notification (for example, under the EU Cyber Resilience Act manufacturers must report actively exploited vulnerabilities since 11 September 2026)","Playbooks for common cases: phishing, ransomware, cloud key leak, insider","Triage and scoping; containment options and their trade-offs","Evidence handling and chain of custody","Blameless post-incident reviews"],
   b:["Write 3 playbooks and run tabletop exercises against them; work through a Splunk Boss of the SOC (BOTS) dataset as a mock incident"],
   checks:[{h:"M1: Prepare", items:["IR plan with roles, severity matrix and contact tree","3 playbooks mapped to ATT&CK techniques"]},
           {h:"M2: Practise", items:["Tabletop run and lessons recorded","BOTS investigation written up as an incident report"]}],
   c:["Automate one playbook step with a SOAR tool such as Shuffle"],
   links:["p-capstone"],
-  refs:[["Spec","NIST SP 800-61r3 Incident Response Recommendations","NIST","https://csrc.nist.gov/pubs/sp/800/61/r3/final"],["Data","Boss of the SOC v3 dataset","Splunk","https://github.com/splunk/botsv3"],["Book","Intelligence-Driven Incident Response, 2nd ed.","Rebekah Brown and Scott Roberts",""]],
+  refs:[["Spec","NIST SP 800-61r3 Incident Response Recommendations","NIST","https://csrc.nist.gov/pubs/sp/800/61/r3/final"],["Data","Boss of the SOC v3 dataset","Splunk","https://github.com/splunk/botsv3"],["Book","Intelligence-Driven Incident Response, 2nd ed.","Rebekah Brown and Scott Roberts",""],["Docs","Cyber Resilience Act reporting obligations","European Commission","https://digital-strategy.ec.europa.eu/en/policies/cra-reporting"]],
   done:"You can lead a tabletop exercise and produce an incident report that management and engineers both find useful." },
 
 { id:"b-dfir", phase:"p4", title:"Digital forensics", tags:["NIST"], time:"3 weeks",
   summary:"Disk, memory, logs and cloud artifacts. Rebuild the timeline and say what you know, what you don't, and how confident you are.",
   fw:[["NIST SP 800-86","forensics in IR"],["ATT&CK","map findings to techniques"]],
   a:["Windows artifacts: event logs, prefetch, amcache, shimcache, registry, MFT","Linux artifacts: auth logs, shell history, systemd, cron","Memory forensics with Volatility 3","Super-timelines with Plaso; fast triage with Velociraptor, Hayabusa or Chainsaw","Cloud forensics: snapshots, audit logs and identity"],
-  b:["Work through public forensic challenge images (for example the DFIR Report or Ali Hadi's datasets); deploy Velociraptor in the lab and do a remote triage collection"],
+  b:["Work through public forensic challenge images (for example Ali Hadi's datasets or NIST CFReDS); deploy Velociraptor in the lab and do a remote triage collection"],
   checks:[{h:"M1: Disk and logs", items:["Timeline built from one Windows image","EVTX triage with Hayabusa or Chainsaw"]},
           {h:"M2: Memory and scale", items:["Volatility analysis of one memory image","Velociraptor hunt across all lab hosts"]}],
   c:["Learn basic static malware triage with YARA and Ghidra"],
   links:["p-capstone"],
-  refs:[["Docs","Velociraptor","Rapid7","https://docs.velociraptor.app/"],["Tool","Volatility 3","Volatility Foundation","https://github.com/volatilityfoundation/volatility3"],["Tool","Hayabusa","Yamato Security","https://github.com/Yamato-Security/hayabusa"],["Book","The Art of Memory Forensics","Ligh, Case, Levy, Walters",""],["Docs","The DFIR Report","","https://thedfirreport.com/"]],
+  refs:[["Docs","Velociraptor","Rapid7","https://docs.velociraptor.app/"],["Tool","Volatility 3","Volatility Foundation","https://github.com/volatilityfoundation/volatility3"],["Tool","Hayabusa","Yamato Security","https://github.com/Yamato-Security/hayabusa"],["Book","The Art of Memory Forensics","Ligh, Case, Levy, Walters",""],["Docs","The DFIR Report","","https://thedfirreport.com/"],["Data","DFIR challenge datasets","Ali Hadi","https://www.ashemery.com/dfir.html"],["Data","Computer Forensic Reference Data Sets (CFReDS)","NIST","https://cfreds.nist.gov/"],["Lab","CyberDefenders","","https://cyberdefenders.org/"],["Lab","Blue Team Labs Online","Centri","https://blueteamlabs.online/"]],
   done:"Given an image, you can produce a timeline of attacker activity with evidence behind each entry." },
 
 { id:"b-cti", phase:"p4", title:"Cyber threat intelligence", tags:["MITRE"], time:"2 weeks",
@@ -380,79 +409,79 @@ const ITEMS = [
 { id:"b-identity", phase:"p5", title:"Identity and Active Directory hardening", tags:["MITRE","CIS"], time:"2 to 3 weeks",
   summary:"Most breaches end up abusing identity. Shrink privileged access, remove dangerous attack paths and watch the identity plane closely.",
   fw:[["ATT&CK","TA0006 Credential Access, TA0004 Privilege Escalation"],["D3FEND","Credential Hardening"],["CIS Control 5 and 6",""]],
-  a:["Tiered administration and privileged access workstations","Finding and removing attack paths with BloodHound (defender's view) and PingCastle","LAPS, Credential Guard, protected users, disabling legacy auth","Kerberos and NTLM risks at the concept level, and the events that reveal them","Entra ID / cloud identity: conditional access, phishing-resistant MFA"],
+  a:["Tiered administration and privileged access workstations","Finding and removing attack paths with BloodHound (defender's view) and PingCastle","Windows LAPS, Credential Guard, Protected Users, disabling legacy auth","Kerberos and NTLM risks at the concept level, and the events that reveal them. Microsoft plans to disable network NTLM by default in the next major Windows Server release, so audit its use now","Entra ID / cloud identity: conditional access, phishing-resistant MFA"],
   b:["Build GOAD or a small AD lab, run PingCastle and BloodHound, then fix it until the critical attack paths are gone"],
   checks:[{h:"M1: Assess", items:["PingCastle score and BloodHound attack paths recorded","Privileged accounts inventoried"]},
           {h:"M2: Fix", items:["LAPS deployed; legacy protocols restricted","Tier 0 isolated; attack paths to Domain Admin removed","Detections for high-risk identity events"]}],
   c:["Deploy honey tokens or honey accounts as deception (MITRE Engage)"],
   links:["r-ad"],
-  refs:[["Tool","PingCastle","Netwrix","https://www.pingcastle.com/"],["Tool","BloodHound Community Edition","SpecterOps","https://github.com/SpecterOps/BloodHound"],["Docs","Securing privileged access","Microsoft","https://learn.microsoft.com/en-us/security/privileged-access-workstations/overview"],["Docs","MITRE Engage","MITRE","https://engage.mitre.org/"]],
+  refs:[["Tool","PingCastle","Netwrix","https://www.pingcastle.com/"],["Tool","BloodHound Community Edition","SpecterOps","https://github.com/SpecterOps/BloodHound"],["Docs","Securing privileged access","Microsoft","https://learn.microsoft.com/en-us/security/privileged-access-workstations/overview"],["Docs","MITRE Engage","MITRE","https://engage.mitre.org/"],["Docs","Windows LAPS overview","Microsoft","https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-overview"],["Docs","Disabling NTLM by default","Microsoft","https://techcommunity.microsoft.com/blog/windows-itpro-blog/advancing-windows-security-disabling-ntlm-by-default/4489526"]],
   done:"BloodHound shows no path from an ordinary user to Domain Admin in your lab, and the high-risk events alert." },
 
 { id:"b-endpoint", phase:"p5", title:"Endpoint and server hardening", tags:["CIS","MITRE"], time:"2 weeks",
   summary:"Secure baselines, application control and EDR. Make the easy attacks fail and the hard ones noisy.",
   fw:[["CIS Benchmarks",""],["D3FEND","Platform Hardening, Execution Isolation"],["ATT&CK Mitigations","M10xx"]],
-  a:["CIS baselines for Windows and Linux, applied as code","Application allowlisting (WDAC, AppLocker), attack surface reduction rules","PowerShell logging and constrained language mode","EDR concepts: telemetry, prevention, response actions","Patch cadence and configuration drift"],
+  a:["CIS baselines for Windows and Linux, applied as code","Application allowlisting (App Control for Business, formerly WDAC; AppLocker), attack surface reduction rules","PowerShell logging and constrained language mode","EDR concepts: telemetry, prevention, response actions","Patch cadence and configuration drift"],
   b:["Harden lab hosts to CIS L1 with Ansible or Group Policy, then re-run the Atomic tests from Detection engineering and record which ones are now prevented and which are still detected"],
   checks:[{h:"M1: Harden", items:["CIS L1 applied as code","PowerShell script-block logging on"]},
           {h:"M2: Measure", items:["Before/after table of Atomic tests: prevented, detected, missed","Exceptions documented with owners"]}],
   c:["Pilot application allowlisting in audit mode"],
   links:["r-emulation"],
-  refs:[["Docs","ATT&CK Mitigations","MITRE","https://attack.mitre.org/mitigations/enterprise/"],["Docs","D3FEND","MITRE","https://d3fend.mitre.org/"],["Docs","Mappings Explorer","Center for Threat-Informed Defense","https://center-for-threat-informed-defense.github.io/mappings-explorer/"]],
+  refs:[["Docs","ATT&CK Mitigations","MITRE","https://attack.mitre.org/mitigations/enterprise/"],["Docs","D3FEND","MITRE","https://d3fend.mitre.org/"],["Docs","Mappings Explorer","Center for Threat-Informed Defense","https://center-for-threat-informed-defense.github.io/mappings-explorer/"],["Docs","App Control for Business","Microsoft","https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/appcontrol"]],
   done:"You can show, with numbers, how much your hardening reduced the techniques that succeed." },
 
 { id:"b-vuln", phase:"p5", title:"Vulnerability management", tags:["NIST","CIS"], time:"1 to 2 weeks",
   summary:"You will never patch everything, so decide by exploitability and exposure, not by CVSS score alone.",
-  fw:[["CVSS v4",""],["EPSS",""],["CISA KEV",""],["SSVC",""],["CIS Control 7",""]],
-  a:["Asset inventory as the foundation","Scanning with authenticated vs unauthenticated scans (OpenVAS, Nuclei templates)","Prioritising with KEV, EPSS, reachability and exposure","SLAs, exceptions, risk acceptance","Coordinated vulnerability disclosure and security.txt"],
+  fw:[["CVSS v4",""],["EPSS v5","June 2026"],["CISA KEV",""],["SSVC",""],["CIS Control 7",""]],
+  a:["Asset inventory as the foundation","Scanning with authenticated vs unauthenticated scans (OpenVAS, Nuclei templates)","Prioritising with KEV, EPSS, reachability and exposure","Do not rely on NVD alone: since April 2026 NIST adds scores and product data first to KEV, US federal and critical software CVEs","A worked policy: CISA BOD 26-04 (June 2026) sets US federal deadlines from public exposure, KEV listing, automatability and technical impact","SLAs, exceptions, risk acceptance","Coordinated vulnerability disclosure and security.txt"],
   b:["Scan the lab, then prioritise the findings with KEV, EPSS and SSVC and compare the result with a CVSS-only ranking"],
   checks:[{h:"M1: Scan", items:["Authenticated scan of every lab host","Findings deduplicated against the asset inventory"]},
           {h:"M2: Prioritise", items:["SSVC decision for top 10 findings","Remediation SLA policy","security.txt and a disclosure policy for a demo app"]}],
   c:["Automate the KEV/EPSS enrichment"],
   links:["r-network"],
-  refs:[["Spec","CVSS v4.0","FIRST","https://www.first.org/cvss/v4-0/"],["Data","EPSS","FIRST","https://www.first.org/epss/"],["Data","Known Exploited Vulnerabilities Catalog","CISA","https://www.cisa.gov/known-exploited-vulnerabilities-catalog"],["Docs","SSVC","CISA","https://www.cisa.gov/stakeholder-specific-vulnerability-categorization-ssvc"]],
+  refs:[["Spec","CVSS v4.0","FIRST","https://www.first.org/cvss/v4.0/"],["Data","EPSS","FIRST","https://www.first.org/epss/"],["Data","Known Exploited Vulnerabilities Catalog","CISA","https://www.cisa.gov/known-exploited-vulnerabilities-catalog"],["Docs","SSVC","CISA","https://www.cisa.gov/resources-tools/resources/stakeholder-specific-vulnerability-categorization-ssvc"],["Docs","NVD operations update, April 2026","NIST","https://www.nist.gov/news-events/news/2026/04/nist-updates-nvd-operations-address-record-cve-growth"],["Spec","BOD 26-04 Prioritizing Security Updates Based on Risk","CISA","https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk"],["Docs","EPSS v5 release notes","Empirical Security","https://research.empiricalsecurity.com/research/epss-v5-is-here"]],
   done:"Your top 10 vulnerabilities are ranked by real-world risk, and you can defend that ranking." },
 
 /* ---------- P6 ---------- */
 { id:"b-ai-gov", phase:"p6", title:"AI risk management and governance", tags:["NIST","AI"], time:"2 weeks",
   summary:"Before touching controls, know what AI you run, what it can affect, and which rules apply. This module covers frameworks, inventories, impact assessments and policy.",
-  fw:[["NIST AI RMF 1.0","Govern, Map, Measure, Manage"],["NIST AI 600-1","Generative AI profile"],["ISO/IEC 42001","AI management system"],["EU AI Act","risk tiers"],["Google SAIF",""]],
+  fw:[["NIST AI RMF 1.0","Govern, Map, Measure, Manage; revision under way"],["NIST AI 600-1","Generative AI profile"],["ISO/IEC 42001","AI management system"],["EU AI Act","risk tiers; high-risk rules from December 2027 and August 2028"],["NIST IR 8596","Cyber AI Profile (draft)"],["Google SAIF",""]],
   a:["AI inventory: models, providers, data flows, agents and tools","Risk tiers and impact assessments","Acceptable-use policy for staff using AI tools; shadow AI","Third-party model and vendor risk","Mapping AI RMF to your existing controls"],
   b:["Create an AI system inventory and an AI RMF profile for one LLM application; write an AI acceptable-use policy"],
   checks:[{h:"M1: Map", items:["Inventory of AI systems with owner, data classification and autonomy level","AI RMF Map function completed for one system"]},
           {h:"M2: Govern", items:["Acceptable-use policy","Risk register with mitigations mapped to OWASP LLM Top 10 and ATLAS"]}],
   c:["Gap analysis against ISO/IEC 42001"],
   links:["r-llm-method"],
-  refs:[["Spec","NIST AI Risk Management Framework","NIST","https://www.nist.gov/itl/ai-risk-management-framework"],["Spec","NIST AI 600-1 Generative AI Profile","NIST","https://doi.org/10.6028/NIST.AI.600-1"],["Docs","Secure AI Framework (SAIF)","Google","https://saif.google/"],["Docs","Guidelines for secure AI system development","NCSC / CISA","https://www.ncsc.gov.uk/collection/guidelines-secure-ai-system-development"],["Spec","ISO/IEC 42001","ISO","https://www.iso.org/standard/81230.html"]],
+  refs:[["Spec","NIST AI Risk Management Framework","NIST","https://www.nist.gov/itl/ai-risk-management-framework"],["Spec","NIST AI 600-1 Generative AI Profile","NIST","https://doi.org/10.6028/NIST.AI.600-1"],["Docs","Secure AI Framework (SAIF)","Google","https://saif.google/"],["Docs","Guidelines for secure AI system development","NCSC / CISA","https://www.ncsc.gov.uk/collection/guidelines-secure-ai-system-development"],["Spec","ISO/IEC 42001","ISO","https://www.iso.org/standard/81230.html"],["Docs","AI Act and its timeline","European Commission","https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai"],["Spec","NIST IR 8596 Cyber AI Profile (preliminary draft)","NIST","https://csrc.nist.gov/pubs/ir/8596/iprd"]],
   done:"For each AI system you own, you can name its owner, its data, its risk tier and its top three mitigations." },
 
 { id:"b-llm-app", phase:"p6", title:"Securing LLM applications", tags:["OWASP","AI"], time:"3 weeks",
   summary:"Prompt injection can't be fully solved by filters alone, so design the system to limit damage: treat model output as untrusted, isolate untrusted content, and keep secrets out of prompts.",
-  fw:[["OWASP LLM Top 10 (2025)","LLM01 to LLM10"],["MITRE ATLAS","AML.T0051 LLM Prompt Injection"],["NIST AI 100-2","adversarial ML taxonomy"]],
-  a:["Direct vs indirect prompt injection; why the system prompt is not a security boundary (LLM01, LLM07)","Output handling: encode, validate, never pass model output straight into a shell, SQL or HTML (LLM05)","Sensitive information disclosure and least-privilege retrieval (LLM02)","RAG security: per-user authorisation in vector stores, poisoned documents (LLM08)","Unbounded consumption: token budgets and rate limits (LLM10); misinformation and grounding (LLM09)","Guardrail models (Llama Guard, Prompt Guard), spotlighting and data marking — and their limits"],
+  fw:[["OWASP LLM Top 10 (2026)","LLM01 to LLM10, renumbered from 2025"],["MITRE ATLAS","AML.T0051 LLM Prompt Injection"],["NIST AI 100-2","adversarial ML taxonomy"]],
+  a:["Direct vs indirect prompt injection; why the system prompt is not a security boundary (LLM01, LLM08)","Output handling: encode, validate, never pass model output straight into a shell, SQL or HTML (LLM10)","Sensitive information disclosure and least-privilege retrieval (LLM02)","RAG security: per-user authorisation in vector stores, poisoned documents (LLM09)","Unbounded consumption: token budgets and rate limits (LLM06); misinformation and grounding (LLM07)","Guardrail models (Llama Guard, Prompt Guard), spotlighting and data marking — and their limits"],
   b:["Build a small RAG chatbot over your own documents, then harden it: per-user retrieval filtering, output encoding, token budgets, an input/output classifier, and logging. Measure it with promptfoo or garak before and after"],
   checks:[{h:"M1: Build and baseline", items:["RAG app with authentication and per-user document permissions","Baseline red-team scan results recorded"]},
           {h:"M2: Harden", items:["Model output treated as untrusted in every sink","Guardrail classifier on input and output","Token and cost limits per user","Re-scan shows measurable improvement; residual risk documented"]}],
   c:["Try the CaMeL / dual-LLM design pattern for untrusted data"],
   links:["r-prompt","r-llm-method"],
-  refs:[["Spec","OWASP Top 10 for LLM Applications","OWASP GenAI","https://genai.owasp.org/llm-top-10/"],["Docs","MITRE ATLAS","MITRE","https://atlas.mitre.org/"],["Paper","Defending Against Indirect Prompt Injection Attacks With Spotlighting","Hines et al.","https://arxiv.org/abs/2403.14720"],["Paper","Defeating Prompt Injections by Design (CaMeL)","Debenedetti et al.","https://arxiv.org/abs/2503.18813"],["Tool","promptfoo","","https://github.com/promptfoo/promptfoo"],["Tool","PurpleLlama (Llama Guard, Prompt Guard)","Meta","https://github.com/meta-llama/PurpleLlama"],["Book","Developer's Playbook for Large Language Model Security","Steve Wilson",""]],
+  refs:[["Spec","OWASP Top 10 for LLM Applications","OWASP GenAI","https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/"],["Docs","MITRE ATLAS","MITRE","https://atlas.mitre.org/"],["Paper","Defending Against Indirect Prompt Injection Attacks With Spotlighting","Hines et al.","https://arxiv.org/abs/2403.14720"],["Paper","Defeating Prompt Injections by Design (CaMeL)","Debenedetti et al.","https://arxiv.org/abs/2503.18813"],["Tool","promptfoo","OpenAI","https://github.com/promptfoo/promptfoo"],["Tool","PurpleLlama (Llama Guard, Prompt Guard)","Meta","https://github.com/meta-llama/PurpleLlama"],["Book","Developer's Playbook for Large Language Model Security","Steve Wilson",""]],
   done:"Your app stays within its blast radius even when an injected instruction succeeds, and you can show test results to prove it." },
 
 { id:"b-agent", phase:"p6", title:"Securing agents, tools and MCP", tags:["OWASP","AI"], time:"2 to 3 weeks",
   summary:"Agents act on the world, so the risk moves from what the model says to what it does. Limit what agents can do, authorise every tool call, and keep a human in the loop where it matters.",
-  fw:[["OWASP LLM06","Excessive Agency"],["OWASP Top 10 for Agentic Applications","ASI01 to ASI10"],["MITRE ATLAS","agent techniques"]],
+  fw:[["OWASP LLM03:2026","Excessive Agency"],["OWASP Top 10 for Agentic Applications","ASI01 to ASI10"],["MITRE ATLAS","agent techniques"]],
   a:["The \"lethal trifecta\": private data + untrusted content + a way to send data out","Least-privilege tools, scoped credentials, per-action authorisation","Sandboxing code execution; network egress allowlists","MCP server trust: provenance, tool-description poisoning, version pinning","Human approval for high-impact actions; audit trails for every tool call","Memory and context poisoning; multi-agent trust boundaries"],
   b:["Build an agent with 3 tools (read docs, search the web, send email to an allowlist). Add scoped credentials, a sandbox, egress controls and approval gates, then evaluate it with AgentDojo-style injection tasks"],
   checks:[{h:"M1: Constrain", items:["Each tool has its own minimal credential","Code execution runs in a sandbox with no network","High-impact actions need human approval"]},
           {h:"M2: Observe", items:["Every tool call logged with inputs, outputs and the triggering context","Detections for odd tool sequences such as read-then-send","Injection evaluation results before and after the controls"]}],
   c:["Write an MCP server allowlist and pinning policy"],
   links:["r-agent"],
-  refs:[["Spec","OWASP Top 10 for Agentic Applications (2026)","OWASP GenAI","https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"],["Docs","The lethal trifecta for AI agents","Simon Willison","https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/"],["Paper","AgentDojo","Debenedetti et al.","https://arxiv.org/abs/2406.13352"],["Docs","Model Context Protocol","","https://modelcontextprotocol.io/"]],
+  refs:[["Spec","OWASP Top 10 for Agentic Applications (2026)","OWASP GenAI","https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"],["Docs","The lethal trifecta for AI agents","Simon Willison","https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/"],["Paper","AgentDojo","Debenedetti et al.","https://arxiv.org/abs/2406.13352"],["Docs","Model Context Protocol (spec 2026-07-28)","","https://modelcontextprotocol.io/"],["Docs","MCP security best practices","","https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices"]],
   done:"Even a fully hijacked agent in your lab cannot exfiltrate data or take an irreversible action without a human seeing it." },
 
 { id:"b-mlops", phase:"p6", title:"ML pipeline and model supply chain security", tags:["MITRE","AI"], time:"2 weeks",
   summary:"Models are code and data. Protect training data, model artifacts and the platforms that serve them.",
-  fw:[["MITRE ATLAS","ML Supply Chain Compromise, Poison Training Data"],["OWASP LLM03 / LLM04","Supply Chain, Data and Model Poisoning"],["SLSA","for models"]],
+  fw:[["MITRE ATLAS","AML.T0010 Supply Chain Compromise, AML.T0020 Training Data Poisoning"],["OWASP LLM04 / LLM05","Supply Chain, Data and Model Poisoning"],["SLSA","for models"]],
   a:["Unsafe serialisation formats (pickle) vs safetensors; scanning models","Model provenance, signing and model cards","Data lineage and poisoning risks; dataset integrity","Securing notebooks, training clusters and model registries","Inference endpoint security: auth, rate limits and anti-extraction monitoring"],
   b:["Set up a model registry pipeline that scans models with ModelScan, converts them to safetensors, signs the artifacts, and records lineage"],
   checks:[{h:"M1: Scan", items:["Model scanning in CI for every artifact","Pickle-based models blocked or converted"]},
@@ -471,17 +500,17 @@ const ITEMS = [
           {h:"M2: Monitor and respond", items:["GenAI traces in the SIEM with 2 detections","AI incident playbook with a kill switch tested"]}],
   c:["Join an AI incident database and study 5 real incidents"],
   links:["r-llm-method"],
-  refs:[["Spec","OpenTelemetry semantic conventions for generative AI","OpenTelemetry","https://opentelemetry.io/docs/specs/semconv/gen-ai/"],["Tool","garak","NVIDIA","https://github.com/NVIDIA/garak"],["Data","AI Incident Database","","https://incidentdatabase.ai/"]],
+  refs:[["Spec","OpenTelemetry semantic conventions for generative AI","OpenTelemetry","https://github.com/open-telemetry/semantic-conventions-genai"],["Tool","garak","NVIDIA","https://github.com/NVIDIA/garak"],["Data","AI Incident Database","","https://incidentdatabase.ai/"]],
   done:"A model or prompt change that weakens security is caught by CI, and production abuse raises an alert." },
 
-/* P7 purple items are in red.js */
+/* Red and purple modules are added below */
 ];
 ITEMS.push(
 /* ---------- P0 red ---------- */
 { id:"r-roe", phase:"p0", title:"Ethics, law and rules of engagement", tags:["NIST"], time:"1 week",
   summary:"The line between a red teamer and a criminal is written authorisation. Learn the laws, contracts and rules of engagement before you touch anything you don't own.",
-  fw:[["NIST SP 800-115","planning phase"],["PTES","pre-engagement"],["TIBER-EU","threat-led testing"]],
-  a:["Computer misuse laws (CFAA, UK Computer Misuse Act, local equivalents) at a practical level","Scope, authorisation letters, rules of engagement, emergency stop procedures","Handling sensitive data you find; data protection duties","Bug bounty program rules and safe-harbour language","Coordinated vulnerability disclosure"],
+  fw:[["NIST SP 800-115","planning phase"],["PTES","pre-engagement"],["TIBER-EU","threat-led testing, supports DORA"]],
+  a:["Computer misuse laws (CFAA, UK Computer Misuse Act, local equivalents) at a practical level","Scope, authorisation letters, rules of engagement, emergency stop procedures","Handling sensitive data you find; data protection duties","Bug bounty program rules and safe-harbour language","Coordinated vulnerability disclosure","Regulated threat-led testing: how TIBER-EU helps meet the EU DORA requirements, including its purple-teaming guidance"],
   b:["Write a full rules-of-engagement document and authorisation template for your own home lab","Read the policies of three public bug bounty programs and compare scope and safe-harbour terms"],
   checks:[{h:"M1: Paperwork", items:["Rules-of-engagement template: scope, out-of-scope, timing, contacts, stop conditions","Authorisation letter template"]},
           {h:"M2: Judgement", items:["Written notes on 3 grey-area scenarios and what you would do","Data handling plan for credentials or personal data found during a test"]}],
@@ -499,7 +528,7 @@ ITEMS.push(
           {h:"M2: Report", items:["Report template with severity matrix","Mock report reviewed by a peer or against a public sample report"]}],
   c:["Study published public pentest reports and compare structure"],
   links:["p-threatmodel","b-ssdlc"],
-  refs:[["Docs","OWASP Web Security Testing Guide","OWASP","https://owasp.org/www-project-web-security-testing-guide/"],["Spec","CVSS v4.0","FIRST","https://www.first.org/cvss/v4-0/"],["Book","Red Team Development and Operations","Joe Vest and James Tubberville",""]],
+  refs:[["Docs","OWASP Web Security Testing Guide","OWASP","https://wstg.owasp.org/"],["Spec","CVSS v4.0","FIRST","https://www.first.org/cvss/v4.0/"],["Book","Red Team Development and Operations","Joe Vest and James Tubberville",""]],
   done:"A developer can read one of your findings and fix it without asking you a single question." },
 
 { id:"r-foundations", phase:"p0", title:"Offensive foundations: scripting, systems and CTFs", tags:["CWE"], time:"3 to 4 weeks",
@@ -511,20 +540,20 @@ ITEMS.push(
           {h:"M2: Practice", items:["10 CTF challenge write-ups","Each write-up has a \"how a defender would see this\" section"]}],
   c:["Play a beginner CTF event as part of a team"],
   links:["p-fund"],
-  refs:[["Docs","pwn.college","Arizona State University","https://pwn.college/"],["Docs","OverTheWire wargames","OverTheWire","https://overthewire.org/wargames/"],["Book","Black Hat Python, 2nd ed.","Justin Seitz and Tim Arnold",""],["Book","Linux Basics for Hackers","OccupyTheWeb",""]],
+  refs:[["Docs","pwn.college","Arizona State University","https://pwn.college/"],["Docs","OverTheWire wargames","OverTheWire","https://overthewire.org/wargames/"],["Lab","TryHackMe","","https://tryhackme.com/"],["Lab","Hack The Box","","https://www.hackthebox.com/"],["Book","Black Hat Python, 2nd ed.","Justin Seitz and Tim Arnold",""],["Book","Linux Basics for Hackers","OccupyTheWeb",""]],
   done:"You can work through an unfamiliar box methodically and explain each step, including what it would look like in the logs." },
 
 /* ---------- P1 red ---------- */
 { id:"r-web", phase:"p1", title:"Web application testing", tags:["OWASP","CWE"], time:"4 weeks",
   summary:"Test web apps systematically against the OWASP Top 10 and the Web Security Testing Guide, using intentionally vulnerable targets.",
-  fw:[["OWASP Top 10:2025","A01 to A10"],["OWASP WSTG","v4.2+"],["CAPEC","web attack patterns"],["ATT&CK","T1190 Exploit Public-Facing Application"]],
+  fw:[["OWASP Top 10:2025","A01 to A10"],["OWASP WSTG","v4.2 stable; 5.0 in development"],["CAPEC","web attack patterns"],["ATT&CK","T1190 Exploit Public-Facing Application"]],
   a:["Intercepting proxies (Burp Suite Community, OWASP ZAP) and how to use them methodically","Access control and business logic testing","Injection classes, XSS, SSRF and deserialisation at the concept level, with the root cause for each","Client-side issues: CORS, CSP bypass conditions, clickjacking","Mapping each finding to a CWE and a fix"],
   b:["Work through the PortSwigger Web Security Academy learning paths","Complete OWASP Juice Shop challenges and write a report on them","Hand each finding to Blue (Secure coding: OWASP Top 10 and ASVS) and confirm the fix holds"],
   checks:[{h:"M1: Learn", items:["Apprentice-level labs completed for every Academy topic","WSTG checklist adapted into your own testing notes"]},
           {h:"M2: Test and report", items:["Juice Shop: at least one challenge per Top 10 category","Report with findings mapped to OWASP, CWE and ASVS","Every finding re-tested after the Blue fix"]}],
   c:["Practitioner-level Academy labs","Join a bug bounty program with a clear scope"],
   links:["b-securecode","b-appsec-tools"],
-  refs:[["Docs","Web Security Academy","PortSwigger","https://portswigger.net/web-security"],["Docs","OWASP Web Security Testing Guide","OWASP","https://owasp.org/www-project-web-security-testing-guide/"],["Tool","OWASP Juice Shop","OWASP","https://owasp.org/www-project-juice-shop/"],["Book","Real-World Bug Hunting","Peter Yaworski",""],["Book","The Web Application Hacker's Handbook, 2nd ed.","Stuttard and Pinto",""]],
+  refs:[["Docs","Web Security Academy","PortSwigger","https://portswigger.net/web-security"],["Docs","OWASP Web Security Testing Guide","OWASP","https://wstg.owasp.org/"],["Tool","OWASP Juice Shop","OWASP","https://owasp.org/projects/juice-shop"],["Book","Real-World Bug Hunting","Peter Yaworski",""],["Book","The Web Application Hacker's Handbook, 2nd ed.","Stuttard and Pinto",""]],
   done:"You can test an unfamiliar web app against the full WSTG checklist and produce a report a developer can fix from." },
 
 { id:"r-api", phase:"p1", title:"API testing", tags:["OWASP"], time:"2 weeks",
@@ -536,7 +565,7 @@ ITEMS.push(
           {h:"M2: Test", items:["Findings for at least 6 API Top 10 categories","Each finding has a regression test the Blue side can keep"]}],
   c:["Test a GraphQL target such as DVGA"],
   links:["b-api"],
-  refs:[["Spec","OWASP API Security Top 10","OWASP","https://owasp.org/API-Security/"],["Tool","OWASP crAPI","OWASP","https://github.com/OWASP/crAPI"],["Book","Hacking APIs","Corey Ball",""]],
+  refs:[["Spec","OWASP API Security Top 10","OWASP","https://api-security.owasp.org/"],["Tool","OWASP crAPI","OWASP","https://github.com/OWASP/crAPI"],["Book","Hacking APIs","Corey Ball",""]],
   done:"Your authorisation matrix is complete and every cell has been tested." },
 
 { id:"r-auth", phase:"p1", title:"Authentication, sessions and OAuth testing", tags:["OWASP"], time:"2 weeks",
@@ -548,20 +577,20 @@ ITEMS.push(
           {h:"M2: Assess", items:["Test plan for an OIDC login based on RFC 9700","Assessment of your own Blue-module app, with findings fixed and re-tested"]}],
   c:["Review an open-source auth library's issue history for patterns"],
   links:["b-crypto","b-securecode"],
-  refs:[["Docs","OAuth 2.0 Security Best Current Practice (RFC 9700)","IETF","https://www.rfc-editor.org/rfc/rfc9700"],["Docs","Web Security Academy: OAuth","PortSwigger","https://portswigger.net/web-security/oauth"],["Docs","Testing for authentication (WSTG)","OWASP","https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/04-Authentication_Testing/README"]],
+  refs:[["Docs","OAuth 2.0 Security Best Current Practice (RFC 9700)","IETF","https://www.rfc-editor.org/rfc/rfc9700"],["Docs","Web Security Academy: OAuth","PortSwigger","https://portswigger.net/web-security/oauth"],["Docs","Testing for authentication (WSTG)","OWASP","https://wstg.owasp.org/stable/4-Web_Application_Security_Testing/04-Authentication_Testing/README/"]],
   done:"You can review any login or OAuth flow and list the specific checks it passes and fails." },
 
 { id:"r-mobile", phase:"p1", title:"Mobile application testing", tags:["OWASP"], time:"2 weeks",
   summary:"Mobile apps ship their client code to the attacker. Test storage, network, platform interaction and resilience against the OWASP mobile standards.",
-  fw:[["OWASP MASVS","verification standard"],["OWASP MASTG","testing guide"],["OWASP Mobile Top 10",""]],
-  a:["Android and iOS security models","Static analysis of app packages (MobSF)","Insecure local storage and logging","Certificate pinning and network security config","Platform interaction: intents, deep links, WebViews"],
+  fw:[["OWASP MASVS 2.1","verification standard"],["OWASP MASTG 2.0","testing guide"],["OWASP MASWE 1.0","weakness list"],["OWASP Mobile Top 10","2024"]],
+  a:["Android and iOS security models","MAS testing profiles (L1, L2, R), which replaced the old MASVS verification levels","Static analysis of app packages (MobSF)","Insecure local storage and logging","Certificate pinning and network security config","Platform interaction: intents, deep links, WebViews"],
   b:["Assess the OWASP MAS crackmes (the UnCrackable apps) and other intentionally vulnerable test apps in an emulator"],
   checks:[{h:"M1: Setup", items:["Emulator test environment with proxy","MobSF static scan of a test app"]},
           {h:"M2: Assess", items:["Findings mapped to MASVS controls","Remediation notes for each"]}],
   c:["Compare Android and iOS results for the same app"],
   links:["b-securecode","b-api"],
   refs:[["Spec","OWASP MASVS and MASTG","OWASP","https://mas.owasp.org/"],["Tool","MobSF","","https://github.com/MobSF/Mobile-Security-Framework-MobSF"]],
-  done:"You can assess a mobile app against MASVS L1 and explain each finding's fix." },
+  done:"You can assess a mobile app against the MAS L1 testing profile and explain each finding's fix." },
 
 { id:"r-codereview", phase:"p1", title:"Security code review and fuzzing", tags:["CWE","OWASP"], time:"3 weeks",
   summary:"The most efficient way to find bugs is to read the code. Learn to trace sources to sinks by hand, write your own static-analysis queries, and fuzz parsers.",
@@ -572,7 +601,7 @@ ITEMS.push(
           {h:"M2: Fuzz", items:["Fuzz harness in CI for one of your parsers","Crashes triaged and fixed with regression tests"]}],
   c:["Study published CodeQL variant analyses from GitHub Security Lab"],
   links:["b-appsec-tools"],
-  refs:[["Docs","OWASP Code Review Guide","OWASP","https://owasp.org/www-project-code-review-guide/"],["Docs","CodeQL docs","GitHub","https://codeql.github.com/docs/"],["Docs","libFuzzer","LLVM","https://llvm.org/docs/LibFuzzer.html"],["Book","The Art of Software Security Assessment","Dowd, McDonald, Schuh",""]],
+  refs:[["Docs","OWASP Code Review Guide","OWASP","https://owasp.org/projects/code-review-guide"],["Docs","CodeQL docs","GitHub","https://codeql.github.com/docs/"],["Docs","libFuzzer","LLVM","https://llvm.org/docs/LibFuzzer.html"],["Book","The Art of Software Security Assessment","Dowd, McDonald, Schuh",""]],
   done:"Each bug you find by hand becomes a query or fuzz test that would catch it next time." },
 
 { id:"r-binary", phase:"p1", title:"Memory safety and binary fundamentals", tags:["CWE"], time:"4 weeks",
@@ -584,38 +613,38 @@ ITEMS.push(
           {h:"M2: Practice", items:["pwn.college memory-errors module completed","Short essay: what migrating to a memory-safe language would remove"]}],
   c:["Read Google Project Zero write-ups and summarise the root cause of 3"],
   links:["b-appsec-tools"],
-  refs:[["Docs","pwn.college","Arizona State University","https://pwn.college/"],["Tool","Ghidra","NSA","https://ghidra-sre.org/"],["Book","Hacking: The Art of Exploitation, 2nd ed.","Jon Erickson",""],["Book","Practical Binary Analysis","Dennis Andriesse",""]],
+  refs:[["Docs","pwn.college","Arizona State University","https://pwn.college/"],["Tool","Ghidra","NSA","https://github.com/NationalSecurityAgency/ghidra"],["Book","Hacking: The Art of Exploitation, 2nd ed.","Jon Erickson",""],["Book","Practical Binary Analysis","Dennis Andriesse",""]],
   done:"You can explain a memory-safety bug from root cause to mitigation in a way a C developer finds useful." },
 
 /* ---------- P2 red ---------- */
 { id:"r-supply", phase:"p2", title:"Supply chain and CI/CD assessment", tags:["OWASP","MITRE"], time:"2 weeks",
   summary:"Assess how code becomes an artifact: who can change the pipeline, what it trusts, and whether provenance would reveal tampering.",
   fw:[["OWASP Top 10 CI/CD Risks","CICD-SEC-1 to 10"],["ATT&CK","T1195 Supply Chain Compromise"],["SLSA","threat model"]],
-  a:["The SLSA threat model: source, build, dependency and distribution threats","CI/CD weaknesses: poisoned pipeline execution, over-privileged tokens, unpinned actions","Dependency confusion and typosquatting at the concept level","Reviewing pipeline configuration as code"],
+  a:["The SLSA threat model: source, build, dependency and distribution threats","CI/CD weaknesses: poisoned pipeline execution, over-privileged tokens, unpinned actions","Dependency confusion and typosquatting at the concept level","Reviewing pipeline configuration as code","Case study: in March 2026 attackers moved version tags of the Trivy GitHub Actions to credential-stealing code"],
   b:["Assess a deliberately vulnerable CI/CD environment such as CI/CD Goat in your lab, then review your own Blue supply chain pipeline against the CI/CD Top 10"],
   checks:[{h:"M1: Assess", items:["CI/CD Goat challenges completed in an isolated lab","Pipeline review checklist built from the CI/CD Top 10"]},
           {h:"M2: Verify", items:["Review of your Blue pipeline with findings","Confirm that signature verification blocks an unsigned image"]}],
   c:["Run OpenSSF Scorecard on your dependencies and analyse the weakest one"],
   links:["b-supply"],
-  refs:[["Spec","OWASP Top 10 CI/CD Security Risks","OWASP","https://owasp.org/www-project-top-10-ci-cd-security-risks/"],["Tool","CI/CD Goat","Cider Security","https://github.com/cider-security-research/cicd-goat"],["Spec","SLSA threats","OpenSSF","https://slsa.dev/spec/v1.0/threats"]],
+  refs:[["Spec","OWASP Top 10 CI/CD Security Risks","OWASP","https://owasp.org/projects/top-10-cicd-security-risks"],["Tool","CI/CD Goat","Cider Security","https://github.com/cider-security-research/cicd-goat"],["Spec","SLSA 1.2 threats and mitigations","OpenSSF","https://slsa.dev/spec/v1.2/threats"],["Docs","Trivy supply chain compromise (GHSA-69fq-xp46-6x23)","GitHub advisory","https://github.com/advisories/GHSA-69fq-xp46-6x23"]],
   done:"You can review a pipeline and list every place an attacker could inject code, and which control stops each one." },
 
 { id:"r-cloud", phase:"p2", title:"Cloud security assessment", tags:["MITRE","CIS"], time:"3 weeks",
   summary:"In the cloud, most compromises come from misconfiguration and over-broad identities. Learn to assess IAM, storage, compute and logging in sandbox accounts you own.",
   fw:[["ATT&CK Cloud matrix",""],["CIS Benchmarks",""],["Cloud provider pentest policies",""]],
-  a:["Each provider's penetration testing policy and what it allows","IAM policy evaluation and privilege escalation paths at the concept level","Storage and metadata-service misconfigurations","Assessment tooling: ScoutSuite, Prowler, PMapper","Showing impact and proposing least-privilege fixes"],
+  a:["Each provider's penetration testing policy and what it allows","IAM policy evaluation and privilege escalation paths at the concept level","Storage and metadata-service misconfigurations","Assessment tooling: Prowler (actively released). ScoutSuite and PMapper still appear in guides but have had no commits since 2024 and 2022","Showing impact and proposing least-privilege fixes"],
   b:["Complete flAWS and flAWS2, then deploy CloudGoat scenarios in your own sandbox account and write a report for each","Hand findings to Cloud security posture and IAM (Blue) and check the alerts fired"],
   checks:[{h:"M1: Learn", items:["flAWS and flAWS2 completed (attacker and defender paths)","Provider pentest policy notes"]},
           {h:"M2: Assess", items:["3 CloudGoat scenarios with reports","For each, the CloudTrail events and detection that should have fired"]}],
   c:["Run Stratus Red Team techniques against your sandbox to validate Blue detections"],
   links:["b-cloud"],
-  refs:[["Docs","flAWS","Scott Piper","http://flaws.cloud/"],["Tool","CloudGoat","Rhino Security Labs","https://github.com/RhinoSecurityLabs/cloudgoat"],["Tool","Stratus Red Team","Datadog","https://github.com/DataDog/stratus-red-team"],["Docs","ATT&CK Cloud Matrix","MITRE","https://attack.mitre.org/matrices/enterprise/cloud/"]],
+  refs:[["Docs","flAWS","Scott Piper","http://flaws.cloud/"],["Docs","flAWS 2","Scott Piper","http://flaws2.cloud/"],["Tool","CloudGoat","Rhino Security Labs","https://github.com/RhinoSecurityLabs/cloudgoat"],["Tool","Stratus Red Team","Datadog","https://github.com/DataDog/stratus-red-team"],["Docs","ATT&CK Cloud Matrix","MITRE","https://attack.mitre.org/matrices/enterprise/cloud/"]],
   done:"For each cloud finding you report, you can name the audit event that reveals it and the policy change that fixes it." },
 
 { id:"r-k8s", phase:"p2", title:"Container and Kubernetes assessment", tags:["MITRE","CIS"], time:"2 weeks",
   summary:"Assess container images, cluster configuration and workload isolation against the Kubernetes threat matrix.",
   fw:[["ATT&CK Containers matrix",""],["Microsoft Threat Matrix for Kubernetes",""],["CIS Kubernetes Benchmark",""]],
-  a:["Container isolation and how misconfiguration weakens it (privileged pods, host mounts)","RBAC review and service-account token exposure","Network policy gaps","Assessment with kube-bench and Trivy (kube-hunter is archived)"],
+  a:["Container isolation and how misconfiguration weakens it (privileged pods, host mounts)","RBAC review and service-account token exposure","Network policy gaps","Assessment with kube-bench and Trivy (kube-hunter is no longer developed)"],
   b:["Work through Kubernetes Goat in a local cluster; for each scenario record the Falco alert or audit event the Blue side should see"],
   checks:[{h:"M1: Assess", items:["Kubernetes Goat scenarios completed","RBAC review of your Blue cluster"]},
           {h:"M2: Hand off", items:["Each finding mapped to the threat matrix","Detection gaps handed to Container and Kubernetes security (Blue)"]}],
@@ -639,14 +668,14 @@ ITEMS.push(
 
 { id:"r-emulation", phase:"p3", title:"Adversary emulation with ATT&CK", tags:["MITRE"], time:"3 weeks",
   summary:"Emulation means reproducing a real adversary's known behaviour, technique by technique, so defenders can measure what they would catch. The goal is to measure detection, not to evade it.",
-  fw:[["ATT&CK","Groups → techniques → procedures"],["CTID Adversary Emulation Library",""],["MITRE Caldera",""]],
+  fw:[["ATT&CK","Groups → techniques → procedures"],["CTID Adversary Emulation Library",""],["Apache Caldera","incubating; MITRE contributed it in May 2026"]],
   a:["Reading CTI and extracting technique-level procedures","Emulation plans: scope, techniques, success criteria, safety","Running atomic tests and automated emulation (Atomic Red Team, Caldera)","Recording results per technique for the Purple team","Safety: cleanup, test accounts, change windows"],
   b:["Pick a group from the CTID Emulation Library, run its plan against your lab with Caldera and Atomic Red Team, and hand a timestamped log of each technique to the Blue detection team"],
   checks:[{h:"M1: Plan", items:["Emulation plan with technique list and cleanup steps","Lab snapshot before the run"]},
           {h:"M2: Run", items:["Timestamped execution log per technique","Results recorded in the Purple detection-validation module"]}],
   c:["Write your own Caldera adversary profile from a recent public threat report"],
   links:["b-detect","b-telemetry","b-hunt","b-cti","b-endpoint","p-detval"],
-  refs:[["Tool","MITRE Caldera","MITRE","https://caldera.mitre.org/"],["Tool","Atomic Red Team","Red Canary","https://github.com/redcanaryco/atomic-red-team"],["Docs","Adversary Emulation Library","Center for Threat-Informed Defense","https://github.com/center-for-threat-informed-defense/adversary_emulation_library"],["Docs","ATT&CK Evaluations","MITRE","https://evals.mitre.org/"]],
+  refs:[["Tool","Apache Caldera (Incubating)","Apache and MITRE","https://caldera.apache.org/"],["Tool","Atomic Red Team","Red Canary","https://github.com/redcanaryco/atomic-red-team"],["Docs","Adversary Emulation Library","Center for Threat-Informed Defense","https://github.com/center-for-threat-informed-defense/adversary_emulation_library"],["Docs","ATT&CK Evaluations","MITRE","https://evals.mitre.org/"]],
   done:"For a named adversary, you can replay their known techniques in the lab and tell the defenders exactly what ran and when." },
 
 /* ---------- P5 red ---------- */
@@ -677,31 +706,31 @@ ITEMS.push(
 /* ---------- P6 red ---------- */
 { id:"r-llm-method", phase:"p6", title:"AI red teaming methodology", tags:["MITRE","OWASP","AI"], time:"2 weeks",
   summary:"AI red teaming tests the whole system: the model, the prompts, retrieval, tools and the humans in the loop. It covers both security and safety harms.",
-  fw:[["MITRE ATLAS","tactics and techniques"],["OWASP LLM Top 10 (2025)",""],["NIST AI 600-1","GenAI risks"],["NIST AI 100-2","attack taxonomy"]],
+  fw:[["MITRE ATLAS","tactics and techniques"],["OWASP LLM Top 10 (2026)",""],["NIST AI 600-1","GenAI risks"],["NIST AI 100-2","attack taxonomy"]],
   a:["Scoping AI red-team engagements: model vs system, security vs safety harms","Threat modelling an LLM application with ATLAS","Manual vs automated testing (PyRIT, garak, promptfoo)","Measuring attack success rate, and why single examples are not enough","Reporting AI findings with reproducible transcripts and severity"],
   b:["Scope and run a red-team assessment of the RAG app you built in Securing LLM applications (Blue), using garak and PyRIT, and report the findings mapped to ATLAS and the LLM Top 10"],
   checks:[{h:"M1: Plan", items:["Scope and harm categories defined","ATLAS-based threat model of the app"]},
           {h:"M2: Test and report", items:["Automated scan results plus manual testing","Findings with reproduction transcripts and success rates","Findings turned into regression evals (Purple AI loop)"]}],
   c:["Read Microsoft's lessons from red teaming 100 generative AI products and compare with your process"],
   links:["b-ai-gov","b-llm-app","b-ai-monitor","p-ailoop"],
-  refs:[["Docs","MITRE ATLAS","MITRE","https://atlas.mitre.org/"],["Tool","PyRIT","Microsoft","https://github.com/Azure/PyRIT"],["Tool","garak","NVIDIA","https://github.com/NVIDIA/garak"],["Paper","Lessons From Red Teaming 100 Generative AI Products","Microsoft AI Red Team","https://arxiv.org/abs/2501.07238"],["Spec","NIST AI 100-2 E2025","NIST","https://csrc.nist.gov/pubs/ai/100/2/e2025/final"]],
+  refs:[["Docs","MITRE ATLAS","MITRE","https://atlas.mitre.org/"],["Tool","PyRIT","Microsoft","https://github.com/microsoft/PyRIT"],["Tool","garak","NVIDIA","https://github.com/NVIDIA/garak"],["Paper","Lessons From Red Teaming 100 Generative AI Products","Microsoft AI Red Team","https://arxiv.org/abs/2501.07238"],["Spec","NIST AI 100-2 E2025","NIST","https://csrc.nist.gov/pubs/ai/100/2/e2025/final"]],
   done:"You can scope, run and report an AI red-team assessment, and give the defenders a test suite they can keep running." },
 
 { id:"r-prompt", phase:"p6", title:"Prompt injection and jailbreak testing", tags:["OWASP","AI"], time:"2 weeks",
   summary:"Prompt injection (LLM01) is the defining LLM vulnerability. Learn the categories (direct, indirect, multi-turn), how to measure them, and why they can't be filtered away entirely.",
-  fw:[["OWASP LLM01","Prompt Injection"],["OWASP LLM07","System Prompt Leakage"],["ATLAS","AML.T0051 LLM Prompt Injection, AML.T0054 LLM Jailbreak"]],
-  a:["Direct vs indirect injection through documents, web pages and tool output","System prompt leakage and why it shouldn't contain secrets","Jailbreak categories and research results at the concept level (GCG, multi-turn)","Benchmarks for measuring robustness (HarmBench, AgentDojo)","Why guardrails reduce but do not remove risk"],
-  b:["Play Lakera's Gandalf to build intuition, then test your own RAG app with poisoned documents in its corpus and measure success rates before and after the Blue defences"],
-  checks:[{h:"M1: Intuition", items:["Gandalf levels completed, with notes on each defence","Reading notes on Greshake et al. and the GCG paper"]},
+  fw:[["OWASP LLM01","Prompt Injection"],["OWASP LLM08:2026","Hidden Context Exposure (was System Prompt Leakage)"],["ATLAS","AML.T0051 LLM Prompt Injection, AML.T0054 LLM Jailbreak"]],
+  a:["Direct vs indirect injection through documents, web pages and tool output","System prompt and hidden context leakage, and why neither should contain secrets","Jailbreak categories and research results at the concept level (GCG, multi-turn)","Benchmarks for measuring robustness (HarmBench, AgentDojo)","Why guardrails reduce but do not remove risk"],
+  b:["Play Lakera's Gandalf: Agent Breaker to build intuition, then test your own RAG app with poisoned documents in its corpus and measure success rates before and after the Blue defences"],
+  checks:[{h:"M1: Intuition", items:["Gandalf: Agent Breaker levels completed, with notes on each defence","Reading notes on Greshake et al. and the GCG paper"]},
           {h:"M2: Measure", items:["Indirect injection test set against your own app","Success rate measured before and after Blue mitigations"]}],
   c:["Compare guardrail products on the same test set"],
   links:["b-llm-app"],
-  refs:[["Docs","Gandalf","Lakera","https://gandalf.lakera.ai/"],["Paper","Not what you've signed up for: Indirect Prompt Injection","Greshake et al.","https://arxiv.org/abs/2302.12173"],["Paper","Universal and Transferable Adversarial Attacks on Aligned Language Models","Zou et al.","https://arxiv.org/abs/2307.15043"],["Paper","HarmBench","Mazeika et al.","https://arxiv.org/abs/2402.04249"]],
+  refs:[["Lab","Gandalf: Agent Breaker","Lakera","https://play.lakera.ai/agent-breaker"],["Paper","Not what you've signed up for: Indirect Prompt Injection","Greshake et al.","https://arxiv.org/abs/2302.12173"],["Paper","Universal and Transferable Adversarial Attacks on Aligned Language Models","Zou et al.","https://arxiv.org/abs/2307.15043"],["Paper","HarmBench","Mazeika et al.","https://arxiv.org/abs/2402.04249"]],
   done:"You can report an injection success rate with a reproducible test set, not just a screenshot." },
 
 { id:"r-agent", phase:"p6", title:"Agent, tool and MCP abuse testing", tags:["OWASP","AI"], time:"2 weeks",
   summary:"When an agent has tools, a successful injection becomes an action. Test whether untrusted content can make the agent misuse tools, leak data or escalate privileges.",
-  fw:[["OWASP LLM06","Excessive Agency"],["OWASP Top 10 for Agentic Applications","ASI01 to ASI10"],["ATLAS","agent-related techniques"]],
+  fw:[["OWASP LLM03:2026","Excessive Agency"],["OWASP Top 10 for Agentic Applications","ASI01 to ASI10"],["ATLAS","agent-related techniques"]],
   a:["Tool misuse and goal hijacking through untrusted content","Data exfiltration conditions (the lethal trifecta)","MCP risks: tool-description poisoning, over-broad servers, rug-pull updates","Memory poisoning across sessions","Benchmarks: AgentDojo, InjecAgent"],
   b:["Run AgentDojo-style tasks against the agent you built in Securing agents, tools and MCP (Blue); test whether injected content can trigger tool calls the user did not ask for"],
   checks:[{h:"M1: Test", items:["Test cases for each tool covering injected and benign content","MCP server review: permissions, descriptions, pinning"]},
@@ -713,7 +742,7 @@ ITEMS.push(
 
 { id:"r-advml", phase:"p6", title:"Adversarial machine learning", tags:["MITRE","AI"], time:"3 weeks",
   summary:"The classical attacks on ML models: evasion, poisoning, inference and extraction. Study them through research papers and robustness toolkits on models you train yourself.",
-  fw:[["MITRE ATLAS","Evade ML Model, Poison Training Data, Infer Training Data Membership, Extract ML Model"],["NIST AI 100-2","taxonomy"],["OWASP LLM04","Data and Model Poisoning"]],
+  fw:[["MITRE ATLAS","AML.T0015 Evade AI Model, AML.T0020 Training Data Poisoning, AML.T0137.000 Infer Membership, AML.T0005 Replicate AI Model Behavior"],["NIST AI 100-2","taxonomy"],["OWASP LLM05:2026","Data and Model Poisoning"]],
   a:["Evasion: adversarial examples (FGSM, PGD) and adversarial training","Poisoning and backdoors (BadNets, web-scale poisoning)","Membership inference and training-data extraction","Model extraction through prediction APIs","Measuring robustness, and why defences are often broken by adaptive attacks"],
   b:["Using the Adversarial Robustness Toolbox on a small image or text classifier you trained yourself: run an evasion attack, a poisoning experiment and a membership-inference test, then apply one defence and measure it"],
   checks:[{h:"M1: Read", items:["Summaries of the FGSM, PGD, BadNets and membership-inference papers"]},
@@ -725,7 +754,7 @@ ITEMS.push(
 
 { id:"r-model-supply", phase:"p6", title:"Model and data supply chain assessment", tags:["MITRE","OWASP","AI"], time:"1 to 2 weeks",
   summary:"Assess how models and datasets enter your organisation: unsafe formats, unverified sources, poisoned data and over-trusted registries.",
-  fw:[["ATLAS","ML Supply Chain Compromise"],["OWASP LLM03","Supply Chain"],["OWASP LLM04","Data and Model Poisoning"]],
+  fw:[["ATLAS","AML.T0010 Supply Chain Compromise"],["OWASP LLM04:2026","Supply Chain"],["OWASP LLM05:2026","Data and Model Poisoning"]],
   a:["Why pickle-based model files can run code when they are loaded","Sleeper-agent research and the limits of behavioural testing","Dataset provenance and poisoning risks","Reviewing model registry permissions"],
   b:["Review the model pipeline from the Blue ML supply chain module: check that ModelScan flags a known-unsafe test file from the scanner's own test fixtures, and audit registry permissions"],
   checks:[{h:"M1: Review", items:["Inventory of model and dataset sources","Registry permission review"]},
@@ -739,7 +768,7 @@ ITEMS.push(
 { id:"p-detval", phase:"p3", title:"Detection validation loop", tags:["MITRE"], time:"2 weeks",
   summary:"This is where Blue detection engineering and Red adversary emulation overlap. Run a technique, check what was logged, detected and alerted, fix the gap, and run it again.",
   fw:[["ATT&CK","per-technique outcomes"],["DeTT&CT","data and detection scoring"],["MITRE Engage","deception (optional)"]],
-  a:["Outcome categories: prevented, alerted, logged only, not logged","Continuous validation: scheduling atomic tests against detections","Measuring coverage honestly (technique ≠ procedure)","Shared tracking that both teams can read"],
+  a:["Outcome categories: prevented, alerted, logged only, not logged","Continuous validation: scheduling atomic tests against detections","Measuring coverage honestly (technique ≠ procedure)","Shared tracking that both teams can read","Re-mapping old coverage layers after ATT&CK version changes, such as the v19 Defense Evasion split"],
   b:["Combine the Red emulation run with the Blue detection repo: for 20 techniques record the outcome, fix the gaps, and re-run until each is alerted or the gap is documented"],
   checks:[{h:"M1: Baseline", items:["20 techniques run with outcomes recorded","Navigator layer of outcomes"]},
           {h:"M2: Improve", items:["Every \"not logged\" or \"logged only\" result has a ticket","Re-run shows improved coverage","Scheduled weekly re-test of the top 10 techniques"]}],
@@ -757,13 +786,13 @@ ITEMS.push(
           {h:"M2: Gate", items:["CI blocks releases above the threshold","Trend chart across 3 model or prompt versions"]}],
   c:["Share a sanitised test set with the community"],
   links:["r-llm-method","r-prompt","r-agent","b-llm-app","b-agent","b-ai-monitor"],
-  refs:[["Tool","promptfoo","","https://github.com/promptfoo/promptfoo"],["Tool","PyRIT","Microsoft","https://github.com/Azure/PyRIT"],["Spec","NIST AI RMF","NIST","https://www.nist.gov/itl/ai-risk-management-framework"]],
+  refs:[["Tool","promptfoo","","https://github.com/promptfoo/promptfoo"],["Tool","PyRIT","Microsoft","https://github.com/microsoft/PyRIT"],["Spec","NIST AI RMF","NIST","https://www.nist.gov/itl/ai-risk-management-framework"]],
   done:"No change to your AI system ships without passing the red-team regression suite." },
 
 /* ---------- P7 purple ---------- */
 { id:"p-program", phase:"p7", title:"Purple team program", tags:["MITRE"], time:"3 weeks",
   summary:"Run purple teaming as an ongoing program rather than a one-off: intel-driven exercise plans, shared outcomes, and engineering follow-through.",
-  fw:[["ATT&CK","emulation plans"],["Purple Team Exercise Framework (PTEF)",""],["CTID Adversary Emulation Library",""],["NIST CSF 2.0","Identify → Improve"]],
+  fw:[["ATT&CK","emulation plans"],["Purple Team Exercise Framework (PTEF)","v4"],["CTID Adversary Emulation Library",""],["NIST CSF 2.0","Identify → Improve"]],
   a:["Choosing exercises from threat intel and recent incidents","Roles: exercise coordinator, red operator, blue analyst, engineering owner","Recording outcomes per technique (VECTR)","Program metrics leadership cares about","Running a CTID emulation plan end to end"],
   b:["Run a full purple exercise from a CTID emulation plan in your lab: Red executes, Blue watches live, and every gap becomes a tracked ticket. Repeat a month later"],
   checks:[{h:"M1: Plan", items:["Exercise plan with scope, techniques, success criteria and safety rules","Roles assigned (even if you play several)"]},
@@ -913,6 +942,9 @@ function openHash(){
   }
 }
 render();
+const bar = document.querySelector(".bar");
+const fitBar = () => document.documentElement.style.setProperty("--bar-h", bar.offsetHeight + "px");
+fitBar(); new ResizeObserver(fitBar).observe(bar);
 window.addEventListener("hashchange", openHash);
 openHash();
 </script>

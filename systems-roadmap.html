@@ -38,6 +38,17 @@
   th{background:var(--chip);font-weight:600}
   tr:last-child td{border-bottom:none}
   @media (max-width:720px){table{display:block;overflow-x:auto}td{min-width:130px}}
+  /* phone: the two wordy tables stack, so nothing hides off to the side */
+  @media (max-width:720px){
+    #devices,#versions,#devices tbody,#versions tbody,#devices tr,#versions tr,#devices td,#versions td{display:block}
+    #devices thead,#versions thead{display:none}
+    #devices td,#versions td{border-bottom:none;padding:3px 12px}
+    #devices tr,#versions tr{padding:7px 0;border-bottom:1px solid var(--line)}
+    #devices tr:last-child,#versions tr:last-child{border-bottom:none}
+    #devices td:nth-child(2)::before{content:"Send: ";font-weight:600}
+    #devices td:nth-child(3)::before{content:"Receive: ";font-weight:600}
+    #devices td:nth-child(4)::before{content:"Limits: ";font-weight:600}
+  }
   .arch{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;overflow-x:auto}
   .arch canvas{display:block;width:100%}
   .arch-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-size:.8rem;color:var(--muted)}
@@ -68,6 +79,7 @@
   label.chk{display:flex;gap:9px;align-items:flex-start;padding:3px 0;cursor:pointer}
   label.chk input{margin-top:5px;accent-color:var(--ok)}
   label.chk.done span{color:var(--muted);text-decoration:line-through}
+  td a,.sub a{color:var(--accent);text-underline-offset:3px}
   ul.refs{list-style:none;margin:6px 0;padding:0}
   ul.refs li{display:flex;gap:9px;align-items:baseline;padding:3px 0;font-size:.92rem}
   ul.refs a{color:var(--fg);text-decoration-color:var(--line);text-underline-offset:3px}
@@ -102,10 +114,10 @@
   <table id="devices">
     <thead><tr><th>Device</th><th>Send</th><th>Receive</th><th>Limits to plan around</th></tr></thead>
     <tbody>
-      <tr><td><b>Linux</b></td><td><code>stash send</code>, drop folder, terminal UI, web app</td><td>Inbox folder, CLI, shared clipboard</td><td>The first server and the terminal UI use Unix APIs, so they run here.</td></tr>
-      <tr><td><b>Windows</b></td><td>Explorer's "Send to" menu, CLI, drop folder, web app</td><td>Inbox folder, shared clipboard, web app</td><td>The terminal UI needs WSL2.</td></tr>
-      <tr><td><b>Android</b></td><td>Share sheet to the installed web app, or the web page</td><td>Web app, with a copy button for text</td><td>The share sheet entry needs HTTPS and a real app install. Apps cannot read the clipboard in the background.</td></tr>
-      <tr><td><b>iPhone</b></td><td>Share sheet to a Shortcut, or the web page</td><td>Web app on the Home Screen; a Shortcut that copies the latest text</td><td>Safari has no web share target (check again when you get there). Transfers can stop when the app is in the background. The HTTPS certificate must be trusted.</td></tr>
+      <tr><td><b>Linux</b></td><td><code>stash send</code>, drop folder, terminal UI, web app</td><td>Inbox folder, CLI, shared clipboard</td><td>The first server and the terminal UI use Unix APIs, so they run here. GNOME on Wayland offers no data-control protocol, which background clipboard tools use; they need XWayland there.</td></tr>
+      <tr><td><b>Windows</b></td><td>Explorer's "Send to" menu, CLI, drop folder, web app</td><td>Inbox folder, shared clipboard, web app</td><td>The terminal UI needs WSL2. File names like <code>CON</code> or <code>NUL.txt</code>, the characters <code>&lt; &gt; : " / \ | ? *</code> and a trailing dot or space are not allowed. Paths stop at 260 characters unless long paths are turned on.</td></tr>
+      <tr><td><b>Android</b></td><td>Share sheet to the installed web app, or the web page</td><td>Web app, with a copy button for text</td><td>The share sheet entry needs HTTPS and a real app install. Since Android 10, only the focused app or the keyboard can read the clipboard. Apps built for Android 17 need the <code>ACCESS_LOCAL_NETWORK</code> permission to reach home network addresses, so allow it if your browser asks.</td></tr>
+      <tr><td><b>iPhone</b></td><td>Share sheet to a Shortcut, or the web page</td><td>Web app on the Home Screen; a Shortcut that copies the latest text</td><td>Safari has no web share target (still missing in November 2026; check again when you get there). Transfers can stop when the app is in the background. The HTTPS certificate must be trusted. Safari deletes a site's stored data, your pairing token included, after seven days of Safari use without a visit; a Home Screen web app counts its own days.</td></tr>
     </tbody>
   </table>
 
@@ -122,6 +134,7 @@
       <tr><td><b>Works from</b></td><td>Phase 0 (web page), then every client</td><td>Phase 2, first milestone of stash-sync</td></tr>
     </tbody>
   </table>
+  <p class="sub">Serve the web app and its API from the one hub name. Chrome asks permission before a public page calls a home address (Local Network Access), and the <a href="https://wicg.github.io/local-network-access/">specification</a> exempts requests to the page's own origin.</p>
 
   <h2>The shape of the system</h2>
   <div class="arch">
@@ -159,6 +172,24 @@
     </tbody>
   </table>
 
+  <h2>Versions to start with</h2>
+  <p class="sub">Checked 29 November 2026. These move fast: look again when you start a phase, then pin the version in the repo.</p>
+  <table id="versions">
+    <thead><tr><th>Tool</th><th>Current</th><th>Watch out for</th></tr></thead>
+    <tbody>
+      <tr><td><b>C and C++</b></td><td>GCC 16.2, Clang 23.1.6, CMake 4.5.1</td><td>GCC 15 made C23 the default for C, and <a href="https://gcc.gnu.org/gcc-16/changes.html">GCC 16 made C++20 the default</a> for C++. Set the standard in your build file anyway.</td></tr>
+      <tr><td><b>Rust</b></td><td><a href="https://blog.rust-lang.org/">1.100.1</a></td><td>Libraries here: tokio 1.54, axum 0.8, rustls 0.23. Commit <code>Cargo.lock</code>.</td></tr>
+      <tr><td><b>Zig</b></td><td><a href="https://ziglang.org/download/">0.17.1</a></td><td>Still before 1.0. <a href="https://ziglang.org/download/0.16.0/release-notes.html">0.16</a> removed most <code>std.posix</code> functions in favour of <code>std.Io</code>, and <a href="https://ziglang.org/download/0.17.0/release-notes.html">0.17</a> removed <code>@cImport</code>. Pick one version; older tutorials may not compile.</td></tr>
+      <tr><td><b>Go</b></td><td><a href="https://go.dev/doc/devel/release">1.27.4</a> (1.26.11 also offered)</td><td>TLS has used a <a href="https://go.dev/doc/go1.24">post-quantum key exchange by default</a> since 1.24.</td></tr>
+      <tr><td><b>TypeScript</b></td><td><a href="https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/">7.0.2</a></td><td><code>strict</code> is on by default. 7.0 has no programming API, so tools that need one (such as typescript-eslint) still use 6.0.</td></tr>
+      <tr><td><b>PHP</b></td><td><a href="https://www.php.net/supported-versions.php">8.6</a></td><td>8.2 gets no more security fixes after 31 December 2026.</td></tr>
+      <tr><td><b>Python</b></td><td><a href="https://docs.python.org/3/whatsnew/3.15.html">3.15</a></td><td>UTF-8 is now the default encoding.</td></tr>
+      <tr><td><b>Perl</b></td><td><a href="https://www.perl.org/get.html">5.44.0</a></td><td>perl.org recommends always running the latest stable release.</td></tr>
+      <tr><td><b>WebAssembly</b></td><td>Wasm 3.0, WASI 0.3, Wasmtime 51, wasi-sdk 34, TinyGo 0.44</td><td><a href="https://webassembly.org/news/2025-09-17-wasm-3.0/">Wasm 3.0</a> includes garbage collection. <a href="https://github.com/WebAssembly/wasi-sdk">wasi-sdk 34</a> removed the <code>wasm32-wasi</code> target name: use <code>wasm32-wasip1</code> or <code>wasm32-wasip2</code>.</td></tr>
+      <tr><td><b>Linux kernel</b></td><td><a href="https://www.kernel.org/category/releases.html">6.18 long-term</a>, 7.3 stable</td><td>6.18 is supported until December 2028.</td></tr>
+    </tbody>
+  </table>
+
   <div id="phases"></div>
 
   <footer>Tip: keep one git repo per project, write the README first (scope and "done when"), and commit at every ticked box. Each project lists its own references (books, official docs, specs and papers). The core shelf: The Linux Programming Interface, Designing Data-Intensive Applications, Database Internals, TCP/IP Illustrated, Engineering a Compiler, and the Raft paper.</footer>
@@ -183,7 +214,7 @@ const PROJECTS = [
 { id:"lan-share", phase:"p0", title:"stash zero: a LAN file server from scratch", langs:["C++"], time:"3 to 5 weekends",
   summary:"One C++ program on your Linux machine that serves one web page. Open it on the iPhone, the Android phone, the Windows PC or the Linux box on the same Wi-Fi to upload files, paste text and download what the others sent. You write the HTTP handling yourself on an epoll event loop. It stays small and plain, and you use it while the real hub is being built.",
   learn:["TCP sockets: listen, accept, read, write","HTTP/1.1 by hand: request line, headers, Content-Length, keep-alive","Parsing multipart/form-data when a boundary is split across reads","Non-blocking I/O and an epoll event loop (one thread, many clients)","Streaming large files to disk without holding them in memory","RAII for file descriptors, C++ move semantics, and safe handling of file names"],
-  scope:["Home network only: never forward a router port to it","One page: file picker, text box, list of items with download links","Prints its address with a random token at startup (and as a QR code using an existing tool)","Saves everything into one inbox folder","Plain HTTP"],
+  scope:["Home network only: never forward a router port to it","One page: file picker, text box, list of items with download links","Prints its address with a random token at startup (and as a QR code using an existing tool)","Saves everything into one inbox folder","Plain HTTP (Chrome's HTTPS-by-default warning covers public sites, not home addresses)"],
   deliverables:[
     {h:"M1: Serve a page", items:["Server answers GET / with the page and keeps the connection open","Both phones and the Windows PC open it over Wi-Fi (firewall rule documented)","Requests without the token are refused"]},
     {h:"M2: Upload and download", items:["Multipart parser with unit tests, including input split across two reads","Uploads stream to a temporary file and are renamed only when complete","Downloads send Content-Length, Content-Type and Content-Disposition","Path traversal and oversize uploads are rejected, with tests"]},
@@ -237,7 +268,7 @@ const PROJECTS = [
 
 { id:"web-ui", phase:"p2", title:"Stash web app", langs:["TypeScript","HTML","CSS"], time:"3 to 4 weekends",
   summary:"One web app for the iPhone, the Android phone and any desktop browser: send photos, video, files, text and links, and see what arrived. This is where you deepen TS/HTML/CSS with no framework magic hiding things.",
-  learn:["Strict TypeScript and a typed API client","Mobile-first CSS: grid, container queries, custom properties, safe-area insets","File API, drag and drop, clipboard, and large touch targets","PWA: manifest, service worker, caching, install","EventSource, upload progress and resuming"],
+  learn:["Strict TypeScript and a typed API client","Mobile-first CSS: grid, container queries, custom properties, safe-area insets","File API, drag and drop, clipboard, and large touch targets","PWA: manifest, service worker, caching, install","EventSource, upload progress and resuming","Upload progress comes from XMLHttpRequest: streaming uploads with fetch do not work in every browser, and Chrome needs HTTP/2 or later for them","EventSource cannot send an Authorization header: give the stream a cookie or read it with fetch. Without HTTP/2 a browser allows only 6 event streams per site"],
   scope:["Send files, photos, video, text and links to one device or all","Inbox with previews, download, copy and delete","Progress per file, with pause and resume","Dark and light themes","App shell opens even when the hub is unreachable"],
   deliverables:[
     {h:"M1: Static UI", items:["Semantic HTML shell, passes basic Lighthouse accessibility checks","CSS design tokens (colors, spacing) and dark mode","Typed fetch client for the hub's API (no 'any')"]},
@@ -249,7 +280,7 @@ const PROJECTS = [
 
 { id:"phone-share", phase:"p2", title:"Share sheets on Android and iPhone", langs:["TypeScript","HTML"], time:"1 to 2 weekends",
   summary:"Make sharing from any phone app take two or three taps. Android can list your installed web app in its share sheet. Safari cannot, so on the iPhone you build a Shortcut that appears in the share sheet and posts to the hub. Both need HTTPS that the phones trust: use a real certificate for a domain you own (DNS-01 challenge), so the same name also works over the internet later.",
-  learn:["HTTPS at home: your own certificate authority, or a real certificate for a domain you own using the DNS-01 challenge","Secure contexts: which browser features need HTTPS","The share_target manifest entry and handling its POST in a service worker","Apple Shortcuts: share sheet input and HTTP requests","Pairing a device safely with a QR code"],
+  learn:["HTTPS at home: your own certificate authority, or a real certificate for a domain you own using the DNS-01 challenge","Secure contexts: which browser features need HTTPS","The share_target manifest entry and handling its POST in a service worker","Apple Shortcuts: share sheet input and HTTP requests","Pairing a device safely with a QR code","Automatic renewal: Let's Encrypt certificates drop from 90 days to 64 in February 2027 and 45 in February 2028","With your own authority, the iPhone needs full trust switched on by hand (Settings > General > About > Certificate Trust Settings), and the server certificate needs a subject alternative name, the server-auth usage and at most 825 days"],
   scope:["Both phones reach the hub over HTTPS with no warnings","A QR code on the desktop pairs a phone","Android share sheet entry for files, text and links","iPhone Shortcuts: send to stash, and get the latest text"],
   deliverables:[
     {h:"M1: Trust and pair", items:["HTTPS works on both phones; the README says which certificate route you chose and why","The hub's name resolves on both phones (some routers block public names that point at home addresses)","A one-time QR code pairs a phone and stores its token"]},
@@ -261,7 +292,7 @@ const PROJECTS = [
 
 { id:"zig-cli", phase:"p2", title:"stash CLI for Linux and Windows", langs:["Zig"], time:"2 weekends",
   summary:"A small, fast command-line client: stash send, stash ls, stash get, stash paste. It also plugs into the desktop, so you can send a file from the file manager. Because it has one job, it is a good first real Zig program.",
-  learn:["Zig build system (build.zig) and cross-compilation","Explicit allocators and defer/errdefer","Error unions and optionals","comptime basics","The standard library's networking, TLS, HTTP and file I/O"],
+  learn:["Zig build system (build.zig) and cross-compilation","Explicit allocators and defer/errdefer","Error unions and optionals","comptime basics","The standard library's networking, TLS, HTTP and file I/O, built around std.Io since 0.16"],
   scope:["stash send photo.jpg --to iphone, stash send 'some text', echo hi | stash send -","stash ls, stash get <id>, stash rm <id>, stash paste (latest text)","The same config works at home and over the internet","Reads hub address and device token from a config file or environment","Explorer 'Send to' entry on Windows; a file manager action on Linux"],
   deliverables:[
     {h:"M1: Connect", items:["Builds with zig build; single binary","stash pair stores the device token","HTTPS to the hub with certificate checks on"]},
@@ -274,7 +305,7 @@ const PROJECTS = [
 
 { id:"stash-sync", phase:"p2", title:"stash-sync: sync over your network and the internet", langs:["Go"], time:"4 to 5 weekends",
   summary:"A Go program that makes stash work wherever you are. On a small public server it is a relay: the hub opens a connection out to it, so your devices reach home over the internet with no router port opened, even behind carrier-grade NAT, and it forwards encrypted bytes it cannot read. Next to each hub it keeps two hubs (for example the home PC and the laptop) in step, directly on your network or through the relay. This is Go's home ground: many concurrent connections, timeouts, retries and a single easy-to-deploy binary.",
-  learn:["Goroutines, channels, context cancellation and timeouts","The net package: copying streams both ways and running many streams over one tunnel (your own framing, or yamux)","Reading the server name from a TLS ClientHello; mutual TLS with crypto/tls","NAT and carrier-grade NAT, and why outbound connections get through","Split DNS: one name with a home answer and a public answer","Replication design: change feeds, cursors, tombstones for deletes, hybrid logical clocks, last-writer-wins and its limits","Idempotent operations, retries with exponential backoff and jitter","Table-driven tests, go test -race and testing network failure"],
+  learn:["Goroutines, channels, context cancellation and timeouts","The net package: copying streams both ways and running many streams over one tunnel (your own framing, or yamux)","Reading the server name from a TLS ClientHello, which may take several reads now that post-quantum keys make it larger; mutual TLS with crypto/tls","NAT and carrier-grade NAT, and why outbound connections get through","Split DNS: one name with a home answer and a public answer","Replication design: change feeds, cursors, tombstones for deletes, hybrid logical clocks, last-writer-wins and its limits","Idempotent operations, retries with exponential backoff and jitter","Table-driven tests, go test -race and testing network failure"],
   scope:["At home, devices connect straight to the hub; away, the same name leads to the relay","TLS ends at the hub, so the relay never sees files or device tokens","The relay accepts only your hubs and limits connections and bandwidth","Hubs pull and push changed items, sending only chunks the other side lacks","Conflict policy documented and tested (concurrent rename, rename vs delete)","Status page showing the route in use, peers, last sync time and lag"],
   deliverables:[
     {h:"M1: Reach home from anywhere", items:["The hub dials out to the relay and reconnects after any drop","The relay routes by TLS server name and forwards bytes without decrypting","Web app, phones and CLI work at home and away with no settings change (check phone private DNS settings; if your router cannot override a name, send everything through the relay)","A phone on mobile data sends a file home, and the upload survives switching from Wi-Fi to mobile data"]},
@@ -354,7 +385,7 @@ const PROJECTS = [
 
 { id:"clipboard-bridge", phase:"p4", title:"Shared clipboard for Linux and Windows", langs:["Rust"], time:"2 weekends",
   summary:"Copy on one computer, paste on the other. A small Rust agent watches the clipboard and sends changes through the hub. Phones limit background clipboard access, so there you use the web app's copy button or the iPhone Shortcut.",
-  learn:["Clipboards on Wayland, X11 and Windows, and how they differ","The arboard crate, and where you need platform code anyway","Async tasks with tokio: select!, timeouts, cancellation","Preventing echo loops between two machines","Handling secrets: honoring the markers password managers set"],
+  learn:["Clipboards on Wayland, X11 and Windows, and how they differ","The arboard crate, and where you need platform code anyway","Async tasks with tokio: select!, timeouts, cancellation","Preventing echo loops between two machines","Handling secrets: honoring the markers password managers set (the x-kde-passwordManagerHint type on Linux; formats such as ExcludeClipboardContentFromMonitorProcessing on Windows)","arboard's Wayland support is an opt-in feature (wayland-data-control) and needs a compositor with data-control, which GNOME lacks"],
   scope:["Text and images, with a size cap","Off switch and per-device on or off","Never sends content marked as secret","Runs as a user service on Linux and at login on Windows"],
   deliverables:[
     {h:"M1: Local", items:["Reads and writes the clipboard on both systems","Detects changes without busy polling where the system allows it"]},
@@ -366,7 +397,7 @@ const PROJECTS = [
 
 { id:"drop-folder", phase:"p4", title:"Drop folder: send by saving a file", langs:["Zig"], time:"1 to 2 weekends",
   summary:"A tiny background program. Save or drag a file into out/iphone and it is sent to the iPhone; things sent to this computer land in an inbox folder with a notification. A second chance to practice Zig after the CLI, reusing its upload code.",
-  learn:["File system events: inotify on Linux, ReadDirectoryChangesW on Windows","Knowing when a file has finished being written","Calling operating system APIs from Zig","Signals, clean shutdown and retry queues","Writing tests and a build script from scratch"],
+  learn:["File system events: inotify on Linux, ReadDirectoryChangesW on Windows","Knowing when a file has finished being written","Calling operating system APIs from Zig (std.Io, or std.posix.system for raw calls)","Watchers can drop events (IN_Q_OVERFLOW on Linux, a discarded buffer on Windows), so rescan the folder. inotify does not watch subfolders for you","Turning names from other devices into names Windows accepts","Signals, clean shutdown and retry queues","Writing tests and a build script from scratch"],
   scope:["One outgoing subfolder per device, plus one for everyone","Incoming files saved to an inbox folder, never overwriting","Sent files move to a 'sent' folder","Desktop notification on arrival"],
   deliverables:[
     {h:"M1: Watch and send", items:["Detects new files on Linux and Windows","A half-written file is never sent, with a test","Failed sends retry and survive a restart"]},
@@ -379,15 +410,15 @@ const PROJECTS = [
 
 { id:"libstash", phase:"p5", title:"libstash: one C library, five language bindings", langs:["C","Python","Zig","Go","Perl","PHP"], time:"3 to 4 weekends",
   summary:"A small client library with a stable C ABI (connect, send, list, fetch, free) built on libcurl and thin bindings to it from Python, Zig, Go, Perl and PHP. Every other language can call a C ABI, so this is the fastest way to see how each one handles foreign memory, strings, errors and callbacks.",
-  learn:["Designing a stable C ABI: opaque handles, out-parameters, error codes, versioning","Who frees what: ownership rules across a language boundary","Python ctypes or cffi, Zig @cImport, Go cgo, Perl FFI::Platypus, PHP FFI","Shared vs static libraries, symbol visibility, soname","Callbacks from C into a garbage-collected language"],
+  learn:["Designing a stable C ABI: opaque handles, out-parameters, error codes, versioning","Who frees what: ownership rules across a language boundary","Python ctypes or cffi, Zig translate-c (it replaced @cImport), Go cgo, Perl FFI::Platypus, PHP FFI","Shared vs static libraries, symbol visibility, soname","Callbacks from C into a garbage-collected language"],
   scope:["libstash.so / stash.dll with a single public header","Functions: stash_connect, stash_send_file, stash_list (iterator), stash_fetch, stash_free, stash_last_error","Bindings that feel native in each language (exceptions in Python, error unions in Zig, error values in Go)","The same 10-line example program in every language"],
   deliverables:[
     {h:"M1: The C library", items:["Public header with opaque handle types and documented ownership for every pointer","No globals; two handles are safe to use from two threads","Builds as a shared and a static library; only public symbols exported","Unit tests, and clean under ASan and Valgrind"]},
-    {h:"M2: First two bindings", items:["Python binding (ctypes or cffi) with a context manager and exceptions","Zig binding via @cImport with a Zig-style wrapper (allocator in, error union out)","The example program prints identical output in both"]},
-    {h:"M3: Three more", items:["Go binding with cgo; Go never keeps a C pointer after a call returns","Perl binding with FFI::Platypus","PHP binding with the FFI extension","Write-up: what each language made easiest and hardest"]},
+    {h:"M2: First two bindings", items:["Python binding (ctypes or cffi) with a context manager and exceptions","Zig binding through the translate-c package in build.zig, with a Zig-style wrapper (allocator in, error union out)","The example program prints identical output in both"]},
+    {h:"M3: Three more", items:["Go binding with cgo; C never keeps a Go pointer after a call returns (the cgo pointer rules)","Perl binding with FFI::Platypus","PHP binding with the FFI extension","Write-up: what each language made easiest and hardest"]},
     {h:"M4: Callbacks and safety", items:["stash_list_each(handle, filter, callback, userdata) used from at least two languages","Response parser fuzzed for an hour with no crashes","ABI check: add a function to the library and the old bindings keep working without a rebuild"]}
   ],
-  stretch:["Generate bindings from the header automatically (cffi API mode, Zig translate-c)","Add a Rust binding and compare it with a native Rust client","Node.js binding with N-API"],
+  stretch:["Generate the Python binding from the header (cffi API mode)","Add a Rust binding and compare it with a native Rust client","Node.js binding with N-API"],
   done:"The same example program works in all five languages against the live daemon, and you can explain who owns every byte the header hands out." },
 
 { id:"stash-ql", phase:"p5", title:"Query language in Zig, linked into the Rust daemon", langs:["Zig","Rust"], time:"2 to 3 weekends",
@@ -404,7 +435,7 @@ const PROJECTS = [
 
 { id:"wasm-plugins", phase:"p5", title:"WASM plugins for the daemon", langs:["Rust","WASM","Zig","C","Go"], time:"3 to 4 weekends",
   summary:"Let the hub run small plugins compiled to WebAssembly when something arrives: strip the location from photos, tag and sort items, fetch the title of a shared link. The host is Rust with wasmtime, and you write one plugin each in Zig, C and Go (TinyGo). It is the cleanest way to compare how each language compiles to the same sandboxed target.",
-  learn:["Embedding a WASM runtime (wasmtime) with fuel and memory limits","WIT interfaces and the component model, or a hand-made ABI over linear memory","Compiling Zig, C (clang --target=wasm32-wasi) and TinyGo to WASM","Sandboxing: what a plugin can and cannot reach","Passing large file content to a plugin in pieces"],
+  learn:["Embedding a WASM runtime (wasmtime) with fuel and memory limits","WIT interfaces and the component model, or a hand-made ABI over linear memory","Compiling Zig, C (clang --target=wasm32-wasip1) and TinyGo to WASM (build with -buildmode=c-shared so the host can keep calling exports)","Sandboxing: what a plugin can and cannot reach","Passing large file content to a plugin in pieces"],
   scope:["Hooks: on_receive(item) -> item, with read and replace access to content","Plugins listed in the config, loaded at startup, reloaded when the file changes","Per-call fuel and memory limits; a misbehaving plugin is disabled, never fatal","Three plugins: auto-tagger (Zig), JPEG location stripper (C), link title fetcher using a host function (Go)"],
   deliverables:[
     {h:"M1: Host", items:["wasmtime embedded; loads a .wasm and calls an exported function","Interface written in WIT (or a documented memory ABI)","An infinite-loop plugin is stopped by the fuel limit and logged"]},
@@ -455,7 +486,7 @@ const PROJECTS = [
 
 { id:"stash-raft", phase:"p6", title:"Raft consensus from scratch", langs:["Rust"], time:"5 to 7 weekends",
   summary:"Implement Raft as a Rust library: leader election, log replication, persistence, snapshots and membership changes. Test it in a deterministic simulator where you control time, message delivery, drops and crashes. Then check it with Maelstrom's linearizable key-value workload. This is the core of every replicated database.",
-  learn:["The Raft paper in detail: terms, votes, log matching, commit rules","Why each rule exists, learned by breaking it in the simulator","Deterministic simulation testing: seeded randomness, simulated clock and network","Durability: what must be fsynced before replying","Snapshots with InstallSnapshot, and single-server membership changes","Linearizable reads with ReadIndex and leader leases"],
+  learn:["The Raft paper in detail: terms, votes, log matching, commit rules","Why each rule exists, learned by breaking it in the simulator","Deterministic simulation testing: seeded randomness, simulated clock and network","Durability: what must be fsynced before replying","Snapshots with InstallSnapshot, and single-server membership changes, including their published bug: a new leader must have committed an entry from its own term before it changes the members","Linearizable reads with ReadIndex and leader leases"],
   scope:["A library crate with no I/O: feed it messages and ticks, get back messages and committed entries","Simulator that runs thousands of seeded, randomized scenarios","Adapter that runs it under Maelstrom's lin-kv workload","Durable storage on top of the hub's append-only metadata log"],
   deliverables:[
     {h:"M1: Election", items:["Followers, candidates, leaders, terms and RequestVote","Randomized election timeouts; never two leaders in one term across 10,000 simulated runs","A leader is elected within a bounded time after a partition heals"]},
@@ -496,7 +527,7 @@ const PROJECTS = [
 
 { id:"reliable-udp", phase:"p7", title:"Reliable transport over UDP", langs:["Zig"], time:"3 to 4 weekends",
   summary:"Build your own small TCP on top of UDP: handshake, sequence numbers, sliding window, retransmission timers, selective acknowledgements and congestion control. Then run stash-sync over it on a lossy link and compare with real TCP. Rebuilding TCP is the best way to learn what it does for you.",
-  learn:["Packet formats, sequence-number wraparound, checksums","Sliding windows, flow control and selective ACK","RTT estimation (Jacobson/Karels) and retransmission timeout backoff","Congestion control: slow start and AIMD (Reno), then a look at CUBIC and BBR","Simulating bad networks with tc netem; reading packets in Wireshark","Zig packed structs, std.posix sockets and an event loop"],
+  learn:["Packet formats, sequence-number wraparound, checksums","Sliding windows, flow control and selective ACK","RTT estimation (Jacobson/Karels) and retransmission timeout backoff","Congestion control: slow start and AIMD (Reno), then a look at CUBIC and BBR","Simulating bad networks with tc netem; reading packets in Wireshark","Zig packed structs, UDP sockets through std.Io (or raw calls through std.posix.system) and an event loop","QUIC, the widely used reliable transport over UDP, as the design to compare yours with"],
   scope:["Reliable, ordered byte stream over UDP between two hosts","Connection setup, teardown and keepalive","Pluggable congestion control (Reno first)","A Wireshark Lua dissector for your packet format"],
   deliverables:[
     {h:"M1: Packets", items:["Header format documented; encoder and decoder with tests","Handshake and teardown state machine","Wireshark dissector shows your fields"]},
@@ -509,7 +540,7 @@ const PROJECTS = [
 
 { id:"net-discovery", phase:"p7", title:"LAN discovery and NAT traversal", langs:["C","Go"], time:"3 weekends",
   summary:"Let stash on your computers and hubs find each other with no configuration, AirDrop style, and connect across home routers. Phone browsers cannot search the network, so phones keep using the hub name or a QR code. A direct connection over the internet also saves sending every byte through your relay. Write an mDNS / DNS-SD responder in C, building the DNS wire format by hand. Then write a small Go rendezvous server for public-address discovery (STUN-style), UDP hole punching, and a relay fallback when punching fails.",
-  learn:["DNS message format, name compression, record types (A, AAAA, SRV, TXT, PTR)","Multicast sockets on IPv4 and IPv6","How NAT types behave, and why hole punching works (and when it does not)","Reflexive address discovery (STUN-style) and relaying (TURN-style)","Writing and fuzzing a safe parser for hostile packets in C"],
+  learn:["DNS message format, name compression, record types (A, AAAA, SRV, TXT, PTR)","Multicast sockets on IPv4 and IPv6","Sharing UDP port 5353 with a responder already on the machine (SO_REUSEADDR / SO_REUSEPORT)","How NAT types behave, and why hole punching works (and when it does not)","Reflexive address discovery (STUN-style) and relaying (TURN-style)","Writing and fuzzing a safe parser for hostile packets in C"],
   scope:["stash nodes advertise _stash._tcp on the LAN and discover peers automatically","Rendezvous server tells each peer the other's public address","UDP hole punching between the laptop and home PC on different networks","Relay fallback with a bandwidth cap"],
   deliverables:[
     {h:"M1: DNS by hand (C)", items:["DNS message parser and builder with name compression, with tests","Parser fuzzed for an hour with no crash","Answers dig queries correctly"]},
@@ -521,7 +552,7 @@ const PROJECTS = [
 
 { id:"load-balancer", phase:"p7", title:"Edge proxy and load balancer with io_uring", langs:["C++"], time:"3 to 4 weekends",
   summary:"A layer 4 and layer 7 proxy in front of the stash cluster, built to move big files fast. It health-checks nodes, routes requests to the metadata leader or a node holding the chunk, drains connections during deploys, and is built on io_uring with C++20 coroutines. stash zero was the warm-up for this long-running, high-throughput C++ program.",
-  learn:["io_uring submission and completion queues (liburing)","C++20 coroutines as an async model on top of io_uring","Zero-copy proxying (splice), connection pooling, keepalive","Balancing algorithms: round robin, least connections, power of two choices, consistent hashing","Health checks, outlier ejection, graceful drain","Benchmarking with wrk and iperf3; flame graphs with perf"],
+  learn:["io_uring submission and completion queues (liburing)","Where io_uring is blocked: Docker's default seccomp profile, and the kernel.io_uring_disabled setting","C++20 coroutines as an async model on top of io_uring","Zero-copy proxying (splice), connection pooling, keepalive","Balancing algorithms: round robin, least connections, power of two choices, consistent hashing","Health checks, outlier ejection, graceful drain","Benchmarking with wrk and iperf3; flame graphs with perf"],
   scope:["L4 TCP proxy, plus an L7 mode that understands HTTP/1.1","Routes uploads and downloads using the cluster's placement map","Active and passive health checks","Hot config reload and zero-downtime restart (socket handoff)"],
   deliverables:[
     {h:"M1: L4 proxy", items:["io_uring accept, read and write loop with coroutines","Round robin and least connections","Benchmark against HAProxy in TCP mode; record the gap"]},
@@ -569,7 +600,7 @@ const PROJECTS = [
     {h:"M3: Runtime", items:["Strings, lists and maps in linear memory with a bump allocator","Mark-and-sweep GC with a stress test","Host imports for the stash module that match the plugin host interface"]},
     {h:"M4: Prove it", items:["Differential test: every example script gives identical output in the interpreter and compiler","Constant folding and dead code elimination, measured on the examples","Benchmark compiled vs interpreted on three programs and write up the speedup"]}
   ],
-  stretch:["Native backend with Cranelift","Closures without heap allocation where escape analysis allows","Use the WASM GC proposal instead of your own collector"],
+  stretch:["Native backend with Cranelift","Closures without heap allocation where escape analysis allows","Use the garbage collection built into WebAssembly 3.0 instead of your own collector"],
   done:"tackc compiles every example to WASM that matches the interpreter's output exactly, runs it as a stash plugin, and is clearly faster." },
 
 { id:"tack-tooling", phase:"p8", title:"Tack tooling: language server, formatter and playground", langs:["TypeScript","WASM"], time:"2 to 3 weekends",
@@ -618,11 +649,12 @@ const REFS = {
     [S, "BLAKE3 specification", "BLAKE3 team", "https://github.com/BLAKE3-team/BLAKE3-specs"],
     [S, "tus resumable upload protocol", "tus", "https://tus.io/protocols/resumable-upload"],
     [D, "Tokio API documentation", "Tokio", "https://docs.rs/tokio/latest/tokio/"],
-    [D, "axum documentation", "Tokio", "https://docs.rs/axum/latest/axum/"]
+    [D, "axum documentation", "Tokio", "https://docs.rs/axum/latest/axum/"],
+    [S, "Resumable Uploads for HTTP (draft, not yet an RFC)", "IETF", "https://datatracker.ietf.org/doc/draft-ietf-httpbis-resumable-upload/"]
   ],
   "stash-fsck": [
     [B, "Effective C, 2nd ed.", "Robert C. Seacord"],
-    [D, "SEI CERT C Coding Standard", "Carnegie Mellon SEI", "https://wiki.sei.cmu.edu/confluence/display/c/SEI+CERT+C+Coding+Standard"],
+    [D, "SEI CERT C Coding Standard", "Carnegie Mellon SEI", "https://cmu-sei.github.io/secure-coding-standards/sei-cert-c-coding-standard/"],
     [S, "Catalogue of parametrised CRC algorithms", "Greg Cook", "https://reveng.sourceforge.io/crc-catalogue/"],
     [P, "A Painless Guide to CRC Error Detection Algorithms", "Ross N. Williams (1993)"],
     [D, "libFuzzer", "LLVM", "https://llvm.org/docs/LibFuzzer.html"],
@@ -636,18 +668,27 @@ const REFS = {
     [D, "Service Worker API", "MDN", "https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API"],
     [S, "Server-sent events (HTML Living Standard)", "WHATWG", "https://html.spec.whatwg.org/multipage/server-sent-events.html"],
     [S, "Web Content Accessibility Guidelines (WCAG) 2.2", "W3C", "https://www.w3.org/TR/WCAG22/"],
-    [D, "Playwright documentation", "Microsoft", "https://playwright.dev/docs/intro"]
+    [D, "Playwright documentation", "Microsoft", "https://playwright.dev/docs/intro"],
+    [D, "XMLHttpRequest upload progress", "MDN", "https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest/upload"],
+    [D, "Streaming requests with fetch", "Google", "https://developer.chrome.com/docs/capabilities/web-apis/fetch-streaming-requests"]
   ],
   "phone-share": [
     [D, "Web Share Target API", "Google", "https://developer.chrome.com/docs/capabilities/web-apis/web-share-target"],
     [D, "Shortcuts User Guide", "Apple", "https://support.apple.com/guide/shortcuts/welcome/ios"],
-    [D, "Secure contexts", "MDN", "https://developer.mozilla.org/en-US/docs/Web/Security/Secure_Contexts"],
+    [D, "Secure contexts", "MDN", "https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Secure_Contexts"],
     [D, "Challenge types (DNS-01)", "Let's Encrypt", "https://letsencrypt.org/docs/challenge-types/"],
-    [D, "Web application manifest", "MDN", "https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest"]
+    [D, "Web application manifest", "MDN", "https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest"],
+    [D, "Web Share Target in WebKit (open bug 194593)", "WebKit", "https://bugs.webkit.org/show_bug.cgi?id=194593"],
+    [D, "Updates to storage policy", "WebKit", "https://webkit.org/blog/14403/updates-to-storage-policy/"],
+    [D, "Seven-day limit on script-writable storage", "WebKit", "https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/"],
+    [D, "Trust manually installed certificate profiles", "Apple", "https://support.apple.com/en-us/102390"],
+    [D, "Requirements for trusted certificates in iOS 13", "Apple", "https://support.apple.com/en-us/103769"],
+    [D, "Decreasing certificate lifetimes to 45 days", "Let's Encrypt", "https://letsencrypt.org/2025/12/02/from-90-to-45"],
+    [D, "Local network permission", "Android", "https://developer.android.com/privacy-and-security/local-network-permission"]
   ],
   "zig-cli": [
-    [D, "Zig language reference", "Zig", "https://ziglang.org/documentation/master/"],
-    [D, "Zig standard library reference", "Zig", "https://ziglang.org/documentation/master/std/"],
+    [D, "Zig language reference", "Zig", "https://ziglang.org/documentation/0.17.1/"],
+    [D, "Zig standard library reference", "Zig", "https://ziglang.org/documentation/0.17.1/std/"],
     [D, "Zig build system", "Zig", "https://ziglang.org/learn/build-system/"],
     [S, "RFC 9110: HTTP Semantics", "IETF", "https://www.rfc-editor.org/rfc/rfc9110"]
   ],
@@ -665,7 +706,7 @@ const REFS = {
   "wasm-chunker": [
     [S, "WebAssembly core specification", "W3C", "https://webassembly.github.io/spec/core/"],
     [D, "WebAssembly on MDN", "Mozilla", "https://developer.mozilla.org/en-US/docs/WebAssembly"],
-    [D, "wasm-bindgen guide", "Rust and WebAssembly WG", "https://rustwasm.github.io/docs/wasm-bindgen/"],
+    [D, "wasm-bindgen guide", "wasm-bindgen project", "https://wasm-bindgen.github.io/wasm-bindgen/"],
     [D, "Emscripten documentation", "Emscripten", "https://emscripten.org/docs/"],
     [D, "Binaryen (wasm-opt)", "WebAssembly", "https://github.com/WebAssembly/binaryen"],
     [D, "Web Workers API", "MDN", "https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API"],
@@ -677,7 +718,7 @@ const REFS = {
     [D, "PDO", "PHP manual", "https://www.php.net/manual/en/book.pdo.php"],
     [D, "PHP: The Right Way", "", "https://phptherightway.com/"],
     [S, "PHP Standards Recommendations (PSR)", "PHP-FIG", "https://www.php-fig.org/psr/"],
-    [D, "OWASP Top 10", "OWASP", "https://owasp.org/www-project-top-ten/"],
+    [D, "OWASP Top 10:2025", "OWASP", "https://top10.owasp.org/2025/"],
     [D, "OWASP Cheat Sheet Series (including file upload)", "OWASP", "https://cheatsheetseries.owasp.org/"],
     [D, "PHPStan user guide", "PHPStan", "https://phpstan.org/user-guide/getting-started"]
   ],
@@ -713,30 +754,33 @@ const REFS = {
     [B, "Asynchronous Programming in Rust", "Rust project", "https://rust-lang.github.io/async-book/"],
     [D, "arboard documentation", "", "https://docs.rs/arboard/latest/arboard/"],
     [S, "ext-data-control protocol", "Wayland protocols", "https://wayland.app/protocols/ext-data-control-v1"],
-    [D, "Clipboard (Win32)", "Microsoft", "https://learn.microsoft.com/en-us/windows/win32/dataxchg/clipboard"]
+    [D, "Clipboard (Win32)", "Microsoft", "https://learn.microsoft.com/en-us/windows/win32/dataxchg/clipboard"],
+    [D, "Clipboard formats (history and sync exclusion)", "Microsoft", "https://learn.microsoft.com/en-us/windows/win32/dataxchg/clipboard-formats"]
   ],
   "drop-folder": [
-    [D, "Zig language reference", "Zig", "https://ziglang.org/documentation/master/"],
+    [D, "Zig language reference", "Zig", "https://ziglang.org/documentation/0.17.1/"],
     [D, "inotify(7) man page", "Linux man-pages", "https://man7.org/linux/man-pages/man7/inotify.7.html"],
     [D, "ReadDirectoryChangesW", "Microsoft", "https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-readdirectorychangesw"],
-    [D, "signal(7) man page", "Linux man-pages", "https://man7.org/linux/man-pages/man7/signal.7.html"]
+    [D, "signal(7) man page", "Linux man-pages", "https://man7.org/linux/man-pages/man7/signal.7.html"],
+    [D, "Naming files, paths, and namespaces", "Microsoft", "https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file"]
   ],
   "libstash": [
     [B, "C Interfaces and Implementations", "David R. Hanson"],
     [P, "How To Write Shared Libraries", "Ulrich Drepper", "https://www.akkadia.org/drepper/dsohowto.pdf"],
     [D, "ctypes", "Python", "https://docs.python.org/3/library/ctypes.html"],
     [D, "CFFI documentation", "", "https://cffi.readthedocs.io/"],
-    [D, "Zig language reference: C interop", "Zig", "https://ziglang.org/documentation/master/#C"],
+    [D, "Zig language reference: C interop", "Zig", "https://ziglang.org/documentation/0.17.1/#C"],
     [D, "cgo", "Go", "https://pkg.go.dev/cmd/cgo"],
     [D, "FFI::Platypus", "MetaCPAN", "https://metacpan.org/pod/FFI::Platypus"],
-    [D, "Foreign Function Interface", "PHP manual", "https://www.php.net/manual/en/book.ffi.php"]
+    [D, "Foreign Function Interface", "PHP manual", "https://www.php.net/manual/en/book.ffi.php"],
+    [D, "translate-c package", "Zig", "https://codeberg.org/ziglang/translate-c"]
   ],
   "stash-ql": [
     [B, "Crafting Interpreters (part I: scanning and parsing)", "Robert Nystrom", "https://craftinginterpreters.com/"],
     [P, "Top Down Operator Precedence", "Vaughan Pratt (1973)"],
     [D, "The Rustonomicon: FFI", "Rust project", "https://doc.rust-lang.org/nomicon/ffi.html"],
     [D, "Cargo build scripts", "Rust project", "https://doc.rust-lang.org/cargo/reference/build-scripts.html"],
-    [D, "Zig language reference: exporting a C library", "Zig", "https://ziglang.org/documentation/master/#Exporting-a-C-Library"],
+    [D, "Zig language reference: exporting a C library", "Zig", "https://ziglang.org/documentation/0.17.1/#Exporting-a-C-Library"],
     [D, "Proptest book", "", "https://proptest-rs.github.io/proptest/"]
   ],
   "wasm-plugins": [
@@ -744,7 +788,9 @@ const REFS = {
     [D, "The WebAssembly Component Model", "Bytecode Alliance", "https://component-model.bytecodealliance.org/"],
     [S, "WASI", "WebAssembly CG", "https://wasi.dev/"],
     [S, "WebAssembly core specification", "W3C", "https://webassembly.github.io/spec/core/"],
-    [D, "TinyGo documentation", "TinyGo", "https://tinygo.org/docs/"]
+    [D, "TinyGo documentation", "TinyGo", "https://tinygo.org/docs/"],
+    [D, "wasi-sdk (C and C++ to WASI)", "WebAssembly", "https://github.com/WebAssembly/wasi-sdk"],
+    [D, "TinyGo with WASI", "TinyGo", "https://tinygo.org/docs/guides/webassembly/wasi/"]
   ],
   "live-updates": [
     [S, "Server-sent events (HTML Living Standard)", "WHATWG", "https://html.spec.whatwg.org/multipage/server-sent-events.html"],
@@ -774,7 +820,8 @@ const REFS = {
     [S, "Raft TLA+ specification", "Diego Ongaro", "https://github.com/ongardie/raft.tla"],
     [D, "The Raft consensus algorithm (site)", "", "https://raft.github.io/"],
     [P, "Paxos Made Simple", "Leslie Lamport (2001)"],
-    [P, "FoundationDB: A Distributed Unbundled Transactional Key Value Store", "Zhou et al. (SIGMOD 2021)"]
+    [P, "FoundationDB: A Distributed Unbundled Transactional Key Value Store", "Zhou et al. (SIGMOD 2021)"],
+    [D, "Bug in single-server membership changes (raft-dev)", "Diego Ongaro", "https://groups.google.com/g/raft-dev/c/t4xj6dJTP6E"]
   ],
   "stash-cluster": [
     [B, "Designing Data-Intensive Applications (ch. 5 and 6: replication, partitioning)", "Martin Kleppmann"],
@@ -806,7 +853,10 @@ const REFS = {
     [S, "RFC 9438: CUBIC for Fast and Long-Distance Networks", "IETF", "https://www.rfc-editor.org/rfc/rfc9438"],
     [P, "Congestion Avoidance and Control", "Van Jacobson (1988)"],
     [P, "BBR: Congestion-Based Congestion Control", "Cardwell et al. (ACM Queue, 2016)"],
-    [D, "Wireshark Lua API reference", "Wireshark", "https://www.wireshark.org/docs/wsdg_html_chunked/wsluarm.html"]
+    [D, "Wireshark Lua API reference", "Wireshark", "https://www.wireshark.org/docs/wsdg_html_chunked/wsluarm.html"],
+    [S, "RFC 9000: QUIC", "IETF", "https://www.rfc-editor.org/rfc/rfc9000"],
+    [S, "RFC 9002: QUIC Loss Detection and Congestion Control", "IETF", "https://www.rfc-editor.org/rfc/rfc9002"],
+    [S, "BBR Congestion Control (draft, not yet an RFC)", "IETF", "https://datatracker.ietf.org/doc/draft-ietf-ccwg-bbr/"]
   ],
   "net-discovery": [
     [S, "RFC 1035: Domain Names, Implementation and Specification", "IETF", "https://www.rfc-editor.org/rfc/rfc1035"],
@@ -829,7 +879,9 @@ const REFS = {
     [P, "The Power of Two Choices in Randomized Load Balancing", "Michael Mitzenmacher (2001)"],
     [P, "Maglev: A Fast and Reliable Software Network Load Balancer", "Eisenbud et al. (NSDI 2016)"],
     [D, "Flame graphs", "Brendan Gregg", "https://www.brendangregg.com/flamegraphs.html"],
-    [D, "HAProxy configuration manual", "HAProxy", "https://docs.haproxy.org/"]
+    [D, "HAProxy configuration manual", "HAProxy", "https://docs.haproxy.org/"],
+    [D, "Seccomp security profiles for Docker", "Docker", "https://docs.docker.com/engine/security/seccomp/"],
+    [D, "kernel sysctl: io_uring_disabled", "Linux kernel", "https://docs.kernel.org/admin-guide/sysctl/kernel.html"]
   ],
   "ebpf-observe": [
     [B, "Learning eBPF", "Liz Rice"],
@@ -855,10 +907,11 @@ const REFS = {
     [B, "The Garbage Collection Handbook, 2nd ed.", "Jones, Hosking, Moss"],
     [P, "Principal type-schemes for functional programs", "Damas, Milner (1982)"],
     [S, "WebAssembly binary format", "W3C", "https://webassembly.github.io/spec/core/binary/index.html"],
-    [D, "Cranelift", "Bytecode Alliance", "https://cranelift.dev/"]
+    [D, "Cranelift", "Bytecode Alliance", "https://cranelift.dev/"],
+    [D, "Wasm 3.0 announcement", "WebAssembly", "https://webassembly.org/news/2025-09-17-wasm-3.0/"]
   ],
   "tack-tooling": [
-    [S, "Language Server Protocol 3.17", "Microsoft", "https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/"],
+    [S, "Language Server Protocol 3.18", "Microsoft", "https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/"],
     [S, "JSON-RPC 2.0", "", "https://www.jsonrpc.org/specification"],
     [S, "Debug Adapter Protocol", "Microsoft", "https://microsoft.github.io/debug-adapter-protocol/"],
     [D, "VS Code Extension API", "Microsoft", "https://code.visualstudio.com/api"],
