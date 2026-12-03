@@ -1,0 +1,8 @@
+#!/bin/sh
+# boot file.asm: assemble a raw disk image with NASM and boot it in qemu (no screen).
+# Serial port output (port 0x3f8) shows here. Write a byte to port 0xf4 to power off:
+# qemu then exits with (byte << 1) | 1, so 0x10 gives exit code 33. Gives up after 10 s.
+set -e
+nasm -f bin "$1" -o "${1%.asm}.img"
+exec timeout 10 qemu-system-x86_64 -drive format=raw,file="${1%.asm}.img" \
+  -display none -serial stdio -no-reboot -device isa-debug-exit,iobase=0xf4,iosize=0x04

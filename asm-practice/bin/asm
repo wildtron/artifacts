@@ -1,0 +1,5 @@
+#!/bin/sh
+# asm prog.asm [args]: assemble with NASM, link with ld (no C library), run.
+set -e; b=${1%.asm}; shift
+nasm -f elf64 -g -F dwarf -I /repo/asm-practice/lib/ "$b.asm" -o "$b.o" && ld -o "$b" "$b.o"
+exec "./$b" "$@"

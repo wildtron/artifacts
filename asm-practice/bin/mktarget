@@ -1,0 +1,8 @@
+#!/bin/sh
+# mktarget NAME: build the practice binary NAME from ../targets/NAME.c into this folder.
+# Its build flags are on the source's first line ("// flags: ..."). Try the exercise before
+# reading the source: the point is to find the answer from the binary alone.
+set -e
+src=/repo/asm-practice/targets/$1.c
+flags=$(sed -n '1s#^// flags:##p' "$src")
+gcc $flags -o "$1" "$src"

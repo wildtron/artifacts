@@ -1,0 +1,14 @@
+#!/bin/sh
+# count WHAT PROGRAM [ARGS]: run PROGRAM under cachegrind and print one exact count.
+#   WHAT is instructions, d1-misses (level-1 data cache) or mispredicts (branches).
+# Counts are exact and repeat run to run, unlike timings. Start-up code depends a little
+# on your environment, so your numbers may differ from the page by a few dozen.
+what=$1; shift
+case $what in
+  instructions) opt="--cache-sim=no";                 pat='I *refs:' ;;
+  d1-misses)    opt="--cache-sim=yes";                pat='D1  misses:' ;;
+  mispredicts)  opt="--cache-sim=no --branch-sim=yes"; pat='Mispredicts:' ;;
+  *) echo "count: WHAT must be instructions, d1-misses or mispredicts" >&2; exit 2 ;;
+esac
+valgrind --tool=cachegrind $opt --cachegrind-out-file=/dev/null --log-fd=3 "$@" 3>&1 >/dev/null 2>&1 |
+  grep "$pat" | tr -d , | awk '{for (i = 1; i <= NF; i++) if ($i ~ /^[0-9]+$/) { print $i; exit }}'
