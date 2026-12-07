@@ -1,0 +1,1401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Development in C++ with SDL3</title>
+<meta name="description" content="Write your own small engine with 2D and 3D renderers in C++ and SDL3, learn the math, physics, audio, AI and project layout, and finish a first-person shooting game.">
+<meta name="category" content="Programming">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f7f5f0; --surface:#ffffff; --ink:#1d1b18; --muted:#6b665d; --line:#e4dfd4;
+  --accent:#b4471f; --accent-soft:#f6e3d8; --track-a:#1f5f8b; --track-b:#2f7a4a;
+  --code-bg:#f0ece3; --row:#faf8f3; --pg:#336791; --my:#c0761a; --ora:#c74634;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#15140f; --surface:#1d1c17; --ink:#ece8df; --muted:#a39d91; --line:#34312a;
+    --accent:#e8875a; --accent-soft:#3a271c; --track-a:#6fb1df; --track-b:#7cc796;
+    --code-bg:#2a2821; --row:#211f1a; --pg:#7fb0dc; --my:#e8a85a; --ora:#ef8a7c;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#15140f; --surface:#1d1c17; --ink:#ece8df; --muted:#a39d91; --line:#34312a;
+  --accent:#e8875a; --accent-soft:#3a271c; --track-a:#6fb1df; --track-b:#7cc796;
+  --code-bg:#2a2821; --row:#211f1a; --pg:#7fb0dc; --my:#e8a85a; --ora:#ef8a7c;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--md-font)}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px;overflow-wrap:anywhere}
+code{font:0.88em var(--md-mono);background:var(--code-bg);padding:1px 5px;border-radius:4px}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1240px;margin:0 auto}
+nav{position:sticky;top:0;height:100vh;overflow-y:auto;padding:28px 18px 28px 24px;border-right:1px solid var(--line)}
+nav .brand{font:700 1.05rem var(--md-font);margin-bottom:4px}
+nav .overall{font-size:.8rem;color:var(--muted);margin-bottom:8px}
+.bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:18px}
+.bar span{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+nav ul{list-style:none;margin:0;padding:0}
+nav li a{display:flex;justify-content:space-between;gap:8px;padding:5px 8px;border-radius:6px;color:var(--ink);text-decoration:none;font-size:.88rem;font-weight:600}
+nav li a:hover{background:var(--accent-soft)}
+.prog{font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.prog.done{color:var(--track-b);font-weight:600}
+nav .tools{margin-top:18px;display:flex;gap:8px;flex-wrap:wrap}
+button{font:500 .8rem var(--md-font);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+main{padding:40px 48px 80px;min-width:0}
+header.hero{margin-bottom:28px}
+header.hero h1{font:700 2.4rem/1.15 var(--md-font);margin:0 0 8px}
+header.hero p{color:var(--muted);margin:0}
+h2{font:700 1.7rem/1.25 var(--md-font);margin:0 0 12px;scroll-margin-top:16px}
+h3{font:600 1.15rem/1.3 var(--md-font);margin:28px 0 10px;scroll-margin-top:16px}
+main > section{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px 26px;margin:22px 0;border-left:5px solid var(--track-a);scroll-margin-top:12px}
+main > section.cte{border-left-color:var(--accent)}
+main > section.pg{border-left-color:var(--pg)}
+main > section.my{border-left-color:var(--my)}
+main > section.ora{border-left-color:var(--ora)}
+pre{background:var(--code-bg);padding:12px 14px;border-radius:8px;overflow-x:auto;font-size:.82rem;line-height:1.45;margin:8px 0}
+pre code{background:none;padding:0;word-break:normal}
+main p code,main li code,main td code{overflow-wrap:anywhere;word-break:break-word}
+.tbl{overflow-x:auto;margin:10px 0 14px;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:7px 12px;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:var(--row);font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+td:first-child code{white-space:nowrap}
+code,pre{font-variant-ligatures:none}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0}
+.flow span{position:relative;border:1px solid var(--line);background:var(--row);border-radius:8px;padding:6px 12px;font-size:.88rem}
+.flow span:not(:last-child)::after{content:"→";position:absolute;left:100%;margin-left:5px;color:var(--accent)}
+.flow span:not(:last-child){margin-right:22px}
+.note{background:var(--accent-soft);border-radius:8px;padding:10px 14px}
+details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+.lede{font-size:1.05rem;color:var(--muted);margin-top:0}
+/* exercises */
+.exhead{margin-top:30px;padding-top:14px;border-top:1px dashed var(--line);font:600 1.1rem var(--md-font)}
+.ex{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:14px 0;background:var(--bg)}
+.ex.done{opacity:.65}
+.ex h4{display:flex;align-items:center;gap:10px;margin:0 0 6px;font:600 1rem var(--md-font)}
+.ex h4 input{width:17px;height:17px;accent-color:var(--track-b);flex:none;margin:0}
+.ex .num{font:600 .75rem var(--md-mono);background:var(--ink);color:var(--bg);border-radius:5px;padding:1px 6px}
+.ex .tag{font:500 .72rem var(--md-font);color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:0 8px}
+.ex > p{margin:4px 0 8px}
+.ex details{background:var(--surface)}
+.expect .lbl{font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-top:10px}
+.out td{font:.8rem var(--md-mono);white-space:pre}
+.out th{font:600 .78rem var(--md-mono)}
+.rows,.more{font-size:.78rem;color:var(--muted);margin:-8px 0 6px}
+.lang{font-size:.75rem;font-weight:600;color:var(--muted);margin-top:8px}
+pre.err{color:var(--ora);white-space:pre-wrap}
+.why{font-size:.92rem;color:var(--muted);margin:8px 0 0}
+details .why{margin:0}
+.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.vs > div > b{display:block;font-size:.8rem;margin-top:6px}
+.k-pg{color:var(--pg)}.k-my{color:var(--my)}.k-ora{color:var(--ora)}
+@media (max-width:860px){
+  .layout{grid-template-columns:1fr}
+  nav{position:static;height:auto;border-right:none;border-bottom:1px solid var(--line);padding:20px 16px}
+  main{padding:24px 12px 60px}
+  main > section{padding:18px 14px}
+  .ex{padding:12px}
+  header.hero h1{font-size:1.8rem}
+}
+@media print{
+  nav{display:none}.layout{display:block}main{padding:0}
+  details{border:none;padding:0} details > *{display:block}
+  a{color:inherit}
+}
+.src{margin:14px 0 -4px;font-size:.8rem;color:var(--muted)}
+main li{margin:3px 0}
+</style>
+<style id="md3">
+/* Material Design 3 theme for every page on artifacts.sjf.gdn.
+   build.js copies this file into each page (as a style element with id md3), so edit it here, then
+   run `node build.js`. Colours are the M3 baseline scheme; each page's own variable names are
+   mapped onto the M3 colour roles at the bottom, so the pages keep their layouts. */
+@import url("https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..700&family=Roboto+Mono:wght@400;500&display=swap");
+
+:root{
+  --md-font:"Roboto Flex",Roboto,system-ui,sans-serif;
+  --md-mono:"Roboto Mono",ui-monospace,monospace;
+  --md-shape-xs:4px; --md-shape-s:8px; --md-shape-m:12px; --md-shape-l:16px; --md-shape-xl:28px;
+  --md-elev-1:0 1px 2px rgb(0 0 0/.3),0 1px 3px 1px rgb(0 0 0/.15);
+  --md-elev-2:0 1px 2px rgb(0 0 0/.3),0 2px 6px 2px rgb(0 0 0/.15);
+  color-scheme:light;
+  --md-sys-color-primary:#6750a4; --md-sys-color-on-primary:#fff;
+  --md-sys-color-primary-container:#eaddff; --md-sys-color-on-primary-container:#21005d;
+  --md-sys-color-secondary:#625b71; --md-sys-color-secondary-container:#e8def8; --md-sys-color-on-secondary-container:#1d192b;
+  --md-sys-color-tertiary:#7d5260; --md-sys-color-tertiary-container:#ffd8e4; --md-sys-color-on-tertiary-container:#31111d;
+  --md-sys-color-error:#b3261e; --md-sys-color-error-container:#f9dedc;
+  --md-sys-color-success:#386a20; --md-sys-color-success-container:#b8f397;
+  --md-sys-color-warning:#7c5800;
+  --md-sys-color-surface:#fef7ff; --md-sys-color-on-surface:#1d1b20; --md-sys-color-on-surface-variant:#49454f;
+  --md-sys-color-surface-container-lowest:#fff; --md-sys-color-surface-container-low:#f7f2fa;
+  --md-sys-color-surface-container:#f3edf7; --md-sys-color-surface-container-high:#ece6f0;
+  --md-sys-color-surface-container-highest:#e6e0e9;
+  --md-sys-color-outline:#79747e; --md-sys-color-outline-variant:#cac4d0;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --md-sys-color-primary:#d0bcff; --md-sys-color-on-primary:#381e72;
+    --md-sys-color-primary-container:#4f378b; --md-sys-color-on-primary-container:#eaddff;
+    --md-sys-color-secondary:#ccc2dc; --md-sys-color-secondary-container:#4a4458; --md-sys-color-on-secondary-container:#e8def8;
+    --md-sys-color-tertiary:#efb8c8; --md-sys-color-tertiary-container:#633b48; --md-sys-color-on-tertiary-container:#ffd8e4;
+    --md-sys-color-error:#f2b8b5; --md-sys-color-error-container:#8c1d18;
+    --md-sys-color-success:#9dd67d; --md-sys-color-success-container:#205107;
+    --md-sys-color-warning:#f6be48;
+    --md-sys-color-surface:#141218; --md-sys-color-on-surface:#e6e0e9; --md-sys-color-on-surface-variant:#cac4d0;
+    --md-sys-color-surface-container-lowest:#0f0d13; --md-sys-color-surface-container-low:#1d1b20;
+    --md-sys-color-surface-container:#211f26; --md-sys-color-surface-container-high:#2b2930;
+    --md-sys-color-surface-container-highest:#36343b;
+    --md-sys-color-outline:#938f99; --md-sys-color-outline-variant:#49454f;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --md-sys-color-primary:#d0bcff; --md-sys-color-on-primary:#381e72;
+  --md-sys-color-primary-container:#4f378b; --md-sys-color-on-primary-container:#eaddff;
+  --md-sys-color-secondary:#ccc2dc; --md-sys-color-secondary-container:#4a4458; --md-sys-color-on-secondary-container:#e8def8;
+  --md-sys-color-tertiary:#efb8c8; --md-sys-color-tertiary-container:#633b48; --md-sys-color-on-tertiary-container:#ffd8e4;
+  --md-sys-color-error:#f2b8b5; --md-sys-color-error-container:#8c1d18;
+  --md-sys-color-success:#9dd67d; --md-sys-color-success-container:#205107;
+  --md-sys-color-warning:#f6be48;
+  --md-sys-color-surface:#141218; --md-sys-color-on-surface:#e6e0e9; --md-sys-color-on-surface-variant:#cac4d0;
+  --md-sys-color-surface-container-lowest:#0f0d13; --md-sys-color-surface-container-low:#1d1b20;
+  --md-sys-color-surface-container:#211f26; --md-sys-color-surface-container-high:#2b2930;
+  --md-sys-color-surface-container-highest:#36343b;
+  --md-sys-color-outline:#938f99; --md-sys-color-outline-variant:#49454f;
+}
+
+/* Each page family's own variables -> M3 roles. Triple :root beats the pages' own
+   light and dark rules, whatever order they come in. */
+:root:root:root{
+  --bg:var(--md-sys-color-surface);
+  --surface:var(--md-sys-color-surface-container-low);
+  --card:var(--md-sys-color-surface-container-low);
+  --side:var(--md-sys-color-surface-container-low);
+  --node:var(--md-sys-color-surface-container-lowest);
+  --row:var(--md-sys-color-surface-container);
+  --ink:var(--md-sys-color-on-surface);
+  --fg:var(--md-sys-color-on-surface);
+  --muted:var(--md-sys-color-on-surface-variant);
+  --line:var(--md-sys-color-outline-variant);
+  --accent:var(--md-sys-color-primary);
+  --accent-soft:var(--md-sys-color-primary-container);
+  --chip:var(--md-sys-color-secondary-container);
+  --code-bg:var(--md-sys-color-surface-container-highest);
+  --code:var(--md-sys-color-surface-container-highest);
+  --track-a:var(--md-sys-color-secondary);
+  --track-b:var(--md-sys-color-success);
+  --ok:var(--md-sys-color-success);
+  --ok-soft:var(--md-sys-color-success-container);
+  --danger:var(--md-sys-color-error);
+  --danger-soft:var(--md-sys-color-error-container);
+  --warn:var(--md-sys-color-warning);
+  --font:var(--md-font);
+  --mono:var(--md-mono);
+}
+
+/* Element-level styling. Plain element selectors only, so a page's own component rules
+   (more specific) keep their layout and just pick up the colours above. */
+body{background:var(--md-sys-color-surface);color:var(--md-sys-color-on-surface);font-family:var(--md-font)}
+h1,h2,h3,h4{font-family:var(--md-font);letter-spacing:0}
+h1{font-weight:500}
+h2,h3{font-weight:500}
+a{color:var(--md-sys-color-primary)}
+code,pre,kbd,samp{font-family:var(--md-mono)}
+pre{border-radius:var(--md-shape-m)}
+details{border-radius:var(--md-shape-m)}
+table{border-radius:var(--md-shape-m)}
+input[type=checkbox],input[type=radio],progress{accent-color:var(--md-sys-color-primary)}
+button{font-family:var(--md-font);font-weight:500;letter-spacing:.1px;border-radius:20px;
+  background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);
+  border:0;transition:box-shadow .15s}
+button:hover{box-shadow:var(--md-elev-1)}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--md-sys-color-primary);outline-offset:2px}
+::selection{background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container)}
+
+/* Page-family tweaks toward M3: flat filled cards, regular-weight display titles. */
+main > section{border:0;border-radius:var(--md-shape-l);background:var(--md-sys-color-surface-container-low)}
+header.hero h1,.hero h1{font-weight:400}
+
+/* Top app bar with the way back to the index (added by build.js). */
+.md3-bar{display:flex;align-items:center;gap:8px;min-height:64px;padding:8px max(16px,env(safe-area-inset-left));
+  background:var(--md-sys-color-surface-container);color:var(--md-sys-color-on-surface);font-family:var(--md-font)}
+.md3-home{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 12px;border-radius:20px;
+  color:var(--md-sys-color-on-secondary-container);background:var(--md-sys-color-secondary-container);
+  font:500 14px/20px var(--md-font);letter-spacing:.1px;text-decoration:none}
+.md3-home:hover{box-shadow:var(--md-elev-1)}
+.md3-home svg{width:20px;height:20px;fill:currentColor}
+.md3-bar .md3-title{font:400 22px/28px var(--md-font);margin-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:600px){.md3-bar .md3-title{display:none}}
+@media print{.md3-bar{display:none}}
+</style>
+</head>
+<body><!--md3-bar--><header class="md3-bar"><a class="md3-home" href="https://artifacts.sjf.gdn/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg>All pages</a><span class="md3-title">Game Development in C++ with SDL3</span></header><!--/md3-bar-->
+<div class="layout">
+<nav aria-label="Contents">
+  <div class="brand">Game Development</div>
+  <div class="overall"><span id="doneCount">0</span> of <span id="totalCount">0</span> exercises done</div>
+  <div class="bar"><span id="overallBar"></span></div>
+  <ul id="toc"></ul>
+  <div class="tools"><button id="themeBtn" type="button">Light / dark</button><button id="resetBtn" type="button">Reset progress</button></div>
+</nav>
+<main>
+<header class="hero">
+<h1>Game Development in C++ with SDL3</h1>
+<p>Build your own small engine, a 2D renderer and a 3D renderer, then finish a first-person shooting game. You write the code; a tested reference sits in <code>game-practice/</code> for when you are stuck.</p>
+</header>
+
+<section id="start"><h2>0. How to use this</h2>
+<p>Go in order. Each chapter explains the idea, shows the code that matters, and ends with exercises that each say when they are done. Tick them off; progress is saved in your browser.</p>
+<div class="flow"><span>Setup</span><span>Loop &amp; input</span><span>Math</span><span>2D</span><span>3D renderer</span><span>Gameplay</span><span>Shooter</span><span>Ship</span></div>
+<p>An <strong>engine</strong> is the code that would be useful in your next game: window, timing, input, drawing, sound, loading files, collision. The <strong>game</strong> is the rules of this one: enemies, ammo, winning. Do not try to write a general engine first. Write a game, and move code into the engine when it plainly does not care which game it is in. A complex system that works grows out of a simple one that worked (Gall's law).</p>
+<p class="note">The code blocks are copied from files that compile with no warnings under <code>-Wall -Wextra</code> against SDL 3.4.18, and the pure parts have tests. Short blocks without a file name are illustrations only.</p>
+</section>
+
+<section id="setup"><h2>1. Setup</h2>
+<div class="tbl"><table><tr><th>Need</th><th>For</th></tr>
+<tr><td>C++20 compiler, CMake 3.24+, Ninja</td><td>building</td></tr>
+<tr><td>SDL3 3.4</td><td>window, input, audio, 2D drawing, GPU</td></tr>
+<tr><td>GLM</td><td>vectors and matrices</td></tr>
+<tr><td><code>glslc</code> (from shaderc)</td><td>compiling shaders to SPIR-V</td></tr>
+<tr><td>gdb or lldb, RenderDoc</td><td>finding bugs in code and in frames</td></tr></table></div>
+<p class="note"><strong>Check this first.</strong> If your SDL was built without Vulkan (on Gentoo, <code>media-libs/libsdl3</code> without the <code>vulkan</code> USE flag), <code>SDL_CreateGPUDevice</code> fails with <em>"No supported SDL_GPU backend found!"</em>. 2D chapters work without it. Before chapter 9:</p>
+<pre><code>echo "media-libs/libsdl3 vulkan" | sudo tee /etc/portage/package.use/libsdl3
+sudo emerge -1av media-libs/libsdl3</code></pre>
+<p>No SDL_image, SDL_ttf or SDL_mixer needed: SDL 3.4 loads PNG itself, has a built-in debug font, and plays audio through streams.</p>
+<h3>SDL3 is not SDL2</h3>
+<p>Most examples online are SDL2. Watch for these:</p>
+<div class="tbl"><table><tr><th>SDL2 habit</th><th>SDL3</th></tr>
+<tr><td><code>SDL_Init(..) != 0</code> is an error</td><td>returns <code>bool</code>; <code>false</code> is the error</td></tr>
+<tr><td><code>SDL_CreateWindow(title, x, y, w, h, flags)</code></td><td>no <code>x, y</code></td></tr>
+<tr><td><code>SDL_QUIT</code>, <code>SDL_KEYDOWN</code></td><td><code>SDL_EVENT_QUIT</code>, <code>SDL_EVENT_KEY_DOWN</code></td></tr>
+<tr><td><code>SDL_RenderCopy</code></td><td><code>SDL_RenderTexture</code> with <code>SDL_FRect</code></td></tr>
+<tr><td><code>SDL_SetRelativeMouseMode</code></td><td><code>SDL_SetWindowRelativeMouseMode(window, true)</code></td></tr>
+<tr><td>your own <code>main</code> loop</td><td>optional <code>SDL_AppInit/Event/Iterate/Quit</code> callbacks</td></tr></table></div>
+<div class="ex" data-ex="setup-1"><h4>Empty window</h4><p>Write <code>main.cpp</code> using the four callbacks. Open a 960x540 window, clear it to a colour, quit on close and on Esc.</p><p><strong>Done when:</strong> it runs, resizes and closes with exit code 0.</p></div>
+</section>
+
+<section id="structure"><h2>2. Folder structure and build</h2>
+<pre><code>mygame/
+  CMakeLists.txt
+  README.md        how to build and run
+  .gitignore       build/
+  engine/          knows nothing about your game
+    clock.h input.h camera.h collision.h audio.h
+    gpu.h gpu.cpp  obj.h obj.cpp
+  game/            rules of this game
+    world.h world.cpp   no window, no GPU: testable
+    main.cpp            wires SDL, engine and world together
+  shaders/         .vert .frag sources
+  assets/          textures/ models/ sounds/ levels/
+  tests/
+  tools/           asset converters, level exporters
+  build/           generated, never committed</code></pre>
+<h3>Rules that keep it clean</h3>
+<ul><li><strong>Dependencies point one way:</strong> <code>game → engine → SDL</code>. If <code>engine/</code> includes something from <code>game/</code>, it is in the wrong folder.</li>
+<li>A header and its source sit together. A separate <code>include/</code> tree only pays off for a library other people install.</li>
+<li>Include paths start at the project root: <code>#include "engine/gpu.h"</code>.</li>
+<li>Keep source art (<code>.blend</code>, <code>.kra</code>) apart from exported assets. Use Git LFS if binaries get big.</li>
+<li>Start with one <code>main.cpp</code>. Split when you can name the new file after one job.</li></ul>
+<p>Make each layer its own CMake target, so the build enforces the rules:</p>
+<p class="src"><code>CMakeLists.txt</code></p>
+<pre><code>cmake_minimum_required(VERSION 3.24)
+project(shooter CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+find_package(SDL3 REQUIRED CONFIG)
+find_package(glm REQUIRED CONFIG)
+find_program(GLSLC glslc REQUIRED)
+
+# engine: knows nothing about this game
+add_library(engine engine/gpu.cpp engine/obj.cpp)
+target_include_directories(engine PUBLIC ${CMAKE_SOURCE_DIR})
+target_link_libraries(engine PUBLIC SDL3::SDL3 glm::glm)
+target_compile_definitions(engine PUBLIC GLM_FORCE_DEPTH_ZERO_TO_ONE GLM_FORCE_RADIANS)
+target_compile_options(engine PUBLIC -Wall -Wextra)
+
+# game rules: no window, no GPU, so tests can run them
+add_library(world game/world.cpp)
+target_link_libraries(world PUBLIC engine)
+
+add_executable(shooter game/main.cpp)
+target_link_libraries(shooter PRIVATE world)
+
+# shaders: GLSL -&gt; SPIR-V, next to the binary
+foreach(stage vert frag)
+  set(out ${CMAKE_BINARY_DIR}/shaders/mesh.${stage}.spv)
+  add_custom_command(OUTPUT ${out}
+    COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_BINARY_DIR}/shaders
+    COMMAND ${GLSLC} ${CMAKE_SOURCE_DIR}/shaders/mesh.${stage} -o ${out}
+    DEPENDS ${CMAKE_SOURCE_DIR}/shaders/mesh.${stage})
+  list(APPEND SPV ${out})
+endforeach()
+add_custom_target(shaders ALL DEPENDS ${SPV})
+add_dependencies(shooter shaders)
+
+enable_testing()
+add_executable(tests tests/tests.cpp)
+target_link_libraries(tests PRIVATE world)
+add_test(NAME tests COMMAND tests)
+
+add_executable(sprite2d examples/sprite2d.cpp)
+target_link_libraries(sprite2d PRIVATE SDL3::SDL3)
+target_compile_options(sprite2d PRIVATE -Wall -Wextra)</code></pre>
+<p>Load files relative to the program (<code>SDL_GetBasePath()</code>), never relative to wherever you happened to start it.</p>
+<div class="ex" data-ex="structure-1"><h4>Skeleton</h4><p>Create the folders you need <em>now</em> (not all of them), a CMake file with an <code>engine</code> library and a <code>game</code> program, and a test program registered with <code>add_test</code>.</p><p><strong>Done when:</strong> a fresh clone builds with two commands and <code>ctest</code> runs.</p></div>
+</section>
+
+<section id="cpp"><h2>3. The C++ you need for games</h2>
+<ul><li><strong>Own things by value.</strong> <code>std::vector&lt;Enemy&gt;</code> beats a vector of pointers: simpler, and the CPU reads neighbouring memory fast.</li>
+<li><strong>RAII:</strong> whatever you create, one object destroys. For C handles, <code>std::unique_ptr</code> with a custom deleter is enough.</li>
+<li><strong>Pointers and references to vector elements die</strong> when the vector grows or erases. Store an index or an id.</li>
+<li><strong>Errors:</strong> SDL returns <code>false</code>/<code>nullptr</code>; check it and log <code>SDL_GetError()</code>. A missing sound must not stop the game; a missing shader must, loudly.</li>
+<li><strong>No exceptions across SDL callbacks.</strong> Catch inside; C code cannot unwind them.</li>
+<li><strong>Don't allocate every frame</strong> in hot loops; <code>clear()</code> a vector and reuse it.</li>
+<li><strong>Debug with sanitizers:</strong> <code>-fsanitize=address,undefined</code> finds most "it crashes sometimes".</li></ul>
+<pre><code>struct SdlDelete {
+    void operator()(SDL_Window* w) const { SDL_DestroyWindow(w); }
+};
+std::unique_ptr&lt;SDL_Window, SdlDelete&gt; window{SDL_CreateWindow("hi", 640, 360, 0)};</code></pre>
+<div class="ex" data-ex="cpp-1"><h4>Break it on purpose</h4><p>Keep a pointer to a vector element, push 1000 more, read the pointer. Build with the address sanitizer.</p><p><strong>Done when:</strong> the sanitizer names the line, and you fixed it with an index.</p></div>
+</section>
+
+<section id="loop"><h2>4. The game loop and time</h2>
+<p>Every game repeats: read input, update the world, draw. The trap is time. If you move 5 units per frame, a 144 Hz screen runs the game 2.4 times faster than a 60 Hz one. Multiplying by the frame time helps, but physics then behaves differently on every machine. The fix is a <strong>fixed timestep</strong>: update in equal slices, draw as often as you like.</p>
+<p class="src"><code>engine/clock.h</code></p>
+<pre><code>// Turns uneven frame times into whole fixed steps.
+struct FixedClock {
+    static constexpr std::uint64_t kStepNs = 1'000'000'000 / 60;
+    static constexpr float kStep = 1.0f / 60.0f;
+    std::uint64_t bank = 0;
+
+    // Add the real time that passed; returns how many updates to run now.
+    int advance(std::uint64_t elapsedNs) {
+        bank += elapsedNs;
+        if (bank &gt; 5 * kStepNs) bank = 5 * kStepNs;  // after a stall, drop time
+        int steps = static_cast&lt;int&gt;(bank / kStepNs);
+        bank %= kStepNs;
+        return steps;
+    }
+};</code></pre>
+<p>Mouse look is the exception: apply it every drawn frame, or aiming feels slow. Later you can <em>interpolate</em> between the last two updates using <code>bank / kStepNs</code> to remove stutter on fast screens.</p>
+<p>The callbacks tie it together:</p>
+<p class="src"><code>game/main.cpp</code></p>
+<pre><code>SDL_AppResult SDL_AppInit(void** state, int argc, char** argv) {
+    App* app = new App;
+    *state = app;
+    const char* shot = (argc == 3 &amp;&amp; SDL_strcmp(argv[1], "--shot") == 0) ? argv[2] : nullptr;
+    if (!SDL_Init(shot ? SDL_INIT_VIDEO : SDL_INIT_VIDEO | SDL_INIT_AUDIO)) return fail("SDL_Init");
+    if (!shot) {
+        app-&gt;window = SDL_CreateWindow("Arena", 1280, 720, SDL_WINDOW_RESIZABLE);
+        if (!app-&gt;window) return fail("window");
+        SDL_SetWindowRelativeMouseMode(app-&gt;window, true);
+    }
+    if (!load(*app)) return fail("renderer");
+    app-&gt;world.reset();
+    if (shot) return screenshot(*app, shot) ? SDL_APP_SUCCESS : fail("screenshot");
+    app-&gt;shot.init(180, 0.12f);  // sound is optional: ignore failure
+    app-&gt;hit.init(660, 0.08f);
+    app-&gt;hurt.init(90, 0.2f);
+    app-&gt;last = SDL_GetTicksNS();
+    return SDL_APP_CONTINUE;
+}
+
+SDL_AppResult SDL_AppEvent(void* state, SDL_Event* event) {
+    App&amp; app = *static_cast&lt;App*&gt;(state);
+    if (event-&gt;type == SDL_EVENT_QUIT) return SDL_APP_SUCCESS;
+    if (event-&gt;type == SDL_EVENT_KEY_DOWN &amp;&amp; event-&gt;key.scancode == SDL_SCANCODE_ESCAPE)
+        return SDL_APP_SUCCESS;
+    if (event-&gt;type == SDL_EVENT_MOUSE_MOTION) {
+        app.input.lookX += event-&gt;motion.xrel;
+        app.input.lookY += event-&gt;motion.yrel;
+    }
+    return SDL_APP_CONTINUE;
+}
+
+SDL_AppResult SDL_AppIterate(void* state) {
+    App&amp; app = *static_cast&lt;App*&gt;(state);
+    const Uint64 now = SDL_GetTicksNS();
+    const int steps = app.clock.advance(now - app.last);
+    app.last = now;
+
+    app.world.player.look(app.input.lookX, app.input.lookY);  // every frame: aim must not lag
+    app.input.lookX = app.input.lookY = 0;
+
+    for (int i = 0; i &lt; steps; ++i) {
+        app.input.poll();
+        if (app.world.status() != Status::Playing &amp;&amp; app.input.pressed(Button::Restart)) app.world.reset();
+        Command c;
+        c.forward = float(app.input.held(Button::Forward)) - float(app.input.held(Button::Back));
+        c.strafe = float(app.input.held(Button::Right)) - float(app.input.held(Button::Left));
+        c.fire = app.input.pressed(Button::Fire);
+        c.reload = app.input.pressed(Button::Reload);
+        app.world.update(c, FixedClock::kStep);
+        for (Event e : app.world.events) {
+            if (e == Event::Shot) app.shot.play();
+            if (e == Event::Hit || e == Event::Kill) app.hit.play();
+            if (e == Event::Hurt) app.hurt.play();
+        }
+    }
+
+    SDL_GPUTexture* target = nullptr;
+    Uint32 width = 0, height = 0;
+    if (!app.renderer.frame(&amp;target, &amp;width, &amp;height)) return fail("frame");
+    if (target &amp;&amp; app.renderer.begin(target, width, height)) drawScene(app, width, height);
+    if (!app.renderer.end()) return fail("submit");  // minimised: submit an empty buffer
+    return SDL_APP_CONTINUE;
+}
+
+void SDL_AppQuit(void* state, SDL_AppResult) {
+    App* app = static_cast&lt;App*&gt;(state);
+    app-&gt;shot.quit();
+    app-&gt;hit.quit();
+    app-&gt;hurt.quit();
+    app-&gt;renderer.quit();
+    SDL_DestroyWindow(app-&gt;window);
+    delete app;
+}</code></pre>
+<p>Reading: <a href="https://gafferongames.com/post/fix_your_timestep/">Fix Your Timestep!</a>, <a href="https://gameprogrammingpatterns.com/game-loop.html">Game Loop pattern</a>, <a href="https://wiki.libsdl.org/SDL3/README-main-functions">SDL main callbacks</a>.</p>
+<div class="ex" data-ex="loop-1"><h4>Fixed clock</h4><p>Write the clock and its test <em>first</em>: half a step gives 0 updates, two halves give 1, a one second stall gives at most 5.</p><p><strong>Done when:</strong> you saw the test fail, then pass.</p></div>
+<div class="ex" data-ex="loop-2"><h4>Same speed everywhere</h4><p>Move a square across the screen. Run with vsync on and off.</p><p><strong>Done when:</strong> it crosses in the same time both ways.</p></div>
+</section>
+
+<section id="input"><h2>5. Input</h2>
+<p>Turn keys into <em>actions</em> so only one file knows about the keyboard. You need two questions: is it <strong>held</strong>, and was it <strong>pressed</strong> this step. Work that out inside the fixed update, so one click can never fire twice.</p>
+<p class="src"><code>engine/input.h</code></p>
+<pre><code>enum class Button { Forward, Back, Left, Right, Fire, Reload, Restart, Count };
+
+struct Input {
+    static constexpr int kCount = static_cast&lt;int&gt;(Button::Count);
+    bool now[kCount] = {};
+    bool before[kCount] = {};
+    float lookX = 0, lookY = 0;  // mouse movement not yet used
+
+    // Call at the start of every fixed update.
+    void poll() {
+        const bool* k = SDL_GetKeyboardState(nullptr);
+        const bool mouseLeft = SDL_GetMouseState(nullptr, nullptr) &amp; SDL_BUTTON_LMASK;
+        const bool state[kCount] = {k[SDL_SCANCODE_W], k[SDL_SCANCODE_S], k[SDL_SCANCODE_A],
+                                    k[SDL_SCANCODE_D], mouseLeft, k[SDL_SCANCODE_R],
+                                    k[SDL_SCANCODE_RETURN]};
+        for (int i = 0; i &lt; kCount; ++i) { before[i] = now[i]; now[i] = state[i]; }
+    }
+    bool held(Button b) const { return now[static_cast&lt;int&gt;(b)]; }
+    bool pressed(Button b) const { return now[static_cast&lt;int&gt;(b)] &amp;&amp; !before[static_cast&lt;int&gt;(b)]; }
+};</code></pre>
+<ul><li>Use <strong>scancodes</strong> (key position) for WASD, so other keyboard layouts still work.</li>
+<li>Mouse movement arrives as events; add it up and consume it once per frame.</li>
+<li>Gamepad: handle <code>SDL_EVENT_GAMEPAD_ADDED</code>, call <code>SDL_OpenGamepad</code>, and ignore stick values inside a dead zone (about 8000 of 32767).</li>
+<li>A very quick tap can start and end between two polls. If that bites, latch key-down events until the next update.</li></ul>
+<div class="ex" data-ex="input-1"><h4>Held and pressed</h4><p>Hold a key to move, tap another to change colour.</p><p><strong>Done when:</strong> holding the colour key changes it exactly once.</p></div>
+<div class="ex" data-ex="input-2"><h4>Gamepad</h4><p>Add the left stick to your actions.</p><p><strong>Done when:</strong> nothing outside <code>input.h</code> changed, and unplugging the pad does not crash.</p></div>
+</section>
+<section id="math"><h2>6. Math you actually use</h2>
+<div class="tbl"><table><tr><th>Tool</th><th>Answers</th></tr>
+<tr><td><code>b - a</code></td><td>the way from a to b</td></tr>
+<tr><td><code>length(v)</code>, <code>normalize(v)</code></td><td>how far; which way (length 1). Never normalize a zero vector.</td></tr>
+<tr><td><code>dot(a, b)</code></td><td>for unit vectors, cosine of the angle: am I facing it? how lit is this surface?</td></tr>
+<tr><td><code>cross(a, b)</code></td><td>a vector at right angles to both: surface normals, "right" from "forward"</td></tr>
+<tr><td><code>mix(a, b, t)</code></td><td>blend; smooth movement and colours</td></tr>
+<tr><td><code>atan2(y, x)</code></td><td>the angle of a direction</td></tr></table></div>
+<p>A 4x4 <strong>matrix</strong> moves, turns and scales points. A vertex travels through spaces:</p>
+<div class="flow"><span>model</span><span>world (model)</span><span>camera (view)</span><span>clip (projection)</span><span>screen</span></div>
+<pre><code>gl_Position = projection * view * model * vec4(position, 1.0);   // read right to left</code></pre>
+<ul><li>Order matters: translate, then rotate, then scale in code means a point is scaled first.</li>
+<li>Our convention: right-handed, <strong>+X right, +Y up, -Z forward</strong>, 1 unit = 1 metre. Write yours down; half of 3D bugs are mixed conventions.</li>
+<li>SDL_GPU uses clip depth 0..1, so define <code>GLM_FORCE_DEPTH_ZERO_TO_ONE</code>.</li>
+<li>For free rotation (flying, animation) use quaternions (<code>glm::quat</code>). For an FPS, yaw and pitch are enough.</li></ul>
+<p>Learn: <a href="https://immersivemath.com/ila/">immersivemath</a>, <a href="https://www.3blue1brown.com/topics/linear-algebra">3Blue1Brown, linear algebra</a>.</p>
+<div class="ex" data-ex="math-1"><h4>Can the guard see you?</h4><p>Write <code>bool sees(guardPos, guardFacing, playerPos, halfAngle, range)</code>.</p><p><strong>Done when:</strong> tests cover in front, behind, too far and just outside the cone.</p></div>
+<div class="ex" data-ex="math-2"><h4>Your own vec3 and mat4</h4><p>Write add, dot, cross, normalize, matrix multiply and perspective yourself once.</p><p><strong>Done when:</strong> your results match GLM within 0.0001. Then use GLM.</p></div>
+</section>
+
+<section id="raster"><h2>7. Renderer I: draw triangles yourself</h2>
+<p>A GPU does this for you, millions of times. Writing it once removes the magic. Everything is triangles. For each pixel in a triangle's bounding box, three <strong>edge functions</strong> say whether the pixel is inside, and also how close it is to each corner (barycentric weights). A <strong>depth buffer</strong> keeps the nearest surface.</p>
+<p class="src"><code>engine/raster.h</code></p>
+<pre><code>struct Canvas {
+    int width, height;
+    std::vector&lt;std::uint32_t&gt; pixels;
+    std::vector&lt;float&gt; depth;
+    Canvas(int w, int h) : width(w), height(h), pixels(w * h, 0), depth(w * h, 1.0f) {}
+};
+
+struct Point { float x, y, z; };  // screen pixels, z from 0 (near) to 1 (far)
+
+// Twice the signed area of abc; the sign says which side of ab the point c is on.
+inline float edge(Point a, Point b, Point c) {
+    return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+}
+
+inline void triangle(Canvas&amp; c, Point a, Point b, Point d, std::uint32_t colour) {
+    float area = edge(a, b, d);
+    if (area == 0) return;
+    int x0 = std::max(0, static_cast&lt;int&gt;(std::min({a.x, b.x, d.x})));
+    int x1 = std::min(c.width - 1, static_cast&lt;int&gt;(std::max({a.x, b.x, d.x})));
+    int y0 = std::max(0, static_cast&lt;int&gt;(std::min({a.y, b.y, d.y})));
+    int y1 = std::min(c.height - 1, static_cast&lt;int&gt;(std::max({a.y, b.y, d.y})));
+    for (int y = y0; y &lt;= y1; ++y)
+        for (int x = x0; x &lt;= x1; ++x) {
+            Point p{x + 0.5f, y + 0.5f, 0};  // pixel centre
+            float wa = edge(b, d, p) / area, wb = edge(d, a, p) / area, wd = edge(a, b, p) / area;
+            if (wa &lt; 0 || wb &lt; 0 || wd &lt; 0) continue;  // outside
+            float z = wa * a.z + wb * b.z + wd * d.z;
+            int i = y * c.width + x;
+            if (z &gt;= c.depth[i]) continue;  // something nearer is already there
+            c.depth[i] = z;
+            c.pixels[i] = colour;
+        }
+}</code></pre>
+<p>To show the canvas: create a streaming <code>SDL_Texture</code>, <code>SDL_UpdateTexture</code> with the pixels, render it.</p>
+<p>Full course: <a href="https://github.com/ssloy/tinyrenderer">tinyrenderer</a>.</p>
+<div class="ex" data-ex="raster-1"><h4>Colour blending</h4><p>Give each corner a colour and blend with the weights.</p><p><strong>Done when:</strong> you see the classic red-green-blue triangle.</p></div>
+<div class="ex" data-ex="raster-2"><h4>Spinning cube</h4><p>12 triangles; multiply by model, view, projection; divide by <code>w</code>; map to pixels. Skip triangles that cross the near plane for now.</p><p><strong>Done when:</strong> it spins and back faces never show through.</p></div>
+<div class="ex" data-ex="raster-3"><h4>Textures and perspective</h4><p>Interpolate <code>u/w</code>, <code>v/w</code> and <code>1/w</code>, then divide.</p><p><strong>Done when:</strong> a checkerboard floor stays straight, and you saw it bend without the divide.</p></div>
+</section>
+
+<section id="two-d"><h2>8. 2D games</h2>
+<p>For 2D, SDL's own <code>SDL_Renderer</code> is a fine renderer: batched, portable, simple. No shaders needed.</p>
+<p class="src"><code>examples/sprite2d.cpp</code></p>
+<pre><code>struct Game {
+    SDL_Window* window = nullptr;
+    SDL_Renderer* renderer = nullptr;
+    SDL_Texture* hero = nullptr;  // a strip of 16x16 walk frames
+    float x = 100, y = 80;
+    Uint64 last = 0;
+};
+
+SDL_AppResult SDL_AppInit(void** state, int, char**) {
+    Game* g = new Game;
+    *state = g;
+    if (!SDL_Init(SDL_INIT_VIDEO) ||
+        !SDL_CreateWindowAndRenderer("2D", 960, 540, SDL_WINDOW_RESIZABLE, &amp;g-&gt;window, &amp;g-&gt;renderer))
+        return SDL_APP_FAILURE;
+    SDL_SetRenderVSync(g-&gt;renderer, 1);
+    // Draw in a small 320x180 world; SDL scales it up in whole steps.
+    SDL_SetRenderLogicalPresentation(g-&gt;renderer, 320, 180, SDL_LOGICAL_PRESENTATION_INTEGER_SCALE);
+    char path[1024];
+    SDL_snprintf(path, sizeof path, "%shero.png", SDL_GetBasePath());
+    SDL_Surface* image = SDL_LoadPNG(path);
+    if (!image) return SDL_APP_FAILURE;
+    g-&gt;hero = SDL_CreateTextureFromSurface(g-&gt;renderer, image);
+    SDL_DestroySurface(image);
+    if (!g-&gt;hero) return SDL_APP_FAILURE;
+    SDL_SetTextureScaleMode(g-&gt;hero, SDL_SCALEMODE_NEAREST);  // keep pixels sharp
+    g-&gt;last = SDL_GetTicks();
+    return SDL_APP_CONTINUE;
+}
+
+SDL_AppResult SDL_AppIterate(void* state) {
+    Game&amp; g = *static_cast&lt;Game*&gt;(state);
+    const Uint64 now = SDL_GetTicks();
+    const float dt = (now - g.last) / 1000.0f;  // swap for FixedClock once you have it
+    g.last = now;
+
+    const bool* keys = SDL_GetKeyboardState(nullptr);
+    const float move = float(keys[SDL_SCANCODE_D]) - float(keys[SDL_SCANCODE_A]);
+    g.x += move * 60.0f * dt;
+
+    const int frame = move != 0 ? static_cast&lt;int&gt;(now / 120 % 4) : 0;
+    const SDL_FRect from{frame * 16.0f, 0, 16, 16};
+    const SDL_FRect to{g.x, g.y, 16, 16};
+    SDL_SetRenderDrawColor(g.renderer, 30, 30, 46, 255);
+    SDL_RenderClear(g.renderer);
+    SDL_RenderTextureRotated(g.renderer, g.hero, &amp;from, &amp;to, 0, nullptr,
+                             move &lt; 0 ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
+    SDL_RenderDebugText(g.renderer, 4, 4, "A / D to walk");
+    SDL_RenderPresent(g.renderer);
+    return SDL_APP_CONTINUE;
+}
+
+SDL_AppResult SDL_AppEvent(void*, SDL_Event* event) {
+    return event-&gt;type == SDL_EVENT_QUIT ? SDL_APP_SUCCESS : SDL_APP_CONTINUE;
+}
+
+void SDL_AppQuit(void* state, SDL_AppResult) {
+    Game* g = static_cast&lt;Game*&gt;(state);
+    SDL_DestroyTexture(g-&gt;hero);
+    SDL_DestroyRenderer(g-&gt;renderer);
+    SDL_DestroyWindow(g-&gt;window);
+    delete g;
+}</code></pre>
+<h3>The 2D toolbox</h3>
+<ul><li><strong>Sprite sheets:</strong> one texture, many frames; the source rectangle picks one.</li>
+<li><strong>Tile maps:</strong> a grid of ids. Draw only the tiles in view. Edit maps in <a href="https://www.mapeditor.org/">Tiled</a> and export JSON.</li>
+<li><strong>Camera:</strong> an offset you subtract from every position. Follow the player with a little smoothing and clamp to the map.</li>
+<li><strong>Draw order:</strong> background, tiles, things sorted by their feet, foreground, UI.</li>
+<li><strong>Collision:</strong> boxes against solid tiles, one axis at a time (chapter 13, with z removed).</li>
+<li><strong>Parallax:</strong> far layers move by a fraction of the camera.</li></ul>
+<p>Pokémon-style grid movement, maps and battles are covered in your RPG reference in <code>games.sjf.gdn/docs</code>.</p>
+<div class="ex" data-ex="two-d-1"><h4>Walk on a tile map</h4><p>A map larger than the screen, a following camera, solid walls.</p><p><strong>Done when:</strong> you cannot walk through walls or see past the map edge.</p></div>
+<div class="ex" data-ex="two-d-2"><h4>Small complete game</h4><p>Pong or Breakout with a title screen, score, sound and restart.</p><p><strong>Done when:</strong> someone else plays a round without you explaining. Finishing is its own skill.</p></div>
+</section>
+
+<section id="gpu"><h2>9. Renderer II: the GPU with SDL_GPU</h2>
+<p>SDL_GPU is SDL3's modern graphics API over Vulkan, Direct3D 12 and Metal. The words to know:</p>
+<div class="tbl"><table><tr><th>Word</th><th>Meaning</th></tr>
+<tr><td>device</td><td>your handle to the GPU</td></tr>
+<tr><td>shader</td><td>small program run per vertex or per pixel (fragment)</td></tr>
+<tr><td>pipeline</td><td>shaders plus all fixed settings: vertex layout, culling, depth, blending</td></tr>
+<tr><td>buffer, texture, sampler</td><td>data in GPU memory, and how to read an image</td></tr>
+<tr><td>command buffer</td><td>a list of work you record and then submit</td></tr>
+<tr><td>copy pass, render pass</td><td>moving data; drawing into targets</td></tr>
+<tr><td>swapchain</td><td>the window's images</td></tr></table></div>
+<p class="note">This page ships SPIR-V shaders, which means Vulkan (Linux, Windows). For Direct3D 12 or macOS, convert them with <a href="https://github.com/libsdl-org/SDL_shadercross">SDL_shadercross</a>, which is not installed here.</p>
+<h3>Shaders</h3>
+<p>SDL_GPU fixes which descriptor <code>set</code> each resource uses. Get it wrong and you see nothing.</p>
+<p class="src"><code>shaders/mesh.vert</code></p>
+<pre><code>#version 450
+layout(location = 0) in vec3 inPosition;
+layout(location = 1) in vec3 inNormal;
+layout(location = 2) in vec2 inUv;
+
+layout(location = 0) out vec3 outNormal;
+layout(location = 1) out vec2 outUv;
+
+// SDL_GPU rule for SPIR-V: vertex uniform buffers live in set 1.
+layout(set = 1, binding = 0) uniform Draw {
+    mat4 mvp;
+    mat4 model;
+    vec4 colour;
+    vec4 light;  // x = 1 for lit 3D, 0 for flat 2D
+} draw;
+
+void main() {
+    outNormal = mat3(draw.model) * inNormal;  // fine while scales are along the cube's own axes
+    outUv = inUv;
+    gl_Position = draw.mvp * vec4(inPosition, 1.0);
+}</code></pre>
+<p class="src"><code>shaders/mesh.frag</code></p>
+<pre><code>#version 450
+layout(location = 0) in vec3 inNormal;
+layout(location = 1) in vec2 inUv;
+layout(location = 0) out vec4 outColour;
+
+// SDL_GPU rules for SPIR-V: fragment samplers in set 2, fragment uniforms in set 3.
+layout(set = 2, binding = 0) uniform sampler2D tex;
+layout(set = 3, binding = 0) uniform Draw {
+    mat4 mvp;
+    mat4 model;
+    vec4 colour;
+    vec4 light;
+} draw;
+
+void main() {
+    vec4 base = texture(tex, inUv) * draw.colour;
+    float sun = max(dot(normalize(inNormal), normalize(vec3(0.4, 1.0, 0.3))), 0.0);
+    float shade = mix(1.0, 0.35 + 0.65 * sun, draw.light.x);
+    outColour = vec4(base.rgb * shade, base.a);
+}</code></pre>
+<h3>Device, shaders, pipeline</h3>
+<p>The declarations are in <code>engine/gpu.h</code>. Passing <code>true</code> for validation prints your mistakes when the Vulkan validation layers are installed.</p>
+<p class="src"><code>engine/gpu.cpp</code></p>
+<pre><code>bool Renderer::init(SDL_Window* window, const std::string&amp; shaderDir) {
+    window_ = window;
+    device_ = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_SPIRV, true /* validation */, nullptr);
+    if (!device_) return false;
+    if (window_) {
+        if (!SDL_ClaimWindowForGPUDevice(device_, window_)) return false;
+        format_ = SDL_GetGPUSwapchainTextureFormat(device_, window_);
+    }
+    SDL_GPUShader* vs = shader(shaderDir + "mesh.vert.spv", SDL_GPU_SHADERSTAGE_VERTEX, 0);
+    SDL_GPUShader* fs = shader(shaderDir + "mesh.frag.spv", SDL_GPU_SHADERSTAGE_FRAGMENT, 1);
+    if (vs &amp;&amp; fs) {
+        pipe3d_ = pipeline(vs, fs, true);
+        pipe2d_ = pipeline(vs, fs, false);
+    }
+    SDL_ReleaseGPUShader(device_, vs);  // the pipelines keep what they need
+    SDL_ReleaseGPUShader(device_, fs);
+
+    SDL_GPUSamplerCreateInfo sampler{};
+    sampler.min_filter = sampler.mag_filter = SDL_GPU_FILTER_NEAREST;
+    sampler.address_mode_u = sampler.address_mode_v = SDL_GPU_SAMPLERADDRESSMODE_REPEAT;
+    sampler_ = SDL_CreateGPUSampler(device_, &amp;sampler);
+    return pipe3d_ &amp;&amp; pipe2d_ &amp;&amp; sampler_;
+}</code></pre>
+<p class="src"><code>engine/gpu.cpp</code></p>
+<pre><code>SDL_GPUShader* Renderer::shader(const std::string&amp; path, SDL_GPUShaderStage stage, Uint32 samplers) {
+    size_t size = 0;
+    void* code = SDL_LoadFile(path.c_str(), &amp;size);
+    if (!code) return nullptr;
+    SDL_GPUShaderCreateInfo info{};
+    info.code = static_cast&lt;const Uint8*&gt;(code);
+    info.code_size = size;
+    info.entrypoint = "main";
+    info.format = SDL_GPU_SHADERFORMAT_SPIRV;
+    info.stage = stage;
+    info.num_samplers = samplers;
+    info.num_uniform_buffers = 1;
+    SDL_GPUShader* result = SDL_CreateGPUShader(device_, &amp;info);
+    SDL_free(code);
+    return result;
+}</code></pre>
+<p class="src"><code>engine/gpu.cpp</code></p>
+<pre><code>SDL_GPUGraphicsPipeline* Renderer::pipeline(SDL_GPUShader* vs, SDL_GPUShader* fs, bool threeD) {
+    const SDL_GPUVertexBufferDescription buffer{0, sizeof(Vertex), SDL_GPU_VERTEXINPUTRATE_VERTEX, 0};
+    const SDL_GPUVertexAttribute attributes[] = {
+        {0, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3, offsetof(Vertex, position)},
+        {1, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3, offsetof(Vertex, normal)},
+        {2, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT2, offsetof(Vertex, uv)},
+    };
+    SDL_GPUColorTargetDescription colour{};
+    colour.format = format_;
+    if (!threeD) {  // 2D draws blend over what is behind them
+        colour.blend_state.enable_blend = true;
+        colour.blend_state.src_color_blendfactor = SDL_GPU_BLENDFACTOR_SRC_ALPHA;
+        colour.blend_state.dst_color_blendfactor = SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA;
+        colour.blend_state.color_blend_op = SDL_GPU_BLENDOP_ADD;
+        colour.blend_state.src_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ONE;
+        colour.blend_state.dst_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA;
+        colour.blend_state.alpha_blend_op = SDL_GPU_BLENDOP_ADD;
+    }
+
+    SDL_GPUGraphicsPipelineCreateInfo info{};
+    info.vertex_shader = vs;
+    info.fragment_shader = fs;
+    info.vertex_input_state = {&amp;buffer, 1, attributes, 3};
+    info.primitive_type = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
+    info.rasterizer_state.fill_mode = SDL_GPU_FILLMODE_FILL;
+    info.rasterizer_state.cull_mode = threeD ? SDL_GPU_CULLMODE_BACK : SDL_GPU_CULLMODE_NONE;
+    info.rasterizer_state.front_face = SDL_GPU_FRONTFACE_COUNTER_CLOCKWISE;
+    info.depth_stencil_state.enable_depth_test = threeD;
+    info.depth_stencil_state.enable_depth_write = threeD;
+    info.depth_stencil_state.compare_op = SDL_GPU_COMPAREOP_LESS;
+    info.target_info.color_target_descriptions = &amp;colour;
+    info.target_info.num_color_targets = 1;
+    info.target_info.has_depth_stencil_target = true;  // both run in the same pass
+    info.target_info.depth_stencil_format = SDL_GPU_TEXTUREFORMAT_D16_UNORM;
+    return SDL_CreateGPUGraphicsPipeline(device_, &amp;info);
+}</code></pre>
+<h3>Getting data to the GPU</h3>
+<p class="src"><code>engine/gpu.cpp</code></p>
+<pre><code>// CPU memory -&gt; transfer buffer -&gt; copy pass -&gt; GPU memory.
+Mesh Renderer::upload(std::span&lt;const Vertex&gt; vertices) {
+    const Uint32 bytes = static_cast&lt;Uint32&gt;(vertices.size_bytes());
+    SDL_GPUBufferCreateInfo bufferInfo{SDL_GPU_BUFFERUSAGE_VERTEX, bytes, 0};
+    SDL_GPUTransferBufferCreateInfo stagingInfo{SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD, bytes, 0};
+    Mesh mesh{SDL_CreateGPUBuffer(device_, &amp;bufferInfo), static_cast&lt;Uint32&gt;(vertices.size())};
+    SDL_GPUTransferBuffer* staging = SDL_CreateGPUTransferBuffer(device_, &amp;stagingInfo);
+    void* mapped = mesh.vertices &amp;&amp; staging ? SDL_MapGPUTransferBuffer(device_, staging, false) : nullptr;
+    if (!mapped) {
+        SDL_ReleaseGPUTransferBuffer(device_, staging);
+        SDL_ReleaseGPUBuffer(device_, mesh.vertices);
+        return {};
+    }
+    SDL_memcpy(mapped, vertices.data(), bytes);
+    SDL_UnmapGPUTransferBuffer(device_, staging);
+
+    SDL_GPUCommandBuffer* cmd = SDL_AcquireGPUCommandBuffer(device_);
+    SDL_GPUCopyPass* copy = SDL_BeginGPUCopyPass(cmd);
+    SDL_GPUTransferBufferLocation from{staging, 0};
+    SDL_GPUBufferRegion to{mesh.vertices, 0, bytes};
+    SDL_UploadToGPUBuffer(copy, &amp;from, &amp;to, false);
+    SDL_EndGPUCopyPass(copy);
+    SDL_SubmitGPUCommandBuffer(cmd);
+    SDL_ReleaseGPUTransferBuffer(device_, staging);
+    return mesh;
+}</code></pre>
+<p>Textures follow the same path with <code>SDL_UploadToGPUTexture</code>. Upload once at load time, not every frame.</p>
+<h3>A frame</h3>
+<p class="src"><code>engine/gpu.cpp</code></p>
+<pre><code>bool Renderer::begin(SDL_GPUTexture* target, Uint32 width, Uint32 height) {
+    if (!cmd_) cmd_ = SDL_AcquireGPUCommandBuffer(device_);
+    if (!cmd_) return false;
+    if (width != depthW_ || height != depthH_) {  // first frame, or the window was resized
+        SDL_ReleaseGPUTexture(device_, depth_);
+        SDL_GPUTextureCreateInfo info{};
+        info.type = SDL_GPU_TEXTURETYPE_2D;
+        info.format = SDL_GPU_TEXTUREFORMAT_D16_UNORM;
+        info.usage = SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET;
+        info.width = width;
+        info.height = height;
+        info.layer_count_or_depth = 1;
+        info.num_levels = 1;
+        depth_ = SDL_CreateGPUTexture(device_, &amp;info);
+        if (!depth_) return false;
+        depthW_ = width;
+        depthH_ = height;
+    }
+    SDL_GPUColorTargetInfo colour{};
+    colour.texture = target;
+    colour.clear_color = {0.45f, 0.65f, 0.85f, 1.0f};
+    colour.load_op = SDL_GPU_LOADOP_CLEAR;
+    colour.store_op = SDL_GPU_STOREOP_STORE;
+    SDL_GPUDepthStencilTargetInfo depth{};
+    depth.texture = depth_;
+    depth.clear_depth = 1.0f;
+    depth.load_op = SDL_GPU_LOADOP_CLEAR;
+    depth.store_op = SDL_GPU_STOREOP_DONT_CARE;
+    depth.stencil_load_op = SDL_GPU_LOADOP_DONT_CARE;
+    depth.stencil_store_op = SDL_GPU_STOREOP_DONT_CARE;
+    pass_ = SDL_BeginGPURenderPass(cmd_, &amp;colour, 1, &amp;depth);
+    return pass_ != nullptr;
+}
+
+void Renderer::draw(SDL_GPUGraphicsPipeline* pipe, const Mesh&amp; mesh, SDL_GPUTexture* tex,
+                    const DrawData&amp; data) {
+    SDL_BindGPUGraphicsPipeline(pass_, pipe);
+    SDL_GPUBufferBinding vertices{mesh.vertices, 0};
+    SDL_BindGPUVertexBuffers(pass_, 0, &amp;vertices, 1);
+    SDL_GPUTextureSamplerBinding sampled{tex, sampler_};
+    SDL_BindGPUFragmentSamplers(pass_, 0, &amp;sampled, 1);
+    SDL_PushGPUVertexUniformData(cmd_, 0, &amp;data, sizeof data);
+    SDL_PushGPUFragmentUniformData(cmd_, 0, &amp;data, sizeof data);
+    SDL_DrawGPUPrimitives(pass_, mesh.count, 1, 0, 0);
+}</code></pre>
+<p>Uniform data is pushed into the <em>command buffer</em>, binding happens on the <em>render pass</em>. The swapchain texture can be null (window minimised): skip drawing but still submit.</p>
+<h3>Drawing without a window</h3>
+<p>Render into your own texture and read it back. This is how you get screenshots and automatic picture tests.</p>
+<p class="src"><code>engine/gpu.cpp</code></p>
+<pre><code>bool Renderer::saveBmp(SDL_GPUTexture* target, Uint32 width, Uint32 height, const char* path) {
+    SDL_GPUTransferBufferCreateInfo info{SDL_GPU_TRANSFERBUFFERUSAGE_DOWNLOAD, width * height * 4, 0};
+    SDL_GPUTransferBuffer* staging = SDL_CreateGPUTransferBuffer(device_, &amp;info);
+    if (!staging) return false;
+    SDL_GPUCommandBuffer* cmd = SDL_AcquireGPUCommandBuffer(device_);
+    SDL_GPUCopyPass* copy = SDL_BeginGPUCopyPass(cmd);
+    SDL_GPUTextureRegion from{};
+    from.texture = target;
+    from.w = width;
+    from.h = height;
+    from.d = 1;
+    SDL_GPUTextureTransferInfo to{staging, 0, width, height};
+    SDL_DownloadFromGPUTexture(copy, &amp;from, &amp;to);
+    SDL_EndGPUCopyPass(copy);
+    SDL_GPUFence* fence = SDL_SubmitGPUCommandBufferAndAcquireFence(cmd);
+    bool ok = fence &amp;&amp; SDL_WaitForGPUFences(device_, true, &amp;fence, 1);
+    SDL_ReleaseGPUFence(device_, fence);
+    void* pixels = ok ? SDL_MapGPUTransferBuffer(device_, staging, false) : nullptr;
+    ok = pixels != nullptr;
+    if (ok) {
+        SDL_Surface* surface = SDL_CreateSurfaceFrom(width, height, SDL_PIXELFORMAT_RGBA32, pixels,
+                                                     width * 4);
+        ok = surface &amp;&amp; SDL_SaveBMP(surface, path);
+        SDL_DestroySurface(surface);
+        SDL_UnmapGPUTransferBuffer(device_, staging);
+    }
+    SDL_ReleaseGPUTransferBuffer(device_, staging);
+    return ok;
+}</code></pre>
+<p>Learn: <a href="https://wiki.libsdl.org/SDL3/CategoryGPU">SDL_GPU docs</a>, <a href="https://github.com/TheSpydog/SDL_gpu_examples">SDL_gpu examples</a>, <a href="https://learnopengl.com/">LearnOpenGL</a> (different API, same ideas).</p>
+<div class="ex" data-ex="gpu-1"><h4>First triangle</h4><p>Three vertices, one pipeline, one draw call.</p><p><strong>Done when:</strong> it shows and the validation output is quiet.</p></div>
+<div class="ex" data-ex="gpu-2"><h4>Textured spinning cube</h4><p>Add a uv to each vertex, upload a texture, add depth and back-face culling.</p><p><strong>Done when:</strong> all six faces are right. If one is missing, its corners are in the wrong order.</p></div>
+<div class="ex" data-ex="gpu-3"><h4>See a frame</h4><p>Capture one frame in RenderDoc.</p><p><strong>Done when:</strong> you can point at each draw call and its textures.</p></div>
+</section>
+
+<section id="camera"><h2>10. The 3D camera</h2>
+<p>A first-person camera is a position, a yaw and a pitch. The view matrix moves the world so the camera sits at the origin looking down -Z; the projection matrix makes far things small.</p>
+<p class="src"><code>engine/camera.h</code></p>
+<pre><code>struct Camera {
+    glm::vec3 position{0.0f, 1.6f, 0.0f};  // eye height in metres
+    float yaw = 0.0f;                      // 0 looks down -Z, positive turns right
+    float pitch = 0.0f;                    // positive looks up
+
+    void look(float dx, float dy, float sensitivity = 0.0025f) {
+        yaw += dx * sensitivity;
+        pitch = glm::clamp(pitch - dy * sensitivity, -1.55f, 1.55f);  // never flip over
+    }
+    glm::vec3 forward() const {
+        return {glm::sin(yaw) * glm::cos(pitch), glm::sin(pitch),
+                -glm::cos(yaw) * glm::cos(pitch)};
+    }
+    glm::vec3 right() const { return {glm::cos(yaw), 0.0f, glm::sin(yaw)}; }
+
+    glm::mat4 view() const { return glm::lookAt(position, position + forward(), {0, 1, 0}); }
+    static glm::mat4 projection(float aspect) {
+        return glm::perspective(glm::radians(70.0f), aspect, 0.1f, 200.0f);
+    }
+};</code></pre>
+<p>Keep the near plane as far out as you can (0.1, not 0.0001), or distant surfaces flicker (<em>z-fighting</em>).</p>
+<div class="ex" data-ex="camera-1"><h4>Fly around</h4><p>WASD and mouse look over a floor of cubes.</p><p><strong>Done when:</strong> you cannot flip upside down and diagonals are not faster.</p></div>
+</section>
+
+<section id="assets"><h2>11. Meshes, textures and assets</h2>
+<p>A cube you can write in code:</p>
+<p class="src"><code>game/main.cpp</code></p>
+<pre><code>// Two triangles for one face; a, b, c, d go counter-clockwise seen from outside.
+void face(std::vector&lt;Vertex&gt;&amp; out, glm::vec3 a, glm::vec3 b, glm::vec3 c, glm::vec3 d, float tile) {
+    glm::vec3 n = glm::normalize(glm::cross(b - a, c - a));
+    Vertex v[4] = {{a, n, {0, tile}}, {b, n, {tile, tile}}, {c, n, {tile, 0}}, {d, n, {0, 0}}};
+    for (int i : {0, 1, 2, 0, 2, 3}) out.push_back(v[i]);
+}
+
+std::vector&lt;Vertex&gt; cubeMesh() {
+    const float h = 0.5f;
+    std::vector&lt;Vertex&gt; out;
+    face(out, {-h, -h, h}, {h, -h, h}, {h, h, h}, {-h, h, h}, 1);      // front
+    face(out, {h, -h, -h}, {-h, -h, -h}, {-h, h, -h}, {h, h, -h}, 1);  // back
+    face(out, {h, -h, h}, {h, -h, -h}, {h, h, -h}, {h, h, h}, 1);      // right
+    face(out, {-h, -h, -h}, {-h, -h, h}, {-h, h, h}, {-h, h, -h}, 1);  // left
+    face(out, {-h, h, h}, {h, h, h}, {h, h, -h}, {-h, h, -h}, 1);      // top
+    face(out, {-h, -h, -h}, {h, -h, -h}, {h, -h, h}, {-h, -h, h}, 1);  // bottom
+    return out;
+}</code></pre>
+<p>Real models come from <a href="https://www.blender.org/">Blender</a>. OBJ is the easiest format to read yourself. Validate everything: a file is outside input.</p>
+<p class="src"><code>engine/obj.cpp</code></p>
+<pre><code>std::vector&lt;Vertex&gt; loadObj(std::istream&amp; in) {
+    std::vector&lt;glm::vec3&gt; positions, normals;
+    std::vector&lt;glm::vec2&gt; uvs;
+    std::vector&lt;Vertex&gt; out;
+    std::string line;
+    while (std::getline(in, line)) {
+        std::istringstream words(line);
+        std::string kind;
+        words &gt;&gt; kind;
+        if (kind == "v" || kind == "vn") {
+            glm::vec3 v{};
+            if (!(words &gt;&gt; v.x &gt;&gt; v.y &gt;&gt; v.z)) throw std::runtime_error("obj: bad line: " + line);
+            (kind == "v" ? positions : normals).push_back(v);
+        } else if (kind == "vt") {
+            glm::vec2 t{};
+            if (!(words &gt;&gt; t.x &gt;&gt; t.y)) throw std::runtime_error("obj: bad line: " + line);
+            uvs.push_back({t.x, 1.0f - t.y});  // OBJ counts v from the bottom, textures from the top
+        } else if (kind == "f") {
+            std::string corner;
+            int corners = 0;
+            while (words &gt;&gt; corner) {
+                int p = 0, t = 0, n = 0;
+                if (std::sscanf(corner.c_str(), "%d/%d/%d", &amp;p, &amp;t, &amp;n) != 3 || p &lt; 1 || t &lt; 1 ||
+                    n &lt; 1 || p &gt; static_cast&lt;int&gt;(positions.size()) ||
+                    t &gt; static_cast&lt;int&gt;(uvs.size()) || n &gt; static_cast&lt;int&gt;(normals.size()))
+                    throw std::runtime_error("obj: bad face: " + line);
+                out.push_back({positions[p - 1], normals[n - 1], uvs[t - 1]});
+                ++corners;
+            }
+            if (corners != 3) throw std::runtime_error("obj: triangulate on export: " + line);
+        }
+    }
+    return out;
+}</code></pre>
+<ul><li>For materials and animation use <strong>glTF</strong> with <a href="https://github.com/jkuhlmann/cgltf">cgltf</a>; don't write that parser.</li>
+<li>Images: <code>SDL_LoadPNG</code>, then <code>SDL_ConvertSurface(s, SDL_PIXELFORMAT_RGBA32)</code> before upload. Mind <code>pitch</code>: rows may have padding.</li>
+<li>Add <em>mipmaps</em> (<code>SDL_GenerateMipmapsForGPUTexture</code>) when distant textures shimmer.</li>
+<li>Load each asset once and hand out ids.</li>
+<li>Free assets you may use: <a href="https://kenney.nl/assets">Kenney</a>, <a href="https://opengameart.org/">OpenGameArt</a> (check each licence).</li></ul>
+<div class="ex" data-ex="assets-1"><h4>Your model in your game</h4><p>Model a simple gun or crate in Blender, export OBJ triangulated with UVs and normals, load and draw it.</p><p><strong>Done when:</strong> it is the right way up, and a broken file prints an error instead of crashing.</p></div>
+</section>
+
+<section id="light"><h2>12. Lighting</h2>
+<p>The fragment shader above does <strong>Lambert</strong> lighting: brightness is <code>dot(normal, toLight)</code>, plus a bit of ambient so shadowed sides are not black. Then, in order of payoff:</p>
+<ol><li><strong>Fog:</strong> mix toward the sky colour with distance. Cheap, hides the edge of the world.</li>
+<li><strong>Point lights:</strong> direction to the light per pixel, fade with distance (muzzle flash).</li>
+<li><strong>Specular</strong> (Blinn-Phong): a highlight from the half-way vector.</li>
+<li><strong>Gamma:</strong> do light math in linear colour (sRGB textures and targets).</li>
+<li><strong>Shadow maps:</strong> draw depth from the light first, compare in the main pass.</li>
+<li><strong>PBR and normal maps:</strong> when art demands it.</li></ol>
+<p>Normals under non-uniform scale need the inverse-transpose of the model matrix; the shader above is safe only for axis-aligned boxes like ours.</p>
+<div class="ex" data-ex="light-1"><h4>Fog and a muzzle flash</h4><p>Add distance fog, then a short point light when you fire.</p><p><strong>Done when:</strong> nearby walls light up for a few frames per shot.</p></div>
+</section>
+<section id="physics"><h2>13. Collision and physics</h2>
+<p>Most games need little physics: boxes, and not walking through walls. <strong>AABB</strong> means a box aligned with the axes.</p>
+<p class="src"><code>engine/collision.h</code></p>
+<pre><code>struct Box {
+    glm::vec3 min, max;
+    static Box around(glm::vec3 centre, glm::vec3 half) { return {centre - half, centre + half}; }
+};
+
+inline bool overlaps(const Box&amp; a, const Box&amp; b) {
+    return a.min.x &lt; b.max.x &amp;&amp; a.max.x &gt; b.min.x &amp;&amp; a.min.y &lt; b.max.y &amp;&amp; a.max.y &gt; b.min.y &amp;&amp;
+           a.min.z &lt; b.max.z &amp;&amp; a.max.z &gt; b.min.z;
+}
+
+// Move one axis at a time, so you slide along a wall instead of sticking to it.
+// ponytail: tests every wall and assumes a step is shorter than a wall is thick;
+// add a grid and swept tests when either stops being true.
+inline glm::vec3 moveAndSlide(glm::vec3 pos, glm::vec3 half, glm::vec3 delta,
+                              std::span&lt;const Box&gt; walls) {
+    for (int axis = 0; axis &lt; 3; ++axis) {
+        glm::vec3 next = pos;
+        next[axis] += delta[axis];
+        bool blocked = false;
+        for (const Box&amp; wall : walls) blocked = blocked || overlaps(Box::around(next, half), wall);
+        if (!blocked) pos = next;
+    }
+    return pos;
+}</code></pre>
+<h3>Rays: how guns hit</h3>
+<p>A <strong>hitscan</strong> weapon hits instantly along a ray. The nearest hit wins, walls included.</p>
+<p class="src"><code>engine/collision.h</code></p>
+<pre><code>// Slab test. Returns the distance along dir to the box, or nothing on a miss.
+inline std::optional&lt;float&gt; rayHit(glm::vec3 origin, glm::vec3 dir, const Box&amp; box) {
+    float enter = 0.0f, leave = std::numeric_limits&lt;float&gt;::max();
+    for (int axis = 0; axis &lt; 3; ++axis) {
+        if (dir[axis] == 0.0f) {
+            if (origin[axis] &lt; box.min[axis] || origin[axis] &gt; box.max[axis]) return std::nullopt;
+            continue;
+        }
+        float t0 = (box.min[axis] - origin[axis]) / dir[axis];
+        float t1 = (box.max[axis] - origin[axis]) / dir[axis];
+        if (t0 &gt; t1) std::swap(t0, t1);
+        enter = glm::max(enter, t0);
+        leave = glm::min(leave, t1);
+        if (enter &gt; leave) return std::nullopt;
+    }
+    return enter;
+}</code></pre>
+<ul><li>Gravity: <code>velocity.y -= 9.8f * dt; </code> then move; zero it when the floor blocks you.</li>
+<li>Fast bullets with travel time can jump through thin walls (<em>tunnelling</em>): cast a ray from the old to the new position.</li>
+<li>Many objects: a grid, so you only test neighbours.</li>
+<li>Stacking, joints, ragdolls: use <a href="https://github.com/jrouwe/JoltPhysics">Jolt</a> (3D) or <a href="https://box2d.org/">Box2D</a> (2D). Writing that is a project of its own.</li></ul>
+<div class="ex" data-ex="physics-1"><h4>Slide, don't stick</h4><p>Test first: walking diagonally into a wall keeps the sideways part.</p><p><strong>Done when:</strong> the test passes and it feels right in the game.</p></div>
+<div class="ex" data-ex="physics-2"><h4>Jump</h4><p>Add gravity and jumping.</p><p><strong>Done when:</strong> you can land on a low box and cannot jump again in mid-air.</p></div>
+</section>
+
+<section id="arch"><h2>14. Game objects and architecture</h2>
+<p>Keep the rules apart from the machinery. The world receives a <em>command</em> and a time step, and reports <em>events</em>. It never touches SDL, so tests, replays, bots and a network can all drive it.</p>
+<p class="src"><code>game/world.h</code></p>
+<pre><code>struct Enemy {
+    glm::vec3 position;
+    int health = 2;
+};
+
+// What the player wants this step. The world never sees keys or a mouse.
+struct Command {
+    float forward = 0, strafe = 0;  // -1..1
+    bool fire = false, reload = false;
+};
+
+enum class Event { Shot, Hit, Kill, Hurt };
+enum class Status { Playing, Won, Lost };
+
+struct World {
+    static constexpr int kMagazine = 8;
+    static constexpr float kReloadTime = 1.2f, kFireDelay = 0.25f;
+
+    Camera player;
+    std::vector&lt;Enemy&gt; enemies;
+    std::vector&lt;Box&gt; walls;
+    std::vector&lt;Event&gt; events;  // filled by update(), read by sound and effects
+    int health = 100;
+    int ammo = kMagazine;
+    float cooldown = 0, reloading = 0;
+
+    void reset();
+    void update(const Command&amp; command, float dt);
+    Status status() const;
+};
+
+Box enemyBox(const Enemy&amp; enemy);</code></pre>
+<h3>When one struct per kind stops being enough</h3>
+<ul><li><strong>Start:</strong> plain structs in vectors. This takes you far.</li>
+<li><strong>Components:</strong> when kinds share parts in many mixes (health, mover, shooter).</li>
+<li><strong>ECS:</strong> many thousands of objects, or very mixed ones. Use <a href="https://github.com/skypjack/entt">EnTT</a>.</li>
+<li><strong>Avoid</strong> deep inheritance trees (<code>FlyingExplodingEnemy</code>).</li>
+<li><strong>Screens</strong> (title, playing, paused): an enum and a <code>switch</code>; a stack when menus nest.</li>
+<li><strong>Remove after the loop</strong> (<code>std::erase_if</code>), never while iterating.</li>
+<li><strong>Data in files:</strong> move levels and weapon numbers out of code once you are tuning them often.</li></ul>
+<p>Book, free online: <a href="https://gameprogrammingpatterns.com/">Game Programming Patterns</a>.</p>
+<div class="ex" data-ex="arch-1"><h4>A world without a window</h4><p>Write <code>World::update</code> and test it with no SDL init.</p><p><strong>Done when:</strong> a test plays a whole game in milliseconds.</p></div>
+<div class="ex" data-ex="arch-2"><h4>Pause</h4><p>Add a pause screen.</p><p><strong>Done when:</strong> the world freezes, the mouse is released, and nothing jumps on resume.</p></div>
+</section>
+
+<section id="audio"><h2>15. Audio</h2>
+<p>Sound is a list of samples. Give SDL a stream, put samples in, it plays them.</p>
+<p class="src"><code>engine/audio.h</code></p>
+<pre><code>// One stream per sound, so a shot and a hit can play over each other.
+struct Sound {
+    SDL_AudioStream* stream = nullptr;
+    std::vector&lt;float&gt; samples;
+
+    // A decaying beep. Load a WAV with SDL_LoadWAV when you have real sounds.
+    bool init(float hz, float seconds) {
+        const SDL_AudioSpec spec{SDL_AUDIO_F32, 1, 48000};
+        samples.resize(static_cast&lt;size_t&gt;(seconds * spec.freq));
+        for (size_t i = 0; i &lt; samples.size(); ++i) {
+            float fade = 1.0f - static_cast&lt;float&gt;(i) / samples.size();
+            samples[i] = 0.2f * fade * std::sin(6.2831853f * hz * i / spec.freq);
+        }
+        stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &amp;spec, nullptr, nullptr);
+        return stream &amp;&amp; SDL_ResumeAudioStreamDevice(stream);
+    }
+    void play() {
+        if (!stream) return;  // no sound card: the game still runs
+        SDL_ClearAudioStream(stream);
+        SDL_PutAudioStreamData(stream, samples.data(), static_cast&lt;int&gt;(samples.size() * sizeof(float)));
+    }
+    void quit() { SDL_DestroyAudioStream(stream); }
+};</code></pre>
+<ul><li>Files: <code>SDL_LoadWAV</code> for effects. For music in OGG, add <code>stb_vorbis</code> or miniaudio.</li>
+<li>Restarting a stream cuts the previous shot. For overlap, keep a few streams per sound.</li>
+<li>Vary pitch slightly (<code>SDL_SetAudioStreamFrequencyRatio</code>) so repeats don't tire the ear.</li>
+<li>3D feel: quieter with distance (<code>SDL_SetAudioStreamGain</code>), pan with <code>dot(right, toSound)</code>.</li></ul>
+<div class="ex" data-ex="audio-1"><h4>Sound from events</h4><p>Play different sounds for shot, hit and hurt from the world's event list.</p><p><strong>Done when:</strong> the game still runs with no audio device (<code>SDL_AUDIO_DRIVER=dummy</code>).</p></div>
+</section>
+
+<section id="ui"><h2>16. UI and HUD</h2>
+<p>The HUD is 2D drawn after 3D: an orthographic projection in pixels, no depth test, alpha blending. The same shader does both.</p>
+<p class="src"><code>game/main.cpp</code></p>
+<pre><code>void drawScene(App&amp; app, Uint32 width, Uint32 height) {
+    const World&amp; w = app.world;
+    const glm::mat4 viewProjection =
+        Camera::projection(static_cast&lt;float&gt;(width) / height) * w.player.view();
+    auto box = [&amp;](const Box&amp; b, glm::vec4 colour, SDL_GPUTexture* tex) {
+        glm::mat4 model = glm::translate(glm::mat4(1), (b.min + b.max) * 0.5f);
+        model = glm::scale(model, b.max - b.min);
+        app.renderer.draw3D(app.cube, tex, {viewProjection * model, model, colour, {1, 0, 0, 0}});
+    };
+    for (int x = -14; x &lt; 15; x += 2)  // floor tiles
+        for (int z = -14; z &lt; 15; z += 2)
+            box({{x - 1.0f, -0.2f, z - 1.0f}, {x + 1.0f, 0.0f, z + 1.0f}}, {0.5f, 0.55f, 0.45f, 1},
+                app.checker);
+    for (const Box&amp; wall : w.walls) box(wall, {0.75f, 0.65f, 0.5f, 1}, app.checker);
+    for (const Enemy&amp; e : w.enemies)
+        box(enemyBox(e), e.health &gt; 1 ? glm::vec4{0.8f, 0.15f, 0.1f, 1} : glm::vec4{0.9f, 0.55f, 0.1f, 1},
+            app.white);
+
+    // 2D on top: pixels, origin top-left.
+    const glm::mat4 screen = glm::ortho(0.0f, float(width), float(height), 0.0f, 0.0f, 1.0f);
+    auto rect = [&amp;](float x, float y, float rw, float rh, glm::vec4 colour) {
+        glm::mat4 model = glm::translate(glm::mat4(1), {x, y, 0});
+        model = glm::scale(model, {rw, rh, 1});
+        app.renderer.draw2D(app.quad, app.white, {screen * model, model, colour, {0, 0, 0, 0}});
+    };
+    const float cx = width * 0.5f, cy = height * 0.5f;
+    rect(cx - 10, cy - 1, 20, 2, {1, 1, 1, 0.9f});  // crosshair
+    rect(cx - 1, cy - 10, 2, 20, {1, 1, 1, 0.9f});
+    rect(20, height - 40.0f, 2.0f * w.health, 20, {0.85f, 0.1f, 0.1f, 0.9f});
+    for (int i = 0; i &lt; w.ammo; ++i) rect(width - 30.0f - 16 * i, height - 44.0f, 10, 24, {1, 0.85f, 0.2f, 1});
+    if (w.status() != Status::Playing)  // green wash = won, red = lost; Enter restarts
+        rect(0, 0, float(width), float(height),
+             w.status() == Status::Won ? glm::vec4{0.1f, 0.8f, 0.2f, 0.35f} : glm::vec4{0.8f, 0, 0, 0.45f});
+}</code></pre>
+<ul><li>Text: make a font texture (one cell per character) and draw a quad per letter. <code>stb_truetype</code> builds one from a TTF.</li>
+<li>Scale UI with window height; keep it inside the edges on any aspect ratio.</li>
+<li>Debug panels and editors: <a href="https://github.com/ocornut/imgui">Dear ImGui</a> has an SDL_GPU backend. Don't hand-build tools.</li>
+<li>Don't rely on colour alone: add shape or text, offer volume and mouse speed settings, and rebindable keys.</li></ul>
+<p>Drawing one call per rectangle is fine here. At thousands of sprites, <em>batch</em> them into one buffer or use instancing.</p>
+<div class="ex" data-ex="ui-1"><h4>Numbers on screen</h4><p>Add a bitmap font and show ammo, enemies left and frame time.</p><p><strong>Done when:</strong> it stays readable at 640x360 and 4K.</p></div>
+</section>
+
+<section id="ai"><h2>17. Game AI</h2>
+<p>Game AI only has to look convincing. Start with a <strong>state machine</strong>: idle → chase → attack, with clear rules for changing. The reference enemy simply walks at you:</p>
+<p class="src"><code>game/world.cpp</code></p>
+<pre><code>    // ponytail: enemies walk straight at you and slide on walls; A* on a grid when they get stuck.
+    for (Enemy&amp; enemy : enemies) {
+        glm::vec3 to = player.position - enemy.position;
+        to.y = 0;
+        float distance = glm::length(to);
+        if (distance &gt; 1.2f) {
+            enemy.position = moveAndSlide(enemy.position, {0.4f, 0.9f, 0.4f},
+                                          to / distance * 2.0f * dt, walls);
+        } else if (health &gt; 0) {
+            health = std::max(0, health - 1);  // 60 damage a second per enemy touching you
+            if (health % 10 == 0) events.push_back(Event::Hurt);
+        }
+    }</code></pre>
+<h3>Finding the way around walls: A*</h3>
+<p class="src"><code>engine/path.h</code></p>
+<pre><code>// A* on a grid of '.' (floor) and '#' (wall). Cells are y * width + x.
+// Returns the cells after start up to goal; empty if there is no way.
+inline std::vector&lt;int&gt; findPath(const std::string&amp; grid, int width, int start, int goal) {
+    const int size = static_cast&lt;int&gt;(grid.size());
+    auto guess = [&amp;](int c) {  // Manhattan distance: never more than the real cost
+        return std::abs(c % width - goal % width) + std::abs(c / width - goal / width);
+    };
+    std::vector&lt;int&gt; cost(size, -1), from(size, -1);
+    using Entry = std::pair&lt;int, int&gt;;  // estimated total, cell
+    std::priority_queue&lt;Entry, std::vector&lt;Entry&gt;, std::greater&lt;&gt;&gt; open;
+    cost[start] = 0;
+    open.push({guess(start), start});
+    while (!open.empty()) {
+        const int cell = open.top().second;
+        open.pop();
+        if (cell == goal) break;
+        const int next[] = {cell % width ? cell - 1 : -1, cell % width &lt; width - 1 ? cell + 1 : -1,
+                            cell - width, cell + width};
+        for (int n : next) {
+            if (n &lt; 0 || n &gt;= size || grid[n] == '#') continue;
+            if (cost[n] &gt;= 0 &amp;&amp; cost[n] &lt;= cost[cell] + 1) continue;
+            cost[n] = cost[cell] + 1;
+            from[n] = cell;
+            open.push({cost[n] + guess(n), n});
+        }
+    }
+    std::vector&lt;int&gt; path;
+    if (cost[goal] &lt; 0) return path;
+    for (int c = goal; c != start; c = from[c]) path.push_back(c);
+    std::reverse(path.begin(), path.end());
+    return path;
+}</code></pre>
+<p>Recompute a few times a second, not every frame. For larger 3D levels use navigation meshes (<a href="https://github.com/recastnavigation/recastnavigation">Recast</a>).</p>
+<div class="ex" data-ex="ai-1"><h4>Enemy states</h4><p>Enemies idle until they see you (chapter 6 plus a ray for line of sight), chase, and give up after 3 seconds out of sight.</p><p><strong>Done when:</strong> you can hide behind a pillar and escape.</p></div>
+<div class="ex" data-ex="ai-2"><h4>Use A*</h4><p>Turn the arena into a grid and follow the path cell by cell.</p><p><strong>Done when:</strong> no enemy gets stuck behind a pillar.</p></div>
+</section>
+
+<section id="feel"><h2>18. Game design and feel</h2>
+<ul><li><strong>Core loop first:</strong> what do you do every five seconds? Make that fun with grey boxes before any art.</li>
+<li><strong>Feedback for every action:</strong> sound, flash, hit marker, recoil, a little screen shake, enemy flinch.</li>
+<li><strong>Be forgiving:</strong> slightly bigger enemy hit boxes, queued reload, a moment of safety after damage.</li>
+<li><strong>Teach by playing:</strong> one new thing at a time, in a safe place.</li>
+<li><strong>Playtest and stay quiet.</strong> Where they struggle is your bug list.</li>
+<li><strong>Cut scope.</strong> A finished small game beats an unfinished big one.</li></ul>
+<div class="ex" data-ex="feel-1"><h4>Juice pass</h4><p>Add five kinds of feedback to shooting, one at a time.</p><p><strong>Done when:</strong> a friend prefers the new build without being told what changed.</p></div>
+<div class="ex" data-ex="feel-2"><h4>One page design</h4><p>Write goal, controls, loop, win, lose, and what you will <em>not</em> make.</p><p><strong>Done when:</strong> it fits on one page.</p></div>
+</section>
+
+<section id="quality"><h2>19. Debugging, testing, performance</h2>
+<h3>Test the rules</h3>
+<p>Include a case that must <em>fail to happen</em>: without the wall test below, a gun that shoots through walls passes.</p>
+<p class="src"><code>tests/tests.cpp</code></p>
+<pre><code>// A world with one enemy straight ahead and no walls.
+static World range() {
+    World w;
+    w.enemies = {{{0, 0.9f, -10}}};
+    return w;
+}
+
+static void shooting() {
+    World w = range();
+    w.update({.fire = true}, 0.01f);
+    CHECK(w.ammo == World::kMagazine - 1);
+    CHECK(w.enemies.size() == 1 &amp;&amp; w.enemies[0].health == 1);
+    w.update({.fire = true}, 0.01f);  // too soon: fire delay
+    CHECK(w.ammo == World::kMagazine - 1);
+    w.update({}, World::kFireDelay);
+    w.update({.fire = true}, 0.01f);
+    CHECK(w.enemies.empty() &amp;&amp; w.status() == Status::Won);
+
+    World covered = range();  // known-bad control: a wall in the way must save the enemy
+    covered.walls = {Box::around({0, 1.5f, -5}, {2, 1.5f, 0.5f})};
+    covered.update({.fire = true}, 0.01f);
+    CHECK(covered.enemies[0].health == 2);
+}</code></pre>
+<h3>Debugging</h3>
+<ul><li>Nothing on screen? Check: shader loaded, pipeline not null, camera facing it, culling off to test, depth cleared to 1, validation output.</li>
+<li>Draw what the code believes: collision boxes, rays, paths.</li>
+<li>Keys to freeze time and step one update.</li></ul>
+<h3>Performance</h3>
+<ul><li>Budget: 16.6 ms at 60 fps, 6.9 ms at 144.</li>
+<li><strong>Measure first</strong>, in a release build: <a href="https://github.com/wolfpld/tracy">Tracy</a> or <code>perf</code> for CPU, RenderDoc or Nsight for GPU.</li>
+<li>Usual wins: fewer draw calls (instancing), don't draw what the camera can't see, don't allocate per frame, test only nearby objects.</li>
+<li>Threads and job systems come after all of that.</li></ul>
+<div class="ex" data-ex="quality-1"><h4>Find the limit</h4><p>Spawn 10,000 cubes, measure frame time, then draw them with instancing.</p><p><strong>Done when:</strong> you can state both numbers.</p></div>
+</section>
+
+<section id="ship"><h2>20. Saving, shipping and online play</h2>
+<ul><li>Save to <code>SDL_GetPrefPath(org, game)</code>. Put a version number in the file. Write to a temporary file, then rename, so a crash cannot destroy the save. Check every value you read back.</li>
+<li>Release build with <code>-DCMAKE_BUILD_TYPE=Release</code>; ship the program, <code>shaders/</code>, <code>assets/</code> and the SDL library together. Test on a machine that never built it.</li>
+<li>Publish on <a href="https://itch.io/">itch.io</a> first.</li>
+<li>Web builds use Emscripten, with <code>SDL_Renderer</code> for 2D. SDL_GPU has no browser backend yet.</li></ul>
+<h3>Multiplayer, in short</h3>
+<p>The server owns the truth; clients send commands, never positions. The client predicts its own movement and corrects when the server disagrees; others are shown a little in the past and smoothed. Your <code>Command</code> and <code>World</code> split is the right start. Library: <a href="https://github.com/lsalzman/enet">ENet</a>. Reading: <a href="https://gabrielgambetta.com/client-server-game-architecture.html">Fast-paced multiplayer</a>.</p>
+<div class="ex" data-ex="ship-1"><h4>Save settings</h4><p>Remember mouse speed and volume.</p><p><strong>Done when:</strong> a corrupted file gives defaults, not a crash.</p></div>
+<div class="ex" data-ex="ship-2"><h4>Give it to someone</h4><p>Package a release build.</p><p><strong>Done when:</strong> it runs from a clean folder on another account or machine.</p></div>
+</section>
+
+<section id="capstone"><h2>21. Capstone: a 3D shooting game</h2>
+<p>An arena with pillars, five enemies that come for you, a gun with 8 rounds and a reload. Kill them all to win; lose at zero health. Build it in these steps and keep it running after each one.</p>
+<div class="ex" data-ex="cap-1"><h4>M1: Window, clock, input</h4><p><strong>Done when:</strong> tests for the clock pass and keys print actions.</p></div>
+<div class="ex" data-ex="cap-2"><h4>M2: One cube on screen</h4><p><strong>Done when:</strong> a lit, textured cube with depth testing.</p></div>
+<div class="ex" data-ex="cap-3"><h4>M3: Walk the arena</h4><p>Floor, walls, pillars, FPS camera.</p><details><summary>Hint: player movement</summary><p class="src"><code>game/world.cpp</code></p>
+<pre><code>    glm::vec3 ahead{glm::sin(player.yaw), 0, -glm::cos(player.yaw)};  // ignore pitch: no flying
+    glm::vec3 wish = ahead * command.forward + player.right() * command.strafe;
+    if (glm::length(wish) &gt; 1) wish = glm::normalize(wish);  // diagonals are not faster
+    player.position = moveAndSlide(player.position, {0.3f, 0.8f, 0.3f}, wish * 5.0f * dt, walls);</code></pre></details><p><strong>Done when:</strong> you slide along walls and cannot leave.</p></div>
+<div class="ex" data-ex="cap-4"><h4>M4: Shoot</h4><p>Crosshair, raycast, fire delay, magazine, reload.</p>
+<details><summary>Hint: the shooting step</summary><p class="src"><code>game/world.cpp</code></p>
+<pre><code>    cooldown = std::max(0.0f, cooldown - dt);
+    if (reloading &gt; 0) {
+        reloading -= dt;
+        if (reloading &lt;= 0) ammo = kMagazine;
+    } else if (command.reload &amp;&amp; ammo &lt; kMagazine) {
+        reloading = kReloadTime;
+    } else if (command.fire &amp;&amp; cooldown == 0 &amp;&amp; ammo &gt; 0) {
+        --ammo;
+        cooldown = kFireDelay;
+        events.push_back(Event::Shot);
+        // Hitscan: the nearest thing on the ray wins, so walls give cover.
+        float nearest = 100.0f;
+        for (const Box&amp; wall : walls)
+            if (auto t = rayHit(player.position, player.forward(), wall)) nearest = std::min(nearest, *t);
+        Enemy* target = nullptr;
+        for (Enemy&amp; enemy : enemies)
+            if (auto t = rayHit(player.position, player.forward(), enemyBox(enemy)); t &amp;&amp; *t &lt; nearest) {
+                nearest = *t;
+                target = &amp;enemy;
+            }
+        if (target) {
+            --target-&gt;health;
+            events.push_back(target-&gt;health &gt; 0 ? Event::Hit : Event::Kill);
+        }
+    }
+    std::erase_if(enemies, [](const Enemy&amp; e) { return e.health &lt;= 0; });</code></pre></details>
+<p><strong>Done when:</strong> tests show two shots kill, and a wall blocks them.</p></div>
+<div class="ex" data-ex="cap-5"><h4>M5: Enemies</h4><p><strong>Done when:</strong> standing still gets you killed (a test says so).</p></div>
+<div class="ex" data-ex="cap-6"><h4>M6: HUD, sound, win and lose</h4><p><strong>Done when:</strong> you can win, lose and restart without quitting.</p></div>
+<div class="ex" data-ex="cap-7"><h4>M7: Make it yours</h4><p>Pick two: a gun model, waves, a second weapon, A* enemies, health pickups, a level loaded from a file.</p><p><strong>Done when:</strong> someone else plays it and wants one more round.</p></div>
+<p>The finished reference:</p>
+<pre><code>cd game-practice
+cmake -B build &amp;&amp; cmake --build build
+ctest --test-dir build --output-on-failure
+./build/shooter      # WASD, mouse, left click, R, Enter, Esc</code></pre>
+</section>
+
+<section id="beyond"><h2>22. Where to go next</h2>
+<div class="tbl"><table><tr><th>Topic</th><th>Start at</th></tr>
+<tr><td>Skeletal animation</td><td><a href="https://github.khronos.org/glTF-Tutorials/">glTF tutorials</a> (skins)</td></tr>
+<tr><td>Shadows, PBR, post effects</td><td><a href="https://learnopengl.com/">LearnOpenGL</a>, <a href="https://google.github.io/filament/Filament.md.html">Filament's PBR notes</a></td></tr>
+<tr><td>Ray tracing</td><td><a href="https://raytracing.github.io/">Ray Tracing in One Weekend</a></td></tr>
+<tr><td>Real-time rendering in depth</td><td><a href="https://www.realtimerendering.com/">Real-Time Rendering</a></td></tr>
+<tr><td>Engine architecture</td><td>Jason Gregory, <em>Game Engine Architecture</em></td></tr>
+<tr><td>Collision in depth</td><td>Christer Ericson, <em>Real-Time Collision Detection</em></td></tr>
+<tr><td>Other genres</td><td>procedural generation, dialogue, cutscenes, scripting with Lua</td></tr></table></div>
+<p>No page holds everything. This one gets you to a finished 3D game; each row above is its own deep subject.</p>
+</section>
+</main>
+</div>
+<script>
+(function(){
+  var KEY='game-development-progress';
+  var state={};
+  try{state=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){state={};}
+  function save(){ try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){} }
+  var toc=document.getElementById('toc'), progs=[];
+  document.querySelectorAll('main > section').forEach(function(sec){
+    var a=document.createElement('a'), span=document.createElement('span'), li=document.createElement('li');
+    a.href='#'+sec.id; a.textContent=sec.querySelector('h2').textContent;
+    span.className='prog'; a.appendChild(span); li.appendChild(a); toc.appendChild(li);
+    sec.querySelectorAll('.ex[data-ex]').forEach(function(ex){
+      var box=document.createElement('input'), id=ex.getAttribute('data-ex');
+      box.type='checkbox'; box.dataset.id=id; box.checked=!!state[id];
+      box.setAttribute('aria-label','Done');
+      ex.classList.toggle('done',box.checked);
+      ex.querySelector('h4').prepend(box);
+      box.addEventListener('change',function(){ state[id]=box.checked; ex.classList.toggle('done',box.checked); save(); update(); });
+    });
+    progs.push([sec,span]);
+  });
+  function update(){
+    progs.forEach(function(p){
+      var all=p[0].querySelectorAll('input[data-id]'), done=p[0].querySelectorAll('input[data-id]:checked');
+      p[1].textContent=all.length?done.length+'/'+all.length:'';
+      p[1].classList.toggle('done',all.length>0&&done.length===all.length);
+    });
+    var all=document.querySelectorAll('input[data-id]').length, done=document.querySelectorAll('input[data-id]:checked').length;
+    document.getElementById('doneCount').textContent=done;
+    document.getElementById('totalCount').textContent=all;
+    document.getElementById('overallBar').style.width=(all?100*done/all:0)+'%';
+  }
+  var resetBtn=document.getElementById('resetBtn'), armed=null;
+  resetBtn.addEventListener('click',function(){
+    if(!armed){ resetBtn.textContent='Click again to clear'; armed=setTimeout(function(){ armed=null; resetBtn.textContent='Reset progress'; },3000); return; }
+    clearTimeout(armed); armed=null; resetBtn.textContent='Reset progress';
+    state={}; save();
+    document.querySelectorAll('input[data-id]').forEach(function(b){b.checked=false;});
+    document.querySelectorAll('.ex.done').forEach(function(e){e.classList.remove('done');});
+    update(); });
+  document.getElementById('themeBtn').addEventListener('click',function(){
+    var r=document.documentElement, cur=r.getAttribute('data-theme');
+    var dark=cur?cur==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    r.setAttribute('data-theme',dark?'light':'dark'); });
+  update();
+})();
+</script>
+</body>
+</html>
