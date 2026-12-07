@@ -1202,7 +1202,7 @@ C06,Consumer,2026-02-20
 </tr>
 </tbody>
 </table></div>
-<p><strong>Project:</strong> NumPy-only logistic regression with hand-derived gradients on <code>sklearn.datasets.load_breast_cancer()</code>, checked against scikit-learn. To turn regularization off in scikit-learn 1.8 or later, set <code>C=np.inf</code>; the older <code>penalty=None</code> is deprecated and will be removed in 1.10 (<a href="https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html" target="_blank" rel="noopener">LogisticRegression docs</a>).</p>
+<p><strong>Project:</strong> NumPy-only logistic regression with hand-derived gradients on <code>sklearn.datasets.load_breast_cancer()</code>, checked against scikit-learn. Standardize the features and give both models the same L2 penalty (scikit-learn's default, <code>C=1.0</code>, with <code>tol=1e-10</code> and <code>max_iter=10000</code>): this data is perfectly separable, so without a penalty the coefficients grow without limit and can't be compared. Minimise the same thing scikit-learn does: half the sum of squared weights plus C times the summed (not averaged) log loss, with no penalty on the intercept (<a href="https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html" target="_blank" rel="noopener">LogisticRegression docs</a>).</p>
 <p><strong>Exercises</strong></p>
 <p>Sample data (synthetic) — word counts for four short documents:</p>
 <pre><code class="language-csv">doc,model,soccer,data,goal,training,match
@@ -1227,7 +1227,7 @@ specificity,0.90
 </ol>
 <p><strong>Checkpoint test</strong></p>
 <ul class="checklist">
-<li class="task"><label><input type="checkbox" data-id="c4"><span>The project's logistic regression matches scikit-learn's coefficients to 3 decimal places (with regularization turned off)</span></label></li>
+<li class="task"><label><input type="checkbox" data-id="c4"><span>The project's logistic regression matches scikit-learn's coefficients to 3 decimal places (both with the same L2 penalty, C=1.0, on standardized features)</span></label></li>
 <li class="task"><label><input type="checkbox" data-id="c5"><span>Derive by hand the gradient of a 2-layer function, then verify it numerically with finite differences</span></label></li>
 <li class="task"><label><input type="checkbox" data-id="c6"><span>Complete Exercises 1–6 with the stated check values</span></label></li>
 <li class="task"><label><input type="checkbox" data-id="c7"><span>Score at least 70% on the end-of-chapter exercises for MML chapters 2, 5, 6 and 7</span></label></li>
@@ -2942,7 +2942,7 @@ for epoch in range(5):
 <tr>
 <td>77</td>
 <td>Self-supervised learning, embeddings</td>
-<td>UDL ch. 14; SimCLR paper</td>
+<td>UDL section 9.3.7 and ch. 14; SimCLR paper</td>
 <td>Exercise 1</td>
 </tr>
 <tr>
@@ -3472,7 +3472,7 @@ D,0.30
 <pre><code class="language-python"># training pipeline (batch, pandas)
 def trip_features_train(df):
     df[&quot;duration_min&quot;] = (df.dropoff_ts - df.pickup_ts).dt.total_seconds() / 60
-    df[&quot;is_weekend&quot;] = df.pickup_ts.dt.dayofweek &gt;= 5          # Saturday=5, Sunday=6
+    df[&quot;is_weekend&quot;] = df.pickup_ts.dt.day_of_week &gt;= 5          # Saturday=5, Sunday=6
     return df[[&quot;duration_min&quot;, &quot;trip_distance&quot;, &quot;is_weekend&quot;]]
 
 # serving code (online, one request at a time)
@@ -3814,7 +3814,7 @@ C,0.14,0.001,0.006,0.090
 <tr>
 <td>143</td>
 <td>Bayesian modeling refresher</td>
-<td>Murphy book 1 (Bayesian statistics chapter)</td>
+<td>Murphy book 1 (ch. 4, Bayesian statistics section)</td>
 <td>Exercise 2</td>
 </tr>
 <tr>
@@ -4346,7 +4346,7 @@ M3,70,80,8192,64,8
 </code></pre>
 <ol>
 <li><strong>Problem selection.</strong> Write 10 candidate research questions from the paper-summary notes kept since Term 2. Score each on importance, novelty and feasibility, and pick two to scope further.</li>
-<li><strong>Three-pass reading.</strong> Read <a href="https://arxiv.org/abs/1412.6980" target="_blank" rel="noopener">Adam: A Method for Stochastic Optimization</a> with the three-pass method. Write the five-sentence summary Keshav recommends, list the paper's assumptions, and find one claim that later work challenged.</li>
+<li><strong>Three-pass reading.</strong> Read <a href="https://arxiv.org/abs/1412.6980" target="_blank" rel="noopener">Adam: A Method for Stochastic Optimization</a> with the three-pass method. Write down Keshav's five Cs (category, context, correctness, contributions, clarity), list the paper's assumptions, and find one claim that later work challenged.</li>
 <li><strong>Comparing methods properly.</strong> Using <code>seeds.csv</code>, compute means, standard deviations, a paired t-test and a bootstrap 95% confidence interval for the difference. Check: means 81.13 and 81.55; mean difference 0.42; paired p ≈ 0.0001; unpaired p ≈ 0.04; bootstrap interval about [0.31, 0.54]. Explain why pairing by seed matters.</li>
 <li><strong>Seed variance and ablations.</strong> Train the DL 701 CIFAR-10 model with 10 seeds and report the spread. Then ablate data augmentation, batch normalization and the learning-rate schedule one at a time, with 5 seeds each, and report every result with a confidence interval.</li>
 <li><strong>Reproducibility audit.</strong> Apply the NeurIPS checklist to the LLM 802 project. Fix every gap, then reproduce the main result on a fresh machine from the repository alone.</li>

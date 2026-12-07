@@ -851,12 +851,12 @@ SELECT * FROM walk;</code></pre>
 
 <h3>Rules and traps</h3>
 <ul>
-<li><b>Termination.</b> A tree ends by itself. A graph with loops doesn't: stop it with a depth limit, a visited-path check, or <code>UNION</code> (which drops rows already found). Postgres and Oracle also have a <code>CYCLE</code> clause.</li>
+<li><b>Termination.</b> A tree ends by itself. A graph with loops doesn't: stop it with a depth limit, a visited-path check, or <code>UNION</code> (which drops rows already found). Postgres and Oracle also have a <code>CYCLE</code> clause. Oracle does not allow <code>UNION</code> here, so on a looping graph use <code>CYCLE</code> (before 23ai a depth limit alone can still raise <code>ORA-32044</code>).</li>
 <li><b>Column types come from the anchor.</b> Growing a string path? Cast the anchor wide: <code>CAST(x AS TEXT)</code> in Postgres, <code>CAST(x AS CHAR(1000))</code> in MySQL, <code>CAST(x AS VARCHAR2(4000))</code> in Oracle. Watch numeric types as well (Postgres treats <code>numeric(10,2)</code> and <code>numeric</code> as different).</li>
 <li><b>Order is not kept.</b> To print a tree, build a sort path (or use <code>SEARCH DEPTH FIRST</code> in Postgres/Oracle) and <code>ORDER BY</code> it.</li>
 <li><b>Carry what you need.</b> Root id, depth, path, running cost: add them as columns and update them each step.</li>
-<li><b>What the recursive part can't do.</b> It can't use aggregates, <code>GROUP BY</code>, <code>DISTINCT</code> or window functions on the recursive reference, and it can read the CTE only once. Do that work in the final <code>SELECT</code>.</li>
-<li><b>Limits.</b> MySQL stops at 1000 levels (<code>cte_max_recursion_depth</code>) and after <code>max_execution_time</code>. Postgres and Oracle have no level limit, so a runaway query runs until you cancel it.</li>
+<li><b>What the recursive part can't do.</b> It can't use aggregates, <code>GROUP BY</code>, <code>DISTINCT</code> or window functions on the recursive reference, and it can read the CTE only once (Oracle does allow window functions). Do that work in the final <code>SELECT</code>.</li>
+<li><b>Limits.</b> MySQL stops at 1000 levels (<code>cte_max_recursion_depth</code>) and after <code>max_execution_time</code>. Postgres and Oracle have no level limit. Oracle stops with <code>ORA-32044</code> (or <code>ORA-01436</code> for <code>CONNECT BY</code>) when it spots a loop; otherwise a runaway query runs until you cancel it.</li>
 </ul>
 
 <h3>Where it shines</h3>
@@ -1618,7 +1618,7 @@ ORDER BY ym</code></pre></details><div class="expect"><div class="lbl">Expected 
 <tr><td>Seconds between</td><td><code>EXTRACT(EPOCH FROM t2 - t1)</code></td><td><code>TIMESTAMPDIFF(SECOND, t1, t2)</code></td><td><code>(d2 - d1) * 86400</code></td></tr>
 <tr><td>Format</td><td><code>to_char(t, 'YYYY-MM')</code></td><td><code>DATE_FORMAT(t, '%Y-%m')</code></td><td><code>TO_CHAR(t, 'YYYY-MM')</code></td></tr>
 <tr><td>Parse</td><td><code>to_date('31/12/2025','DD/MM/YYYY')</code></td><td><code>STR_TO_DATE('31/12/2025','%d/%m/%Y')</code></td><td><code>TO_DATE('31/12/2025','DD/MM/YYYY')</code></td></tr>
-<tr><td>Join strings</td><td><code>a || b</code>, <code>concat()</code></td><td><code>CONCAT(a, b)</code></td><td><code>a || b</code>, <code>CONCAT(a, b)</code> (2 args)</td></tr>
+<tr><td>Join strings</td><td><code>a || b</code>, <code>concat()</code></td><td><code>CONCAT(a, b)</code></td><td><code>a || b</code>, <code>CONCAT(a, b)</code> (2 args before 23ai)</td></tr>
 <tr><td>Group to string</td><td><code>string_agg(x, ',' ORDER BY x)</code></td><td><code>GROUP_CONCAT(x ORDER BY x SEPARATOR ',')</code></td><td><code>LISTAGG(x, ',') WITHIN GROUP (ORDER BY x)</code></td></tr>
 <tr><td>Split</td><td><code>split_part(s, '@', 2)</code></td><td><code>SUBSTRING_INDEX(s, '@', -1)</code></td><td><code>REGEXP_SUBSTR(s, '[^@]+', 1, 2)</code></td></tr>
 <tr><td>Regex match</td><td><code>s ~ 'pat'</code>, <code>~*</code></td><td><code>s REGEXP 'pat'</code></td><td><code>REGEXP_LIKE(s, 'pat')</code></td></tr>
@@ -1904,7 +1904,7 @@ ORDER BY state</code></pre></details><div class="expect"><div class="lbl">Expect
 
 <section id="ora" class="ora">
 <h2>15. Oracle specifics</h2>
-<p class="lede">Oracle isn't in the practice setup, so <b>the queries in this section have not been run</b>. They're written for 19c and 23ai. With the same data, each one should give the same rows as the exercise it names.</p>
+<p class="lede">Oracle isn't in the practice setup. The queries in this section were checked by hand on Oracle 21c and 23ai with the same data; 19c was not tested. Each one gives the same rows as the exercise it names (the <code>PIVOT</code> one has no total column).</p>
 
 <h3>CTEs ("subquery factoring")</h3>
 <ul>
@@ -1950,7 +1950,7 @@ FETCH FIRST 5 ROWS ONLY;            -- or: OFFSET 10 ROWS FETCH NEXT 5 ROWS ONLY
                                     -- or: FETCH FIRST 5 ROWS WITH TIES
 
 -- the ROWNUM trap: ROWNUM is given out BEFORE the ORDER BY
-SELECT * FROM products WHERE ROWNUM &lt;= 5 ORDER BY price DESC;   -- wrong: 5 random rows, sorted
+SELECT * FROM products WHERE ROWNUM &lt;= 5 ORDER BY price DESC;   -- wrong: 5 arbitrary rows (whichever come first), then sorted
 SELECT * FROM (SELECT * FROM products ORDER BY price DESC) WHERE ROWNUM &lt;= 5;  -- right</code></pre>
 
 <h3>Oracle-only tools</h3>
@@ -1996,7 +1996,7 @@ GROUP BY p.name;</code></pre>
 <li>Lateral: <code>LATERAL (…)</code>, <code>CROSS APPLY</code> and <code>OUTER APPLY</code> (12c+).</li>
 </ul>
 
-<div class="exhead">Exercises (Oracle: not run)</div>
+<div class="exhead">Exercises (Oracle: checked on 21c and 23ai; <code>active = TRUE</code> in the first needs 23ai)</div>
 <p>Rewrite these practice queries for Oracle. Compare your rows with the output of the exercise named.</p>
 <div class="ex" data-ex="o1"><h4><span class="num">O1</span>Five most expensive products</h4>
 <p>Rewrite "The five most expensive products" with <code>FETCH FIRST</code>. Then write it the pre-12c way with <code>ROWNUM</code>, and make sure you sort before you limit.</p>
@@ -2094,7 +2094,7 @@ FETCH FIRST 5 ROWS ONLY;</code></pre></details></div>
 FROM customers
 WHERE id &lt;= 5
 ORDER BY id;</code></pre>
-<p class="why">If <code>signed_up_at</code> is a <code>TIMESTAMP</code>, subtracting gives an <code>INTERVAL</code>, not a number: use <code>CAST(signed_up_at AS DATE)</code> first. <code>TRUNC(signed_up_at)</code> drops the time <em>before</em> subtracting, which is what <code>DATEDIFF</code> does. Truncating the result instead would give 1459, not 1460, for customer 1.</p></details></div>
+<p class="why">If <code>signed_up_at</code> is a <code>TIMESTAMP</code>, subtracting it raw gives an <code>INTERVAL</code>, not a number. <code>TRUNC(signed_up_at)</code> turns it into a <code>DATE</code> at midnight, dropping the time <em>before</em> subtracting, which is what <code>DATEDIFF</code> does. Truncating the result instead would give 1459, not 1460, for customer 1.</p></details></div>
 </section>
 
 <section id="cheat">

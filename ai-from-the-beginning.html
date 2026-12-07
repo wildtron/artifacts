@@ -601,10 +601,9 @@ print(f"w={w:.3f} b={b:.3f}")  # should be near 2 and 1</code></pre>
 <h3>The fine-tuning recipe</h3>
 <div class="flow"><span>Write tests first</span><span>Try prompting; record the score</span><span>Collect clean examples</span><span>Train an adapter</span><span>Compare on held-out tests</span></div>
 <p>Training data in the chat format looks like this, one example per line:</p>
-<pre><code>{"messages": [{"role": "user", "content": "What color is the sky?"},
-              {"role": "assistant", "content": "It is blue."}]}</code></pre>
+<pre><code>{"messages": [{"role": "user", "content": "What color is the sky?"}, {"role": "assistant", "content": "It is blue."}]}</code></pre>
 <h3>Try it</h3>
-<p>A small LoRA run, based on the Hugging Face TRL docs. Install with <code>pip install trl peft datasets</code>. It downloads a model and data, and a GPU (a free Colab one is fine) makes it far faster. Not run while writing this page; check the docs if the API has moved.</p>
+<p>A small LoRA run, based on the Hugging Face TRL docs. Install with <code>pip install trl peft datasets</code>. It downloads a model and data, and it is written for a GPU (a free Colab one is fine). Without one, add <code>bf16=False</code> inside <code>SFTConfig(...)</code> and expect it to be slow. Run on an RTX 5060 in December 2026; check the docs if the API has moved.</p>
 <pre><code class="py">from datasets import load_dataset
 from peft import LoraConfig
 from trl import SFTConfig, SFTTrainer
@@ -771,10 +770,14 @@ while True:
             betas=["server-side-fallback-2026-07-01"],
             fallbacks="default",  # another model takes over if this one refuses
         )
-        # keep the whole reply, unchanged
-        messages.append({"role": "assistant", "content": response.content})
+        # after a fallback, drop the declined model's thinking and tool calls
+        cut = max((i for i, b in enumerate(response.content) if b.type == "fallback"), default=-1)
+        dropped = ("tool_use", "thinking", "redacted_thinking", "connector_text")
+        content = [b for i, b in enumerate(response.content)
+                   if i > cut or b.type not in dropped]
+        messages.append({"role": "assistant", "content": content})
 
-        for block in response.content:
+        for block in content:
             if block.type == "text":
                 print(block.text)
 
@@ -784,7 +787,7 @@ while True:
             raise SystemExit(f"Stopped: {response.stop_reason}")
 
         results = []
-        for block in response.content:
+        for block in content:
             if block.type == "tool_use":
                 output, failed = run_command(block.input["command"])
                 results.append({

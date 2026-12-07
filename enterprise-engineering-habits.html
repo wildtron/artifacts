@@ -289,7 +289,7 @@ sudo etckeeper vcs log --oneline   # who changed what, and when</code></pre>
 <li><b>Require SHA pins</b> (August 2025). The allowed-actions policy can <a href="https://github.blog/changelog/2025-08-15-github-actions-policy-now-supports-blocking-and-sha-pinning-actions/" target="_blank" rel="noopener">force full SHA pins and block named actions</a>.</li>
 <li><b>Safer checkout</b> (June 2026). <code>actions/checkout</code> v7 <a href="https://github.blog/changelog/2026-06-18-safer-pull_request_target-defaults-for-github-actions-checkout/" target="_blank" rel="noopener">refuses the common ways of checking out fork code</a> in <code>pull_request_target</code> and <code>workflow_run</code> jobs. A pin to an older exact version or SHA does not get this until you upgrade.</li>
 <li><b>Lockfiles</b> (October 2026). <code>gh actions-lock</code> writes <code>.github/workflows/actions.lock</code>, which <a href="https://github.blog/changelog/2026-10-28-github-actions-workflow-lockfiles-are-generally-available/" target="_blank" rel="noopener">locks actions and the actions they call</a> to exact commits. It does not tell you the code is safe.</li>
-<li><b>Coming 2 December 2026:</b> public repos will <a href="https://github.blog/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2/" target="_blank" rel="noopener">block <code>pull_request_target</code> by default</a>. If a workflow needs it, allow that one file in an Actions policy. Private repos are not affected.</li>
+<li><b>Since 2 December 2026:</b> public repos <a href="https://github.blog/changelog/2026-12-02-github-actions-will-block-pull-request-target-by-default-in-affected-public-repo/" target="_blank" rel="noopener">block <code>pull_request_target</code> by default</a>. If a workflow needs it, allow that one file in an Actions policy. Private repos are not affected.</li>
 </ul>
 <h4>Implementation</h4>
 <p class="file">.github/workflows/ci.yml: checks only, no cloud secrets anywhere</p>
@@ -318,6 +318,7 @@ jobs:
           tar -xzf "$f" gitleaks
           ./gitleaks git --redact "$GITHUB_WORKSPACE"
   ci-green:                     # the single required check
+    name: CI green
     needs: [checks]
     if: always()
     runs-on: ubuntu-latest
@@ -433,9 +434,13 @@ sudo systemctl enable --now nftables</code></pre>
 <pre><code>table inet filter
 delete table inet filter</code></pre>
 <p class="file">Cloud: the firewall exists before the server, and attaches by tag (OpenTofu, DigitalOcean)</p>
-<pre><code>resource "digitalocean_firewall" "deny_in" {
+<pre><code>resource "digitalocean_tag" "managed" {
+  name = "managed" # a tag must exist before anything refers to it
+}
+
+resource "digitalocean_firewall" "deny_in" {
   name = "baseline-deny-inbound"
-  tags = ["managed"]            # any droplet created with this tag is covered from boot
+  tags = [digitalocean_tag.managed.name] # any droplet created with this tag is covered from boot
   # No inbound_rule blocks at all: nothing gets in.
   # Only HTTPS and DNS get out. Add a rule for anything else the box needs.
   outbound_rule {
@@ -455,7 +460,7 @@ resource "digitalocean_droplet" "connector" {
   region = "tor1"
   size   = "s-1vcpu-1gb"
   image  = "ubuntu-26-04-x64"
-  tags   = ["managed"]
+  tags   = [digitalocean_tag.managed.name]
   # Without this, OpenTofu may create both at once and leave a gap.
   depends_on = [digitalocean_firewall.deny_in]
 }</code></pre>
@@ -463,7 +468,7 @@ resource "digitalocean_droplet" "connector" {
 
 <!-- ============ 5 ============ -->
 <h2 id="h5">5. Write the threat model down, including what you accept</h2>
-<p>List what you are protecting, what could go wrong, what stops it, and what you chose not to fix and why. The original project's threat model has seven assets, fourteen threats and a section of accepted risks, such as "connector tokens are readable from the metadata endpoint; accepted for now."</p>
+<p>List what you are protecting, what could go wrong, what stops it, and what you chose not to fix and why. The original project's threat model has seven assets, fourteen threats and a section of accepted risks, such as: connector tokens are readable from the metadata endpoint, accepted for now.</p>
 <div class="split"><div><h5>What it is for</h5><p>A trade-off that is not written down looks like a mistake to the next reader, or to you in a year. A written model also tells you when it is out of date: any new component with credentials means a new row.</p></div>
 <div><h5>At home</h5><p>Write the three worst things that could happen to your lab and what stops each one. If the answer is "nothing", that is next weekend's project.</p></div></div>
 <p>The <a href="https://www.threatmodelingmanifesto.org/" target="_blank" rel="noopener">Threat Modeling Manifesto</a> boils the whole method down to four questions: <i>What are we working on? What can go wrong? What are we going to do about it? Did we do a good enough job?</i></p>
@@ -482,10 +487,10 @@ resource "digitalocean_droplet" "connector" {
 
 <!-- ============ 6 ============ -->
 <h2 id="h6">6. Stage gates: small steps, each approved and costed</h2>
-<p>Build in numbered stages. Each one gets a design, a cost, an approval and an operator guide before it exists. In the original project, stage 1 did not start until stage 0 was built and checked. When the author rebuilt the cloud account, stage 0 found four surprises against the real API: a token missing a scope, a server size not offered in that region, a default VPC that could not be deleted, and a duplicate run. All four turned up where nothing was billing yet.</p>
+<p>Build in numbered stages. Each one gets a design, a cost, an approval and an operator guide before it exists. In the original project, stage 1 did not start until stage 0 was built and checked. When the author rebuilt the cloud account, the redeploy found four surprises against the real API: a token missing a scope, a server size not offered in that region, a default VPC that could not be deleted, and a duplicate run.</p>
 <div class="split"><div><h5>What it is for</h5><p>When one thing changes and something breaks, you know the cause. When five things change at once, you don't. Small stages also cap what a mistake can cost.</p></div>
 <div><h5>At home</h5><p>Change one thing, check it, then change the next. Don't upgrade the OS, Docker and Home Assistant in one evening.</p></div></div>
-<div class="incident"><strong>CrowdStrike, 19 July 2024.</strong> A content update for the Falcon sensor went to every online Windows host at once, with no staged rollout. About 8.5 million machines crashed into a boot loop. Airlines, hospitals and banks stopped work. The company's own review then promised a staggered rollout that starts with a canary.</div>
+<div class="incident"><strong>CrowdStrike, 19 July 2024.</strong> A content update for the Falcon sensor went at once to every online Windows host running sensor 7.11 or later, with no staged rollout. About 8.5 million machines crashed into a boot loop. Airlines, hospitals and banks stopped work. The company's own review then promised a staggered rollout that starts with a canary.</div>
 <div class="incident"><strong>Cloudflare, 18 November 2025.</strong> A database permission change made a bot-detection config file double in size. The file went out to the whole network, the software that read it hit a size limit and failed, and core traffic broke for about three hours. Config is a change too. By May 2026 Cloudflare had moved most internal config changes to a gradual rollout with health checks.</div>
 <h4>Implementation: plan, read, then apply exactly that plan</h4>
 <pre><code>tofu plan -out=stage1.tfplan
@@ -497,7 +502,7 @@ set -euo pipefail
 plan=${1:?usage: destroy-guard.sh plan.tfplan}
 allow=${2:-destroy_allowlist.txt}
 deletes=$(tofu show -json "$plan" \
-  | jq -r '.resource_changes[] | select(.change.actions | index("delete")) | .address')
+  | jq -r '.resource_changes[]? | select(.change.actions | index("delete")) | .address')
 bad=$(comm -23 &lt;(sort -u &lt;&lt;&lt;"$deletes" | sed '/^$/d') &lt;(sort -u "$allow" 2&gt;/dev/null || true))
 if [[ -n "$bad" ]]; then
   echo "Refusing: plan deletes or replaces resources not on the allowlist:"; echo "$bad"; exit 1
@@ -556,9 +561,10 @@ Needs: spare SD card, this repo, the restic password and repo address from the s
 <div class="incident"><strong>AWS S3, 28 February 2017.</strong> An engineer ran a playbook command with a typo and removed far more servers than intended. S3 in us-east-1 went down for about four hours, and much of the internet with it. The public review did not blame the engineer. It changed the tool so it removes capacity slowly and refuses to go below a safe minimum. That fix protects every future operator.</div>
 <h4>Implementation</h4>
 <p class="file">LESSONS.md: a real entry from the original wiki, rewritten in this format</p>
-<pre><code>## 2026-10-09: install "succeeded" but the connector never ran
+<pre><code>## 2026-10-10: install "succeeded" but the connector never ran
 Symptom:  `curl ... | bash` exited 0. The service was not running.
-Cause:    The script read stdin, which was the pipe itself, and stopped early.
+Cause:    Probably (not proven) something in the script read stdin, the pipe itself,
+          so later lines never ran.
           The exit code came from the last command, not from the install.
 Fix:      cloud-init writes the config itself, pins the apt key fingerprint,
           and only reports success if `systemctl is-active` says active.
@@ -571,12 +577,13 @@ Lesson:   Check the end state, not the exit code.</code></pre>
 <p>Every claim carries how and when it was checked: "masking was checked on the first real run", "backup pricing confirmed on 2026-10-11". A command that ran is not a thing that works.</p>
 <div class="split"><div><h5>What it is for</h5><p>Unverified claims go stale without anyone noticing. A date tells the reader how much to trust a claim and when to check it again.</p></div>
 <div><h5>At home</h5><p>Do the check that proves it works, not just that the command ran. For backups that means a restore. Write down the date.</p></div></div>
-<div class="incident"><strong>GitLab.com, 31 January 2017.</strong> An engineer deleted the main production database by mistake while fighting a replication problem. GitLab had five backup and replication methods. None of them worked when needed: one had been failing silently because of a version mismatch, and its failure emails were being rejected. About six hours of data was lost. GitLab live-streamed the recovery and published a blameless review.</div>
+<div class="incident"><strong>GitLab.com, 31 January 2017.</strong> An engineer deleted the main production database by mistake while fighting a replication problem. GitLab had five backup and replication methods. None of them was working reliably or set up at all, and the data came back from a snapshot an engineer happened to take by hand six hours earlier: one had been failing silently because of a version mismatch, and its failure emails were being rejected. About six hours of data was lost. GitLab live-streamed the recovery and published a blameless review.</div>
 <h4>Implementation: prove the end state</h4>
 <p class="file">scripts/verify-backup.sh: restore a random file and compare it to the original</p>
 <pre><code>#!/usr/bin/env bash
 set -euo pipefail
 repo=${RESTIC_REPOSITORY:?set RESTIC_REPOSITORY}
+# With habit 2's server, also: export RESTIC_CACERT=/path/to/public_key
 src=/srv/data
 # Only files unchanged for two days or more, so the last backup has this version.
 file=$(find "$src" -type f -size -50M -mtime +1 | shuf -n1)
@@ -620,7 +627,7 @@ echo "backup_last_success_seconds $(date +%s)" &gt; "$f.$$" &amp;&amp; mv "$f.$$
 <p class="file">docs/decisions/0004-ztna.md</p>
 <pre><code># 0004: Use Twingate for remote access
 Status:   accepted, 2026-10-01
-Why:      outbound-only connectors (zero inbound ports); access as code via provider
+Why:      outbound-only connectors (no public inbound ports); access as code via provider
 Exit:     Headscale, NetBird or OpenZiti; resources are already defined in code,
           so moving means rewriting one module (~1 day, estimated)
 Revisit:  if pricing changes or the free tier drops below 5 users</code></pre>
