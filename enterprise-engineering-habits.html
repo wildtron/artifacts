@@ -208,6 +208,7 @@ header.hero h1,.hero h1{font-weight:400}
 <main>
 <h1 id="top">Enterprise Engineering Habits</h1>
 <p>Ten habits big teams use, scaled down so one person can run them on a homelab or a $6 server. Updated November 29, 2026.</p>
+<p class="uses"><b>Languages used:</b> shell (Bash), HCL (OpenTofu 1.13), SQL (PostgreSQL), YAML, nftables rules and Markdown templates.</p>
 
 <h2 id="start">Start here</h2>
 <p>This page builds on the <a href="https://github.com/ChiefGyk3D/Clouds-Against-Humanity/wiki/Enterprise-Engineering-Habits" target="_blank" rel="noopener">Enterprise engineering habits</a> page of the Clouds Against Humanity wiki (Apache-2.0). That project builds a small cloud lab with OpenTofu, Spacelift, DigitalOcean, Doppler and Twingate. The original names ten habits and says what each is for. This version adds four things to each habit:</p>
@@ -306,7 +307,7 @@ jobs:
         with: { persist-credentials: false, fetch-depth: 0 }   # full history, for gitleaks
       # The runner does not ship tofu or gitleaks: install both, pinned.
       - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
-        with: { tofu_version: 1.13.10 }
+        with: { tofu_version: 1.13.11 }
       - run: tofu fmt -check -recursive
       - run: tofu init -backend=false &amp;&amp; tofu validate
       - name: Scan the history for leaked keys

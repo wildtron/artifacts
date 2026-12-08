@@ -181,8 +181,8 @@ TABLES = [
     ("flights", "id, origin, destination, distance_km, price", flights),
 ]
 
-# Foreign keys are table-level on purpose: MySQL parses an inline
-# "col INT REFERENCES t (id)" and then silently ignores it.
+# Foreign keys are table-level on purpose: MySQL 8.4 and older parse an inline
+# "col INT REFERENCES t (id)" and then silently ignore it.
 SCHEMA = """\
 CREATE TABLE departments (
   id   INTEGER PRIMARY KEY,

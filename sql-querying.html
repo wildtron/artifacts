@@ -247,7 +247,8 @@ header.hero h1,.hero h1{font-weight:400}
 <main>
 <header class="hero">
   <h1>SQL Querying, Sharpened</h1>
-  <p>Everything about reading data with SQL, with the deepest part on CTEs and recursive CTEs. Every exercise runs against a practice shop database that you start with Docker. Each one shows the real output from Postgres 18.6 and MySQL 8.4.7, so you can check your answer.</p>
+  <p>Everything about reading data with SQL, with the deepest part on CTEs and recursive CTEs. Every exercise runs against a practice shop database that you start with Docker. Each one shows the real output from PostgreSQL 19.0 and MySQL 26.10.0, so you can check your answer.</p>
+<p class="uses"><b>Languages used:</b> SQL on PostgreSQL 19.0 and MySQL 26.10.0 (the newest release; 9.7 is the long-term one). The Oracle section was checked on Oracle AI Database 26ai (23.26.4) and 21c.</p>
 </header>
 
 <section id="setup">
@@ -705,7 +706,7 @@ SELECT … FROM step_two JOIN step_one …;</code></pre>
 <thead><tr><th>Engine</th><th>What happens</th><th>Your control</th></tr></thead>
 <tbody>
 <tr><td class="k-pg">Postgres 12+</td><td>A plain CTE used once is folded into the main query. One used twice (or recursive, or with side effects) is computed once and kept.</td><td><code>AS MATERIALIZED</code> / <code>AS NOT MATERIALIZED</code></td></tr>
-<tr><td class="k-my">MySQL 8</td><td>The optimizer chooses: merge it into the query like a derived table, or build a temporary table once and reuse it.</td><td>Hints <code>/*+ MERGE(cte) */</code>, <code>/*+ NO_MERGE(cte) */</code></td></tr>
+<tr><td class="k-my">MySQL</td><td>The optimizer chooses: merge it into the query like a derived table, or build a temporary table once and reuse it.</td><td>Hints <code>/*+ MERGE(cte) */</code>, <code>/*+ NO_MERGE(cte) */</code></td></tr>
 <tr><td class="k-ora">Oracle</td><td>Usually folded in. Often kept as a temporary table when read more than once.</td><td>Hints <code>/*+ MATERIALIZE */</code>, <code>/*+ INLINE */</code> inside the CTE</td></tr>
 </tbody></table></div>
 <p>Before Postgres 12, every CTE was a "fence" that was always computed in full. Old advice saying "CTEs are slow in Postgres" comes from that time.</p>
@@ -1726,7 +1727,7 @@ WHERE ordered_at &gt;= &#x27;2025-03-01&#x27; AND ordered_at &lt; &#x27;2025-04-
 
 <section id="pg" class="pg">
 <h2>13. PostgreSQL specifics</h2>
-<p class="lede">Tested on Postgres 18.6. Postgres follows the standard closely and adds a lot on top.</p>
+<p class="lede">Tested on PostgreSQL 19.0. Postgres follows the standard closely and adds a lot on top.</p>
 <h3>Querying features worth knowing</h3>
 <ul>
 <li><code>DISTINCT ON (key)</code>: keep the first row per key, by <code>ORDER BY</code>.</li>
@@ -1835,12 +1836,12 @@ FROM customers</code></pre></details><div class="expect"><div class="lbl">Expect
 
 <section id="my" class="my">
 <h2>14. MySQL specifics</h2>
-<p class="lede">Tested on MySQL 8.4.7, from the 8.4 long-term support line. CTEs, window functions and recursive queries arrived in 8.0. Don't count on them in 5.7.</p>
+<p class="lede">Tested on MySQL 26.10.0, the newest release. The long-term support line is 9.7. CTEs, window functions and recursive queries arrived in 8.0. Don't count on them in 5.7.</p>
 <h3>Version notes</h3>
 <ul>
 <li>8.0: CTEs (<code>WITH</code>, <code>WITH RECURSIVE</code>), window functions, <code>GROUPING()</code> with <code>WITH ROLLUP</code>.</li>
 <li>8.0.14: <code>LATERAL</code>. 8.0.18: <code>EXPLAIN ANALYZE</code> and hash joins. 8.0.19: <code>LIMIT</code> in the recursive part of a CTE. 8.0.31: <code>INTERSECT</code> and <code>EXCEPT</code>.</li>
-<li>MySQL ships long-term support lines (8.0, 8.4) and short-lived "innovation" releases (9.x) between them. Check which one you're on with <code>SELECT VERSION();</code>.</li>
+<li>MySQL ships long-term support lines (8.0, 8.4, 9.7) and short-lived "innovation" releases between them, numbered by year and month since 2026. Check which one you're on with <code>SELECT VERSION();</code>.</li>
 </ul>
 <h3>CTE and recursion rules</h3>
 <ul>
@@ -1890,21 +1891,21 @@ FROM JSON_TABLE(&#x27;[5, 12, 7]&#x27;, &#x27;$[*]&#x27; COLUMNS (pid INT PATH &
 JOIN products p ON p.id = j.pid
 ORDER BY p.id</code></pre></details><div class="expect"><div class="lbl">Expected output</div><div class="tbl out"><table><thead><tr><th>id</th><th>name</th><th>price</th></tr></thead><tbody><tr><td>5</td><td>LightCyan Figure Weights</td><td>600.73</td></tr><tr><td>7</td><td>AntiqueWhite Modern Monitors</td><td>11.16</td></tr><tr><td>12</td><td>MidnightBlue Away Shoes</td><td>40.73</td></tr></tbody></table></div><p class="rows">3 rows</p></div></div>
 <div class="ex" id="ex-131" data-ex="131"><h4><span class="num">131</span>Exact match on a case-insensitive column <span class=tag>MySQL only</span></h4><p>Count customers named exactly <code>'SMITH'</code> (capitals), using a binary collation.</p><details class="sol"><summary>Solution</summary><pre><code>SELECT COUNT(*) AS smiths FROM customers WHERE last_name COLLATE utf8mb4_bin = &#x27;SMITH&#x27;</code></pre></details><div class="expect"><div class="lbl">Expected output</div><div class="tbl out"><table><thead><tr><th>smiths</th></tr></thead><tbody><tr><td>0</td></tr></tbody></table></div><p class="rows">1 row</p></div></div>
-<div class="ex" id="ex-132" data-ex="132"><h4><span class="num">132</span>Inline REFERENCES is ignored <span class=tag>MySQL only</span></h4><p>Make a table with an inline foreign key (<code>customer_id INT REFERENCES customers (id)</code>), then count the foreign keys MySQL actually created on it.</p><details class="sol"><summary>Solution</summary><pre><code>SELECT COUNT(*) AS foreign_keys
+<div class="ex" id="ex-132" data-ex="132"><h4><span class="num">132</span>Inline REFERENCES: version matters <span class=tag>MySQL only</span></h4><p>Make a table with an inline foreign key (<code>customer_id INT REFERENCES customers (id)</code>), then count the foreign keys MySQL actually created on it.</p><details class="sol"><summary>Solution</summary><pre><code>SELECT COUNT(*) AS foreign_keys
 FROM information_schema.REFERENTIAL_CONSTRAINTS
-WHERE CONSTRAINT_SCHEMA = &#x27;shop&#x27; AND TABLE_NAME = &#x27;fk_demo&#x27;</code></pre></details><div class="expect"><div class="lbl">Expected output</div><div class="tbl out"><table><thead><tr><th>foreign_keys</th></tr></thead><tbody><tr><td>0</td></tr></tbody></table></div><p class="rows">1 row</p></div><details class="sol"><summary>Notes</summary><p class="why">MySQL parses the inline form and drops it without a word: no constraint, no index. Write <code>FOREIGN KEY (customer_id) REFERENCES customers (id)</code> as its own line. The first version of this practice schema fell into exactly this trap.</p></details></div>
+WHERE CONSTRAINT_SCHEMA = &#x27;shop&#x27; AND TABLE_NAME = &#x27;fk_demo&#x27;</code></pre></details><div class="expect"><div class="lbl">Expected output</div><div class="tbl out"><table><thead><tr><th>foreign_keys</th></tr></thead><tbody><tr><td>1</td></tr></tbody></table></div><p class="rows">1 row</p></div><details class="sol"><summary>Notes</summary><p class="why">New MySQL creates the key. MySQL 8.4 and older parse the inline form and drop it without a word: no constraint, no index, and this count is 0. If your code may run on those, write <code>FOREIGN KEY (customer_id) REFERENCES customers (id)</code> as its own line.</p></details></div>
 <div class="ex" id="ex-133" data-ex="133"><h4><span class="num">133</span>IF and IFNULL <span class=tag>MySQL only</span></h4><p>Count current employees and those who left, using <code>IF</code>.</p><details class="sol"><summary>Solution</summary><pre><code>SELECT IF(left_on IS NULL, &#x27;current&#x27;, &#x27;left&#x27;) AS state, COUNT(*) AS employees
 FROM employees
 GROUP BY state
 ORDER BY state</code></pre></details><div class="expect"><div class="lbl">Expected output</div><div class="tbl out"><table><thead><tr><th>state</th><th>employees</th></tr></thead><tbody><tr><td>current</td><td>278</td></tr><tr><td>left</td><td>22</td></tr></tbody></table></div><p class="rows">2 rows</p></div><details class="sol"><summary>Notes</summary><p class="why"><code>IF(c, a, b)</code> is MySQL's short <code>CASE</code>; <code>IFNULL(a, b)</code> is a two-argument <code>COALESCE</code>. Use the standard forms when the query must run elsewhere.</p></details></div>
-<div class="ex" id="ex-134" data-ex="134"><h4><span class="num">134</span>EXPLAIN FORMAT=TREE <span class=tag>MySQL only</span></h4><p>Read the plan for one customer's orders. (MySQL indexes foreign keys for you.)</p><details class="sol"><summary>Solution</summary><pre><code>EXPLAIN FORMAT=TREE SELECT * FROM orders WHERE customer_id = 2964</code></pre></details><div class="expect"><div class="lbl">Expected output</div><div class="tbl out"><table><thead><tr><th>explain</th></tr></thead><tbody><tr><td>-&gt; Index lookup on orders using customer_id (customer_id=2964)  (cost=171 rows=500)
+<div class="ex" id="ex-134" data-ex="134"><h4><span class="num">134</span>EXPLAIN FORMAT=TREE <span class=tag>MySQL only</span></h4><p>Read the plan for one customer's orders. (MySQL indexes foreign keys for you.)</p><details class="sol"><summary>Solution</summary><pre><code>EXPLAIN FORMAT=TREE SELECT * FROM orders WHERE customer_id = 2964</code></pre></details><div class="expect"><div class="lbl">Expected output</div><div class="tbl out"><table><thead><tr><th>explain</th></tr></thead><tbody><tr><td>-&gt; Index lookup on orders using customer_id (customer_id = 2964)  (cost=171 rows=500)
 </td></tr></tbody></table></div><p class="rows">1 row</p></div><details class="sol"><summary>Notes</summary><p class="why">The cost and row numbers come from sampled statistics and may differ a little on your machine. <code>EXPLAIN ANALYZE</code> runs the query and adds real times.</p></details></div>
 <!--/EX:my-->
 </section>
 
 <section id="ora" class="ora">
 <h2>15. Oracle specifics</h2>
-<p class="lede">Oracle isn't in the practice setup. The queries in this section were checked by hand on Oracle 21c and 23ai with the same data; 19c was not tested. Each one gives the same rows as the exercise it names (the <code>PIVOT</code> one has no total column).</p>
+<p class="lede">Oracle isn't in the practice setup. The queries in this section were checked by hand on Oracle 21c and 26ai (the new name for 23ai) with the same data; 19c was not tested. Each one gives the same rows as the exercise it names (the <code>PIVOT</code> one has no total column).</p>
 
 <h3>CTEs ("subquery factoring")</h3>
 <ul>
@@ -1996,7 +1997,7 @@ GROUP BY p.name;</code></pre>
 <li>Lateral: <code>LATERAL (…)</code>, <code>CROSS APPLY</code> and <code>OUTER APPLY</code> (12c+).</li>
 </ul>
 
-<div class="exhead">Exercises (Oracle: checked on 21c and 23ai; <code>active = TRUE</code> in the first needs 23ai)</div>
+<div class="exhead">Exercises (Oracle: checked on 21c and 26ai; <code>active = TRUE</code> in the first needs 23ai)</div>
 <p>Rewrite these practice queries for Oracle. Compare your rows with the output of the exercise named.</p>
 <div class="ex" data-ex="o1"><h4><span class="num">O1</span>Five most expensive products</h4>
 <p>Rewrite "The five most expensive products" with <code>FETCH FIRST</code>. Then write it the pre-12c way with <code>ROWNUM</code>, and make sure you sort before you limit.</p>

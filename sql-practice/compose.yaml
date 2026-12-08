@@ -5,7 +5,7 @@ name: sql-practice
 
 services:
   seed:
-    image: python:3.13-slim
+    image: python:3.15-slim
     user: "${UID:-1000}:${GID:-1000}"   # so build/ belongs to you, not root
     volumes:
       - .:/app
@@ -13,7 +13,7 @@ services:
     command: sh -c "test -f /app/build/mysql/02-data.sql || (pip install -q --target /tmp/pkgs faker==40.63.0 && PYTHONPATH=/tmp/pkgs python /app/generate.py /app/build)"
 
   postgres:
-    image: postgres:18.6
+    image: postgres:19.0
     depends_on:
       seed: { condition: service_completed_successfully }
     environment:
@@ -30,7 +30,7 @@ services:
       retries: 60
 
   mysql:
-    image: mysql:8.4.7
+    image: mysql:26.10.0
     depends_on:
       seed: { condition: service_completed_successfully }
     environment:

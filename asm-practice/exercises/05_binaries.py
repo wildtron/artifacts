@@ -145,12 +145,12 @@ E("re", "Level 2: spy on the library calls",
 E("re", "Find main in a stripped binary",
   "<code>crackme3</code> has no symbols, so <code>objdump</code> cannot show you <code>main</code>. Find it from the entry point: <code>_start</code> passes main's address to <code>__libc_start_main</code> in rdi.",
   "mktarget crackme3 && readelf -h crackme3 | grep Entry && objdump -d -M intel --no-show-raw-insn crackme3 | grep -A9 '^    1050:' | grep -E 'lea +rdi|call'",
-  must=["Entry point address:               0x1050", "lea    rdi,[rip+0x10d]        # 1178"],
-  note="So main is at 0x1178. This start-up code is the same in every glibc program, so this trick always works. Tools like Ghidra and IDA do it for you and also name the function <code>main</code>.")
+  must=["Entry point address:               0x1050", "lea    rdi,[rip+0x107]        # 1172"],
+  note="So main is at 0x1172. The <code>&lt;__cxa_finalize@plt+…&gt;</code> after the address is only objdump naming the nearest symbol it has left; ignore it. This start-up code is the same in every glibc program, so this trick always works. Tools like Ghidra and IDA do it for you and also name the function <code>main</code>.")
 
 E("re", "Level 3: read the check",
   "Disassemble <code>crackme3</code> from main's address to the end of the check function it calls. Work out the rule each character must pass.",
-  "mktarget crackme3 && objdump -d -M intel --no-show-raw-insn --start-address=0x1139 --stop-address=0x1178 crackme3 | tail -n +8",
+  "mktarget crackme3 && objdump -d -M intel --no-show-raw-insn --start-address=0x1139 --stop-address=0x1172 crackme3 | tail -n +8",
   must=["xor    eax,0x13", "add    eax,edx", "cmp    al,BYTE PTR [rcx+rdx*1]", "cmp    rdx,0x8"],
   note="rdx is the index i, rdi points to your input, rcx to a table at 0x2030. For each of 8 characters: (c XOR 0x13) + i must equal table[i], and the 9th byte must be 0. Next exercise: read the table and run the rule backwards.")
 

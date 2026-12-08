@@ -169,6 +169,7 @@ header.hero h1,.hero h1{font-weight:400}
 <button class="btn" id="printBtn" hidden onclick="window.print()">Print / Save as PDF</button><script>try{if(window.self===window.top)document.getElementById("printBtn").hidden=false}catch(e){}</script></nav>
 <main><h1 id="cloud-security-review-concepts-iam-compliance-iac">Cloud Security Review: Concepts, IAM, Compliance, IaC</h1>
 <p><em>Updated November 29, 2026</em></p>
+<p class="uses"><b>Languages used:</b> HCL (Terraform 1.17 or OpenTofu 1.13), Rego (OPA 1.x syntax), GitHub Actions YAML and JSON policies.</p>
 <h2 id="how-to-use-this-reviewer">How to use this reviewer</h2>
 <p>Each of the four topics opens with a <strong>coarse view</strong> (the ideas you must be able to explain in two minutes) and then a <strong>deep dive</strong> (the mechanics, edge cases and examples an interviewer or exam will probe). Section 5 ties the four together with self-check questions and labs, and section 6 is a roadmap from beginner to principal-engineer and PhD level.</p>
 <p>The four topics form one stack: <strong>concepts</strong> say what to protect and why, <strong>IAM</strong> controls who can touch it, <strong>compliance</strong> proves you did it, and <strong>IaC</strong> makes all of it repeatable and reviewable.</p>
@@ -365,7 +366,7 @@ header.hero h1,.hero h1{font-weight:400}
 <li>Post-quantum readiness: ML-KEM hybrid TLS, crypto inventory.</li>
 <li>FedRAMP 20x and the shift to machine-readable, continuously validated evidence.</li>
 <li>EU Cyber Resilience Act reporting if you ship software into the EU.</li>
-<li>Terraform 1.14+ query/import and actions, or OpenTofu 1.12+ with state encryption.</li>
+<li>Terraform 1.17 query/import and actions, or OpenTofu 1.13 with state encryption.</li>
 <li>CI/CD supply-chain hardening: SHA-pinned Actions (including your scanners), OIDC only with tight <code>sub</code> conditions, signed artifacts.</li>
 </ol>
 <h2 id="1-cloud-security-concepts">1. Cloud security concepts</h2>

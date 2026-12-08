@@ -307,6 +307,7 @@ E("arith", "Zero-extend or sign-extend",
   "Load the byte 0xF0 into two 32-bit registers, once with <code>movzx</code> and once with <code>movsx</code>. Print both as signed numbers.",
   "asm ext.asm",
   files={"ext.asm": """
+default rel
 section .data
 b:  db 0xF0
 
@@ -512,6 +513,7 @@ E("flow", "Branch-free max with cmov",
   "Find the biggest of 8 numbers without a single jump inside the loop body, using <code>cmovg</code>.",
   "asm cmov.asm",
   files={"cmov.asm": """
+default rel
 section .data
 nums:   dq 12, -3, 99, 45, 7, 100, -50, 64
 
@@ -632,6 +634,7 @@ E("mem", "Reverse a string in place",
   "Reverse <code>stressed</code> in memory with two pointers moving toward each other.",
   "asm rev.asm",
   files={"rev.asm": """
+default rel
 section .data
 s:      db "stressed"
 len:    equ $ - s
@@ -706,6 +709,7 @@ E("mem", "rep movsb and rep stosb",
   "Fill a buffer with 10 '*' bytes using <code>rep stosb</code>, copy a word over the middle with <code>rep movsb</code>, then print it.",
   "asm rep.asm",
   files={"rep.asm": """
+default rel
 section .rodata
 word_:  db "HI"
 
@@ -793,6 +797,7 @@ E("mem", "Write the number printer yourself",
   "Without the helper file, print 9001 in decimal: divide by 10 again and again, and build the digits from the end of a buffer.",
   "asm itoa.asm",
   files={"itoa.asm": """
+default rel
 section .bss
 buf:    resb 20
 
@@ -854,6 +859,7 @@ E("mem", "Little-endian, from the inside",
   "Store the 32-bit value 0x11223344, then read back just its first byte and its first 16-bit word.",
   "asm endian.asm",
   files={"endian.asm": """
+default rel
 section .data
 v:  dd 0x11223344
 

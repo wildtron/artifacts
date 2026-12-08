@@ -100,6 +100,7 @@ E("os", "fork: one process becomes two",
   "Fork. The child prints a line and exits with 7; the parent waits for it and prints the child's exit code.",
   "asm fork.asm",
   files={"fork.asm": """
+default rel
 section .rodata
 kid:    db "child: hello", 10, 0
 par:    db "parent: child exited with ", 0
@@ -373,6 +374,7 @@ E("conc", "Compare-and-swap",
   "Use <code>lock cmpxchg</code> twice: once when memory holds the expected value (it swaps), once when it does not (it fails and loads the current value).",
   "asm cas.asm",
   files={"cas.asm": """
+default rel
 section .data
 v:  dq 5
 
@@ -417,7 +419,7 @@ void store_sc(long v) { atomic_store(&x, v); }
 void store_rel(long v){ atomic_store_explicit(&x, v, memory_order_release); }
 int cas(long *e, long n) { return atomic_compare_exchange_strong(&x, e, n); }
 """},
-  must=["lock add\tQWORD PTR x[rip], 1", "lock xadd\tQWORD PTR x[rip], rax", "xchg\trdi, QWORD PTR x[rip]", "store_rel:\n\tmov\tQWORD PTR x[rip], rdi", "lock cmpxchg"],
+  must=["lock add\tQWORD PTR \"x\"[rip], 1", "lock xadd\tQWORD PTR \"x\"[rip], rax", "xchg\trdi, QWORD PTR \"x\"[rip]", "\"store_rel\":\n\tmov\tQWORD PTR \"x\"[rip], rdi", "lock cmpxchg"],
   note="A sequentially-consistent store needs <code>xchg</code> (a full barrier); a release store is a plain <code>mov</code>, because x86's memory model is already that strong. On ARM64 the same C gives different instructions (<code>stlr</code>, <code>ldadd</code>), which is why you write atomics in C, not inline assembly, unless you have a reason.")
 
 # ---------------------------------------------------------------- metal

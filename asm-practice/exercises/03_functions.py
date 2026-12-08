@@ -340,6 +340,7 @@ E("libc", "Floats go in xmm registers",
   "Call <code>printf(\"%.2f\\n\", 3.14159)</code> from assembly. The double goes in xmm0 and al must be 1.",
   "asmc pi.asm",
   files={"pi.asm": """
+default rel
 extern printf
 section .rodata
 fmt:    db "%.2f", 10, 0
@@ -413,6 +414,7 @@ E("libc", "Misaligned stack: the crash everyone hits",
   "This version forgets <code>sub rsp, 8</code> before calling printf with a double. Run it and see what happens.",
   "asmc crash.asm",
   given={"crash.asm": """
+default rel
 extern printf
 section .rodata
 fmt:    db "%f", 10, 0
@@ -445,6 +447,7 @@ int add(int a, int b) {
 
 # ---------------------------------------------------------------- gdb
 GDB_SRC = """
+default rel
 section .data
 msg:    db "gdb!", 10
 nums:   dq 10, 20, 30
@@ -472,8 +475,8 @@ E("gdb", "Step one instruction at a time",
   "Break at <code>_start</code>, then step four instructions with <code>stepi</code>, printing each next instruction with <code>x/i $pc</code>.",
   BUILD + "gdb -q -batch -ex 'break _start' -ex run -ex 'x/i $pc' -ex stepi -ex 'x/i $pc' -ex stepi -ex 'x/i $pc' -ex stepi -ex 'x/i $pc' ./t 2>&1 | grep '=>'",
   given={"t.asm": GDB_SRC},
-  must=["movabs rsi,0x402000", "xor    ecx,ecx", "mov    rax,QWORD PTR [rcx*8+0x402005]", "add    QWORD PTR ds:0x40201d,rax"],
-  note="<code>stepi</code> (<code>si</code>) runs one instruction; <code>nexti</code> (<code>ni</code>) does the same but runs a whole <code>call</code> as one step. <code>mov rsi, msg</code> became a 10-byte <code>movabs</code>: NASM cannot know where the linker will put <code>msg</code>, so it leaves room for a full 64-bit address. <code>mov esi, msg</code> (5 bytes) or <code>lea rsi, [rel msg]</code> (7 bytes, and works in PIE code) are shorter. gdb uses AT&amp;T syntax by default; <code>set disassembly-flavor intel</code> in <code>~/.gdbinit</code> switches it (the toolbox does this for you).")
+  must=["movabs rsi,0x402000", "xor    ecx,ecx", "mov    rax,QWORD PTR [rcx*8+0x402005]", "add    QWORD PTR [rip+0x1002],rax"],
+  note="<code>stepi</code> (<code>si</code>) runs one instruction; <code>nexti</code> (<code>ni</code>) does the same but runs a whole <code>call</code> as one step. <code>mov rsi, msg</code> became a 10-byte <code>movabs</code>: NASM cannot know where the linker will put <code>msg</code>, so it leaves room for a full 64-bit address. <code>mov esi, msg</code> (5 bytes) or <code>lea rsi, [rel msg]</code> (7 bytes, and works in PIE code) are shorter. <code>default rel</code> at the top makes <code>add [count], rax</code> address <code>count</code> relative to rip; NASM 3 warns when a file uses a plain label without saying <code>default rel</code> or <code>default abs</code>. gdb uses AT&amp;T syntax by default; <code>set disassembly-flavor intel</code> in <code>~/.gdbinit</code> switches it (the toolbox does this for you).")
 
 E("gdb", "Look at memory",
   "Print <code>msg</code> as a string, as hex bytes, and the <code>nums</code> array as three 64-bit numbers.",
@@ -717,6 +720,7 @@ E("fp", "Scalar double math with SSE",
   "Compute (3.5 + 1.25) × 2 with <code>addsd</code> and <code>mulsd</code> and print it with printf.",
   "asmc dmath.asm",
   files={"dmath.asm": """
+default rel
 extern printf
 section .rodata
 fmt:    db "%g", 10, 0
@@ -745,6 +749,7 @@ E("fp", "Converting between ints and floats",
   "Convert -2.7 to an integer with <code>cvttsd2si</code> (truncate) and with <code>cvtsd2si</code> (round), then convert 7 to a double and halve it.",
   "asmc conv.asm",
   files={"conv.asm": """
+default rel
 extern printf
 section .rodata
 fmt:    db "%ld %ld %g", 10, 0
@@ -775,6 +780,7 @@ E("fp", "Square root in one instruction",
   "Compute the hypotenuse of a 3–4 right triangle with <code>sqrtsd</code>.",
   "asmc hyp.asm",
   files={"hyp.asm": """
+default rel
 extern printf
 section .rodata
 fmt:    db "%g", 10, 0
@@ -805,6 +811,7 @@ E("fp", "Four floats at once",
   "Add two arrays of four floats with one <code>addps</code> (packed single) and print the four results.",
   "asmc simd4.asm",
   files={"simd4.asm": """
+default rel
 extern printf
 section .rodata
 fmt:    db "%g %g %g %g", 10, 0
@@ -873,6 +880,7 @@ E("fp", "Eight ints at once with AVX2",
   "Do the same sum with 256-bit ymm registers: eight ints per <code>vpaddd</code>.",
   "asm avx.asm",
   files={"avx.asm": """
+default rel
 section .data
 align 32
 nums:   dd 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16
@@ -903,6 +911,7 @@ E("fp", "NaN is not equal to itself",
   "Compare NaN with NaN using <code>ucomisd</code>. The parity flag (PF) says 'unordered': at least one side is NaN.",
   "asm nan.asm",
   files={"nan.asm": """
+default rel
 section .rodata
 nan:    dq __?QNaN?__               ; NASM's spelling of a quiet NaN
 eq:     db "equal", 10, 0

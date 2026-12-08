@@ -250,6 +250,7 @@ header.hero h1,.hero h1{font-weight:400}
 <header class="hero">
 <h1>Game Development in C++ with SDL3</h1>
 <p>Build your own small engine, a 2D renderer and a 3D renderer, then finish a first-person shooting game. You write the code; a tested reference sits in <code>game-practice/</code> for when you are stuck.</p>
+<p class="uses"><b>Languages used:</b> C++26 (GCC 16 or newer), GLSL 4.60 and CMake.</p>
 </header>
 
 <section id="start"><h2>0. How to use this</h2>
@@ -261,7 +262,7 @@ header.hero h1,.hero h1{font-weight:400}
 
 <section id="setup"><h2>1. Setup</h2>
 <div class="tbl"><table><tr><th>Need</th><th>For</th></tr>
-<tr><td>C++20 compiler, CMake 3.24+, Ninja</td><td>building</td></tr>
+<tr><td>C++26 compiler (GCC 16 or newer), CMake 4.3+, Ninja</td><td>building</td></tr>
 <tr><td>SDL3 3.4</td><td>window, input, audio, 2D drawing, GPU</td></tr>
 <tr><td>GLM</td><td>vectors and matrices</td></tr>
 <tr><td><code>glslc</code> (from shaderc)</td><td>compiling shaders to SPIR-V</td></tr>
@@ -306,9 +307,9 @@ sudo emerge -1av media-libs/libsdl3</code></pre>
 <li>Start with one <code>main.cpp</code>. Split when you can name the new file after one job.</li></ul>
 <p>Make each layer its own CMake target, so the build enforces the rules:</p>
 <p class="src"><code>CMakeLists.txt</code></p>
-<pre><code>cmake_minimum_required(VERSION 3.24)
+<pre><code>cmake_minimum_required(VERSION 4.3)
 project(shooter CXX)
-set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD 26)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(SDL3 REQUIRED CONFIG)
@@ -652,7 +653,7 @@ void SDL_AppQuit(void* state, SDL_AppResult) {
 <h3>Shaders</h3>
 <p>SDL_GPU fixes which descriptor <code>set</code> each resource uses. Get it wrong and you see nothing.</p>
 <p class="src"><code>shaders/mesh.vert</code></p>
-<pre><code>#version 450
+<pre><code>#version 460
 layout(location = 0) in vec3 inPosition;
 layout(location = 1) in vec3 inNormal;
 layout(location = 2) in vec2 inUv;
@@ -674,7 +675,7 @@ void main() {
     gl_Position = draw.mvp * vec4(inPosition, 1.0);
 }</code></pre>
 <p class="src"><code>shaders/mesh.frag</code></p>
-<pre><code>#version 450
+<pre><code>#version 460
 layout(location = 0) in vec3 inNormal;
 layout(location = 1) in vec2 inUv;
 layout(location = 0) out vec4 outColour;

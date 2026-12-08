@@ -1,7 +1,7 @@
 # Assembly toolbox: every tool the study guide uses, pinned so the expected output never drifts.
-FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
+FROM debian:testing-slim@sha256:501494a9e260de3e9e8989acab51064bbf4235f10cca22957df12d89f3023e12
 # Packages come from a fixed Debian snapshot, so a rebuild next year gets the same versions.
-RUN echo 'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261125T000000Z trixie main' > /etc/apt/sources.list \
+RUN echo 'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261207T000000Z forky main' > /etc/apt/sources.list \
  && rm -f /etc/apt/sources.list.d/* \
  && apt-get update \
  && apt-get install -y --no-install-recommends \

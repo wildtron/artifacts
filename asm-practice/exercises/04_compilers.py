@@ -6,8 +6,8 @@ E("cc", "-O0 against -O2",
   "Compile the same one-line function at -O0 and at -O2. Count the instructions in each.",
   "cdis add.c -O0 && echo ---- && cdis add.c -O2",
   given={"add.c": "int add(int a, int b) { return a + b; }\n"},
-  must=["DWORD PTR [rbp-4], edi", "----\nadd:\n\tlea\teax, [rdi+rsi]\n\tret"],
-  note="At -O2 the arguments never touch memory: they arrive in edi and esi, and <code>lea</code> adds them straight into eax, the return register. Always read optimized code when you want to know what really runs, and -O0 code when you want to map lines to source.")
+  must=["DWORD PTR [rbp-4], edi", "----\n\"add\":\n\tlea\teax, [rdi+rsi]\n\tret"],
+  note="At -O2 the arguments never touch memory: they arrive in edi and esi, and <code>lea</code> adds them straight into eax, the return register. Always read optimized code when you want to know what really runs, and -O0 code when you want to map lines to source. gcc 16 and later put symbol names in quotes (<code>&quot;add&quot;:</code>) in Intel syntax; it is the same label.")
 
 E("cc", "Multiplying by constants",
   "Guess how gcc multiplies by 3, 9, 15, 1024 and 100 before you look. Which ones use <code>imul</code>?",
@@ -19,8 +19,8 @@ long m15(long x)   { return x * 15; }
 long m1024(long x) { return x * 1024; }
 long m100(long x)  { return x * 100; }
 """},
-  must=["lea\trax, [rdi+rdi*2]", "lea\trax, [rdi+rdi*8]", "sal\trax, 4\n\tsub\trax, rdi", "sal\trax, 10", "lea\trax, [rax+rax*4]\n\tsal\trax, 2"],
-  note="None of them. ×3 and ×9 are one <code>lea</code>; ×15 is ×16 − x; ×1024 is a shift; ×100 is ×5 ×5 ×4. On new CPUs <code>imul</code> takes 3 cycles, while <code>lea</code> and shifts take 1, so the compiler picks short chains of those.")
+  must=["lea\trax, [rdi+rdi*2]", "lea\trax, [rdi+rdi*8]", "sal\trax, 4\n\tsub\trax, rdi", "sal\trax, 10", "imul\trax, rdi, 100"],
+  note="Only ×100. ×3 and ×9 are one <code>lea</code>; ×15 is ×16 − x; ×1024 is a shift. On new CPUs <code>imul</code> takes 3 cycles, while <code>lea</code> and shifts take 1, so the compiler uses a short chain of those when one exists, and plain <code>imul</code> when the chain would be as slow.")
 
 E("cc", "Dividing by constants",
   "Read how gcc does unsigned x / 10, signed x / 2, unsigned x % 8 and signed x % 8. Where is the <code>div</code>?",
@@ -55,7 +55,7 @@ long fact(long n, long acc)  { return n <= 1 ? acc : fact(n - 1, acc * n); }
 static int sq(int x)         { return x * x; }
 int use(int y)               { return sq(y) + 1; }
 """},
-  must=["add\trdi, 1\n\tjmp\tg", "use:\n\timul\tedi, edi\n\tlea\teax, [rdi+1]"],
+  must=["add\trdi, 1\n\tjmp\t\"g\"", "\"use\":\n\timul\tedi, edi\n\tlea\teax, [rdi+1]"],
   note="There are none. f ends in <code>jmp g</code>: a tail call, since g's return is f's return. fact calling itself last became a loop (and was unrolled twice). sq was inlined into use and its own copy dropped, since it is static and nothing else uses it. This is why a stack trace from optimized code can skip frames.")
 
 E("cc", "Constant folding: work done at compile time",
@@ -66,7 +66,7 @@ E("cc", "Constant folding: work done at compile time",
 size_t five(void) { return strlen("hello"); }
 int spin(void) { int v = 0; for (int i = 0; i < 1000; i++) v += i; return v; }
 """},
-  must=["five:\n\tmov\teax, 5", "spin:\n\tmov\teax, 499500"],
+  must=["\"five\":\n\tmov\teax, 5", "\"spin\":\n\tmov\teax, 499500"],
   note="Nothing at run time: both are constants. This is also why a hand-written benchmark loop can 'take zero time': the compiler worked out the answer and threw the loop away. Use the result, or the input, somewhere the compiler cannot see through.")
 
 E("cc", "Struct fields and small copies",
@@ -88,7 +88,7 @@ E("cc", "The compiler recognizes your algorithm",
 int bits(unsigned x) { int c = 0; while (x) { x &= x - 1; c++; } return c; }
 void zero(char *p, int n) { for (int i = 0; i < n; i++) p[i] = 0; }
 """},
-  must=["popcnt\teax, edi", "jmp\tmemset"],
+  must=["popcnt\teax, edi", "jmp\t\"memset\""],
   note="gcc spotted a population count and a memset and replaced both loops with the real thing. <code>-mpopcnt</code> (or <code>-march=native</code>) tells it the instruction exists; without it you get a slower fallback.")
 
 # ---------------------------------------------------------------- ccx
@@ -154,7 +154,7 @@ void act(int x) {
                  case 3: d(); break; case 4: e(); break; }
 }
 """},
-  must=["cmp\tedi, 5\n\tja", "CSWTCH.1[0+rdi*4]", "CSWTCH.3[0+rdi*8]", "jmp\t[QWORD PTR .L11[0+rdi*8]]"],
+  must=["cmp\tedi, 5\n\tja", "\"CSWTCH.1\"[0+rdi*4]", "\"CSWTCH.3\"[0+rdi*8]", "jmp\t[QWORD PTR .L11[0+rdi*8]]"],
   note="The first two became lookup tables of values (CSWTCH): no jumps at all. The third is a real jump table. All three start with one unsigned compare (<code>cmp edi, 5 / ja</code>): it catches both too-big and negative x, because a negative int read as unsigned is huge.")
 
 E("ccx", "Calls through pointers",
@@ -186,7 +186,7 @@ int grows(int x)       { return x + 1 > x; }
 int ugrows(unsigned x) { return x + 1 > x; }
 int deref(int *p)      { int v = *p; if (!p) return -1; return v; }
 """},
-  must=["grows:\n\tmov\teax, 1\n\tret", "cmp\tedi, -1\n\tsetne\tal", "deref:\n\tmov\teax, DWORD PTR [rdi]\n\tret"],
+  must=["\"grows\":\n\tmov\teax, 1\n\tret", "cmp\tedi, -1\n\tsetne\tal", "\"deref\":\n\tmov\teax, DWORD PTR [rdi]\n\tret"],
   note="For int, gcc may assume overflow never happens, so x + 1 > x is always true: return 1. For unsigned it really is false at the top, so it checks x != 0xffffffff. In deref, p was already used, so it 'cannot' be null and the check is deleted. Real security bugs (including one in the Linux kernel, 2009) came from exactly this. Read the assembly when C semantics surprise you.")
 
 E("ccx", "volatile keeps the load in the loop",
@@ -196,7 +196,7 @@ E("ccx", "volatile keeps the load in the loop",
 volatile int flag;
 void wait(void) { while (!flag) { } }
 """},
-  must=["mov\teax, DWORD PTR flag[rip]\n\ttest\teax, eax\n\tje"],
+  must=["mov\teax, DWORD PTR \"flag\"[rip]\n\ttest\teax, eax\n\tje"],
   note="Without volatile, gcc may load flag once and spin forever on a register copy. volatile makes every access a real memory access, which is right for hardware registers. For threads, use C11 atomics instead (stage 19): volatile gives no ordering guarantees between cores.")
 
 E("ccx", "Read a whole function cold",

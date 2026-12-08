@@ -256,11 +256,12 @@ header.hero h1,.hero h1{font-weight:400}
 <header class="hero">
 <h1>Assembly, From the Gates Up</h1>
 <p>A study guide that starts at a single logic gate and ends with you booting a CPU into 64-bit mode, reading compiler output fluently, taking apart binaries and comparing three instruction sets. It is x86-64 Linux first, with ARM64 and RISC-V at the end. Every exercise runs in a Docker toolbox, and every expected output on this page was produced by actually running it.</p>
+<p class="uses"><b>Languages used:</b> x86-64 assembly (NASM 3.01), ARM64 and RISC-V assembly (GNU as), C23 (GCC 16.2), shell, and a few Python 3.14 helper scripts (3.14 is what the toolbox ships).</p>
 </header>
 
 <section id="setup" data-part="Start here">
 <h2>0. The toolbox</h2>
-<p class="lede">One Docker image holds everything this guide uses: NASM, gcc 14, gdb, binutils, strace, ltrace, valgrind, llvm-mca, qemu (for bare metal, ARM64 and RISC-V) and cross compilers. Its Debian packages come from a fixed snapshot date, so the compiler output you get matches this page.</p>
+<p class="lede">One Docker image holds everything this guide uses: NASM, gcc 16, gdb, binutils, strace, ltrace, valgrind, llvm-mca, qemu (for bare metal, ARM64 and RISC-V) and cross compilers. Its Debian packages come from a fixed snapshot date, so the compiler output you get matches this page.</p>
 
 <h3>Start it</h3>
 <p>The files are in the <code>asm-practice/</code> folder next to this page. You need Docker.</p>
@@ -812,7 +813,8 @@ _start:
     lea edi, [rcx + rcx*4 + 3]   ; 7 + 28 + 3
     mov eax, 60
     syscall</code></pre></details><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>(no output)</code></pre><p class="rows">exit code 38</p></div><details class="sol"><summary>Notes</summary><p><code>lea</code> (load effective address) computes an address but never reads memory, so compilers use it as a free add-and-multiply-by-1, 2, 4 or 8. You will see it constantly in compiler output.</p></details></div>
-<div class="ex" id="ex-33" data-ex="33"><h4><span class="num">33</span>Zero-extend or sign-extend</h4><p>Load the byte 0xF0 into two 32-bit registers, once with <code>movzx</code> and once with <code>movsx</code>. Print both as signed numbers.</p><div class="lang">Run</div><pre><code>asm ext.asm</code></pre><details class="sol"><summary>Solution</summary><div class="lang">ext.asm</div><pre><code>section .data
+<div class="ex" id="ex-33" data-ex="33"><h4><span class="num">33</span>Zero-extend or sign-extend</h4><p>Load the byte 0xF0 into two 32-bit registers, once with <code>movzx</code> and once with <code>movsx</code>. Print both as signed numbers.</p><div class="lang">Run</div><pre><code>asm ext.asm</code></pre><details class="sol"><summary>Solution</summary><div class="lang">ext.asm</div><pre><code>default rel
+section .data
 b:  db 0xF0
 
 section .text
@@ -1006,7 +1008,8 @@ _start:
     xor edi, edi
     call sys_exit
 %include &quot;print.inc&quot;</code></pre></details><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>111</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>Even/odd is one bit test, halving is one shift, and 3n + 1 is one <code>lea</code>. No multiply or divide needed.</p></details></div>
-<div class="ex" id="ex-40" data-ex="40"><h4><span class="num">40</span>Branch-free max with cmov</h4><p>Find the biggest of 8 numbers without a single jump inside the loop body, using <code>cmovg</code>.</p><div class="lang">Run</div><pre><code>asm cmov.asm</code></pre><details class="sol"><summary>Solution</summary><div class="lang">cmov.asm</div><pre><code>section .data
+<div class="ex" id="ex-40" data-ex="40"><h4><span class="num">40</span>Branch-free max with cmov</h4><p>Find the biggest of 8 numbers without a single jump inside the loop body, using <code>cmovg</code>.</p><div class="lang">Run</div><pre><code>asm cmov.asm</code></pre><details class="sol"><summary>Solution</summary><div class="lang">cmov.asm</div><pre><code>default rel
+section .data
 nums:   dq 12, -3, 99, 45, 7, 100, -50, 64
 
 section .text
@@ -1127,7 +1130,8 @@ _start:
     xor edi, edi
     call sys_exit
 %include &quot;print.inc&quot;</code></pre></details><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>31</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>An x86 address can be <code>base + index × scale + offset</code>, scale being 1, 2, 4 or 8, all in one instruction. That covers arrays of bytes, shorts, ints, longs and pointers.</p></details></div>
-<div class="ex" id="ex-44" data-ex="44"><h4><span class="num">44</span>Reverse a string in place</h4><p>Reverse <code>stressed</code> in memory with two pointers moving toward each other.</p><div class="lang">Run</div><pre><code>asm rev.asm</code></pre><details class="sol"><summary>Solution</summary><div class="lang">rev.asm</div><pre><code>section .data
+<div class="ex" id="ex-44" data-ex="44"><h4><span class="num">44</span>Reverse a string in place</h4><p>Reverse <code>stressed</code> in memory with two pointers moving toward each other.</p><div class="lang">Run</div><pre><code>asm rev.asm</code></pre><details class="sol"><summary>Solution</summary><div class="lang">rev.asm</div><pre><code>default rel
+section .data
 s:      db &quot;stressed&quot;
 len:    equ $ - s
 
@@ -1185,7 +1189,8 @@ _start:
     xor edi, edi
     call sys_exit
 %include &quot;print.inc&quot;</code></pre></details><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>MAKE ME LOUD</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>Subtract 'a', then compare unsigned with 25: anything below 'a' wraps to a huge number. One compare instead of two is a classic trick you will also see compilers make.</p></details></div>
-<div class="ex" id="ex-46" data-ex="46"><h4><span class="num">46</span>rep movsb and rep stosb</h4><p>Fill a buffer with 10 '*' bytes using <code>rep stosb</code>, copy a word over the middle with <code>rep movsb</code>, then print it.</p><div class="lang">Run</div><pre><code>asm rep.asm</code></pre><details class="sol"><summary>Solution</summary><div class="lang">rep.asm</div><pre><code>section .rodata
+<div class="ex" id="ex-46" data-ex="46"><h4><span class="num">46</span>rep movsb and rep stosb</h4><p>Fill a buffer with 10 '*' bytes using <code>rep stosb</code>, copy a word over the middle with <code>rep movsb</code>, then print it.</p><div class="lang">Run</div><pre><code>asm rep.asm</code></pre><details class="sol"><summary>Solution</summary><div class="lang">rep.asm</div><pre><code>default rel
+section .rodata
 word_:  db &quot;HI&quot;
 
 section .bss
@@ -1256,7 +1261,8 @@ _start:
     xor edi, edi
     call sys_exit
 %include &quot;print.inc&quot;</code></pre></details><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>100 16</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>A C struct is nothing but names for offsets. Reverse engineers rebuild structs by noticing the same base register used with offsets like +0, +4, +8.</p></details></div>
-<div class="ex" id="ex-48" data-ex="48"><h4><span class="num">48</span>Write the number printer yourself</h4><p>Without the helper file, print 9001 in decimal: divide by 10 again and again, and build the digits from the end of a buffer.</p><div class="lang">Run</div><pre><code>asm itoa.asm</code></pre><details class="sol"><summary>Solution</summary><div class="lang">itoa.asm</div><pre><code>section .bss
+<div class="ex" id="ex-48" data-ex="48"><h4><span class="num">48</span>Write the number printer yourself</h4><p>Without the helper file, print 9001 in decimal: divide by 10 again and again, and build the digits from the end of a buffer.</p><div class="lang">Run</div><pre><code>asm itoa.asm</code></pre><details class="sol"><summary>Solution</summary><div class="lang">itoa.asm</div><pre><code>default rel
+section .bss
 buf:    resb 20
 
 section .text
@@ -1301,7 +1307,8 @@ _start:
     xor edi, edi
     call sys_exit
 %include &quot;print.inc&quot;</code></pre></details><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>31</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>C stores arrays row by row (row-major). Walking a grid row by row reads memory in order and is fast; walking column by column jumps around and can be many times slower (stage 21).</p></details></div>
-<div class="ex" id="ex-50" data-ex="50"><h4><span class="num">50</span>Little-endian, from the inside</h4><p>Store the 32-bit value 0x11223344, then read back just its first byte and its first 16-bit word.</p><div class="lang">Run</div><pre><code>asm endian.asm</code></pre><details class="sol"><summary>Solution</summary><div class="lang">endian.asm</div><pre><code>section .data
+<div class="ex" id="ex-50" data-ex="50"><h4><span class="num">50</span>Little-endian, from the inside</h4><p>Store the 32-bit value 0x11223344, then read back just its first byte and its first 16-bit word.</p><div class="lang">Run</div><pre><code>asm endian.asm</code></pre><details class="sol"><summary>Solution</summary><div class="lang">endian.asm</div><pre><code>default rel
+section .data
 v:  dd 0x11223344
 
 section .text
@@ -1608,7 +1615,8 @@ sum:                        ; rdi = pointer to int (4 bytes each), rsi = count
     jmp .loop
 .done:
     ret</code></pre></details><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>100</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>A C array argument is just a pointer. Use the right size (<code>dword</code>, scale 4) and the right extension (<code>movsxd</code> for signed int): if you used movzx-style 32-bit loads, the negative numbers would add as about 4 billion.</p></details></div>
-<div class="ex" id="ex-61" data-ex="61"><h4><span class="num">61</span>Floats go in xmm registers</h4><p>Call <code>printf("%.2f\n", 3.14159)</code> from assembly. The double goes in xmm0 and al must be 1.</p><div class="lang">Run</div><pre><code>asmc pi.asm</code></pre><details class="sol"><summary>Solution</summary><div class="lang">pi.asm</div><pre><code>extern printf
+<div class="ex" id="ex-61" data-ex="61"><h4><span class="num">61</span>Floats go in xmm registers</h4><p>Call <code>printf("%.2f\n", 3.14159)</code> from assembly. The double goes in xmm0 and al must be 1.</p><div class="lang">Run</div><pre><code>asmc pi.asm</code></pre><details class="sol"><summary>Solution</summary><div class="lang">pi.asm</div><pre><code>default rel
+extern printf
 section .rodata
 fmt:    db &quot;%.2f&quot;, 10, 0
 pi:     dq 3.14159                  ; NASM writes the IEEE 754 bits for you
@@ -1665,7 +1673,8 @@ cmp_int:                    ; int cmp(const int *a, const int *b): &lt;0, 0 or &
     sub al, dl              ; 1, 0 or -1
     movsx eax, al
     ret</code></pre></details><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>-3 0 7 7 19 42 88 </code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>The <code>setg/setl</code> trick avoids the classic bug of returning <code>a - b</code>, which overflows for big numbers. Note <code>push rbx</code> in main does two jobs: it saves rbx and fixes the stack alignment.</p></details></div>
-<div class="ex" id="ex-63" data-ex="63"><h4><span class="num">63</span>Misaligned stack: the crash everyone hits</h4><p>This version forgets <code>sub rsp, 8</code> before calling printf with a double. Run it and see what happens.</p><div class="lang">crash.asm</div><pre><code>extern printf
+<div class="ex" id="ex-63" data-ex="63"><h4><span class="num">63</span>Misaligned stack: the crash everyone hits</h4><p>This version forgets <code>sub rsp, 8</code> before calling printf with a double. Run it and see what happens.</p><div class="lang">crash.asm</div><pre><code>default rel
+extern printf
 section .rodata
 fmt:    db &quot;%f&quot;, 10, 0
 x:      dq 2.5
@@ -1682,7 +1691,7 @@ main:
 <div class="ex" id="ex-64" data-ex="64"><h4><span class="num">64</span>What a C function looks like inside</h4><p>Compile a small C function to assembly with <code>cdis</code> (the toolbox's Compiler Explorer) at -O0 and read it next to the source.</p><div class="lang">add.c</div><pre><code>int add(int a, int b) {
     int s = a + b;
     return s;
-}</code></pre><div class="lang">Run</div><pre><code>cdis add.c -O0</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>add:
+}</code></pre><div class="lang">Run</div><pre><code>cdis add.c -O0</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>&quot;add&quot;:
 	push	rbp
 	mov	rbp, rsp
 	mov	DWORD PTR [rbp-20], edi
@@ -1717,7 +1726,8 @@ main:
 <p>The toolbox sets <code>disassembly-flavor intel</code> for you. Build with <code>-g -F dwarf</code> (the <code>asm</code> helper does) so gdb can show source lines. Add-ons like GEF or pwndbg give a richer display; plain gdb is enough for this guide.</p>
 <h3 class="exhead">Exercises</h3>
 <!--EX:gdb-->
-<div class="ex" id="ex-65" data-ex="65"><h4><span class="num">65</span>Step one instruction at a time</h4><p>Break at <code>_start</code>, then step four instructions with <code>stepi</code>, printing each next instruction with <code>x/i $pc</code>.</p><div class="lang">t.asm</div><pre><code>section .data
+<div class="ex" id="ex-65" data-ex="65"><h4><span class="num">65</span>Step one instruction at a time</h4><p>Break at <code>_start</code>, then step four instructions with <code>stepi</code>, printing each next instruction with <code>x/i $pc</code>.</p><div class="lang">t.asm</div><pre><code>default rel
+section .data
 msg:    db &quot;gdb!&quot;, 10
 nums:   dq 10, 20, 30
 count:  dq 0
@@ -1739,8 +1749,9 @@ done:
     syscall</code></pre><div class="lang">Run</div><pre><code>nasm -f elf64 -g -F dwarf t.asm -o t.o &amp;&amp; ld -o t t.o &amp;&amp; gdb -q -batch -ex &#x27;break _start&#x27; -ex run -ex &#x27;x/i $pc&#x27; -ex stepi -ex &#x27;x/i $pc&#x27; -ex stepi -ex &#x27;x/i $pc&#x27; -ex stepi -ex &#x27;x/i $pc&#x27; ./t 2&gt;&amp;1 | grep &#x27;=&gt;&#x27;</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>=&gt; 0x401000 &lt;_start&gt;:	movabs rsi,0x402000
 =&gt; 0x40100a &lt;_start+10&gt;:	xor    ecx,ecx
 =&gt; 0x40100c &lt;_start.loop&gt;:	mov    rax,QWORD PTR [rcx*8+0x402005]
-=&gt; 0x401014 &lt;_start.loop+8&gt;:	add    QWORD PTR ds:0x40201d,rax</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p><code>stepi</code> (<code>si</code>) runs one instruction; <code>nexti</code> (<code>ni</code>) does the same but runs a whole <code>call</code> as one step. <code>mov rsi, msg</code> became a 10-byte <code>movabs</code>: NASM cannot know where the linker will put <code>msg</code>, so it leaves room for a full 64-bit address. <code>mov esi, msg</code> (5 bytes) or <code>lea rsi, [rel msg]</code> (7 bytes, and works in PIE code) are shorter. gdb uses AT&amp;T syntax by default; <code>set disassembly-flavor intel</code> in <code>~/.gdbinit</code> switches it (the toolbox does this for you).</p></details></div>
-<div class="ex" id="ex-66" data-ex="66"><h4><span class="num">66</span>Look at memory</h4><p>Print <code>msg</code> as a string, as hex bytes, and the <code>nums</code> array as three 64-bit numbers.</p><div class="lang">t.asm</div><pre><code>section .data
+=&gt; 0x401014 &lt;_start.loop+8&gt;:	add    QWORD PTR [rip+0x1002],rax        # 0x40201d &lt;count&gt;</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p><code>stepi</code> (<code>si</code>) runs one instruction; <code>nexti</code> (<code>ni</code>) does the same but runs a whole <code>call</code> as one step. <code>mov rsi, msg</code> became a 10-byte <code>movabs</code>: NASM cannot know where the linker will put <code>msg</code>, so it leaves room for a full 64-bit address. <code>mov esi, msg</code> (5 bytes) or <code>lea rsi, [rel msg]</code> (7 bytes, and works in PIE code) are shorter. <code>default rel</code> at the top makes <code>add [count], rax</code> address <code>count</code> relative to rip; NASM 3 warns when a file uses a plain label without saying <code>default rel</code> or <code>default abs</code>. gdb uses AT&amp;T syntax by default; <code>set disassembly-flavor intel</code> in <code>~/.gdbinit</code> switches it (the toolbox does this for you).</p></details></div>
+<div class="ex" id="ex-66" data-ex="66"><h4><span class="num">66</span>Look at memory</h4><p>Print <code>msg</code> as a string, as hex bytes, and the <code>nums</code> array as three 64-bit numbers.</p><div class="lang">t.asm</div><pre><code>default rel
+section .data
 msg:    db &quot;gdb!&quot;, 10
 nums:   dq 10, 20, 30
 count:  dq 0
@@ -1763,7 +1774,8 @@ done:
 0x402000 &lt;msg&gt;:	0x67	0x64	0x62	0x21	0x0a
 0x402005 &lt;nums&gt;:	10	20
 0x402015:	30</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>Why two newlines? <code>x/s</code> reads until a zero byte, and <code>msg</code> has none, so it ran on into <code>nums</code>, whose first byte is 10: another newline. That is exactly how C string bugs leak memory. <code>x/NFU addr</code>: N units, F format (x hex, d decimal, s string, i instruction), U unit size (b 1, h 2, w 4, g 8 bytes). It works without running the program, reading straight from the file.</p></details></div>
-<div class="ex" id="ex-67" data-ex="67"><h4><span class="num">67</span>Watch a variable change</h4><p>Set a watchpoint on <code>count</code> and let the program run. gdb stops every time it changes.</p><div class="lang">t.asm</div><pre><code>section .data
+<div class="ex" id="ex-67" data-ex="67"><h4><span class="num">67</span>Watch a variable change</h4><p>Set a watchpoint on <code>count</code> and let the program run. gdb stops every time it changes.</p><div class="lang">t.asm</div><pre><code>default rel
+section .data
 msg:    db &quot;gdb!&quot;, 10
 nums:   dq 10, 20, 30
 count:  dq 0
@@ -1790,7 +1802,8 @@ New value = 30
 --
 Old value = 30
 New value = 60</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>Watchpoints use the CPU's debug registers, so they cost nothing until the memory is written. They are the fastest way to answer 'who changed this?'.</p></details></div>
-<div class="ex" id="ex-68" data-ex="68"><h4><span class="num">68</span>Print registers at a breakpoint</h4><p>Stop at the label <code>done</code> and print rax, rcx, and count.</p><div class="lang">t.asm</div><pre><code>section .data
+<div class="ex" id="ex-68" data-ex="68"><h4><span class="num">68</span>Print registers at a breakpoint</h4><p>Stop at the label <code>done</code> and print rax, rcx, and count.</p><div class="lang">t.asm</div><pre><code>default rel
+section .data
 msg:    db &quot;gdb!&quot;, 10
 nums:   dq 10, 20, 30
 count:  dq 0
@@ -1815,7 +1828,8 @@ $3 = 60</code></pre><p class="rows">exit code 0</p></div><details class="sol"><s
 <div class="ex" id="ex-69" data-ex="69"><h4><span class="num">69</span>Find the return value of a C function</h4><p>Break in <code>fact</code>, then use <code>finish</code> to run until it returns and show the value.</p><div class="lang">fact.c</div><pre><code>#include &lt;stdio.h&gt;
 long fact(long n) { return n &lt;= 1 ? 1 : n * fact(n - 1); }
 int main(void) { printf(&quot;%ld\n&quot;, fact(8)); return 0; }</code></pre><div class="lang">Run</div><pre><code>gcc -g -O0 fact.c -o fact &amp;&amp; gdb -q -batch -ex &#x27;break fact if n == 5&#x27; -ex run -ex finish ./fact 2&gt;&amp;1 | grep -E &#x27;Run till|Value returned&#x27;</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>Value returned is $1 = 120</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>A conditional breakpoint (<code>if n == 5</code>) skips the calls you do not care about. <code>finish</code> runs until the current function returns, then shows rax as the function's return type.</p></details></div>
-<div class="ex" id="ex-70" data-ex="70"><h4><span class="num">70</span>See the bytes of each instruction</h4><p>Disassemble <code>_start</code> with raw bytes shown (<code>/r</code>).</p><div class="lang">t.asm</div><pre><code>section .data
+<div class="ex" id="ex-70" data-ex="70"><h4><span class="num">70</span>See the bytes of each instruction</h4><p>Disassemble <code>_start</code> with raw bytes shown (<code>/r</code>).</p><div class="lang">t.asm</div><pre><code>default rel
+section .data
 msg:    db &quot;gdb!&quot;, 10
 nums:   dq 10, 20, 30
 count:  dq 0
@@ -2027,7 +2041,8 @@ _start:
 <p>Intel's <a href="https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html">Intrinsics Guide</a> lists every vector instruction with its C intrinsic; <a href="https://uops.info/">uops.info</a> gives measured speeds on real CPUs.</p>
 <h3 class="exhead">Exercises</h3>
 <!--EX:fp-->
-<div class="ex" id="ex-78" data-ex="78"><h4><span class="num">78</span>Scalar double math with SSE</h4><p>Compute (3.5 + 1.25) × 2 with <code>addsd</code> and <code>mulsd</code> and print it with printf.</p><div class="lang">Run</div><pre><code>asmc dmath.asm</code></pre><details class="sol"><summary>Solution</summary><div class="lang">dmath.asm</div><pre><code>extern printf
+<div class="ex" id="ex-78" data-ex="78"><h4><span class="num">78</span>Scalar double math with SSE</h4><p>Compute (3.5 + 1.25) × 2 with <code>addsd</code> and <code>mulsd</code> and print it with printf.</p><div class="lang">Run</div><pre><code>asmc dmath.asm</code></pre><details class="sol"><summary>Solution</summary><div class="lang">dmath.asm</div><pre><code>default rel
+extern printf
 section .rodata
 fmt:    db &quot;%g&quot;, 10, 0
 a:      dq 3.5
@@ -2047,7 +2062,8 @@ main:
     add rsp, 8
     xor eax, eax
     ret</code></pre></details><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>9.5</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>On x86-64 all float math normally uses the SSE registers xmm0–xmm15. The old x87 stack (<code>fld</code>, <code>fadd</code>) still exists, and you will meet it in 32-bit code and for <code>long double</code>.</p></details></div>
-<div class="ex" id="ex-79" data-ex="79"><h4><span class="num">79</span>Converting between ints and floats</h4><p>Convert -2.7 to an integer with <code>cvttsd2si</code> (truncate) and with <code>cvtsd2si</code> (round), then convert 7 to a double and halve it.</p><div class="lang">Run</div><pre><code>asmc conv.asm</code></pre><details class="sol"><summary>Solution</summary><div class="lang">conv.asm</div><pre><code>extern printf
+<div class="ex" id="ex-79" data-ex="79"><h4><span class="num">79</span>Converting between ints and floats</h4><p>Convert -2.7 to an integer with <code>cvttsd2si</code> (truncate) and with <code>cvtsd2si</code> (round), then convert 7 to a double and halve it.</p><div class="lang">Run</div><pre><code>asmc conv.asm</code></pre><details class="sol"><summary>Solution</summary><div class="lang">conv.asm</div><pre><code>default rel
+extern printf
 section .rodata
 fmt:    db &quot;%ld %ld %g&quot;, 10, 0
 x:      dq -2.7
@@ -2069,7 +2085,8 @@ main:
     add rsp, 8
     xor eax, eax
     ret</code></pre></details><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>-2 -3 3.5</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>The extra <code>t</code> means truncate. Without it the CPU uses the current rounding mode, which is round-to-nearest-even by default.</p></details></div>
-<div class="ex" id="ex-80" data-ex="80"><h4><span class="num">80</span>Square root in one instruction</h4><p>Compute the hypotenuse of a 3–4 right triangle with <code>sqrtsd</code>.</p><div class="lang">Run</div><pre><code>asmc hyp.asm</code></pre><details class="sol"><summary>Solution</summary><div class="lang">hyp.asm</div><pre><code>extern printf
+<div class="ex" id="ex-80" data-ex="80"><h4><span class="num">80</span>Square root in one instruction</h4><p>Compute the hypotenuse of a 3–4 right triangle with <code>sqrtsd</code>.</p><div class="lang">Run</div><pre><code>asmc hyp.asm</code></pre><details class="sol"><summary>Solution</summary><div class="lang">hyp.asm</div><pre><code>default rel
+extern printf
 section .rodata
 fmt:    db &quot;%g&quot;, 10, 0
 a:      dq 3.0
@@ -2091,7 +2108,8 @@ main:
     add rsp, 8
     xor eax, eax
     ret</code></pre></details><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>5</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>Square root is a single, exactly-rounded hardware instruction. Sine and cosine are not: they are library code.</p></details></div>
-<div class="ex" id="ex-81" data-ex="81"><h4><span class="num">81</span>Four floats at once</h4><p>Add two arrays of four floats with one <code>addps</code> (packed single) and print the four results.</p><div class="lang">Run</div><pre><code>asmc simd4.asm</code></pre><details class="sol"><summary>Solution</summary><div class="lang">simd4.asm</div><pre><code>extern printf
+<div class="ex" id="ex-81" data-ex="81"><h4><span class="num">81</span>Four floats at once</h4><p>Add two arrays of four floats with one <code>addps</code> (packed single) and print the four results.</p><div class="lang">Run</div><pre><code>asmc simd4.asm</code></pre><details class="sol"><summary>Solution</summary><div class="lang">simd4.asm</div><pre><code>default rel
+extern printf
 section .rodata
 fmt:    db &quot;%g %g %g %g&quot;, 10, 0
 align 16
@@ -2143,7 +2161,8 @@ _start:
     xor edi, edi
     call sys_exit
 %include &quot;print.inc&quot;</code></pre></details><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>136</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>The add-the-lanes-together step at the end is a horizontal reduction. Compilers make this exact shape when they vectorize a sum loop (stage 14).</p></details></div>
-<div class="ex" id="ex-83" data-ex="83"><h4><span class="num">83</span>Eight ints at once with AVX2</h4><p>Do the same sum with 256-bit ymm registers: eight ints per <code>vpaddd</code>.</p><div class="lang">Run</div><pre><code>asm avx.asm</code></pre><details class="sol"><summary>Solution</summary><div class="lang">avx.asm</div><pre><code>section .data
+<div class="ex" id="ex-83" data-ex="83"><h4><span class="num">83</span>Eight ints at once with AVX2</h4><p>Do the same sum with 256-bit ymm registers: eight ints per <code>vpaddd</code>.</p><div class="lang">Run</div><pre><code>asm avx.asm</code></pre><details class="sol"><summary>Solution</summary><div class="lang">avx.asm</div><pre><code>default rel
+section .data
 align 32
 nums:   dd 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16
 
@@ -2165,7 +2184,8 @@ _start:
     xor edi, edi
     call sys_exit
 %include &quot;print.inc&quot;</code></pre></details><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>136</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>AVX2 needs a CPU from about 2013 or later (<code>grep avx2 /proc/cpuinfo</code>); otherwise this dies with SIGILL, an illegal instruction. AVX-512 doubles the width again with zmm registers, where the CPU supports it.</p></details></div>
-<div class="ex" id="ex-84" data-ex="84"><h4><span class="num">84</span>NaN is not equal to itself</h4><p>Compare NaN with NaN using <code>ucomisd</code>. The parity flag (PF) says 'unordered': at least one side is NaN.</p><div class="lang">Run</div><pre><code>asm nan.asm</code></pre><details class="sol"><summary>Solution</summary><div class="lang">nan.asm</div><pre><code>section .rodata
+<div class="ex" id="ex-84" data-ex="84"><h4><span class="num">84</span>NaN is not equal to itself</h4><p>Compare NaN with NaN using <code>ucomisd</code>. The parity flag (PF) says 'unordered': at least one side is NaN.</p><div class="lang">Run</div><pre><code>asm nan.asm</code></pre><details class="sol"><summary>Solution</summary><div class="lang">nan.asm</div><pre><code>default rel
+section .rodata
 nan:    dq __?QNaN?__               ; NASM&#x27;s spelling of a quiet NaN
 eq:     db &quot;equal&quot;, 10, 0
 ne:     db &quot;not equal (unordered)&quot;, 10, 0
@@ -2213,7 +2233,7 @@ _start:
 <p>Online, <a href="https://godbolt.org/">Compiler Explorer</a> does what <code>cdis</code> does for dozens of compilers and colour-codes which source line made which instruction.</p>
 <h3 class="exhead">Exercises</h3>
 <!--EX:cc-->
-<div class="ex" id="ex-85" data-ex="85"><h4><span class="num">85</span>-O0 against -O2</h4><p>Compile the same one-line function at -O0 and at -O2. Count the instructions in each.</p><div class="lang">add.c</div><pre><code>int add(int a, int b) { return a + b; }</code></pre><div class="lang">Run</div><pre><code>cdis add.c -O0 &amp;&amp; echo ---- &amp;&amp; cdis add.c -O2</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>add:
+<div class="ex" id="ex-85" data-ex="85"><h4><span class="num">85</span>-O0 against -O2</h4><p>Compile the same one-line function at -O0 and at -O2. Count the instructions in each.</p><div class="lang">add.c</div><pre><code>int add(int a, int b) { return a + b; }</code></pre><div class="lang">Run</div><pre><code>cdis add.c -O0 &amp;&amp; echo ---- &amp;&amp; cdis add.c -O2</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>&quot;add&quot;:
 	push	rbp
 	mov	rbp, rsp
 	mov	DWORD PTR [rbp-4], edi
@@ -2224,53 +2244,51 @@ _start:
 	pop	rbp
 	ret
 ----
-add:
+&quot;add&quot;:
 	lea	eax, [rdi+rsi]
-	ret</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>At -O2 the arguments never touch memory: they arrive in edi and esi, and <code>lea</code> adds them straight into eax, the return register. Always read optimized code when you want to know what really runs, and -O0 code when you want to map lines to source.</p></details></div>
+	ret</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>At -O2 the arguments never touch memory: they arrive in edi and esi, and <code>lea</code> adds them straight into eax, the return register. Always read optimized code when you want to know what really runs, and -O0 code when you want to map lines to source. gcc 16 and later put symbol names in quotes (<code>&quot;add&quot;:</code>) in Intel syntax; it is the same label.</p></details></div>
 <div class="ex" id="ex-86" data-ex="86"><h4><span class="num">86</span>Multiplying by constants</h4><p>Guess how gcc multiplies by 3, 9, 15, 1024 and 100 before you look. Which ones use <code>imul</code>?</p><div class="lang">mul.c</div><pre><code>long m3(long x)    { return x * 3; }
 long m9(long x)    { return x * 9; }
 long m15(long x)   { return x * 15; }
 long m1024(long x) { return x * 1024; }
-long m100(long x)  { return x * 100; }</code></pre><div class="lang">Run</div><pre><code>cdis mul.c</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>m3:
+long m100(long x)  { return x * 100; }</code></pre><div class="lang">Run</div><pre><code>cdis mul.c</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>&quot;m3&quot;:
 	lea	rax, [rdi+rdi*2]
 	ret
-m9:
+&quot;m9&quot;:
 	lea	rax, [rdi+rdi*8]
 	ret
-m15:
+&quot;m15&quot;:
 	mov	rax, rdi
 	sal	rax, 4
 	sub	rax, rdi
 	ret
-m1024:
+&quot;m1024&quot;:
 	mov	rax, rdi
 	sal	rax, 10
 	ret
-m100:
-	lea	rax, [rdi+rdi*4]
-	lea	rax, [rax+rax*4]
-	sal	rax, 2
-	ret</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>None of them. ×3 and ×9 are one <code>lea</code>; ×15 is ×16 − x; ×1024 is a shift; ×100 is ×5 ×5 ×4. On new CPUs <code>imul</code> takes 3 cycles, while <code>lea</code> and shifts take 1, so the compiler picks short chains of those.</p></details></div>
+&quot;m100&quot;:
+	imul	rax, rdi, 100
+	ret</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>Only ×100. ×3 and ×9 are one <code>lea</code>; ×15 is ×16 − x; ×1024 is a shift. On new CPUs <code>imul</code> takes 3 cycles, while <code>lea</code> and shifts take 1, so the compiler uses a short chain of those when one exists, and plain <code>imul</code> when the chain would be as slow.</p></details></div>
 <div class="ex" id="ex-87" data-ex="87"><h4><span class="num">87</span>Dividing by constants</h4><p>Read how gcc does unsigned x / 10, signed x / 2, unsigned x % 8 and signed x % 8. Where is the <code>div</code>?</p><div class="lang">div.c</div><pre><code>unsigned udiv10(unsigned x) { return x / 10; }
 int      sdiv2(int x)       { return x / 2; }
 unsigned umod8(unsigned x)  { return x % 8; }
-int      smod8(int x)       { return x % 8; }</code></pre><div class="lang">Run</div><pre><code>cdis div.c</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>udiv10:
+int      smod8(int x)       { return x % 8; }</code></pre><div class="lang">Run</div><pre><code>cdis div.c</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>&quot;udiv10&quot;:
 	mov	eax, edi
 	mov	edx, 3435973837
 	imul	rax, rdx
 	shr	rax, 35
 	ret
-sdiv2:
+&quot;sdiv2&quot;:
 	mov	eax, edi
 	shr	eax, 31
 	add	eax, edi
 	sar	eax
 	ret
-umod8:
+&quot;umod8&quot;:
 	mov	eax, edi
 	and	eax, 7
 	ret
-smod8:
+&quot;smod8&quot;:
 	mov	edx, edi
 	sar	edx, 31
 	shr	edx, 29
@@ -2280,17 +2298,17 @@ smod8:
 	ret</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>There is no <code>div</code> at all. 3435973837 is 0xCCCCCCCD, about 2<sup>35</sup>/10 (stage 11 did the 64-bit version by hand). Signed /2 adds the sign bit first so −7/2 rounds toward zero (−3) instead of down (−4). Unsigned %8 is one AND, signed %8 needs a fix-up for negatives. Prefer unsigned types when you know the value is never negative.</p></details></div>
 <div class="ex" id="ex-88" data-ex="88"><h4><span class="num">88</span>Branches become conditional moves</h4><p>Look at max, a less-than that returns 0 or 1, and abs. Find any jump.</p><div class="lang">max.c</div><pre><code>long max(long a, long b)  { return a &gt; b ? a : b; }
 int  less(long a, long b) { return a &lt; b; }
-int  iabs(int x)          { return x &lt; 0 ? -x : x; }</code></pre><div class="lang">Run</div><pre><code>cdis max.c</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>max:
+int  iabs(int x)          { return x &lt; 0 ? -x : x; }</code></pre><div class="lang">Run</div><pre><code>cdis max.c</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>&quot;max&quot;:
 	cmp	rsi, rdi
 	mov	rax, rdi
 	cmovge	rax, rsi
 	ret
-less:
+&quot;less&quot;:
 	xor	eax, eax
 	cmp	rdi, rsi
 	setl	al
 	ret
-iabs:
+&quot;iabs&quot;:
 	mov	eax, edi
 	neg	eax
 	cmovs	eax, edi
@@ -2299,19 +2317,18 @@ iabs:
 long f(long x)               { return g(x + 1); }
 long fact(long n, long acc)  { return n &lt;= 1 ? acc : fact(n - 1, acc * n); }
 static int sq(int x)         { return x * x; }
-int use(int y)               { return sq(y) + 1; }</code></pre><div class="lang">Run</div><pre><code>cdis tail.c</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>f:
+int use(int y)               { return sq(y) + 1; }</code></pre><div class="lang">Run</div><pre><code>cdis tail.c</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>&quot;f&quot;:
 	add	rdi, 1
-	jmp	g
-fact:
+	jmp	&quot;g&quot;
+&quot;fact&quot;:
 	mov	rax, rsi
 	cmp	rdi, 1
 	jle	.L4
-	lea	rdx, [rdi-1]
 	test	dil, 1
 	jne	.L5
 	imul	rax, rdi
-	mov	rdi, rdx
-	cmp	rdx, 1
+	sub	rdi, 1
+	cmp	rdi, 1
 	je	.L12
 .L5:
 	imul	rax, rdi
@@ -2324,39 +2341,39 @@ fact:
 	ret
 .L12:
 	ret
-use:
+&quot;use&quot;:
 	imul	edi, edi
 	lea	eax, [rdi+1]
 	ret</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>There are none. f ends in <code>jmp g</code>: a tail call, since g's return is f's return. fact calling itself last became a loop (and was unrolled twice). sq was inlined into use and its own copy dropped, since it is static and nothing else uses it. This is why a stack trace from optimized code can skip frames.</p></details></div>
 <div class="ex" id="ex-90" data-ex="90"><h4><span class="num">90</span>Constant folding: work done at compile time</h4><p>What does a call to <code>strlen("hello")</code> cost? And a loop adding 0 to 999?</p><div class="lang">fold.c</div><pre><code>#include &lt;string.h&gt;
 size_t five(void) { return strlen(&quot;hello&quot;); }
-int spin(void) { int v = 0; for (int i = 0; i &lt; 1000; i++) v += i; return v; }</code></pre><div class="lang">Run</div><pre><code>cdis fold.c</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>five:
+int spin(void) { int v = 0; for (int i = 0; i &lt; 1000; i++) v += i; return v; }</code></pre><div class="lang">Run</div><pre><code>cdis fold.c</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>&quot;five&quot;:
 	mov	eax, 5
 	ret
-spin:
+&quot;spin&quot;:
 	mov	eax, 499500
 	ret</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>Nothing at run time: both are constants. This is also why a hand-written benchmark loop can 'take zero time': the compiler worked out the answer and threw the loop away. Use the result, or the input, somewhere the compiler cannot see through.</p></details></div>
 <div class="ex" id="ex-91" data-ex="91"><h4><span class="num">91</span>Struct fields and small copies</h4><p>Find the offset gcc uses for <code>p->y</code>, then see how a 16-byte memcpy is done.</p><div class="lang">st.c</div><pre><code>#include &lt;string.h&gt;
 struct pt { int x, y; long tag; };
 int gety(struct pt *p) { return p-&gt;y; }
-void copy16(void *d, const void *s) { memcpy(d, s, 16); }</code></pre><div class="lang">Run</div><pre><code>cdis st.c</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>gety:
+void copy16(void *d, const void *s) { memcpy(d, s, 16); }</code></pre><div class="lang">Run</div><pre><code>cdis st.c</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>&quot;gety&quot;:
 	mov	eax, DWORD PTR [rdi+4]
 	ret
-copy16:
+&quot;copy16&quot;:
 	movdqu	xmm0, XMMWORD PTR [rsi]
 	movups	XMMWORD PTR [rdi], xmm0
 	ret</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>y is at offset 4, after the 4-byte x. A known small memcpy is never a call: it becomes one 16-byte SSE load and store. In a disassembly, <code>[reg+4]</code>, <code>[reg+8]</code> on the same reg means 'struct'.</p></details></div>
 <div class="ex" id="ex-92" data-ex="92"><h4><span class="num">92</span>The compiler recognizes your algorithm</h4><p>This loop counts set bits the clever way. Compile it for a CPU that has popcnt. Then compile the zeroing loop.</p><div class="lang">idiom.c</div><pre><code>int bits(unsigned x) { int c = 0; while (x) { x &amp;= x - 1; c++; } return c; }
-void zero(char *p, int n) { for (int i = 0; i &lt; n; i++) p[i] = 0; }</code></pre><div class="lang">Run</div><pre><code>cdis idiom.c -mpopcnt</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>bits:
+void zero(char *p, int n) { for (int i = 0; i &lt; n; i++) p[i] = 0; }</code></pre><div class="lang">Run</div><pre><code>cdis idiom.c -mpopcnt</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>&quot;bits&quot;:
 	xor	eax, eax
 	popcnt	eax, edi
 	ret
-zero:
+&quot;zero&quot;:
 	test	esi, esi
 	jle	.L3
 	mov	edx, esi
 	xor	esi, esi
-	jmp	memset
+	jmp	&quot;memset&quot;
 .L3:
 	ret</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>gcc spotted a population count and a memset and replaced both loops with the real thing. <code>-mpopcnt</code> (or <code>-march=native</code>) tells it the instruction exists; without it you get a slower fallback.</p></details></div>
 <!--/EX:cc-->
@@ -2383,10 +2400,10 @@ zero:
     int s = 0;
     for (int i = 0; i &lt; n; i++) s += a[i];
     return s;
-}</code></pre><div class="lang">Run</div><pre><code>cdis sum.c</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>sum:
+}</code></pre><div class="lang">Run</div><pre><code>cdis sum.c</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>&quot;sum&quot;:
 	test	esi, esi
 	jle	.L4
-	movsx	rsi, esi
+	mov	esi, esi
 	xor	eax, eax
 	lea	rdx, [rdi+rsi*4]
 .L3:
@@ -2402,36 +2419,36 @@ zero:
     int s = 0;
     for (int i = 0; i &lt; n; i++) s += a[i];
     return s;
-}</code></pre><div class="lang">Run</div><pre><code>cdis sum.c -O3 | head -30</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>sum:
-	mov	rcx, rdi
+}</code></pre><div class="lang">Run</div><pre><code>cdis sum.c -O3 | head -30</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>&quot;sum&quot;:
 	test	esi, esi
-	jle	.L7
+	jle	.L5
 	lea	eax, [rsi-1]
 	cmp	eax, 2
-	jbe	.L8
-	mov	edx, esi
+	jbe	.L6
+	mov	ecx, esi
 	mov	rax, rdi
 	pxor	xmm0, xmm0
-	shr	edx, 2
+	shr	ecx, 2
+	mov	edx, ecx
 	sal	rdx, 4
 	add	rdx, rdi
 .L4:
 	movdqu	xmm2, XMMWORD PTR [rax]
 	add	rax, 16
 	paddd	xmm0, xmm2
-	cmp	rdx, rax
+	cmp	rax, rdx
 	jne	.L4
 	movdqa	xmm1, xmm0
-	mov	edx, esi
+	lea	edx, [0+rcx*4]
 	psrldq	xmm1, 8
-	and	edx, -4
 	paddd	xmm0, xmm1
 	movdqa	xmm1, xmm0
 	psrldq	xmm1, 4
 	paddd	xmm0, xmm1
 	movd	eax, xmm0
-	test	sil, 3
-	je	.L11</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>Four per trip: one 16-byte load and one <code>paddd</code>. After the loop, the <code>psrldq</code>/<code>paddd</code> pairs add the four lanes together (the same reduction you wrote in stage 12), then a scalar tail handles the last 0–3 ints. Vector code always has this head, body, tail shape.</p></details></div>
+	cmp	esi, edx
+	je	.L1
+.L3:</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>Four per trip: one 16-byte load and one <code>paddd</code>. After the loop, the <code>psrldq</code>/<code>paddd</code> pairs add the four lanes together (the same reduction you wrote in stage 12), then a scalar tail handles the last 0–3 ints. Vector code always has this head, body, tail shape.</p></details></div>
 <div class="ex" id="ex-95" data-ex="95"><h4><span class="num">95</span>Wider vectors with -march</h4><p>Compile for x86-64-v3 (AVX2, about 2015 and later) and find the 256-bit registers.</p><div class="lang">sum.c</div><pre><code>int sum(const int *a, int n) {
     int s = 0;
     for (int i = 0; i &lt; n; i++) s += a[i];
@@ -2455,26 +2472,26 @@ void a(void); void b(void); void c(void); void d(void); void e(void);
 void act(int x) {
     switch (x) { case 0: a(); break; case 1: b(); break; case 2: c(); break;
                  case 3: d(); break; case 4: e(); break; }
-}</code></pre><div class="lang">Run</div><pre><code>cdis sw.c</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>f:
+}</code></pre><div class="lang">Run</div><pre><code>cdis sw.c</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>&quot;f&quot;:
 	cmp	edi, 5
 	ja	.L3
 	mov	edi, edi
-	mov	eax, DWORD PTR CSWTCH.1[0+rdi*4]
+	mov	eax, DWORD PTR &quot;CSWTCH.1&quot;[0+rdi*4]
 	ret
 .L3:
 	mov	eax, -1
 	ret
 .LC0:
 	.string	&quot;many&quot;
-name:
+&quot;name&quot;:
 	mov	eax, OFFSET FLAT:.LC0
 	cmp	edi, 4
 	ja	.L5
 	mov	edi, edi
-	mov	rax, QWORD PTR CSWTCH.3[0+rdi*8]
+	mov	rax, QWORD PTR &quot;CSWTCH.3&quot;[0+rdi*8]
 .L5:
 	ret
-act:
+&quot;act&quot;:
 	cmp	edi, 4
 	ja	.L8
 	mov	edi, edi
@@ -2486,18 +2503,18 @@ act:
 	.quad	.L12
 	.quad	.L10
 .L12:
-	jmp	d
+	jmp	&quot;d&quot;
 .L10:
-	jmp	e
+	jmp	&quot;e&quot;
 .L15:
-	jmp	a
+	jmp	&quot;a&quot;
 .L14:
-	jmp	b
+	jmp	&quot;b&quot;
 .L13:
-	jmp	c</code></pre><p class="more">… 25 more lines</p><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>The first two became lookup tables of values (CSWTCH): no jumps at all. The third is a real jump table. All three start with one unsigned compare (<code>cmp edi, 5 / ja</code>): it catches both too-big and negative x, because a negative int read as unsigned is huge.</p></details></div>
+	jmp	&quot;c&quot;</code></pre><p class="more">… 26 more lines</p><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>The first two became lookup tables of values (CSWTCH): no jumps at all. The third is a real jump table. All three start with one unsigned compare (<code>cmp edi, 5 / ja</code>): it catches both too-big and negative x, because a negative int read as unsigned is huge.</p></details></div>
 <div class="ex" id="ex-97" data-ex="97"><h4><span class="num">97</span>Calls through pointers</h4><p>Find how a function pointer and a struct holding one (the shape of a C++ virtual call) are called.</p><div class="lang">fp.c</div><pre><code>int call(int (*fn)(int), int x) { return fn(x) * 2; }
 struct ops { int (*run)(int); };
-int via(struct ops *o) { return o-&gt;run(7); }</code></pre><div class="lang">Run</div><pre><code>cdis fp.c</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>call:
+int via(struct ops *o) { return o-&gt;run(7); }</code></pre><div class="lang">Run</div><pre><code>cdis fp.c</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>&quot;call&quot;:
 	sub	rsp, 8
 	mov	rax, rdi
 	mov	edi, esi
@@ -2505,12 +2522,12 @@ int via(struct ops *o) { return o-&gt;run(7); }</code></pre><div class="lang">Ru
 	add	rsp, 8
 	add	eax, eax
 	ret
-via:
+&quot;via&quot;:
 	mov	rax, QWORD PTR [rdi]
 	mov	edi, 7
 	jmp	rax</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>An indirect call (<code>call rax</code>, <code>call [rax+16]</code>) means a function pointer, a callback, or a virtual method. In C++ the first word of an object points to its vtable, so you see a load, then a call through an offset into that table. <code>sub rsp, 8</code> in call keeps the stack aligned.</p></details></div>
 <div class="ex" id="ex-98" data-ex="98"><h4><span class="num">98</span>Returning a big struct</h4><p>A struct of three longs does not fit in registers. Where does the result go?</p><div class="lang">big.c</div><pre><code>struct big { long a, b, c; };
-struct big mk(long v) { struct big r = { v, v + 1, v + 2 }; return r; }</code></pre><div class="lang">Run</div><pre><code>cdis big.c</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>mk:
+struct big mk(long v) { struct big r = { v, v + 1, v + 2 }; return r; }</code></pre><div class="lang">Run</div><pre><code>cdis big.c</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>&quot;mk&quot;:
 	lea	rdx, [rsi+1]
 	mov	QWORD PTR [rdi], rsi
 	add	rsi, 2
@@ -2520,25 +2537,25 @@ struct big mk(long v) { struct big r = { v, v + 1, v + 2 }; return r; }</code></
 	ret</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>The caller passes a hidden pointer to space for the result in rdi, so the real argument v moves to rsi. The function fills the space and returns the same pointer in rax. Structs of 16 bytes or less come back in rax:rdx instead.</p></details></div>
 <div class="ex" id="ex-99" data-ex="99"><h4><span class="num">99</span>Undefined behavior deletes code</h4><p>Signed overflow is undefined in C; unsigned overflow wraps. Compare what gcc makes of <code>x + 1 > x</code> for each. Then look at a null check placed after the use.</p><div class="lang">ub.c</div><pre><code>int grows(int x)       { return x + 1 &gt; x; }
 int ugrows(unsigned x) { return x + 1 &gt; x; }
-int deref(int *p)      { int v = *p; if (!p) return -1; return v; }</code></pre><div class="lang">Run</div><pre><code>cdis ub.c</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>grows:
+int deref(int *p)      { int v = *p; if (!p) return -1; return v; }</code></pre><div class="lang">Run</div><pre><code>cdis ub.c</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>&quot;grows&quot;:
 	mov	eax, 1
 	ret
-ugrows:
+&quot;ugrows&quot;:
 	xor	eax, eax
 	cmp	edi, -1
 	setne	al
 	ret
-deref:
+&quot;deref&quot;:
 	mov	eax, DWORD PTR [rdi]
 	ret</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>For int, gcc may assume overflow never happens, so x + 1 > x is always true: return 1. For unsigned it really is false at the top, so it checks x != 0xffffffff. In deref, p was already used, so it 'cannot' be null and the check is deleted. Real security bugs (including one in the Linux kernel, 2009) came from exactly this. Read the assembly when C semantics surprise you.</p></details></div>
 <div class="ex" id="ex-100" data-ex="100"><h4><span class="num">100</span>volatile keeps the load in the loop</h4><p>A loop waits for a flag that another thread or a signal handler sets. Look at what <code>volatile</code> forces.</p><div class="lang">vol.c</div><pre><code>volatile int flag;
-void wait(void) { while (!flag) { } }</code></pre><div class="lang">Run</div><pre><code>cdis vol.c</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>wait:
+void wait(void) { while (!flag) { } }</code></pre><div class="lang">Run</div><pre><code>cdis vol.c</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>&quot;wait&quot;:
 .L2:
-	mov	eax, DWORD PTR flag[rip]
+	mov	eax, DWORD PTR &quot;flag&quot;[rip]
 	test	eax, eax
 	je	.L2
 	ret
-flag:
+&quot;flag&quot;:
 	.zero	4</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>Without volatile, gcc may load flag once and spin forever on a register copy. volatile makes every access a real memory access, which is right for hardware registers. For threads, use C11 atomics instead (stage 19): volatile gives no ordering guarantees between cores.</p></details></div>
 <div class="ex" id="ex-101" data-ex="101"><h4><span class="num">101</span>Read a whole function cold</h4><p>Without looking at the C, read this disassembly and say what it computes. Then check with the C in the Solution.</p><div class="lang">Run</div><pre><code>gcc -O2 -c mystery.c -o m.o &amp;&amp; objdump -d -M intel --no-show-raw-insn m.o | tail -n +7</code></pre><details class="sol"><summary>Solution</summary><div class="lang">mystery.c</div><pre><code>unsigned mystery(const char *s) {
     unsigned h = 5381;
@@ -2549,8 +2566,8 @@ flag:
    3:	mov    eax,0x1505
    8:	test   dl,dl
    a:	je     38 &lt;mystery+0x38&gt;
-   c:	data16 cs nop WORD PTR [rax+rax*1+0x0]
-  17:	nop    WORD PTR [rax+rax*1+0x0]
+   c:	nop    WORD PTR [rax+rax*1+0x0]
+  15:	data16 cs nop WORD PTR [rax+rax*1+0x0]
   20:	mov    ecx,eax
   22:	add    rdi,0x1
   26:	shl    ecx,0x5
@@ -2641,7 +2658,7 @@ R_X86_64_PLT32 puts</code></pre><p class="rows">exit code 0</p></div><details cl
 int main(void) { puts(&quot;hi&quot;); return 0; }</code></pre><div class="lang">Run</div><pre><code>gcc -O2 hi.c -o dyn &amp;&amp; gcc -O2 -static hi.c -o stat &amp;&amp; ./dyn &amp;&amp; ./stat &amp;&amp; for f in dyn stat; do echo &quot;$f: $(file -b $f | cut -d, -f1), $(stat -c %s $f) bytes&quot;; done &amp;&amp; ldd dyn | awk &#x27;{print $1}&#x27; &amp;&amp; (ldd stat || true)</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>hi
 hi
 dyn: ELF 64-bit LSB pie executable, 15952 bytes
-stat: ELF 64-bit LSB executable, 758416 bytes
+stat: ELF 64-bit LSB executable, 764232 bytes
 linux-vdso.so.1
 libc.so.6
 /lib64/ld-linux-x86-64.so.2
@@ -2727,13 +2744,13 @@ usage: crackme1 PASSWORD
 opensesame42
 Correct!
 Wrong.
-GCC: (Debian 14.2.0-19) 14.2.0
+GCC: (Debian 16.2.0-5) 16.2.0
 Correct!</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p><code>strings</code> prints every run of printable bytes. Always try it first: passwords, URLs, file paths, error messages and library versions fall out. The answer: the password sits right next to the usage text.</p></details></div>
 <div class="ex" id="ex-111" data-ex="111"><h4><span class="num">111</span>Level 2: spy on the library calls</h4><p><code>crackme2</code> does not store its password as text. But it has to compare at some point. Watch its calls into libc with <code>ltrace</code>.</p><div class="lang">Run</div><pre><code>mktarget crackme2 &amp;&amp; ltrace ./crackme2 guess 2&gt;&amp;1 | grep strcmp &amp;&amp; ./crackme2 firefly</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>strcmp(&quot;guess&quot;, &quot;firefly&quot;)                       = 1
 Correct!</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>Decoding the string just before a <code>strcmp</code> hides it from <code>strings</code> but not from anyone watching the call. <code>ltrace</code> shows calls into shared libraries with their arguments; <code>strace</code> shows calls into the kernel.</p></details></div>
 <div class="ex" id="ex-112" data-ex="112"><h4><span class="num">112</span>Find main in a stripped binary</h4><p><code>crackme3</code> has no symbols, so <code>objdump</code> cannot show you <code>main</code>. Find it from the entry point: <code>_start</code> passes main's address to <code>__libc_start_main</code> in rdi.</p><div class="lang">Run</div><pre><code>mktarget crackme3 &amp;&amp; readelf -h crackme3 | grep Entry &amp;&amp; objdump -d -M intel --no-show-raw-insn crackme3 | grep -A9 &#x27;^    1050:&#x27; | grep -E &#x27;lea +rdi|call&#x27;</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>  Entry point address:               0x1050
-    1064:	lea    rdi,[rip+0x10d]        # 1178 &lt;__cxa_finalize@plt+0x138&gt;</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>So main is at 0x1178. This start-up code is the same in every glibc program, so this trick always works. Tools like Ghidra and IDA do it for you and also name the function <code>main</code>.</p></details></div>
-<div class="ex" id="ex-113" data-ex="113"><h4><span class="num">113</span>Level 3: read the check</h4><p>Disassemble <code>crackme3</code> from main's address to the end of the check function it calls. Work out the rule each character must pass.</p><div class="lang">Run</div><pre><code>mktarget crackme3 &amp;&amp; objdump -d -M intel --no-show-raw-insn --start-address=0x1139 --stop-address=0x1178 crackme3 | tail -n +8</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>    1139:	mov    edx,0x0
+    1064:	lea    rdi,[rip+0x107]        # 1172 &lt;__cxa_finalize@plt+0x132&gt;</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>So main is at 0x1172. The <code>&lt;__cxa_finalize@plt+…&gt;</code> after the address is only objdump naming the nearest symbol it has left; ignore it. This start-up code is the same in every glibc program, so this trick always works. Tools like Ghidra and IDA do it for you and also name the function <code>main</code>.</p></details></div>
+<div class="ex" id="ex-113" data-ex="113"><h4><span class="num">113</span>Level 3: read the check</h4><p>Disassemble <code>crackme3</code> from main's address to the end of the check function it calls. Work out the rule each character must pass.</p><div class="lang">Run</div><pre><code>mktarget crackme3 &amp;&amp; objdump -d -M intel --no-show-raw-insn --start-address=0x1139 --stop-address=0x1172 crackme3 | tail -n +8</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>    1139:	mov    edx,0x0
     113e:	lea    rcx,[rip+0xeeb]        # 2030 &lt;__cxa_finalize@plt+0xff0&gt;
     1145:	movzx  eax,BYTE PTR [rdi+rdx*1]
     1149:	test   al,al
@@ -2741,7 +2758,7 @@ Correct!</code></pre><p class="rows">exit code 0</p></div><details class="sol"><
     114d:	xor    eax,0x13
     1150:	add    eax,edx
     1152:	cmp    al,BYTE PTR [rcx+rdx*1]
-    1155:	jne    1172 &lt;__cxa_finalize@plt+0x132&gt;
+    1155:	jne    116c &lt;__cxa_finalize@plt+0x12c&gt;
     1157:	add    rdx,0x1
     115b:	cmp    rdx,0x8
     115f:	jne    1145 &lt;__cxa_finalize@plt+0x105&gt;
@@ -2750,9 +2767,7 @@ Correct!</code></pre><p class="rows">exit code 0</p></div><details class="sol"><
     1168:	movzx  eax,al
     116b:	ret
     116c:	mov    eax,0x0
-    1171:	ret
-    1172:	mov    eax,0x0
-    1177:	ret</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>rdx is the index i, rdi points to your input, rcx to a table at 0x2030. For each of 8 characters: (c XOR 0x13) + i must equal table[i], and the 9th byte must be 0. Next exercise: read the table and run the rule backwards.</p></details></div>
+    1171:	ret</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>rdx is the index i, rdi points to your input, rcx to a table at 0x2030. For each of 8 characters: (c XOR 0x13) + i must equal table[i], and the 9th byte must be 0. Next exercise: read the table and run the rule backwards.</p></details></div>
 <div class="ex" id="ex-114" data-ex="114"><h4><span class="num">114</span>Level 3: undo the math</h4><p>Dump the 8 table bytes at 0x2030 and invert the rule: c = (table[i] − i) XOR 0x13. Then try the result.</p><div class="lang">Run</div><pre><code>mktarget crackme3 &amp;&amp; objdump -s -j .rodata crackme3 | grep &#x27; 2030&#x27; &amp;&amp; python3 solve.py &amp;&amp; ./crackme3 $(python3 solve.py)</code></pre><details class="sol"><summary>Solution</summary><div class="lang">solve.py</div><pre><code>table = bytes.fromhex(&quot;6b2c276480757e67&quot;)    # copied from the objdump line
 print(&quot;&quot;.join(chr(((t - i) &amp; 0xff) ^ 0x13) for i, t in enumerate(table)))</code></pre></details><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code> 2030 6b2c2764 80757e67                    k,&#x27;d.u~g        
 x86rocks
@@ -2761,7 +2776,7 @@ Correct!</code></pre><p class="rows">exit code 0</p></div><details class="sol"><
 No key file.
 +++ exited with 1 +++
 Unlocked!</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>ENOENT means 'no such file'. Watching system calls answers many questions in seconds: which files and sockets a program touches, what it executes, what it waits on. The contents (MAGIC) came from <code>strings</code> or from reading the compare after the read.</p></details></div>
-<div class="ex" id="ex-116" data-ex="116"><h4><span class="num">116</span>Break on a stripped address with gdb</h4><p>Run <code>crackme3</code> under gdb, stop at the check function (0x1139 in the file, which gdb places at 0x555555555139 with ASLR off) and look at its argument.</p><div class="lang">Run</div><pre><code>mktarget crackme3 &amp;&amp; gdb -q -batch -ex &#x27;starti&#x27; -ex &#x27;break *0x555555555139&#x27; -ex continue -ex &#x27;x/s $rdi&#x27; --args ./crackme3 letmein 2&gt;&amp;1 | grep -E &#x27;^0x&#x27;</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>0x00007ffff7fe4300 in _start () from /lib64/ld-linux-x86-64.so.2
+<div class="ex" id="ex-116" data-ex="116"><h4><span class="num">116</span>Break on a stripped address with gdb</h4><p>Run <code>crackme3</code> under gdb, stop at the check function (0x1139 in the file, which gdb places at 0x555555555139 with ASLR off) and look at its argument.</p><div class="lang">Run</div><pre><code>mktarget crackme3 &amp;&amp; gdb -q -batch -ex &#x27;starti&#x27; -ex &#x27;break *0x555555555139&#x27; -ex continue -ex &#x27;x/s $rdi&#x27; --args ./crackme3 letmein 2&gt;&amp;1 | grep -E &#x27;^0x&#x27;</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>0x00007ffff7fe3d40 in _start () from /lib64/ld-linux-x86-64.so.2
 0x7fffffffeef1:	&quot;letmein&quot;</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>Without symbols you break on addresses: <code>break *ADDR</code>. A PIE program is loaded at a random base; gdb turns randomization off, which puts it at 0x555555554000, so add that to the file offset. <code>starti</code> stops at the very first instruction so the program is mapped before you set the breakpoint.</p></details></div>
 <!--/EX:re-->
 </section>
@@ -2790,7 +2805,7 @@ void greet(const char *name) {
     puts(buf);
 }</code></pre><div class="lang">Run</div><pre><code>cdis buf.c -fstack-protector-strong | grep -E &#x27;fs:40|__stack_chk_fail&#x27; &amp;&amp; echo ---- &amp;&amp; cdis buf.c | grep -c &#x27;fs:40&#x27; || true</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>	mov	rsi, QWORD PTR fs:40
 	sub	rax, QWORD PTR fs:40
-	call	__stack_chk_fail
+	call	&quot;__stack_chk_fail&quot;
 ----
 0</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>On entry the function copies a secret random value (kept at <code>fs:40</code>, in thread-local storage) onto the stack between the locals and the return address. Before returning it checks the value is unchanged. A write past the end of buf would have to overwrite it first, so the program stops instead of returning to a corrupted address. Distros turn this on by default.</p></details></div>
 <div class="ex" id="ex-118" data-ex="118"><h4><span class="num">118</span>The canary catches an overflow</h4><p>Copy a 100-character argument into a 16-byte buffer, in a build with canaries. What happens?</p><div class="lang">over.c</div><pre><code>#include &lt;stdio.h&gt;
@@ -2921,7 +2936,8 @@ _start:
     xor edi, edi
     call sys_exit
 %include &quot;print.inc&quot;</code></pre></details><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>page </code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p><code>malloc</code> gets its memory this way (big blocks with mmap, small ones from a heap grown with <code>brk</code>). Note the one difference from the C calling convention: syscalls take the 4th argument in r10, because <code>syscall</code> itself overwrites rcx.</p></details></div>
-<div class="ex" id="ex-127" data-ex="127"><h4><span class="num">127</span>fork: one process becomes two</h4><p>Fork. The child prints a line and exits with 7; the parent waits for it and prints the child's exit code.</p><div class="lang">Run</div><pre><code>asm fork.asm</code></pre><details class="sol"><summary>Solution</summary><div class="lang">fork.asm</div><pre><code>section .rodata
+<div class="ex" id="ex-127" data-ex="127"><h4><span class="num">127</span>fork: one process becomes two</h4><p>Fork. The child prints a line and exits with 7; the parent waits for it and prints the child's exit code.</p><div class="lang">Run</div><pre><code>asm fork.asm</code></pre><details class="sol"><summary>Solution</summary><div class="lang">fork.asm</div><pre><code>default rel
+section .rodata
 kid:    db &quot;child: hello&quot;, 10, 0
 par:    db &quot;parent: child exited with &quot;, 0
 
@@ -3151,7 +3167,8 @@ spin_lock:
 spin_unlock:
     mov dword [rdi], 0              ; a plain store is enough on x86 to release
     ret</code></pre></details><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>total is 2000000</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>Spinning on a plain read (not on xchg) keeps the cache line shared until the lock is released, instead of bouncing it between cores. A plain store can release the lock because x86 never reorders a store before earlier loads and stores. Real mutexes spin briefly, then sleep in the kernel with <code>futex</code>.</p></details></div>
-<div class="ex" id="ex-134" data-ex="134"><h4><span class="num">134</span>Compare-and-swap</h4><p>Use <code>lock cmpxchg</code> twice: once when memory holds the expected value (it swaps), once when it does not (it fails and loads the current value).</p><div class="lang">Run</div><pre><code>asm cas.asm</code></pre><details class="sol"><summary>Solution</summary><div class="lang">cas.asm</div><pre><code>section .data
+<div class="ex" id="ex-134" data-ex="134"><h4><span class="num">134</span>Compare-and-swap</h4><p>Use <code>lock cmpxchg</code> twice: once when memory holds the expected value (it swaps), once when it does not (it fails and loads the current value).</p><div class="lang">Run</div><pre><code>asm cas.asm</code></pre><details class="sol"><summary>Solution</summary><div class="lang">cas.asm</div><pre><code>default rel
+section .data
 v:  dq 5
 
 section .text
@@ -3185,29 +3202,29 @@ void add(void)        { atomic_fetch_add(&amp;x, 1); }
 long add_get(void)    { return atomic_fetch_add(&amp;x, 1); }
 void store_sc(long v) { atomic_store(&amp;x, v); }
 void store_rel(long v){ atomic_store_explicit(&amp;x, v, memory_order_release); }
-int cas(long *e, long n) { return atomic_compare_exchange_strong(&amp;x, e, n); }</code></pre><div class="lang">Run</div><pre><code>cdis at.c</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>add:
-	lock add	QWORD PTR x[rip], 1
+int cas(long *e, long n) { return atomic_compare_exchange_strong(&amp;x, e, n); }</code></pre><div class="lang">Run</div><pre><code>cdis at.c</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>&quot;add&quot;:
+	lock add	QWORD PTR &quot;x&quot;[rip], 1
 	ret
-add_get:
+&quot;add_get&quot;:
 	mov	eax, 1
-	lock xadd	QWORD PTR x[rip], rax
+	lock xadd	QWORD PTR &quot;x&quot;[rip], rax
 	ret
-store_sc:
-	xchg	rdi, QWORD PTR x[rip]
+&quot;store_sc&quot;:
+	xchg	rdi, QWORD PTR &quot;x&quot;[rip]
 	ret
-store_rel:
-	mov	QWORD PTR x[rip], rdi
+&quot;store_rel&quot;:
+	mov	QWORD PTR &quot;x&quot;[rip], rdi
 	ret
-cas:
+&quot;cas&quot;:
 	mov	rax, QWORD PTR [rdi]
-	lock cmpxchg	QWORD PTR x[rip], rsi
+	lock cmpxchg	QWORD PTR &quot;x&quot;[rip], rsi
 	sete	dl
 	je	.L7
 	mov	QWORD PTR [rdi], rax
 .L7:
 	movzx	eax, dl
 	ret
-x:
+&quot;x&quot;:
 	.zero	8</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>A sequentially-consistent store needs <code>xchg</code> (a full barrier); a release store is a plain <code>mov</code>, because x86's memory model is already that strong. On ARM64 the same C gives different instructions (<code>stlr</code>, <code>ldadd</code>), which is why you write atomics in C, not inline assembly, unless you have a reason.</p></details></div>
 <!--/EX:conc-->
 </section>
@@ -3555,8 +3572,8 @@ int main(int argc, char **argv) {
         for (int r = 0; r &lt; N; r++) for (int c = 0; c &lt; N; c++) s += g[r][c];
     printf(&quot;%ld\n&quot;, s);
     return 0;
-}</code></pre><div class="lang">Run</div><pre><code>gcc -O1 -static grid.c -o grid &amp;&amp; r=$(count d1-misses ./grid) &amp;&amp; c=$(count d1-misses ./grid col) &amp;&amp; echo &quot;row by row:       $r misses&quot; &amp;&amp; echo &quot;column by column: $c misses&quot; &amp;&amp; echo &quot;column / row: $((c / r))x&quot;</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>row by row:       132141 misses
-column by column: 1115180 misses
+}</code></pre><div class="lang">Run</div><pre><code>gcc -O1 -static grid.c -o grid &amp;&amp; r=$(count d1-misses ./grid) &amp;&amp; c=$(count d1-misses ./grid col) &amp;&amp; echo &quot;row by row:       $r misses&quot; &amp;&amp; echo &quot;column by column: $c misses&quot; &amp;&amp; echo &quot;column / row: $((c / r))x&quot;</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>row by row:       132106 misses
+column by column: 1115145 misses
 column / row: 8x</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>Same answer, same instruction count, about 8 times the misses. Memory moves in 64-byte cache lines: row by row, one miss brings in 16 ints you are about to use. Column by column, every read is 4 KB from the last and needs its own line. On real hardware this can be several times slower. The fix is always the same: walk memory in the order it is laid out.</p></details></div>
 <div class="ex" id="ex-144" data-ex="144"><h4><span class="num">144</span>Branch misprediction</h4><p>Sum the values ≥ 128 from random bytes, unsorted and then sorted. Built at -O0 so the <code>if</code> stays a real branch. Count mispredicted branches.</p><div class="lang">br.c</div><pre><code>#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
@@ -3576,8 +3593,8 @@ int main(int argc, char **argv) {
             if (d[i] &gt;= 128) s += d[i];
     printf(&quot;%ld\n&quot;, s);
     return 0;
-}</code></pre><div class="lang">Run</div><pre><code>gcc -O0 -static br.c -o br &amp;&amp; u=$(count mispredicts ./br) &amp;&amp; s=$(count mispredicts ./br sorted) &amp;&amp; echo &quot;unsorted: $u mispredicted branches&quot; &amp;&amp; echo &quot;sorted:   $s&quot; &amp;&amp; echo &quot;unsorted / sorted: $((u / s))x&quot;</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>unsorted: 507447 mispredicted branches
-sorted:   7872
+}</code></pre><div class="lang">Run</div><pre><code>gcc -O0 -static br.c -o br &amp;&amp; u=$(count mispredicts ./br) &amp;&amp; s=$(count mispredicts ./br sorted) &amp;&amp; echo &quot;unsorted: $u mispredicted branches&quot; &amp;&amp; echo &quot;sorted:   $s&quot; &amp;&amp; echo &quot;unsorted / sorted: $((u / s))x&quot;</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>unsorted: 507435 mispredicted branches
+sorted:   7860
 unsorted / sorted: 64x</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>The CPU guesses which way each branch goes and starts work down that path; a wrong guess throws away 15–20 cycles of work. Random data makes the guess right only half the time. Sorted data is easy: false, false, …, then true, true. (cachegrind simulates a simple predictor; real ones are smarter, but they cannot predict random data either.)</p></details></div>
 <div class="ex" id="ex-145" data-ex="145"><h4><span class="num">145</span>Branch-free code does not care</h4><p>Build the same program at -O2 and count mispredictions for both orders again.</p><div class="lang">br.c</div><pre><code>#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
@@ -3597,8 +3614,8 @@ int main(int argc, char **argv) {
             if (d[i] &gt;= 128) s += d[i];
     printf(&quot;%ld\n&quot;, s);
     return 0;
-}</code></pre><div class="lang">Run</div><pre><code>gcc -O2 -static br.c -o br &amp;&amp; u=$(count mispredicts ./br) &amp;&amp; s=$(count mispredicts ./br sorted) &amp;&amp; echo &quot;unsorted: $u&quot; &amp;&amp; echo &quot;sorted:   $s&quot; &amp;&amp; cdis br.c | grep -oE &#x27;pcmpgtd|pand&#x27; | sort -u</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>unsorted: 7592
-sorted:   8021
+}</code></pre><div class="lang">Run</div><pre><code>gcc -O2 -static br.c -o br &amp;&amp; u=$(count mispredicts ./br) &amp;&amp; s=$(count mispredicts ./br sorted) &amp;&amp; echo &quot;unsorted: $u&quot; &amp;&amp; echo &quot;sorted:   $s&quot; &amp;&amp; cdis br.c | grep -oE &#x27;pcmpgtd|pand&#x27; | sort -u</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>unsorted: 7551
+sorted:   7977
 pand
 pcmpgtd</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>Now the two counts are about the same. gcc went further than a <code>cmov</code>: it vectorized the loop. <code>pcmpgtd</code> compares four values with 127 at once and makes a mask of all-ones or all-zeros per lane, and <code>pand</code> keeps only the values that passed. No branch per element means nothing to mispredict; what is left is loop branches and start-up code. Writing <code>s += (d[i] >= 128) * d[i]</code> is a way to ask for this by hand.</p></details></div>
 <div class="ex" id="ex-146" data-ex="146"><h4><span class="num">146</span>Count instructions: -O0 against -O2</h4><p>Count how many instructions the grid program runs at -O0 and at -O2.</p><div class="lang">grid.c</div><pre><code>#include &lt;stdio.h&gt;
@@ -3610,8 +3627,8 @@ int main(void) {
     for (int r = 0; r &lt; N; r++) for (int c = 0; c &lt; N; c++) s += g[r][c];
     printf(&quot;%ld\n&quot;, s);
     return 0;
-}</code></pre><div class="lang">Run</div><pre><code>gcc -O0 -static grid.c -o g0 &amp;&amp; gcc -O2 -static grid.c -o g2 &amp;&amp; a=$(count instructions ./g0) &amp;&amp; b=$(count instructions ./g2) &amp;&amp; echo &quot;-O0: $a instructions&quot; &amp;&amp; echo &quot;-O2: $b&quot; &amp;&amp; echo &quot;-O0 / -O2: $((a / b))x&quot;</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>-O0: 29520281 instructions
--O2: 4891097
+}</code></pre><div class="lang">Run</div><pre><code>gcc -O0 -static grid.c -o g0 &amp;&amp; gcc -O2 -static grid.c -o g2 &amp;&amp; a=$(count instructions ./g0) &amp;&amp; b=$(count instructions ./g2) &amp;&amp; echo &quot;-O0: $a instructions&quot; &amp;&amp; echo &quot;-O2: $b&quot; &amp;&amp; echo &quot;-O0 / -O2: $((a / b))x&quot;</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>-O0: 29519040 instructions
+-O2: 4889825
 -O0 / -O2: 6x</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>Six times fewer instructions for the same work: no loads and stores of every variable, and the loops are vectorized. Instruction counts from cachegrind are exact and repeatable, unlike timings, so they are handy for comparing versions of code in tests.</p></details></div>
 <div class="ex" id="ex-147" data-ex="147"><h4><span class="num">147</span>Vectors: one instruction, many numbers</h4><p>Count instructions for the same sum loop scalar, with SSE (-O3), and with AVX2 (-O3 -march=x86-64-v3).</p><div class="lang">v.c</div><pre><code>#include &lt;stdio.h&gt;
 #define N 1000000
@@ -3622,9 +3639,9 @@ int main(void) {
     for (int i = 0; i &lt; N; i++) s += a[i];
     printf(&quot;%d\n&quot;, s);
     return 0;
-}</code></pre><div class="lang">Run</div><pre><code>gcc -O2 -fno-tree-vectorize -static v.c -o s &amp;&amp; gcc -O3 -static v.c -o sse &amp;&amp; gcc -O3 -march=x86-64-v3 -static v.c -o avx &amp;&amp; a=$(count instructions ./s) &amp;&amp; b=$(count instructions ./sse) &amp;&amp; c=$(count instructions ./avx) &amp;&amp; echo &quot;scalar: $a&quot; &amp;&amp; echo &quot;SSE:    $b  ($((a / b))x fewer)&quot; &amp;&amp; echo &quot;AVX2:   $c  ($((a / c))x fewer)&quot;</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>scalar: 10145823
-SSE:    2520849  (4x fewer)
-AVX2:   1333352  (7x fewer)</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>4 ints per instruction with SSE, 8 with AVX2: about 4× and 8× fewer instructions. Whether it runs that much faster depends on memory: once data does not fit in cache, the loop waits on RAM no matter how wide the adds are.</p></details></div>
+}</code></pre><div class="lang">Run</div><pre><code>gcc -O2 -fno-tree-vectorize -static v.c -o s &amp;&amp; gcc -O3 -static v.c -o sse &amp;&amp; gcc -O3 -march=x86-64-v3 -static v.c -o avx &amp;&amp; a=$(count instructions ./s) &amp;&amp; b=$(count instructions ./sse) &amp;&amp; c=$(count instructions ./avx) &amp;&amp; echo &quot;scalar: $a&quot; &amp;&amp; echo &quot;SSE:    $b  ($((a / b))x fewer)&quot; &amp;&amp; echo &quot;AVX2:   $c  ($((a / c))x fewer)&quot;</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>scalar: 10144557
+SSE:    2894582  (3x fewer)
+AVX2:   1394584  (7x fewer)</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p>4 ints per instruction with SSE, 8 with AVX2: close to 4× and 8× fewer instructions once you allow for program start-up (the script also rounds down). Whether it runs that much faster depends on memory: once data does not fit in cache, the loop waits on RAM no matter how wide the adds are.</p></details></div>
 <!--/EX:perf-->
 </section>
 
@@ -3678,12 +3695,12 @@ sum:
 	cmp	w1, 0
 	ble	.L6
 	mov	x2, x0
+	add	x1, x0, w1, uxtw 2
 	mov	w0, 0
-	add	x3, x2, w1, uxtw 2
 .L5:
-	ldr	w1, [x2], 4
-	add	w0, w0, w1
-	cmp	x2, x3
+	ldr	w3, [x2], 4
+	add	w0, w0, w3
+	cmp	x2, x1
 	bne	.L5
 	ret
 .L6:
@@ -3697,7 +3714,11 @@ callit:
 	blr	x2
 	ldp	x29, x30, [sp], 16
 	add	x0, x0, 1
-	ret</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p><code>csel</code> is ARM's cmov. <code>ldr w1, [x2], 4</code> loads and then adds 4 to the pointer in one instruction (post-index). There is no return address on the stack: <code>bl</code>/<code>blr</code> put it in x30 (the link register), so a function that calls others must save x30 itself, here with <code>stp</code> (store pair) next to the frame pointer x29.</p></details></div>
+	ret
+	.aeabi_subsection aeabi_feature_and_bits, optional, ULEB128
+	.aeabi_attribute Tag_Feature_BTI, 0
+	.aeabi_attribute Tag_Feature_PAC, 0
+	.aeabi_attribute Tag_Feature_GCS, 0</code></pre><p class="rows">exit code 0</p></div><details class="sol"><summary>Notes</summary><p><code>csel</code> is ARM's cmov. <code>ldr w3, [x2], 4</code> loads and then adds 4 to the pointer in one instruction (post-index). There is no return address on the stack: <code>bl</code>/<code>blr</code> put it in x30 (the link register), so a function that calls others must save x30 itself, here with <code>stp</code> (store pair) next to the frame pointer x29.</p></details></div>
 <div class="ex" id="ex-151" data-ex="151"><h4><span class="num">151</span>An ARM64 function called from C</h4><p>Write <code>long sum(const long *a, long n)</code> in ARM64 assembly and call it from C.</p><div class="lang">main.c</div><pre><code>#include &lt;stdio.h&gt;
 long sum(const long *a, long n);
 int main(void) {
@@ -3777,23 +3798,22 @@ max:                        # a0, a1 in; result in a0
 <div class="ex" id="ex-156" data-ex="156"><h4><span class="num">156</span>The same C, compiled for RISC-V</h4><p>Compile the same three functions for RISC-V and compare with x86-64 and ARM64.</p><div class="lang">m.c</div><pre><code>long max(long a, long b) { return a &gt; b ? a : b; }
 int sum(const int *a, int n) { int s = 0; for (int i = 0; i &lt; n; i++) s += a[i]; return s; }
 long callit(long (*f)(long), long x) { return f(x) + 1; }</code></pre><div class="lang">Run</div><pre><code>CC=riscv64-linux-gnu-gcc cdis m.c</code></pre><div class="expect"><div class="lbl">Expected output</div><pre class="out"><code>max:
-	mv	a5,a0
-	mv	a0,a1
-	bge	a1,a5,.L2
-	mv	a0,a5
+	bge	a1,a0,.L2
+	mv	a1,a0
 .L2:
+	mv	a0,a1
 	ret
 sum:
 	ble	a1,zero,.L7
 	slli	a1,a1,2
 	mv	a5,a0
-	add	a3,a0,a1
+	add	a1,a0,a1
 	li	a0,0
 .L6:
 	lw	a4,0(a5)
 	addi	a5,a5,4
 	addw	a0,a4,a0
-	bne	a5,a3,.L6
+	bne	a5,a1,.L6
 	ret
 .L7:
 	li	a0,0

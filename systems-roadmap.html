@@ -223,6 +223,7 @@ header.hero h1,.hero h1{font-weight:400}
 <div class="wrap">
   <h1>Systems Programming Roadmap</h1>
   <p class="sub">One flagship project (<b>stash</b>, a quick way to send files, text, links, photos and video between your Linux, Windows, Android and iPhone devices, on your home network or over the internet) that every language plugs into. Each project below has a scope, what you learn, milestone checklists, and a clear "done when". Tick boxes as you go; progress is saved in your browser.</p>
+<p class="uses"><b>Languages used:</b> C23, C++26, Rust 1.100, Zig 0.17, Go 1.27, TypeScript 7.0, PHP 8.6, Python 3.15, Perl 5.44, HTML, CSS and WebAssembly 3.0. See "Versions to start with".</p>
 
   <div class="bar">
     <div class="progress" aria-label="Overall progress"><i id="overallBar"></i></div>
@@ -303,7 +304,7 @@ header.hero h1,.hero h1{font-weight:400}
   <table id="versions">
     <thead><tr><th>Tool</th><th>Current</th><th>Watch out for</th></tr></thead>
     <tbody>
-      <tr><td><b>C and C++</b></td><td>GCC 16.2, Clang 23.1.6, CMake 4.5.1</td><td>GCC 15 made C23 the default for C, and <a href="https://gcc.gnu.org/gcc-16/changes.html">GCC 16 made C++20 the default</a> for C++. Set the standard in your build file anyway.</td></tr>
+      <tr><td><b>C and C++</b></td><td>GCC 16.2, Clang 23.1.6, CMake 4.5.1</td><td>GCC 15 made C23 the default for C, and <a href="https://gcc.gnu.org/gcc-16/changes.html">GCC 16 made C++20 the default</a> for C++. These projects use C23 and C++26: set both in your build file (<code>-std=c23</code>, <code>CMAKE_CXX_STANDARD 26</code>).</td></tr>
       <tr><td><b>Rust</b></td><td><a href="https://blog.rust-lang.org/">1.100.1</a></td><td>Libraries here: tokio 1.54, axum 0.8, rustls 0.23. Commit <code>Cargo.lock</code>.</td></tr>
       <tr><td><b>Zig</b></td><td><a href="https://ziglang.org/download/">0.17.1</a></td><td>Still before 1.0. <a href="https://ziglang.org/download/0.16.0/release-notes.html">0.16</a> removed most <code>std.posix</code> functions in favour of <code>std.Io</code>, and <a href="https://ziglang.org/download/0.17.0/release-notes.html">0.17</a> removed <code>@cImport</code>. Pick one version; older tutorials may not compile.</td></tr>
       <tr><td><b>Go</b></td><td><a href="https://go.dev/doc/devel/release">1.27.4</a> (1.26.11 also offered)</td><td>TLS has used a <a href="https://go.dev/doc/go1.24">post-quantum key exchange by default</a> since 1.24.</td></tr>

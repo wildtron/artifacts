@@ -126,8 +126,8 @@ int main(void) {
     return 0;
 }
 """},
-  must=["(4x fewer)", "(7x fewer)"],
-  note="4 ints per instruction with SSE, 8 with AVX2: about 4× and 8× fewer instructions. Whether it runs that much faster depends on memory: once data does not fit in cache, the loop waits on RAM no matter how wide the adds are.")
+  must=["(3x fewer)", "(7x fewer)"],
+  note="4 ints per instruction with SSE, 8 with AVX2: close to 4× and 8× fewer instructions once you allow for program start-up (the script also rounds down). Whether it runs that much faster depends on memory: once data does not fit in cache, the loop waits on RAM no matter how wide the adds are.")
 
 # ---------------------------------------------------------------- arm
 A64 = "aarch64-linux-gnu-"
@@ -184,8 +184,8 @@ long max(long a, long b) { return a > b ? a : b; }
 int sum(const int *a, int n) { int s = 0; for (int i = 0; i < n; i++) s += a[i]; return s; }
 long callit(long (*f)(long), long x) { return f(x) + 1; }
 """},
-  must=["csel\tx0, x1, x0, ge", "ldr\tw1, [x2], 4", "stp\tx29, x30, [sp, -16]!", "blr\tx2"],
-  note="<code>csel</code> is ARM's cmov. <code>ldr w1, [x2], 4</code> loads and then adds 4 to the pointer in one instruction (post-index). There is no return address on the stack: <code>bl</code>/<code>blr</code> put it in x30 (the link register), so a function that calls others must save x30 itself, here with <code>stp</code> (store pair) next to the frame pointer x29.")
+  must=["csel\tx0, x1, x0, ge", "ldr\tw3, [x2], 4", "stp\tx29, x30, [sp, -16]!", "blr\tx2"],
+  note="<code>csel</code> is ARM's cmov. <code>ldr w3, [x2], 4</code> loads and then adds 4 to the pointer in one instruction (post-index). There is no return address on the stack: <code>bl</code>/<code>blr</code> put it in x30 (the link register), so a function that calls others must save x30 itself, here with <code>stp</code> (store pair) next to the frame pointer x29.")
 
 E("arm", "An ARM64 function called from C",
   "Write <code>long sum(const long *a, long n)</code> in ARM64 assembly and call it from C.",
@@ -311,7 +311,7 @@ long max(long a, long b) { return a > b ? a : b; }
 int sum(const int *a, int n) { int s = 0; for (int i = 0; i < n; i++) s += a[i]; return s; }
 long callit(long (*f)(long), long x) { return f(x) + 1; }
 """},
-  must=["bge\ta1,a5,.L2", "lw\ta4,0(a5)", "sd\tra,8(sp)", "jalr\ta5"],
+  must=["bge\ta1,a0,.L2", "lw\ta4,0(a5)", "sd\tra,8(sp)", "jalr\ta5"],
   note="The base RISC-V set has no conditional move, so max uses a branch (the Zicond extension adds one). There is no post-increment load, so the pointer gets its own <code>addi</code>. Like ARM, the return address lives in a register (ra), saved with <code>sd</code> only by functions that call others.")
 
 E("rv", "Recursive Fibonacci in RISC-V",

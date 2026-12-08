@@ -1770,7 +1770,7 @@ E("my", "Exact match on a case-insensitive column",
   "SELECT COUNT(*) AS smiths FROM customers WHERE last_name COLLATE utf8mb4_bin = 'SMITH'",
   only="my")
 
-E("my", "Inline REFERENCES is ignored",
+E("my", "Inline REFERENCES: version matters",
   "Make a table with an inline foreign key (<code>customer_id INT REFERENCES customers (id)</code>), then count the foreign keys MySQL actually created on it.",
   """SELECT COUNT(*) AS foreign_keys
 FROM information_schema.REFERENTIAL_CONSTRAINTS
@@ -1779,7 +1779,7 @@ WHERE CONSTRAINT_SCHEMA = 'shop' AND TABLE_NAME = 'fk_demo'""",
   setup=["DROP TABLE IF EXISTS fk_demo",
          "CREATE TABLE fk_demo (customer_id INT REFERENCES customers (id))"],
   teardown=["DROP TABLE IF EXISTS fk_demo"],
-  note="MySQL parses the inline form and drops it without a word: no constraint, no index. Write <code>FOREIGN KEY (customer_id) REFERENCES customers (id)</code> as its own line. The first version of this practice schema fell into exactly this trap.")
+  note="New MySQL creates the key. MySQL 8.4 and older parse the inline form and drop it without a word: no constraint, no index, and this count is 0. If your code may run on those, write <code>FOREIGN KEY (customer_id) REFERENCES customers (id)</code> as its own line.")
 
 E("my", "IF and IFNULL",
   "Count current employees and those who left, using <code>IF</code>.",
