@@ -267,6 +267,7 @@ docker compose exec mysql mysql -ulearner -plearner shop
 # or connect from your own tool (user and password are both "learner", database "shop")
 #   Postgres  127.0.0.1:15432
 #   MySQL     127.0.0.1:13306</code></pre>
+<p class="note">Set this up before the move to PostgreSQL 19 and MySQL 26.10? Start the data again: <code>docker compose down -v &amp;&amp; docker compose up -d --wait</code>.</p>
 
 <h3>Replay (reset everything)</h3>
 <p>Broke something on purpose? Wipe both databases and load the same data again:</p>
@@ -1853,7 +1854,7 @@ FROM customers</code></pre></details><div class="expect"><div class="lbl">Expect
 </ul>
 <h3>Gotchas</h3>
 <ul>
-<li>No <code>FULL OUTER JOIN</code>, no <code>FILTER</code>, no <code>DISTINCT ON</code>, no <code>QUALIFY</code>, no <code>percentile_cont</code>.</li>
+<li>No <code>FULL OUTER JOIN</code>, no <code>FILTER</code>, no <code>DISTINCT ON</code>, no <code>percentile_cont</code>. <code>QUALIFY</code> is recognised by 26.10 but refused unless the hypergraph optimizer is on, so don't count on it.</li>
 <li><code>ONLY_FULL_GROUP_BY</code> is on by default. <code>ANY_VALUE(col)</code> means "any value from the group is fine".</li>
 <li>The default collation <code>utf8mb4_0900_ai_ci</code> ignores case and accents in <code>=</code>, <code>LIKE</code>, <code>GROUP BY</code> and <code>DISTINCT</code>.</li>
 <li><code>||</code> means OR. <code>CONCAT</code> returns NULL if any argument is NULL; <code>CONCAT_WS</code> skips NULLs.</li>
