@@ -1146,7 +1146,7 @@ LIMIT 5</code></pre></details><div class="expect"><div class="lbl">Expected outp
 <li><code>ORDER BY</code> and no frame: <code>RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code>, which includes the rows tied with the current one. That's why a running total can jump on ties, and why <code>LAST_VALUE</code> looks broken.</li>
 <li><code>ROWS</code> counts physical rows. <code>RANGE</code> uses values, so it can mean "the last 7 days": <code>RANGE BETWEEN INTERVAL '7 days' PRECEDING AND CURRENT ROW</code> in Postgres, <code>INTERVAL 7 DAY PRECEDING</code> in MySQL, <code>INTERVAL '7' DAY PRECEDING</code> in Oracle. Postgres also has <code>GROUPS</code>.</li>
 </ul>
-<p>To filter on a window result (top-N per group), wrap the query: windows run after <code>WHERE</code>. (Some engines, not these three, have <code>QUALIFY</code> for this.)</p>
+<p>To filter on a window result (top-N per group), wrap the query: windows run after <code>WHERE</code>. (Some engines have <code>QUALIFY</code> for this. Postgres does not, and MySQL refuses it by default.)</p>
 <div class="exhead">Exercises</div>
 <!--EX:win-->
 <div class="ex" id="ex-66" data-ex="66"><h4><span class="num">66</span>ROW_NUMBER, RANK, DENSE_RANK</h4><p>Rank Swedish (<code>SE</code>) customers by number of orders in 2025 with all three ranking functions. Show the top 10.</p><details class="sol"><summary>Solution</summary><pre><code>WITH c AS (
