@@ -39,6 +39,10 @@ class Term:
     def text(self):
         return "\n".join(line.rstrip() for line in self.screen.display)
 
+    def lines(self):
+        """The screen as exactly `rows` strings, so lines()[-1] is always the bottom row."""
+        return [line.rstrip() for line in self.screen.display]
+
     def wait_for(self, needle, timeout=5):
         end = time.time() + timeout
         while time.time() < end:
