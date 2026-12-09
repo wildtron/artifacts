@@ -48,6 +48,7 @@ def test_sorting():
 
 def test_cpu_percent_uses_two_samples():
     burner = subprocess.Popen(["bash", "-c", f"exec -a {BURN} bash -c 'while :; do :; done'"])
+    time.sleep(2.5)                              # by now it has used about 250 ticks in total, not 100% worth
     t = start()
     try:
         t.wait_for("Tasks:")
