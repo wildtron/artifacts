@@ -166,6 +166,9 @@ def test_sigterm_and_panic_restore_the_terminal():
         t.send(":panic\r")
         assert t.wait_exit() == 101
         assert t.restored(), "a panic left the terminal in raw mode"
-        assert "you asked for it" in t.text(), "the panic message should be readable on the normal screen"
+        raw = bytes(t.raw)       # pyte ignores the alternate screen, so check the ORDER of what was written
+        assert b"\x1b[?1049l" in raw and b"you asked for it" in raw
+        assert raw.rindex(b"\x1b[?1049l") < raw.index(b"you asked for it"), \
+            "the panic message was printed on the alternate screen, where it vanishes"
     finally:
         t.close()

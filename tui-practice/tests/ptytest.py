@@ -19,6 +19,7 @@ class Term:
         os.close(slave)
         self.screen = pyte.Screen(cols, rows)
         self.stream = pyte.ByteStream(self.screen)
+        self.raw = bytearray()                                # everything the program wrote, in order
 
     def pump(self, t=0.05):
         """Read whatever the program printed and feed it to the screen."""
@@ -29,6 +30,7 @@ class Term:
                 return
             if not data:
                 return
+            self.raw += data
             self.stream.feed(data)
             t = 0.01
 
