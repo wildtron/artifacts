@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+# myfzf: a fuzzy finder in the spirit of fzf. Lines come in on stdin; the chosen line goes out on stdout.
+#   some-command | myfzf [-q QUERY]
+# The screen is drawn on /dev/tty, so stdout stays clean for pipes. Exit codes: 0 chosen, 1 no match, 130 cancelled.
+export LC_ALL=C.UTF-8                                         # so `read -N1` reads whole characters
+. "$(dirname "${BASH_SOURCE[0]}")/tui.sh"
+
+query=
+[[ ${1-} == -q ]] && query=${2-}
+[[ -t 0 ]] && { echo "usage: some-command | myfzf [-q QUERY]" >&2; exit 2; }
+mapfile -t items                                              # all of stdin, one line per element
+((${#items[@]})) || exit 1
+
+# match QUERY ITEM: do the query's letters appear in the item, in order? Sets SCORE (lower is better)
+# and POS (where each letter was found). A query with a capital letter is case sensitive ("smart case").
+match() {
+    local q=$1 s=$2 rest c before i pos=0 first=-1 last=0
+    [[ $q == *[[:upper:]]* ]] || s=${s,,}
+    rest=$s POS=()
+    for ((i = 0; i < ${#q}; i++)); do
+        c=${q:i:1}
+        [[ $rest == *"$c"* ]] || return 1
+        before=${rest%%"$c"*}
+        pos=$((pos + ${#before}))
+        ((first < 0)) && first=$pos
+        last=$pos POS+=("$pos")
+        rest=${rest#*"$c"} pos=$((pos + 1))
+    done
+    SCORE=$((first + 2 * (last - first)))                     # an early, tight match beats a late, spread one
+}
+
+filtered=()
+update() {                                                    # rebuild the list for the current query
+    local item lines=() line
+    if [[ -z $query ]]; then filtered=("${items[@]}"); sel=0; off=0; return; fi
+    for item in "${items[@]}"; do
+        match "$query" "$item" && lines+=("$SCORE"$'\t'"${#item}"$'\t'"$item")
+    done
+    filtered=()
+    if ((${#lines[@]})); then                                 # best first; a stable sort keeps input order for ties
+        while IFS= read -r line; do line=${line#*$'\t'}; filtered+=("${line#*$'\t'}"); done \
+            < <(printf '%s\n' "${lines[@]}" | sort -s -t $'\t' -k1,1n -k2,2n)
+    fi
+    sel=0 off=0
+}
+
+draw() {
+    local H=$((TUI_ROWS - 2)) r i p k item text n=${#filtered[@]}
+    ((sel < off)) && off=$sel
+    ((sel >= off + H)) && off=$((sel - H + 1))
+    tui_clear
+    for ((r = 0; r < H; r++)); do                             # best match nearest the prompt, worse ones above
+        i=$((off + r)); ((i < n)) || break
+        item=${filtered[i]:0:TUI_COLS-2}
+        text=$item
+        if [[ -n $query ]] && match "$query" "${filtered[i]}"; then
+            text= k=0
+            for ((p = 0; p < ${#item}; p++)); do
+                if ((k < ${#POS[@]} && POS[k] == p)); then text+="\e[32;1m${item:p:1}\e[0m"; ((k++)); else text+=${item:p:1}; fi
+            done
+        fi
+        if ((i == sel)); then tui_put $((H - 1 - r)) "\e[31;1m>\e[0m \e[1m$text\e[0m"
+        else tui_put $((H - 1 - r)) "  $text"; fi
+    done
+    tui_put $((TUI_ROWS - 2)) "\e[2m  $n/${#items[@]}\e[0m"
+    tui_put $((TUI_ROWS - 1)) "\e[34;1m>\e[0m $query"
+    tui_cursor "$TUI_ROWS" $((3 + ${#query}))
+    tui_flush
+}
+
+finish() { tui_exit; printf '%s\n' "$1"; exit 0; }            # restore the terminal BEFORE printing the answer
+
+tui_init
+sel=0 off=0
+update
+while :; do
+    draw
+    tui_key || continue
+    case $KEY in
+    enter)      ((${#filtered[@]})) || exit 1; finish "${filtered[sel]}" ;;
+    esc | ctrl-c | ctrl-g | ctrl-q) exit 130 ;;
+    up | ctrl-p | ctrl-k)   ((sel + 1 < ${#filtered[@]})) && ((sel++)) ;;
+    down | ctrl-n)          ((sel > 0)) && ((sel--)) ;;
+    pgup)       sel=$((sel + TUI_ROWS - 3 < ${#filtered[@]} ? sel + TUI_ROWS - 3 : ${#filtered[@]} - 1)); ((sel < 0)) && sel=0 ;;
+    pgdn)       sel=$((sel > TUI_ROWS - 3 ? sel - (TUI_ROWS - 3) : 0)) ;;
+    bs)         query=${query%?}; update ;;
+    ctrl-u)     query=; update ;;
+    ctrl-w)     query=${query%"${query##*[![:space:]]}"}; query=${query%"${query##*[[:space:]]}"}; update ;;
+    resize)     ;;
+    ?)          query+=$KEY; update ;;                        # a single character: type it
+    esac
+done
