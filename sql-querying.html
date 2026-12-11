@@ -217,6 +217,17 @@ main > #pre:not(:empty),main > #post:not(:empty){background:var(--md-sys-color-s
 .phase details.proj{background:var(--md-sys-color-surface)}
 footer{color:var(--md-sys-color-on-surface-variant);font-size:14px;margin-top:24px}
 
+/* "Plan in pseudocode", with the real code behind a hint that opens one line at a time */
+.plan{margin:8px 0 0}
+.plan-t{font:500 12px/16px var(--md-font);text-transform:uppercase;letter-spacing:.5px;color:var(--md-sys-color-on-surface-variant);margin:8px 0 2px}
+pre.pseudo{background:var(--md-sys-color-surface-container-high);border-left:4px solid var(--md-sys-color-primary);border-radius:0 var(--md-shape-m) var(--md-shape-m) 0}
+details.hint{border-style:dashed;margin:6px 0 12px}
+details.hint pre{margin:4px 0}
+.hintbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 2px}
+.hintbar button:disabled{opacity:.45;cursor:default;box-shadow:none}
+.h-count{font-size:12px;color:var(--md-sys-color-on-surface-variant)}
+.hint .ln.off{display:none}
+
 @media (max-width:860px){
   .layout{grid-template-columns:minmax(0,1fr)}
   nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--md-sys-color-outline-variant);padding:16px 12px}

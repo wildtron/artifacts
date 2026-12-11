@@ -217,6 +217,17 @@ main > #pre:not(:empty),main > #post:not(:empty){background:var(--md-sys-color-s
 .phase details.proj{background:var(--md-sys-color-surface)}
 footer{color:var(--md-sys-color-on-surface-variant);font-size:14px;margin-top:24px}
 
+/* "Plan in pseudocode", with the real code behind a hint that opens one line at a time */
+.plan{margin:8px 0 0}
+.plan-t{font:500 12px/16px var(--md-font);text-transform:uppercase;letter-spacing:.5px;color:var(--md-sys-color-on-surface-variant);margin:8px 0 2px}
+pre.pseudo{background:var(--md-sys-color-surface-container-high);border-left:4px solid var(--md-sys-color-primary);border-radius:0 var(--md-shape-m) var(--md-shape-m) 0}
+details.hint{border-style:dashed;margin:6px 0 12px}
+details.hint pre{margin:4px 0}
+.hintbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 2px}
+.hintbar button:disabled{opacity:.45;cursor:default;box-shadow:none}
+.h-count{font-size:12px;color:var(--md-sys-color-on-surface-variant)}
+.hint .ln.off{display:none}
+
 @media (max-width:860px){
   .layout{grid-template-columns:minmax(0,1fr)}
   nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--md-sys-color-outline-variant);padding:16px 12px}
@@ -259,7 +270,7 @@ footer{color:var(--md-sys-color-on-surface-variant);font-size:14px;margin-top:24
 <main>
 <header class="hero">
 <h1>Game Development in C++ with SDL3</h1>
-<p>Build your own small engine, a 2D renderer and a 3D renderer, then finish a first-person shooting game. You write the code; a tested reference sits in <code>game-practice/</code> for when you are stuck.</p>
+<p>Build your own small engine, a 2D renderer and a 3D renderer, then finish a first-person shooting game. You write the code. Each chapter gives a plan in pseudocode first; if you get stuck, a hint opens the real code one line at a time.</p>
 <p class="uses"><b>Languages used:</b> C++26 (GCC 16 or newer), GLSL 4.60 and CMake.</p>
 </header>
 
@@ -267,7 +278,7 @@ footer{color:var(--md-sys-color-on-surface-variant);font-size:14px;margin-top:24
 <p>Go in order. Each chapter explains the idea, shows the code that matters, and ends with exercises that each say when they are done. Tick them off; progress is saved in your browser.</p>
 <div class="flow"><span>Setup</span><span>Loop &amp; input</span><span>Math</span><span>2D</span><span>3D renderer</span><span>Gameplay</span><span>Shooter</span><span>Ship</span></div>
 <p>An <strong>engine</strong> is the code that would be useful in your next game: window, timing, input, drawing, sound, loading files, collision. The <strong>game</strong> is the rules of this one: enemies, ammo, winning. Do not try to write a general engine first. Write a game, and move code into the engine when it plainly does not care which game it is in. A complex system that works grows out of a simple one that worked (Gall's law).</p>
-<p class="note">The code blocks are copied from files that compile with no warnings under <code>-Wall -Wextra</code> against SDL 3.4.18, and the pure parts have tests. Short blocks without a file name are illustrations only.</p>
+<p class="note"><b>How the code is shown.</b> A block with a file name has two parts. The <b>plan</b> is pseudocode: it says what to do and in which order, not how to spell it. Write the code yourself from the plan and the SDL3 documentation. If you get stuck on one step, open <b>Hint</b>: the real code is hidden, and <b>Show next line</b> reveals one line at a time, so you can take just the step you need. The real code compiles with no warnings under <code>-Wall -Wextra</code> against SDL 3.4.18, and the pure parts have tests. Short blocks without a file name are illustrations.</p>
 </section>
 
 <section id="setup"><h2>1. Setup</h2>
@@ -317,49 +328,68 @@ sudo emerge -1av media-libs/libsdl3</code></pre>
 <li>Start with one <code>main.cpp</code>. Split when you can name the new file after one job.</li></ul>
 <p>Make each layer its own CMake target, so the build enforces the rules:</p>
 <p class="src"><code>CMakeLists.txt</code></p>
-<pre><code>cmake_minimum_required(VERSION 4.3)
-project(shooter CXX)
-set(CMAKE_CXX_STANDARD 26)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
+<div class="plan"><div class="plan-t">Plan, in pseudocode</div><pre class="pseudo"><code>require CMake 4.3; project &quot;shooter&quot;, language C++, standard C++26 (required)
+find packages SDL3 and glm; find the program glslc (the shader compiler); stop if any is missing
 
-find_package(SDL3 REQUIRED CONFIG)
-find_package(glm REQUIRED CONFIG)
-find_program(GLSLC glslc REQUIRED)
+library &quot;engine&quot;  from engine/gpu.cpp and engine/obj.cpp
+    make the project root an include path for everyone who links it
+    link SDL3 and glm (publicly, so users of engine get them too)
+    define the glm switches: depth range 0..1 (what SDL_GPU expects), radians
+    turn on -Wall -Wextra for everyone who links it
+library &quot;world&quot;   from game/world.cpp, links engine        // the rules: no window, no GPU, so tests can run them
+program &quot;shooter&quot; from game/main.cpp, links world
 
-# engine: knows nothing about this game
-add_library(engine engine/gpu.cpp engine/obj.cpp)
-target_include_directories(engine PUBLIC ${CMAKE_SOURCE_DIR})
-target_link_libraries(engine PUBLIC SDL3::SDL3 glm::glm)
-target_compile_definitions(engine PUBLIC GLM_FORCE_DEPTH_ZERO_TO_ONE GLM_FORCE_RADIANS)
-target_compile_options(engine PUBLIC -Wall -Wextra)
+shaders: for each stage (vert, frag):
+    compile shaders/mesh.&lt;stage&gt; to SPIR-V as &lt;build&gt;/shaders/mesh.&lt;stage&gt;.spv
+    collect the outputs into a target &quot;shaders&quot; that is always built; &quot;shooter&quot; depends on it
 
-# game rules: no window, no GPU, so tests can run them
-add_library(world game/world.cpp)
-target_link_libraries(world PUBLIC engine)
-
-add_executable(shooter game/main.cpp)
-target_link_libraries(shooter PRIVATE world)
-
-# shaders: GLSL -&gt; SPIR-V, next to the binary
-foreach(stage vert frag)
-  set(out ${CMAKE_BINARY_DIR}/shaders/mesh.${stage}.spv)
-  add_custom_command(OUTPUT ${out}
-    COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_BINARY_DIR}/shaders
-    COMMAND ${GLSLC} ${CMAKE_SOURCE_DIR}/shaders/mesh.${stage} -o ${out}
-    DEPENDS ${CMAKE_SOURCE_DIR}/shaders/mesh.${stage})
-  list(APPEND SPV ${out})
-endforeach()
-add_custom_target(shaders ALL DEPENDS ${SPV})
-add_dependencies(shooter shaders)
-
-enable_testing()
-add_executable(tests tests/tests.cpp)
-target_link_libraries(tests PRIVATE world)
-add_test(NAME tests COMMAND tests)
-
-add_executable(sprite2d examples/sprite2d.cpp)
-target_link_libraries(sprite2d PRIVATE SDL3::SDL3)
-target_compile_options(sprite2d PRIVATE -Wall -Wextra)</code></pre>
+enable testing; program &quot;tests&quot; from tests/tests.cpp links world; register it as a test
+program &quot;sprite2d&quot; from examples/sprite2d.cpp, links only SDL3, with warnings on</code></pre></div>
+<details class="hint"><summary>Hint: show the real code, one line at a time</summary>
+<div class="hintbar"><button type="button" class="h-next">Show next line</button><button type="button" class="h-all">Show all</button><button type="button" class="h-reset">Hide again</button><span class="h-count"></span></div>
+<pre><code><span class="ln">cmake_minimum_required(VERSION 4.3)
+</span><span class="ln">project(shooter CXX)
+</span><span class="ln">set(CMAKE_CXX_STANDARD 26)
+</span><span class="ln">set(CMAKE_CXX_STANDARD_REQUIRED ON)
+</span><span class="ln">
+</span><span class="ln">find_package(SDL3 REQUIRED CONFIG)
+</span><span class="ln">find_package(glm REQUIRED CONFIG)
+</span><span class="ln">find_program(GLSLC glslc REQUIRED)
+</span><span class="ln">
+</span><span class="ln"># engine: knows nothing about this game
+</span><span class="ln">add_library(engine engine/gpu.cpp engine/obj.cpp)
+</span><span class="ln">target_include_directories(engine PUBLIC ${CMAKE_SOURCE_DIR})
+</span><span class="ln">target_link_libraries(engine PUBLIC SDL3::SDL3 glm::glm)
+</span><span class="ln">target_compile_definitions(engine PUBLIC GLM_FORCE_DEPTH_ZERO_TO_ONE GLM_FORCE_RADIANS)
+</span><span class="ln">target_compile_options(engine PUBLIC -Wall -Wextra)
+</span><span class="ln">
+</span><span class="ln"># game rules: no window, no GPU, so tests can run them
+</span><span class="ln">add_library(world game/world.cpp)
+</span><span class="ln">target_link_libraries(world PUBLIC engine)
+</span><span class="ln">
+</span><span class="ln">add_executable(shooter game/main.cpp)
+</span><span class="ln">target_link_libraries(shooter PRIVATE world)
+</span><span class="ln">
+</span><span class="ln"># shaders: GLSL -&gt; SPIR-V, next to the binary
+</span><span class="ln">foreach(stage vert frag)
+</span><span class="ln">  set(out ${CMAKE_BINARY_DIR}/shaders/mesh.${stage}.spv)
+</span><span class="ln">  add_custom_command(OUTPUT ${out}
+</span><span class="ln">    COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_BINARY_DIR}/shaders
+</span><span class="ln">    COMMAND ${GLSLC} ${CMAKE_SOURCE_DIR}/shaders/mesh.${stage} -o ${out}
+</span><span class="ln">    DEPENDS ${CMAKE_SOURCE_DIR}/shaders/mesh.${stage})
+</span><span class="ln">  list(APPEND SPV ${out})
+</span><span class="ln">endforeach()
+</span><span class="ln">add_custom_target(shaders ALL DEPENDS ${SPV})
+</span><span class="ln">add_dependencies(shooter shaders)
+</span><span class="ln">
+</span><span class="ln">enable_testing()
+</span><span class="ln">add_executable(tests tests/tests.cpp)
+</span><span class="ln">target_link_libraries(tests PRIVATE world)
+</span><span class="ln">add_test(NAME tests COMMAND tests)
+</span><span class="ln">
+</span><span class="ln">add_executable(sprite2d examples/sprite2d.cpp)
+</span><span class="ln">target_link_libraries(sprite2d PRIVATE SDL3::SDL3)
+</span><span class="ln">target_compile_options(sprite2d PRIVATE -Wall -Wextra)</span></code></pre></details>
 <p>Load files relative to the program (<code>SDL_GetBasePath()</code>), never relative to wherever you happened to start it.</p>
 <div class="ex" data-ex="structure-1"><h4>Skeleton</h4><p>Create the folders you need <em>now</em> (not all of them), a CMake file with an <code>engine</code> library and a <code>game</code> program, and a test program registered with <code>add_test</code>.</p><p><strong>Done when:</strong> a fresh clone builds with two commands and <code>ctest</code> runs.</p></div>
 </section>
@@ -382,98 +412,135 @@ std::unique_ptr&lt;SDL_Window, SdlDelete&gt; window{SDL_CreateWindow("hi", 640, 
 <section id="loop"><h2>4. The game loop and time</h2>
 <p>Every game repeats: read input, update the world, draw. The trap is time. If you move 5 units per frame, a 144 Hz screen runs the game 2.4 times faster than a 60 Hz one. Multiplying by the frame time helps, but physics then behaves differently on every machine. The fix is a <strong>fixed timestep</strong>: update in equal slices, draw as often as you like.</p>
 <p class="src"><code>engine/clock.h</code></p>
-<pre><code>// Turns uneven frame times into whole fixed steps.
-struct FixedClock {
-    static constexpr std::uint64_t kStepNs = 1'000'000'000 / 60;
-    static constexpr float kStep = 1.0f / 60.0f;
-    std::uint64_t bank = 0;
-
-    // Add the real time that passed; returns how many updates to run now.
-    int advance(std::uint64_t elapsedNs) {
-        bank += elapsedNs;
-        if (bank &gt; 5 * kStepNs) bank = 5 * kStepNs;  // after a stall, drop time
-        int steps = static_cast&lt;int&gt;(bank / kStepNs);
-        bank %= kStepNs;
-        return steps;
-    }
-};</code></pre>
+<div class="plan"><div class="plan-t">Plan, in pseudocode</div><pre class="pseudo"><code>FixedClock:  step := 1/60 s (in nanoseconds);  bank := 0
+advance(elapsed):
+    bank += elapsed
+    if bank &gt; 5 steps: bank := 5 steps          // after a stall (debugger, window drag) drop the time: never run 100 updates at once
+    steps := bank div step;  bank := bank mod step
+    return steps                                 // the caller runs update() this many times</code></pre></div>
+<details class="hint"><summary>Hint: show the real code, one line at a time</summary>
+<div class="hintbar"><button type="button" class="h-next">Show next line</button><button type="button" class="h-all">Show all</button><button type="button" class="h-reset">Hide again</button><span class="h-count"></span></div>
+<pre><code><span class="ln">// Turns uneven frame times into whole fixed steps.
+</span><span class="ln">struct FixedClock {
+</span><span class="ln">    static constexpr std::uint64_t kStepNs = 1'000'000'000 / 60;
+</span><span class="ln">    static constexpr float kStep = 1.0f / 60.0f;
+</span><span class="ln">    std::uint64_t bank = 0;
+</span><span class="ln">
+</span><span class="ln">    // Add the real time that passed; returns how many updates to run now.
+</span><span class="ln">    int advance(std::uint64_t elapsedNs) {
+</span><span class="ln">        bank += elapsedNs;
+</span><span class="ln">        if (bank &gt; 5 * kStepNs) bank = 5 * kStepNs;  // after a stall, drop time
+</span><span class="ln">        int steps = static_cast&lt;int&gt;(bank / kStepNs);
+</span><span class="ln">        bank %= kStepNs;
+</span><span class="ln">        return steps;
+</span><span class="ln">    }
+</span><span class="ln">};</span></code></pre></details>
 <p>Mouse look is the exception: apply it every drawn frame, or aiming feels slow. Later you can <em>interpolate</em> between the last two updates using <code>bank / kStepNs</code> to remove stutter on fast screens.</p>
 <p>The callbacks tie it together:</p>
 <p class="src"><code>game/main.cpp</code></p>
-<pre><code>SDL_AppResult SDL_AppInit(void** state, int argc, char** argv) {
-    App* app = new App;
-    *state = app;
-    const char* shot = (argc == 3 &amp;&amp; SDL_strcmp(argv[1], "--shot") == 0) ? argv[2] : nullptr;
-    if (!SDL_Init(shot ? SDL_INIT_VIDEO : SDL_INIT_VIDEO | SDL_INIT_AUDIO)) return fail("SDL_Init");
-    if (!shot) {
-        app-&gt;window = SDL_CreateWindow("Arena", 1280, 720, SDL_WINDOW_RESIZABLE);
-        if (!app-&gt;window) return fail("window");
-        SDL_SetWindowRelativeMouseMode(app-&gt;window, true);
-    }
-    if (!load(*app)) return fail("renderer");
-    app-&gt;world.reset();
-    if (shot) return screenshot(*app, shot) ? SDL_APP_SUCCESS : fail("screenshot");
-    app-&gt;shot.init(180, 0.12f);  // sound is optional: ignore failure
-    app-&gt;hit.init(660, 0.08f);
-    app-&gt;hurt.init(90, 0.2f);
-    app-&gt;last = SDL_GetTicksNS();
-    return SDL_APP_CONTINUE;
-}
+<div class="plan"><div class="plan-t">Plan, in pseudocode</div><pre class="pseudo"><code>AppInit(arguments):
+    allocate the App and give it to SDL as the state
+    &quot;--shot FILE&quot; means: draw one frame, save it as an image, exit (no window, no audio)
+    start SDL (video; plus audio unless taking a screenshot); on failure report it and stop
+    unless taking a screenshot: create a resizable 1280x720 window; capture the mouse (relative mode)
+    load the renderer, shaders, meshes, textures; reset the world
+    if taking a screenshot: do it and finish
+    create the three sounds (optional: ignore failure); remember the current time
 
-SDL_AppResult SDL_AppEvent(void* state, SDL_Event* event) {
-    App&amp; app = *static_cast&lt;App*&gt;(state);
-    if (event-&gt;type == SDL_EVENT_QUIT) return SDL_APP_SUCCESS;
-    if (event-&gt;type == SDL_EVENT_KEY_DOWN &amp;&amp; event-&gt;key.scancode == SDL_SCANCODE_ESCAPE)
-        return SDL_APP_SUCCESS;
-    if (event-&gt;type == SDL_EVENT_MOUSE_MOTION) {
-        app.input.lookX += event-&gt;motion.xrel;
-        app.input.lookY += event-&gt;motion.yrel;
-    }
-    return SDL_APP_CONTINUE;
-}
+AppEvent(event):
+    window closed, or Escape pressed:  finish
+    mouse moved:  add its x and y movement to the &quot;look&quot; amount that has not been used yet
 
-SDL_AppResult SDL_AppIterate(void* state) {
-    App&amp; app = *static_cast&lt;App*&gt;(state);
-    const Uint64 now = SDL_GetTicksNS();
-    const int steps = app.clock.advance(now - app.last);
-    app.last = now;
+AppIterate():
+    elapsed := now - last;  last := now;  steps := clock.advance(elapsed)
+    apply the pending mouse look to the player every FRAME (aim must not wait for a fixed step); clear it
+    repeat steps times:
+        input.poll()
+        if the game is over and Restart was pressed: world.reset()
+        command := forward/back, strafe, fire (on press), reload (on press), taken from input
+        world.update(command, one step)
+        for each event the world produced: play the matching sound
+    ask the renderer for a frame: a target texture and its size
+    if there is a target and begin() works: drawScene()
+    end() even when minimised                    // a missing target only means &quot;skip drawing&quot;
 
-    app.world.player.look(app.input.lookX, app.input.lookY);  // every frame: aim must not lag
-    app.input.lookX = app.input.lookY = 0;
-
-    for (int i = 0; i &lt; steps; ++i) {
-        app.input.poll();
-        if (app.world.status() != Status::Playing &amp;&amp; app.input.pressed(Button::Restart)) app.world.reset();
-        Command c;
-        c.forward = float(app.input.held(Button::Forward)) - float(app.input.held(Button::Back));
-        c.strafe = float(app.input.held(Button::Right)) - float(app.input.held(Button::Left));
-        c.fire = app.input.pressed(Button::Fire);
-        c.reload = app.input.pressed(Button::Reload);
-        app.world.update(c, FixedClock::kStep);
-        for (Event e : app.world.events) {
-            if (e == Event::Shot) app.shot.play();
-            if (e == Event::Hit || e == Event::Kill) app.hit.play();
-            if (e == Event::Hurt) app.hurt.play();
-        }
-    }
-
-    SDL_GPUTexture* target = nullptr;
-    Uint32 width = 0, height = 0;
-    if (!app.renderer.frame(&amp;target, &amp;width, &amp;height)) return fail("frame");
-    if (target &amp;&amp; app.renderer.begin(target, width, height)) drawScene(app, width, height);
-    if (!app.renderer.end()) return fail("submit");  // minimised: submit an empty buffer
-    return SDL_APP_CONTINUE;
-}
-
-void SDL_AppQuit(void* state, SDL_AppResult) {
-    App* app = static_cast&lt;App*&gt;(state);
-    app-&gt;shot.quit();
-    app-&gt;hit.quit();
-    app-&gt;hurt.quit();
-    app-&gt;renderer.quit();
-    SDL_DestroyWindow(app-&gt;window);
-    delete app;
-}</code></pre>
+AppQuit(): shut down the sounds and the renderer; destroy the window; free the App</code></pre></div>
+<details class="hint"><summary>Hint: show the real code, one line at a time</summary>
+<div class="hintbar"><button type="button" class="h-next">Show next line</button><button type="button" class="h-all">Show all</button><button type="button" class="h-reset">Hide again</button><span class="h-count"></span></div>
+<pre><code><span class="ln">SDL_AppResult SDL_AppInit(void** state, int argc, char** argv) {
+</span><span class="ln">    App* app = new App;
+</span><span class="ln">    *state = app;
+</span><span class="ln">    const char* shot = (argc == 3 &amp;&amp; SDL_strcmp(argv[1], "--shot") == 0) ? argv[2] : nullptr;
+</span><span class="ln">    if (!SDL_Init(shot ? SDL_INIT_VIDEO : SDL_INIT_VIDEO | SDL_INIT_AUDIO)) return fail("SDL_Init");
+</span><span class="ln">    if (!shot) {
+</span><span class="ln">        app-&gt;window = SDL_CreateWindow("Arena", 1280, 720, SDL_WINDOW_RESIZABLE);
+</span><span class="ln">        if (!app-&gt;window) return fail("window");
+</span><span class="ln">        SDL_SetWindowRelativeMouseMode(app-&gt;window, true);
+</span><span class="ln">    }
+</span><span class="ln">    if (!load(*app)) return fail("renderer");
+</span><span class="ln">    app-&gt;world.reset();
+</span><span class="ln">    if (shot) return screenshot(*app, shot) ? SDL_APP_SUCCESS : fail("screenshot");
+</span><span class="ln">    app-&gt;shot.init(180, 0.12f);  // sound is optional: ignore failure
+</span><span class="ln">    app-&gt;hit.init(660, 0.08f);
+</span><span class="ln">    app-&gt;hurt.init(90, 0.2f);
+</span><span class="ln">    app-&gt;last = SDL_GetTicksNS();
+</span><span class="ln">    return SDL_APP_CONTINUE;
+</span><span class="ln">}
+</span><span class="ln">
+</span><span class="ln">SDL_AppResult SDL_AppEvent(void* state, SDL_Event* event) {
+</span><span class="ln">    App&amp; app = *static_cast&lt;App*&gt;(state);
+</span><span class="ln">    if (event-&gt;type == SDL_EVENT_QUIT) return SDL_APP_SUCCESS;
+</span><span class="ln">    if (event-&gt;type == SDL_EVENT_KEY_DOWN &amp;&amp; event-&gt;key.scancode == SDL_SCANCODE_ESCAPE)
+</span><span class="ln">        return SDL_APP_SUCCESS;
+</span><span class="ln">    if (event-&gt;type == SDL_EVENT_MOUSE_MOTION) {
+</span><span class="ln">        app.input.lookX += event-&gt;motion.xrel;
+</span><span class="ln">        app.input.lookY += event-&gt;motion.yrel;
+</span><span class="ln">    }
+</span><span class="ln">    return SDL_APP_CONTINUE;
+</span><span class="ln">}
+</span><span class="ln">
+</span><span class="ln">SDL_AppResult SDL_AppIterate(void* state) {
+</span><span class="ln">    App&amp; app = *static_cast&lt;App*&gt;(state);
+</span><span class="ln">    const Uint64 now = SDL_GetTicksNS();
+</span><span class="ln">    const int steps = app.clock.advance(now - app.last);
+</span><span class="ln">    app.last = now;
+</span><span class="ln">
+</span><span class="ln">    app.world.player.look(app.input.lookX, app.input.lookY);  // every frame: aim must not lag
+</span><span class="ln">    app.input.lookX = app.input.lookY = 0;
+</span><span class="ln">
+</span><span class="ln">    for (int i = 0; i &lt; steps; ++i) {
+</span><span class="ln">        app.input.poll();
+</span><span class="ln">        if (app.world.status() != Status::Playing &amp;&amp; app.input.pressed(Button::Restart)) app.world.reset();
+</span><span class="ln">        Command c;
+</span><span class="ln">        c.forward = float(app.input.held(Button::Forward)) - float(app.input.held(Button::Back));
+</span><span class="ln">        c.strafe = float(app.input.held(Button::Right)) - float(app.input.held(Button::Left));
+</span><span class="ln">        c.fire = app.input.pressed(Button::Fire);
+</span><span class="ln">        c.reload = app.input.pressed(Button::Reload);
+</span><span class="ln">        app.world.update(c, FixedClock::kStep);
+</span><span class="ln">        for (Event e : app.world.events) {
+</span><span class="ln">            if (e == Event::Shot) app.shot.play();
+</span><span class="ln">            if (e == Event::Hit || e == Event::Kill) app.hit.play();
+</span><span class="ln">            if (e == Event::Hurt) app.hurt.play();
+</span><span class="ln">        }
+</span><span class="ln">    }
+</span><span class="ln">
+</span><span class="ln">    SDL_GPUTexture* target = nullptr;
+</span><span class="ln">    Uint32 width = 0, height = 0;
+</span><span class="ln">    if (!app.renderer.frame(&amp;target, &amp;width, &amp;height)) return fail("frame");
+</span><span class="ln">    if (target &amp;&amp; app.renderer.begin(target, width, height)) drawScene(app, width, height);
+</span><span class="ln">    if (!app.renderer.end()) return fail("submit");  // minimised: submit an empty buffer
+</span><span class="ln">    return SDL_APP_CONTINUE;
+</span><span class="ln">}
+</span><span class="ln">
+</span><span class="ln">void SDL_AppQuit(void* state, SDL_AppResult) {
+</span><span class="ln">    App* app = static_cast&lt;App*&gt;(state);
+</span><span class="ln">    app-&gt;shot.quit();
+</span><span class="ln">    app-&gt;hit.quit();
+</span><span class="ln">    app-&gt;hurt.quit();
+</span><span class="ln">    app-&gt;renderer.quit();
+</span><span class="ln">    SDL_DestroyWindow(app-&gt;window);
+</span><span class="ln">    delete app;
+</span><span class="ln">}</span></code></pre></details>
 <p>Reading: <a href="https://gafferongames.com/post/fix_your_timestep/">Fix Your Timestep!</a>, <a href="https://gameprogrammingpatterns.com/game-loop.html">Game Loop pattern</a>, <a href="https://wiki.libsdl.org/SDL3/README-main-functions">SDL main callbacks</a>.</p>
 <div class="ex" data-ex="loop-1"><h4>Fixed clock</h4><p>Write the clock and its test <em>first</em>: half a step gives 0 updates, two halves give 1, a one second stall gives at most 5.</p><p><strong>Done when:</strong> you saw the test fail, then pass.</p></div>
 <div class="ex" data-ex="loop-2"><h4>Same speed everywhere</h4><p>Move a square across the screen. Run with vsync on and off.</p><p><strong>Done when:</strong> it crosses in the same time both ways.</p></div>
@@ -482,26 +549,37 @@ void SDL_AppQuit(void* state, SDL_AppResult) {
 <section id="input"><h2>5. Input</h2>
 <p>Turn keys into <em>actions</em> so only one file knows about the keyboard. You need two questions: is it <strong>held</strong>, and was it <strong>pressed</strong> this step. Work that out inside the fixed update, so one click can never fire twice.</p>
 <p class="src"><code>engine/input.h</code></p>
-<pre><code>enum class Button { Forward, Back, Left, Right, Fire, Reload, Restart, Count };
+<div class="plan"><div class="plan-t">Plan, in pseudocode</div><pre class="pseudo"><code>Buttons: Forward, Back, Left, Right, Fire, Reload, Restart
+Input:  now[button], before[button]  (booleans),  look x and y (mouse movement not used yet)
 
-struct Input {
-    static constexpr int kCount = static_cast&lt;int&gt;(Button::Count);
-    bool now[kCount] = {};
-    bool before[kCount] = {};
-    float lookX = 0, lookY = 0;  // mouse movement not yet used
+poll()   // at the start of every fixed update
+    read the keyboard state and the mouse buttons
+    for each button:  before := now;  now := the key for it (W, S, A, D, left mouse, R, Enter)
 
-    // Call at the start of every fixed update.
-    void poll() {
-        const bool* k = SDL_GetKeyboardState(nullptr);
-        const bool mouseLeft = SDL_GetMouseState(nullptr, nullptr) &amp; SDL_BUTTON_LMASK;
-        const bool state[kCount] = {k[SDL_SCANCODE_W], k[SDL_SCANCODE_S], k[SDL_SCANCODE_A],
-                                    k[SDL_SCANCODE_D], mouseLeft, k[SDL_SCANCODE_R],
-                                    k[SDL_SCANCODE_RETURN]};
-        for (int i = 0; i &lt; kCount; ++i) { before[i] = now[i]; now[i] = state[i]; }
-    }
-    bool held(Button b) const { return now[static_cast&lt;int&gt;(b)]; }
-    bool pressed(Button b) const { return now[static_cast&lt;int&gt;(b)] &amp;&amp; !before[static_cast&lt;int&gt;(b)]; }
-};</code></pre>
+held(b)    := now[b]
+pressed(b) := now[b] and not before[b]            // true for exactly one update</code></pre></div>
+<details class="hint"><summary>Hint: show the real code, one line at a time</summary>
+<div class="hintbar"><button type="button" class="h-next">Show next line</button><button type="button" class="h-all">Show all</button><button type="button" class="h-reset">Hide again</button><span class="h-count"></span></div>
+<pre><code><span class="ln">enum class Button { Forward, Back, Left, Right, Fire, Reload, Restart, Count };
+</span><span class="ln">
+</span><span class="ln">struct Input {
+</span><span class="ln">    static constexpr int kCount = static_cast&lt;int&gt;(Button::Count);
+</span><span class="ln">    bool now[kCount] = {};
+</span><span class="ln">    bool before[kCount] = {};
+</span><span class="ln">    float lookX = 0, lookY = 0;  // mouse movement not yet used
+</span><span class="ln">
+</span><span class="ln">    // Call at the start of every fixed update.
+</span><span class="ln">    void poll() {
+</span><span class="ln">        const bool* k = SDL_GetKeyboardState(nullptr);
+</span><span class="ln">        const bool mouseLeft = SDL_GetMouseState(nullptr, nullptr) &amp; SDL_BUTTON_LMASK;
+</span><span class="ln">        const bool state[kCount] = {k[SDL_SCANCODE_W], k[SDL_SCANCODE_S], k[SDL_SCANCODE_A],
+</span><span class="ln">                                    k[SDL_SCANCODE_D], mouseLeft, k[SDL_SCANCODE_R],
+</span><span class="ln">                                    k[SDL_SCANCODE_RETURN]};
+</span><span class="ln">        for (int i = 0; i &lt; kCount; ++i) { before[i] = now[i]; now[i] = state[i]; }
+</span><span class="ln">    }
+</span><span class="ln">    bool held(Button b) const { return now[static_cast&lt;int&gt;(b)]; }
+</span><span class="ln">    bool pressed(Button b) const { return now[static_cast&lt;int&gt;(b)] &amp;&amp; !before[static_cast&lt;int&gt;(b)]; }
+</span><span class="ln">};</span></code></pre></details>
 <ul><li>Use <strong>scancodes</strong> (key position) for WASD, so other keyboard layouts still work.</li>
 <li>Mouse movement arrives as events; add it up and consume it once per frame.</li>
 <li>Gamepad: handle <code>SDL_EVENT_GAMEPAD_ADDED</code>, call <code>SDL_OpenGamepad</code>, and ignore stick values inside a dead zone (about 8000 of 32767).</li>
@@ -532,39 +610,56 @@ struct Input {
 <section id="raster"><h2>7. Renderer I: draw triangles yourself</h2>
 <p>A GPU does this for you, millions of times. Writing it once removes the magic. Everything is triangles. For each pixel in a triangle's bounding box, three <strong>edge functions</strong> say whether the pixel is inside, and also how close it is to each corner (barycentric weights). A <strong>depth buffer</strong> keeps the nearest surface.</p>
 <p class="src"><code>engine/raster.h</code></p>
-<pre><code>struct Canvas {
-    int width, height;
-    std::vector&lt;std::uint32_t&gt; pixels;
-    std::vector&lt;float&gt; depth;
-    Canvas(int w, int h) : width(w), height(h), pixels(w * h, 0), depth(w * h, 1.0f) {}
-};
+<div class="plan"><div class="plan-t">Plan, in pseudocode</div><pre class="pseudo"><code>Canvas: width, height, pixels (one colour per pixel), depth (one number per pixel, start at 1.0 = far)
+Point: x, y (screen pixels) and z (0 = near, 1 = far)
 
-struct Point { float x, y, z; };  // screen pixels, z from 0 (near) to 1 (far)
+edge(a, b, c) := (b.x-a.x)*(c.y-a.y) - (b.y-a.y)*(c.x-a.x)    // twice the signed area; the sign says which side of a→b the point c is on
 
-// Twice the signed area of abc; the sign says which side of ab the point c is on.
-inline float edge(Point a, Point b, Point c) {
-    return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
-}
-
-inline void triangle(Canvas&amp; c, Point a, Point b, Point d, std::uint32_t colour) {
-    float area = edge(a, b, d);
-    if (area == 0) return;
-    int x0 = std::max(0, static_cast&lt;int&gt;(std::min({a.x, b.x, d.x})));
-    int x1 = std::min(c.width - 1, static_cast&lt;int&gt;(std::max({a.x, b.x, d.x})));
-    int y0 = std::max(0, static_cast&lt;int&gt;(std::min({a.y, b.y, d.y})));
-    int y1 = std::min(c.height - 1, static_cast&lt;int&gt;(std::max({a.y, b.y, d.y})));
-    for (int y = y0; y &lt;= y1; ++y)
-        for (int x = x0; x &lt;= x1; ++x) {
-            Point p{x + 0.5f, y + 0.5f, 0};  // pixel centre
-            float wa = edge(b, d, p) / area, wb = edge(d, a, p) / area, wd = edge(a, b, p) / area;
-            if (wa &lt; 0 || wb &lt; 0 || wd &lt; 0) continue;  // outside
-            float z = wa * a.z + wb * b.z + wd * d.z;
-            int i = y * c.width + x;
-            if (z &gt;= c.depth[i]) continue;  // something nearer is already there
-            c.depth[i] = z;
-            c.pixels[i] = colour;
-        }
-}</code></pre>
+triangle(canvas, a, b, d, colour):
+    area := edge(a, b, d);  if area is 0: return            // a flat triangle has no pixels
+    box := the triangle&#x27;s bounding box, clamped to the canvas
+    for each pixel (x, y) in the box:
+        p := the pixel&#x27;s centre (x + 0.5, y + 0.5)
+        wa := edge(b, d, p)/area;  wb := edge(d, a, p)/area;  wd := edge(a, b, p)/area     // how close p is to each corner
+        if any weight is negative: the pixel is outside; skip it
+        z := wa*a.z + wb*b.z + wd*d.z                       // interpolate the depth
+        if z &gt;= depth at this pixel: skip                   // something nearer is already there
+        depth := z;  pixel := colour</code></pre></div>
+<details class="hint"><summary>Hint: show the real code, one line at a time</summary>
+<div class="hintbar"><button type="button" class="h-next">Show next line</button><button type="button" class="h-all">Show all</button><button type="button" class="h-reset">Hide again</button><span class="h-count"></span></div>
+<pre><code><span class="ln">struct Canvas {
+</span><span class="ln">    int width, height;
+</span><span class="ln">    std::vector&lt;std::uint32_t&gt; pixels;
+</span><span class="ln">    std::vector&lt;float&gt; depth;
+</span><span class="ln">    Canvas(int w, int h) : width(w), height(h), pixels(w * h, 0), depth(w * h, 1.0f) {}
+</span><span class="ln">};
+</span><span class="ln">
+</span><span class="ln">struct Point { float x, y, z; };  // screen pixels, z from 0 (near) to 1 (far)
+</span><span class="ln">
+</span><span class="ln">// Twice the signed area of abc; the sign says which side of ab the point c is on.
+</span><span class="ln">inline float edge(Point a, Point b, Point c) {
+</span><span class="ln">    return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+</span><span class="ln">}
+</span><span class="ln">
+</span><span class="ln">inline void triangle(Canvas&amp; c, Point a, Point b, Point d, std::uint32_t colour) {
+</span><span class="ln">    float area = edge(a, b, d);
+</span><span class="ln">    if (area == 0) return;
+</span><span class="ln">    int x0 = std::max(0, static_cast&lt;int&gt;(std::min({a.x, b.x, d.x})));
+</span><span class="ln">    int x1 = std::min(c.width - 1, static_cast&lt;int&gt;(std::max({a.x, b.x, d.x})));
+</span><span class="ln">    int y0 = std::max(0, static_cast&lt;int&gt;(std::min({a.y, b.y, d.y})));
+</span><span class="ln">    int y1 = std::min(c.height - 1, static_cast&lt;int&gt;(std::max({a.y, b.y, d.y})));
+</span><span class="ln">    for (int y = y0; y &lt;= y1; ++y)
+</span><span class="ln">        for (int x = x0; x &lt;= x1; ++x) {
+</span><span class="ln">            Point p{x + 0.5f, y + 0.5f, 0};  // pixel centre
+</span><span class="ln">            float wa = edge(b, d, p) / area, wb = edge(d, a, p) / area, wd = edge(a, b, p) / area;
+</span><span class="ln">            if (wa &lt; 0 || wb &lt; 0 || wd &lt; 0) continue;  // outside
+</span><span class="ln">            float z = wa * a.z + wb * b.z + wd * d.z;
+</span><span class="ln">            int i = y * c.width + x;
+</span><span class="ln">            if (z &gt;= c.depth[i]) continue;  // something nearer is already there
+</span><span class="ln">            c.depth[i] = z;
+</span><span class="ln">            c.pixels[i] = colour;
+</span><span class="ln">        }
+</span><span class="ln">}</span></code></pre></details>
 <p>To show the canvas: create a streaming <code>SDL_Texture</code>, <code>SDL_UpdateTexture</code> with the pixels, render it.</p>
 <p>Full course: <a href="https://github.com/ssloy/tinyrenderer">tinyrenderer</a>.</p>
 <div class="ex" data-ex="raster-1"><h4>Colour blending</h4><p>Give each corner a colour and blend with the weights.</p><p><strong>Done when:</strong> you see the classic red-green-blue triangle.</p></div>
@@ -575,68 +670,86 @@ inline void triangle(Canvas&amp; c, Point a, Point b, Point d, std::uint32_t col
 <section id="two-d"><h2>8. 2D games</h2>
 <p>For 2D, SDL's own <code>SDL_Renderer</code> is a fine renderer: batched, portable, simple. No shaders needed.</p>
 <p class="src"><code>examples/sprite2d.cpp</code></p>
-<pre><code>struct Game {
-    SDL_Window* window = nullptr;
-    SDL_Renderer* renderer = nullptr;
-    SDL_Texture* hero = nullptr;  // a strip of 16x16 walk frames
-    float x = 100, y = 80;
-    Uint64 last = 0;
-};
+<div class="plan"><div class="plan-t">Plan, in pseudocode</div><pre class="pseudo"><code>Game state: window, renderer, hero texture (a strip of 16x16 walk frames), x, y, time of the last frame
 
-SDL_AppResult SDL_AppInit(void** state, int, char**) {
-    Game* g = new Game;
-    *state = g;
-    if (!SDL_Init(SDL_INIT_VIDEO) ||
-        !SDL_CreateWindowAndRenderer("2D", 960, 540, SDL_WINDOW_RESIZABLE, &amp;g-&gt;window, &amp;g-&gt;renderer))
-        return SDL_APP_FAILURE;
-    SDL_SetRenderVSync(g-&gt;renderer, 1);
-    // Draw in a small 320x180 world; SDL scales it up in whole steps.
-    SDL_SetRenderLogicalPresentation(g-&gt;renderer, 320, 180, SDL_LOGICAL_PRESENTATION_INTEGER_SCALE);
-    char path[1024];
-    SDL_snprintf(path, sizeof path, "%shero.png", SDL_GetBasePath());
-    SDL_Surface* image = SDL_LoadPNG(path);
-    if (!image) return SDL_APP_FAILURE;
-    g-&gt;hero = SDL_CreateTextureFromSurface(g-&gt;renderer, image);
-    SDL_DestroySurface(image);
-    if (!g-&gt;hero) return SDL_APP_FAILURE;
-    SDL_SetTextureScaleMode(g-&gt;hero, SDL_SCALEMODE_NEAREST);  // keep pixels sharp
-    g-&gt;last = SDL_GetTicks();
-    return SDL_APP_CONTINUE;
-}
-
-SDL_AppResult SDL_AppIterate(void* state) {
-    Game&amp; g = *static_cast&lt;Game*&gt;(state);
-    const Uint64 now = SDL_GetTicks();
-    const float dt = (now - g.last) / 1000.0f;  // swap for FixedClock once you have it
-    g.last = now;
-
-    const bool* keys = SDL_GetKeyboardState(nullptr);
-    const float move = float(keys[SDL_SCANCODE_D]) - float(keys[SDL_SCANCODE_A]);
-    g.x += move * 60.0f * dt;
-
-    const int frame = move != 0 ? static_cast&lt;int&gt;(now / 120 % 4) : 0;
-    const SDL_FRect from{frame * 16.0f, 0, 16, 16};
-    const SDL_FRect to{g.x, g.y, 16, 16};
-    SDL_SetRenderDrawColor(g.renderer, 30, 30, 46, 255);
-    SDL_RenderClear(g.renderer);
-    SDL_RenderTextureRotated(g.renderer, g.hero, &amp;from, &amp;to, 0, nullptr,
-                             move &lt; 0 ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
-    SDL_RenderDebugText(g.renderer, 4, 4, "A / D to walk");
-    SDL_RenderPresent(g.renderer);
-    return SDL_APP_CONTINUE;
-}
-
-SDL_AppResult SDL_AppEvent(void*, SDL_Event* event) {
-    return event-&gt;type == SDL_EVENT_QUIT ? SDL_APP_SUCCESS : SDL_APP_CONTINUE;
-}
-
-void SDL_AppQuit(void* state, SDL_AppResult) {
-    Game* g = static_cast&lt;Game*&gt;(state);
-    SDL_DestroyTexture(g-&gt;hero);
-    SDL_DestroyRenderer(g-&gt;renderer);
-    SDL_DestroyWindow(g-&gt;window);
-    delete g;
-}</code></pre>
+Init:
+    start SDL video; create a 960x540 resizable window with a renderer; turn on vsync
+    logical size 320x180 with integer scaling            // you draw in a small world and SDL scales it up
+    load hero.png from next to the executable; make a texture from it; free the image
+    texture scale mode := nearest                        // keeps the pixels sharp
+    remember the time
+Iterate (every frame):
+    dt := seconds since the last frame
+    move := (D is held) - (A is held);  x += move * 60 * dt
+    frame := if moving: (time in ms / 120) mod 4, else 0
+    source := the 16x16 piece at frame*16;  destination := 16x16 at (x, y)
+    clear to a dark colour;  draw the piece, flipped sideways when moving left;  draw some debug text;  present
+Event: window closed → finish
+Quit:  destroy the texture, the renderer, the window; free the state</code></pre></div>
+<details class="hint"><summary>Hint: show the real code, one line at a time</summary>
+<div class="hintbar"><button type="button" class="h-next">Show next line</button><button type="button" class="h-all">Show all</button><button type="button" class="h-reset">Hide again</button><span class="h-count"></span></div>
+<pre><code><span class="ln">struct Game {
+</span><span class="ln">    SDL_Window* window = nullptr;
+</span><span class="ln">    SDL_Renderer* renderer = nullptr;
+</span><span class="ln">    SDL_Texture* hero = nullptr;  // a strip of 16x16 walk frames
+</span><span class="ln">    float x = 100, y = 80;
+</span><span class="ln">    Uint64 last = 0;
+</span><span class="ln">};
+</span><span class="ln">
+</span><span class="ln">SDL_AppResult SDL_AppInit(void** state, int, char**) {
+</span><span class="ln">    Game* g = new Game;
+</span><span class="ln">    *state = g;
+</span><span class="ln">    if (!SDL_Init(SDL_INIT_VIDEO) ||
+</span><span class="ln">        !SDL_CreateWindowAndRenderer("2D", 960, 540, SDL_WINDOW_RESIZABLE, &amp;g-&gt;window, &amp;g-&gt;renderer))
+</span><span class="ln">        return SDL_APP_FAILURE;
+</span><span class="ln">    SDL_SetRenderVSync(g-&gt;renderer, 1);
+</span><span class="ln">    // Draw in a small 320x180 world; SDL scales it up in whole steps.
+</span><span class="ln">    SDL_SetRenderLogicalPresentation(g-&gt;renderer, 320, 180, SDL_LOGICAL_PRESENTATION_INTEGER_SCALE);
+</span><span class="ln">    char path[1024];
+</span><span class="ln">    SDL_snprintf(path, sizeof path, "%shero.png", SDL_GetBasePath());
+</span><span class="ln">    SDL_Surface* image = SDL_LoadPNG(path);
+</span><span class="ln">    if (!image) return SDL_APP_FAILURE;
+</span><span class="ln">    g-&gt;hero = SDL_CreateTextureFromSurface(g-&gt;renderer, image);
+</span><span class="ln">    SDL_DestroySurface(image);
+</span><span class="ln">    if (!g-&gt;hero) return SDL_APP_FAILURE;
+</span><span class="ln">    SDL_SetTextureScaleMode(g-&gt;hero, SDL_SCALEMODE_NEAREST);  // keep pixels sharp
+</span><span class="ln">    g-&gt;last = SDL_GetTicks();
+</span><span class="ln">    return SDL_APP_CONTINUE;
+</span><span class="ln">}
+</span><span class="ln">
+</span><span class="ln">SDL_AppResult SDL_AppIterate(void* state) {
+</span><span class="ln">    Game&amp; g = *static_cast&lt;Game*&gt;(state);
+</span><span class="ln">    const Uint64 now = SDL_GetTicks();
+</span><span class="ln">    const float dt = (now - g.last) / 1000.0f;  // swap for FixedClock once you have it
+</span><span class="ln">    g.last = now;
+</span><span class="ln">
+</span><span class="ln">    const bool* keys = SDL_GetKeyboardState(nullptr);
+</span><span class="ln">    const float move = float(keys[SDL_SCANCODE_D]) - float(keys[SDL_SCANCODE_A]);
+</span><span class="ln">    g.x += move * 60.0f * dt;
+</span><span class="ln">
+</span><span class="ln">    const int frame = move != 0 ? static_cast&lt;int&gt;(now / 120 % 4) : 0;
+</span><span class="ln">    const SDL_FRect from{frame * 16.0f, 0, 16, 16};
+</span><span class="ln">    const SDL_FRect to{g.x, g.y, 16, 16};
+</span><span class="ln">    SDL_SetRenderDrawColor(g.renderer, 30, 30, 46, 255);
+</span><span class="ln">    SDL_RenderClear(g.renderer);
+</span><span class="ln">    SDL_RenderTextureRotated(g.renderer, g.hero, &amp;from, &amp;to, 0, nullptr,
+</span><span class="ln">                             move &lt; 0 ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
+</span><span class="ln">    SDL_RenderDebugText(g.renderer, 4, 4, "A / D to walk");
+</span><span class="ln">    SDL_RenderPresent(g.renderer);
+</span><span class="ln">    return SDL_APP_CONTINUE;
+</span><span class="ln">}
+</span><span class="ln">
+</span><span class="ln">SDL_AppResult SDL_AppEvent(void*, SDL_Event* event) {
+</span><span class="ln">    return event-&gt;type == SDL_EVENT_QUIT ? SDL_APP_SUCCESS : SDL_APP_CONTINUE;
+</span><span class="ln">}
+</span><span class="ln">
+</span><span class="ln">void SDL_AppQuit(void* state, SDL_AppResult) {
+</span><span class="ln">    Game* g = static_cast&lt;Game*&gt;(state);
+</span><span class="ln">    SDL_DestroyTexture(g-&gt;hero);
+</span><span class="ln">    SDL_DestroyRenderer(g-&gt;renderer);
+</span><span class="ln">    SDL_DestroyWindow(g-&gt;window);
+</span><span class="ln">    delete g;
+</span><span class="ln">}</span></code></pre></details>
 <h3>The 2D toolbox</h3>
 <ul><li><strong>Sprite sheets:</strong> one texture, many frames; the source rectangle picks one.</li>
 <li><strong>Tile maps:</strong> a grid of ids. Draw only the tiles in view. Edit maps in <a href="https://www.mapeditor.org/">Tiled</a> and export JSON.</li>
@@ -663,237 +776,320 @@ void SDL_AppQuit(void* state, SDL_AppResult) {
 <h3>Shaders</h3>
 <p>SDL_GPU fixes which descriptor <code>set</code> each resource uses. Get it wrong and you see nothing.</p>
 <p class="src"><code>shaders/mesh.vert</code></p>
-<pre><code>#version 460
-layout(location = 0) in vec3 inPosition;
-layout(location = 1) in vec3 inNormal;
-layout(location = 2) in vec2 inUv;
+<div class="plan"><div class="plan-t">Plan, in pseudocode</div><pre class="pseudo"><code>inputs for each vertex: position (3 numbers), normal (3), uv (2)
+outputs to the fragment shader: normal, uv
+uniform block &quot;Draw&quot; (for SPIR-V in SDL_GPU, vertex uniforms live in set 1): mvp, model, colour, light (x = 1 for lit 3D, 0 for flat 2D)
 
-layout(location = 0) out vec3 outNormal;
-layout(location = 1) out vec2 outUv;
-
-// SDL_GPU rule for SPIR-V: vertex uniform buffers live in set 1.
-layout(set = 1, binding = 0) uniform Draw {
-    mat4 mvp;
-    mat4 model;
-    vec4 colour;
-    vec4 light;  // x = 1 for lit 3D, 0 for flat 2D
-} draw;
-
-void main() {
-    outNormal = mat3(draw.model) * inNormal;  // fine while scales are along the cube's own axes
-    outUv = inUv;
-    gl_Position = draw.mvp * vec4(inPosition, 1.0);
-}</code></pre>
+main:
+    normal out := the normal rotated by the model matrix       // fine while scales run along the object&#x27;s own axes
+    uv out := uv
+    position := mvp * (position, 1)                            // clip-space position, read right to left</code></pre></div>
+<details class="hint"><summary>Hint: show the real code, one line at a time</summary>
+<div class="hintbar"><button type="button" class="h-next">Show next line</button><button type="button" class="h-all">Show all</button><button type="button" class="h-reset">Hide again</button><span class="h-count"></span></div>
+<pre><code><span class="ln">#version 460
+</span><span class="ln">layout(location = 0) in vec3 inPosition;
+</span><span class="ln">layout(location = 1) in vec3 inNormal;
+</span><span class="ln">layout(location = 2) in vec2 inUv;
+</span><span class="ln">
+</span><span class="ln">layout(location = 0) out vec3 outNormal;
+</span><span class="ln">layout(location = 1) out vec2 outUv;
+</span><span class="ln">
+</span><span class="ln">// SDL_GPU rule for SPIR-V: vertex uniform buffers live in set 1.
+</span><span class="ln">layout(set = 1, binding = 0) uniform Draw {
+</span><span class="ln">    mat4 mvp;
+</span><span class="ln">    mat4 model;
+</span><span class="ln">    vec4 colour;
+</span><span class="ln">    vec4 light;  // x = 1 for lit 3D, 0 for flat 2D
+</span><span class="ln">} draw;
+</span><span class="ln">
+</span><span class="ln">void main() {
+</span><span class="ln">    outNormal = mat3(draw.model) * inNormal;  // fine while scales are along the cube's own axes
+</span><span class="ln">    outUv = inUv;
+</span><span class="ln">    gl_Position = draw.mvp * vec4(inPosition, 1.0);
+</span><span class="ln">}</span></code></pre></details>
 <p class="src"><code>shaders/mesh.frag</code></p>
-<pre><code>#version 460
-layout(location = 0) in vec3 inNormal;
-layout(location = 1) in vec2 inUv;
-layout(location = 0) out vec4 outColour;
+<div class="plan"><div class="plan-t">Plan, in pseudocode</div><pre class="pseudo"><code>inputs: normal, uv;  output: colour
+sampler at set 2, uniform block &quot;Draw&quot; at set 3      // SDL_GPU&#x27;s rules for SPIR-V fragment shaders
 
-// SDL_GPU rules for SPIR-V: fragment samplers in set 2, fragment uniforms in set 3.
-layout(set = 2, binding = 0) uniform sampler2D tex;
-layout(set = 3, binding = 0) uniform Draw {
-    mat4 mvp;
-    mat4 model;
-    vec4 colour;
-    vec4 light;
-} draw;
-
-void main() {
-    vec4 base = texture(tex, inUv) * draw.colour;
-    float sun = max(dot(normalize(inNormal), normalize(vec3(0.4, 1.0, 0.3))), 0.0);
-    float shade = mix(1.0, 0.35 + 0.65 * sun, draw.light.x);
-    outColour = vec4(base.rgb * shade, base.a);
-}</code></pre>
+main:
+    base := texture colour at uv, times draw.colour
+    sun := max(0, dot(normalize(normal), direction to the sun))    // a fixed direction, for example (0.4, 1.0, 0.3)
+    shade := mix(1.0, 0.35 + 0.65*sun, draw.light.x)               // 3D is shaded; flat 2D (light.x = 0) is not
+    output := (base.rgb * shade, base.a)</code></pre></div>
+<details class="hint"><summary>Hint: show the real code, one line at a time</summary>
+<div class="hintbar"><button type="button" class="h-next">Show next line</button><button type="button" class="h-all">Show all</button><button type="button" class="h-reset">Hide again</button><span class="h-count"></span></div>
+<pre><code><span class="ln">#version 460
+</span><span class="ln">layout(location = 0) in vec3 inNormal;
+</span><span class="ln">layout(location = 1) in vec2 inUv;
+</span><span class="ln">layout(location = 0) out vec4 outColour;
+</span><span class="ln">
+</span><span class="ln">// SDL_GPU rules for SPIR-V: fragment samplers in set 2, fragment uniforms in set 3.
+</span><span class="ln">layout(set = 2, binding = 0) uniform sampler2D tex;
+</span><span class="ln">layout(set = 3, binding = 0) uniform Draw {
+</span><span class="ln">    mat4 mvp;
+</span><span class="ln">    mat4 model;
+</span><span class="ln">    vec4 colour;
+</span><span class="ln">    vec4 light;
+</span><span class="ln">} draw;
+</span><span class="ln">
+</span><span class="ln">void main() {
+</span><span class="ln">    vec4 base = texture(tex, inUv) * draw.colour;
+</span><span class="ln">    float sun = max(dot(normalize(inNormal), normalize(vec3(0.4, 1.0, 0.3))), 0.0);
+</span><span class="ln">    float shade = mix(1.0, 0.35 + 0.65 * sun, draw.light.x);
+</span><span class="ln">    outColour = vec4(base.rgb * shade, base.a);
+</span><span class="ln">}</span></code></pre></details>
 <h3>Device, shaders, pipeline</h3>
 <p>The declarations are in <code>engine/gpu.h</code>. Passing <code>true</code> for validation prints your mistakes when the Vulkan validation layers are installed.</p>
 <p class="src"><code>engine/gpu.cpp</code></p>
-<pre><code>bool Renderer::init(SDL_Window* window, const std::string&amp; shaderDir) {
-    window_ = window;
-    device_ = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_SPIRV, true /* validation */, nullptr);
-    if (!device_) return false;
-    if (window_) {
-        if (!SDL_ClaimWindowForGPUDevice(device_, window_)) return false;
-        format_ = SDL_GetGPUSwapchainTextureFormat(device_, window_);
-    }
-    SDL_GPUShader* vs = shader(shaderDir + "mesh.vert.spv", SDL_GPU_SHADERSTAGE_VERTEX, 0);
-    SDL_GPUShader* fs = shader(shaderDir + "mesh.frag.spv", SDL_GPU_SHADERSTAGE_FRAGMENT, 1);
-    if (vs &amp;&amp; fs) {
-        pipe3d_ = pipeline(vs, fs, true);
-        pipe2d_ = pipeline(vs, fs, false);
-    }
-    SDL_ReleaseGPUShader(device_, vs);  // the pipelines keep what they need
-    SDL_ReleaseGPUShader(device_, fs);
-
-    SDL_GPUSamplerCreateInfo sampler{};
-    sampler.min_filter = sampler.mag_filter = SDL_GPU_FILTER_NEAREST;
-    sampler.address_mode_u = sampler.address_mode_v = SDL_GPU_SAMPLERADDRESSMODE_REPEAT;
-    sampler_ = SDL_CreateGPUSampler(device_, &amp;sampler);
-    return pipe3d_ &amp;&amp; pipe2d_ &amp;&amp; sampler_;
-}</code></pre>
+<div class="plan"><div class="plan-t">Plan, in pseudocode</div><pre class="pseudo"><code>init(window, shaderDir):
+    device := create a GPU device that takes SPIR-V shaders, with validation turned on
+    if there is a window: claim it for the device; remember the swapchain&#x27;s texture format
+    load the vertex shader (0 samplers) and the fragment shader (1 sampler) from shaderDir
+    if both loaded: build pipeline3d and pipeline2d
+    release both shaders                                // the pipelines keep what they need
+    sampler := nearest-neighbour filtering, repeat addressing
+    succeed only if both pipelines and the sampler exist</code></pre></div>
+<details class="hint"><summary>Hint: show the real code, one line at a time</summary>
+<div class="hintbar"><button type="button" class="h-next">Show next line</button><button type="button" class="h-all">Show all</button><button type="button" class="h-reset">Hide again</button><span class="h-count"></span></div>
+<pre><code><span class="ln">bool Renderer::init(SDL_Window* window, const std::string&amp; shaderDir) {
+</span><span class="ln">    window_ = window;
+</span><span class="ln">    device_ = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_SPIRV, true /* validation */, nullptr);
+</span><span class="ln">    if (!device_) return false;
+</span><span class="ln">    if (window_) {
+</span><span class="ln">        if (!SDL_ClaimWindowForGPUDevice(device_, window_)) return false;
+</span><span class="ln">        format_ = SDL_GetGPUSwapchainTextureFormat(device_, window_);
+</span><span class="ln">    }
+</span><span class="ln">    SDL_GPUShader* vs = shader(shaderDir + "mesh.vert.spv", SDL_GPU_SHADERSTAGE_VERTEX, 0);
+</span><span class="ln">    SDL_GPUShader* fs = shader(shaderDir + "mesh.frag.spv", SDL_GPU_SHADERSTAGE_FRAGMENT, 1);
+</span><span class="ln">    if (vs &amp;&amp; fs) {
+</span><span class="ln">        pipe3d_ = pipeline(vs, fs, true);
+</span><span class="ln">        pipe2d_ = pipeline(vs, fs, false);
+</span><span class="ln">    }
+</span><span class="ln">    SDL_ReleaseGPUShader(device_, vs);  // the pipelines keep what they need
+</span><span class="ln">    SDL_ReleaseGPUShader(device_, fs);
+</span><span class="ln">
+</span><span class="ln">    SDL_GPUSamplerCreateInfo sampler{};
+</span><span class="ln">    sampler.min_filter = sampler.mag_filter = SDL_GPU_FILTER_NEAREST;
+</span><span class="ln">    sampler.address_mode_u = sampler.address_mode_v = SDL_GPU_SAMPLERADDRESSMODE_REPEAT;
+</span><span class="ln">    sampler_ = SDL_CreateGPUSampler(device_, &amp;sampler);
+</span><span class="ln">    return pipe3d_ &amp;&amp; pipe2d_ &amp;&amp; sampler_;
+</span><span class="ln">}</span></code></pre></details>
 <p class="src"><code>engine/gpu.cpp</code></p>
-<pre><code>SDL_GPUShader* Renderer::shader(const std::string&amp; path, SDL_GPUShaderStage stage, Uint32 samplers) {
-    size_t size = 0;
-    void* code = SDL_LoadFile(path.c_str(), &amp;size);
-    if (!code) return nullptr;
-    SDL_GPUShaderCreateInfo info{};
-    info.code = static_cast&lt;const Uint8*&gt;(code);
-    info.code_size = size;
-    info.entrypoint = "main";
-    info.format = SDL_GPU_SHADERFORMAT_SPIRV;
-    info.stage = stage;
-    info.num_samplers = samplers;
-    info.num_uniform_buffers = 1;
-    SDL_GPUShader* result = SDL_CreateGPUShader(device_, &amp;info);
-    SDL_free(code);
-    return result;
-}</code></pre>
+<div class="plan"><div class="plan-t">Plan, in pseudocode</div><pre class="pseudo"><code>shader(path, stage, samplerCount):
+    read the .spv file into memory; if that fails, return nothing
+    describe the shader: the code and its size, entry point &quot;main&quot;, format SPIR-V, the stage,
+        the number of samplers, one uniform buffer
+    create it; free the file&#x27;s memory; return the shader</code></pre></div>
+<details class="hint"><summary>Hint: show the real code, one line at a time</summary>
+<div class="hintbar"><button type="button" class="h-next">Show next line</button><button type="button" class="h-all">Show all</button><button type="button" class="h-reset">Hide again</button><span class="h-count"></span></div>
+<pre><code><span class="ln">SDL_GPUShader* Renderer::shader(const std::string&amp; path, SDL_GPUShaderStage stage, Uint32 samplers) {
+</span><span class="ln">    size_t size = 0;
+</span><span class="ln">    void* code = SDL_LoadFile(path.c_str(), &amp;size);
+</span><span class="ln">    if (!code) return nullptr;
+</span><span class="ln">    SDL_GPUShaderCreateInfo info{};
+</span><span class="ln">    info.code = static_cast&lt;const Uint8*&gt;(code);
+</span><span class="ln">    info.code_size = size;
+</span><span class="ln">    info.entrypoint = "main";
+</span><span class="ln">    info.format = SDL_GPU_SHADERFORMAT_SPIRV;
+</span><span class="ln">    info.stage = stage;
+</span><span class="ln">    info.num_samplers = samplers;
+</span><span class="ln">    info.num_uniform_buffers = 1;
+</span><span class="ln">    SDL_GPUShader* result = SDL_CreateGPUShader(device_, &amp;info);
+</span><span class="ln">    SDL_free(code);
+</span><span class="ln">    return result;
+</span><span class="ln">}</span></code></pre></details>
 <p class="src"><code>engine/gpu.cpp</code></p>
-<pre><code>SDL_GPUGraphicsPipeline* Renderer::pipeline(SDL_GPUShader* vs, SDL_GPUShader* fs, bool threeD) {
-    const SDL_GPUVertexBufferDescription buffer{0, sizeof(Vertex), SDL_GPU_VERTEXINPUTRATE_VERTEX, 0};
-    const SDL_GPUVertexAttribute attributes[] = {
-        {0, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3, offsetof(Vertex, position)},
-        {1, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3, offsetof(Vertex, normal)},
-        {2, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT2, offsetof(Vertex, uv)},
-    };
-    SDL_GPUColorTargetDescription colour{};
-    colour.format = format_;
-    if (!threeD) {  // 2D draws blend over what is behind them
-        colour.blend_state.enable_blend = true;
-        colour.blend_state.src_color_blendfactor = SDL_GPU_BLENDFACTOR_SRC_ALPHA;
-        colour.blend_state.dst_color_blendfactor = SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA;
-        colour.blend_state.color_blend_op = SDL_GPU_BLENDOP_ADD;
-        colour.blend_state.src_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ONE;
-        colour.blend_state.dst_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA;
-        colour.blend_state.alpha_blend_op = SDL_GPU_BLENDOP_ADD;
-    }
-
-    SDL_GPUGraphicsPipelineCreateInfo info{};
-    info.vertex_shader = vs;
-    info.fragment_shader = fs;
-    info.vertex_input_state = {&amp;buffer, 1, attributes, 3};
-    info.primitive_type = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
-    info.rasterizer_state.fill_mode = SDL_GPU_FILLMODE_FILL;
-    info.rasterizer_state.cull_mode = threeD ? SDL_GPU_CULLMODE_BACK : SDL_GPU_CULLMODE_NONE;
-    info.rasterizer_state.front_face = SDL_GPU_FRONTFACE_COUNTER_CLOCKWISE;
-    info.depth_stencil_state.enable_depth_test = threeD;
-    info.depth_stencil_state.enable_depth_write = threeD;
-    info.depth_stencil_state.compare_op = SDL_GPU_COMPAREOP_LESS;
-    info.target_info.color_target_descriptions = &amp;colour;
-    info.target_info.num_color_targets = 1;
-    info.target_info.has_depth_stencil_target = true;  // both run in the same pass
-    info.target_info.depth_stencil_format = SDL_GPU_TEXTUREFORMAT_D16_UNORM;
-    return SDL_CreateGPUGraphicsPipeline(device_, &amp;info);
-}</code></pre>
+<div class="plan"><div class="plan-t">Plan, in pseudocode</div><pre class="pseudo"><code>pipeline(vs, fs, threeD):
+    describe the vertex buffer: one buffer, stride = size of one Vertex, advancing per vertex
+    describe the attributes:  location 0 = float3 at position&#x27;s offset, 1 = float3 at normal&#x27;s, 2 = float2 at uv&#x27;s
+    colour target := the swapchain format
+    if 2D: turn on blending:  result = source * source.alpha + destination * (1 - source.alpha); alpha blends the same way
+    pipeline description:
+        the two shaders; the vertex input from above; triangle list; filled polygons
+        3D: cull back faces;  2D: cull nothing;  counter-clockwise triangles are front faces
+        depth test and depth write on for 3D only; compare &quot;less&quot;
+        one colour target plus a 16-bit depth target (both kinds are drawn in the same pass, so both need it)
+    create and return the pipeline</code></pre></div>
+<details class="hint"><summary>Hint: show the real code, one line at a time</summary>
+<div class="hintbar"><button type="button" class="h-next">Show next line</button><button type="button" class="h-all">Show all</button><button type="button" class="h-reset">Hide again</button><span class="h-count"></span></div>
+<pre><code><span class="ln">SDL_GPUGraphicsPipeline* Renderer::pipeline(SDL_GPUShader* vs, SDL_GPUShader* fs, bool threeD) {
+</span><span class="ln">    const SDL_GPUVertexBufferDescription buffer{0, sizeof(Vertex), SDL_GPU_VERTEXINPUTRATE_VERTEX, 0};
+</span><span class="ln">    const SDL_GPUVertexAttribute attributes[] = {
+</span><span class="ln">        {0, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3, offsetof(Vertex, position)},
+</span><span class="ln">        {1, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3, offsetof(Vertex, normal)},
+</span><span class="ln">        {2, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT2, offsetof(Vertex, uv)},
+</span><span class="ln">    };
+</span><span class="ln">    SDL_GPUColorTargetDescription colour{};
+</span><span class="ln">    colour.format = format_;
+</span><span class="ln">    if (!threeD) {  // 2D draws blend over what is behind them
+</span><span class="ln">        colour.blend_state.enable_blend = true;
+</span><span class="ln">        colour.blend_state.src_color_blendfactor = SDL_GPU_BLENDFACTOR_SRC_ALPHA;
+</span><span class="ln">        colour.blend_state.dst_color_blendfactor = SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA;
+</span><span class="ln">        colour.blend_state.color_blend_op = SDL_GPU_BLENDOP_ADD;
+</span><span class="ln">        colour.blend_state.src_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ONE;
+</span><span class="ln">        colour.blend_state.dst_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA;
+</span><span class="ln">        colour.blend_state.alpha_blend_op = SDL_GPU_BLENDOP_ADD;
+</span><span class="ln">    }
+</span><span class="ln">
+</span><span class="ln">    SDL_GPUGraphicsPipelineCreateInfo info{};
+</span><span class="ln">    info.vertex_shader = vs;
+</span><span class="ln">    info.fragment_shader = fs;
+</span><span class="ln">    info.vertex_input_state = {&amp;buffer, 1, attributes, 3};
+</span><span class="ln">    info.primitive_type = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
+</span><span class="ln">    info.rasterizer_state.fill_mode = SDL_GPU_FILLMODE_FILL;
+</span><span class="ln">    info.rasterizer_state.cull_mode = threeD ? SDL_GPU_CULLMODE_BACK : SDL_GPU_CULLMODE_NONE;
+</span><span class="ln">    info.rasterizer_state.front_face = SDL_GPU_FRONTFACE_COUNTER_CLOCKWISE;
+</span><span class="ln">    info.depth_stencil_state.enable_depth_test = threeD;
+</span><span class="ln">    info.depth_stencil_state.enable_depth_write = threeD;
+</span><span class="ln">    info.depth_stencil_state.compare_op = SDL_GPU_COMPAREOP_LESS;
+</span><span class="ln">    info.target_info.color_target_descriptions = &amp;colour;
+</span><span class="ln">    info.target_info.num_color_targets = 1;
+</span><span class="ln">    info.target_info.has_depth_stencil_target = true;  // both run in the same pass
+</span><span class="ln">    info.target_info.depth_stencil_format = SDL_GPU_TEXTUREFORMAT_D16_UNORM;
+</span><span class="ln">    return SDL_CreateGPUGraphicsPipeline(device_, &amp;info);
+</span><span class="ln">}</span></code></pre></details>
 <h3>Getting data to the GPU</h3>
 <p class="src"><code>engine/gpu.cpp</code></p>
-<pre><code>// CPU memory -&gt; transfer buffer -&gt; copy pass -&gt; GPU memory.
-Mesh Renderer::upload(std::span&lt;const Vertex&gt; vertices) {
-    const Uint32 bytes = static_cast&lt;Uint32&gt;(vertices.size_bytes());
-    SDL_GPUBufferCreateInfo bufferInfo{SDL_GPU_BUFFERUSAGE_VERTEX, bytes, 0};
-    SDL_GPUTransferBufferCreateInfo stagingInfo{SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD, bytes, 0};
-    Mesh mesh{SDL_CreateGPUBuffer(device_, &amp;bufferInfo), static_cast&lt;Uint32&gt;(vertices.size())};
-    SDL_GPUTransferBuffer* staging = SDL_CreateGPUTransferBuffer(device_, &amp;stagingInfo);
-    void* mapped = mesh.vertices &amp;&amp; staging ? SDL_MapGPUTransferBuffer(device_, staging, false) : nullptr;
-    if (!mapped) {
-        SDL_ReleaseGPUTransferBuffer(device_, staging);
-        SDL_ReleaseGPUBuffer(device_, mesh.vertices);
-        return {};
-    }
-    SDL_memcpy(mapped, vertices.data(), bytes);
-    SDL_UnmapGPUTransferBuffer(device_, staging);
-
-    SDL_GPUCommandBuffer* cmd = SDL_AcquireGPUCommandBuffer(device_);
-    SDL_GPUCopyPass* copy = SDL_BeginGPUCopyPass(cmd);
-    SDL_GPUTransferBufferLocation from{staging, 0};
-    SDL_GPUBufferRegion to{mesh.vertices, 0, bytes};
-    SDL_UploadToGPUBuffer(copy, &amp;from, &amp;to, false);
-    SDL_EndGPUCopyPass(copy);
-    SDL_SubmitGPUCommandBuffer(cmd);
-    SDL_ReleaseGPUTransferBuffer(device_, staging);
-    return mesh;
-}</code></pre>
+<div class="plan"><div class="plan-t">Plan, in pseudocode</div><pre class="pseudo"><code>upload(vertices):                  // CPU memory → staging (transfer) buffer → copy pass → GPU memory
+    bytes := the size of the data
+    create a GPU buffer for vertices and a staging buffer for uploading, both `bytes` big
+    map the staging buffer;  if anything failed: release what you created and return an empty mesh
+    copy the vertices into the mapped memory;  unmap
+    take a command buffer;  start a copy pass;  copy staging → GPU buffer;  end the pass;  submit
+    release the staging buffer;  return the mesh (the buffer and the vertex count)</code></pre></div>
+<details class="hint"><summary>Hint: show the real code, one line at a time</summary>
+<div class="hintbar"><button type="button" class="h-next">Show next line</button><button type="button" class="h-all">Show all</button><button type="button" class="h-reset">Hide again</button><span class="h-count"></span></div>
+<pre><code><span class="ln">// CPU memory -&gt; transfer buffer -&gt; copy pass -&gt; GPU memory.
+</span><span class="ln">Mesh Renderer::upload(std::span&lt;const Vertex&gt; vertices) {
+</span><span class="ln">    const Uint32 bytes = static_cast&lt;Uint32&gt;(vertices.size_bytes());
+</span><span class="ln">    SDL_GPUBufferCreateInfo bufferInfo{SDL_GPU_BUFFERUSAGE_VERTEX, bytes, 0};
+</span><span class="ln">    SDL_GPUTransferBufferCreateInfo stagingInfo{SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD, bytes, 0};
+</span><span class="ln">    Mesh mesh{SDL_CreateGPUBuffer(device_, &amp;bufferInfo), static_cast&lt;Uint32&gt;(vertices.size())};
+</span><span class="ln">    SDL_GPUTransferBuffer* staging = SDL_CreateGPUTransferBuffer(device_, &amp;stagingInfo);
+</span><span class="ln">    void* mapped = mesh.vertices &amp;&amp; staging ? SDL_MapGPUTransferBuffer(device_, staging, false) : nullptr;
+</span><span class="ln">    if (!mapped) {
+</span><span class="ln">        SDL_ReleaseGPUTransferBuffer(device_, staging);
+</span><span class="ln">        SDL_ReleaseGPUBuffer(device_, mesh.vertices);
+</span><span class="ln">        return {};
+</span><span class="ln">    }
+</span><span class="ln">    SDL_memcpy(mapped, vertices.data(), bytes);
+</span><span class="ln">    SDL_UnmapGPUTransferBuffer(device_, staging);
+</span><span class="ln">
+</span><span class="ln">    SDL_GPUCommandBuffer* cmd = SDL_AcquireGPUCommandBuffer(device_);
+</span><span class="ln">    SDL_GPUCopyPass* copy = SDL_BeginGPUCopyPass(cmd);
+</span><span class="ln">    SDL_GPUTransferBufferLocation from{staging, 0};
+</span><span class="ln">    SDL_GPUBufferRegion to{mesh.vertices, 0, bytes};
+</span><span class="ln">    SDL_UploadToGPUBuffer(copy, &amp;from, &amp;to, false);
+</span><span class="ln">    SDL_EndGPUCopyPass(copy);
+</span><span class="ln">    SDL_SubmitGPUCommandBuffer(cmd);
+</span><span class="ln">    SDL_ReleaseGPUTransferBuffer(device_, staging);
+</span><span class="ln">    return mesh;
+</span><span class="ln">}</span></code></pre></details>
 <p>Textures follow the same path with <code>SDL_UploadToGPUTexture</code>. Upload once at load time, not every frame.</p>
 <h3>A frame</h3>
 <p class="src"><code>engine/gpu.cpp</code></p>
-<pre><code>bool Renderer::begin(SDL_GPUTexture* target, Uint32 width, Uint32 height) {
-    if (!cmd_) cmd_ = SDL_AcquireGPUCommandBuffer(device_);
-    if (!cmd_) return false;
-    if (width != depthW_ || height != depthH_) {  // first frame, or the window was resized
-        SDL_ReleaseGPUTexture(device_, depth_);
-        SDL_GPUTextureCreateInfo info{};
-        info.type = SDL_GPU_TEXTURETYPE_2D;
-        info.format = SDL_GPU_TEXTUREFORMAT_D16_UNORM;
-        info.usage = SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET;
-        info.width = width;
-        info.height = height;
-        info.layer_count_or_depth = 1;
-        info.num_levels = 1;
-        depth_ = SDL_CreateGPUTexture(device_, &amp;info);
-        if (!depth_) return false;
-        depthW_ = width;
-        depthH_ = height;
-    }
-    SDL_GPUColorTargetInfo colour{};
-    colour.texture = target;
-    colour.clear_color = {0.45f, 0.65f, 0.85f, 1.0f};
-    colour.load_op = SDL_GPU_LOADOP_CLEAR;
-    colour.store_op = SDL_GPU_STOREOP_STORE;
-    SDL_GPUDepthStencilTargetInfo depth{};
-    depth.texture = depth_;
-    depth.clear_depth = 1.0f;
-    depth.load_op = SDL_GPU_LOADOP_CLEAR;
-    depth.store_op = SDL_GPU_STOREOP_DONT_CARE;
-    depth.stencil_load_op = SDL_GPU_LOADOP_DONT_CARE;
-    depth.stencil_store_op = SDL_GPU_STOREOP_DONT_CARE;
-    pass_ = SDL_BeginGPURenderPass(cmd_, &amp;colour, 1, &amp;depth);
-    return pass_ != nullptr;
-}
+<div class="plan"><div class="plan-t">Plan, in pseudocode</div><pre class="pseudo"><code>begin(target, width, height):
+    get this frame&#x27;s command buffer (once per frame); fail if there is none
+    if the size differs from the depth texture&#x27;s size (first frame, or the window was resized):
+        release the old depth texture;  create a 16-bit depth texture of this size;  remember the size
+    colour attachment: the swapchain texture, cleared to a sky colour, result stored
+    depth attachment: our depth texture, cleared to 1.0 (far), contents not kept
+    start the render pass with both
 
-void Renderer::draw(SDL_GPUGraphicsPipeline* pipe, const Mesh&amp; mesh, SDL_GPUTexture* tex,
-                    const DrawData&amp; data) {
-    SDL_BindGPUGraphicsPipeline(pass_, pipe);
-    SDL_GPUBufferBinding vertices{mesh.vertices, 0};
-    SDL_BindGPUVertexBuffers(pass_, 0, &amp;vertices, 1);
-    SDL_GPUTextureSamplerBinding sampled{tex, sampler_};
-    SDL_BindGPUFragmentSamplers(pass_, 0, &amp;sampled, 1);
-    SDL_PushGPUVertexUniformData(cmd_, 0, &amp;data, sizeof data);
-    SDL_PushGPUFragmentUniformData(cmd_, 0, &amp;data, sizeof data);
-    SDL_DrawGPUPrimitives(pass_, mesh.count, 1, 0, 0);
-}</code></pre>
+draw(pipeline, mesh, texture, data):
+    bind the pipeline
+    bind the mesh&#x27;s vertex buffer at slot 0
+    bind (texture, sampler) for the fragment stage
+    push `data` as uniform data to the vertex stage and to the fragment stage
+    draw mesh.count vertices</code></pre></div>
+<details class="hint"><summary>Hint: show the real code, one line at a time</summary>
+<div class="hintbar"><button type="button" class="h-next">Show next line</button><button type="button" class="h-all">Show all</button><button type="button" class="h-reset">Hide again</button><span class="h-count"></span></div>
+<pre><code><span class="ln">bool Renderer::begin(SDL_GPUTexture* target, Uint32 width, Uint32 height) {
+</span><span class="ln">    if (!cmd_) cmd_ = SDL_AcquireGPUCommandBuffer(device_);
+</span><span class="ln">    if (!cmd_) return false;
+</span><span class="ln">    if (width != depthW_ || height != depthH_) {  // first frame, or the window was resized
+</span><span class="ln">        SDL_ReleaseGPUTexture(device_, depth_);
+</span><span class="ln">        SDL_GPUTextureCreateInfo info{};
+</span><span class="ln">        info.type = SDL_GPU_TEXTURETYPE_2D;
+</span><span class="ln">        info.format = SDL_GPU_TEXTUREFORMAT_D16_UNORM;
+</span><span class="ln">        info.usage = SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET;
+</span><span class="ln">        info.width = width;
+</span><span class="ln">        info.height = height;
+</span><span class="ln">        info.layer_count_or_depth = 1;
+</span><span class="ln">        info.num_levels = 1;
+</span><span class="ln">        depth_ = SDL_CreateGPUTexture(device_, &amp;info);
+</span><span class="ln">        if (!depth_) return false;
+</span><span class="ln">        depthW_ = width;
+</span><span class="ln">        depthH_ = height;
+</span><span class="ln">    }
+</span><span class="ln">    SDL_GPUColorTargetInfo colour{};
+</span><span class="ln">    colour.texture = target;
+</span><span class="ln">    colour.clear_color = {0.45f, 0.65f, 0.85f, 1.0f};
+</span><span class="ln">    colour.load_op = SDL_GPU_LOADOP_CLEAR;
+</span><span class="ln">    colour.store_op = SDL_GPU_STOREOP_STORE;
+</span><span class="ln">    SDL_GPUDepthStencilTargetInfo depth{};
+</span><span class="ln">    depth.texture = depth_;
+</span><span class="ln">    depth.clear_depth = 1.0f;
+</span><span class="ln">    depth.load_op = SDL_GPU_LOADOP_CLEAR;
+</span><span class="ln">    depth.store_op = SDL_GPU_STOREOP_DONT_CARE;
+</span><span class="ln">    depth.stencil_load_op = SDL_GPU_LOADOP_DONT_CARE;
+</span><span class="ln">    depth.stencil_store_op = SDL_GPU_STOREOP_DONT_CARE;
+</span><span class="ln">    pass_ = SDL_BeginGPURenderPass(cmd_, &amp;colour, 1, &amp;depth);
+</span><span class="ln">    return pass_ != nullptr;
+</span><span class="ln">}
+</span><span class="ln">
+</span><span class="ln">void Renderer::draw(SDL_GPUGraphicsPipeline* pipe, const Mesh&amp; mesh, SDL_GPUTexture* tex,
+</span><span class="ln">                    const DrawData&amp; data) {
+</span><span class="ln">    SDL_BindGPUGraphicsPipeline(pass_, pipe);
+</span><span class="ln">    SDL_GPUBufferBinding vertices{mesh.vertices, 0};
+</span><span class="ln">    SDL_BindGPUVertexBuffers(pass_, 0, &amp;vertices, 1);
+</span><span class="ln">    SDL_GPUTextureSamplerBinding sampled{tex, sampler_};
+</span><span class="ln">    SDL_BindGPUFragmentSamplers(pass_, 0, &amp;sampled, 1);
+</span><span class="ln">    SDL_PushGPUVertexUniformData(cmd_, 0, &amp;data, sizeof data);
+</span><span class="ln">    SDL_PushGPUFragmentUniformData(cmd_, 0, &amp;data, sizeof data);
+</span><span class="ln">    SDL_DrawGPUPrimitives(pass_, mesh.count, 1, 0, 0);
+</span><span class="ln">}</span></code></pre></details>
 <p>Uniform data is pushed into the <em>command buffer</em>, binding happens on the <em>render pass</em>. The swapchain texture can be null (window minimised): skip drawing but still submit.</p>
 <h3>Drawing without a window</h3>
 <p>Render into your own texture and read it back. This is how you get screenshots and automatic picture tests.</p>
 <p class="src"><code>engine/gpu.cpp</code></p>
-<pre><code>bool Renderer::saveBmp(SDL_GPUTexture* target, Uint32 width, Uint32 height, const char* path) {
-    SDL_GPUTransferBufferCreateInfo info{SDL_GPU_TRANSFERBUFFERUSAGE_DOWNLOAD, width * height * 4, 0};
-    SDL_GPUTransferBuffer* staging = SDL_CreateGPUTransferBuffer(device_, &amp;info);
-    if (!staging) return false;
-    SDL_GPUCommandBuffer* cmd = SDL_AcquireGPUCommandBuffer(device_);
-    SDL_GPUCopyPass* copy = SDL_BeginGPUCopyPass(cmd);
-    SDL_GPUTextureRegion from{};
-    from.texture = target;
-    from.w = width;
-    from.h = height;
-    from.d = 1;
-    SDL_GPUTextureTransferInfo to{staging, 0, width, height};
-    SDL_DownloadFromGPUTexture(copy, &amp;from, &amp;to);
-    SDL_EndGPUCopyPass(copy);
-    SDL_GPUFence* fence = SDL_SubmitGPUCommandBufferAndAcquireFence(cmd);
-    bool ok = fence &amp;&amp; SDL_WaitForGPUFences(device_, true, &amp;fence, 1);
-    SDL_ReleaseGPUFence(device_, fence);
-    void* pixels = ok ? SDL_MapGPUTransferBuffer(device_, staging, false) : nullptr;
-    ok = pixels != nullptr;
-    if (ok) {
-        SDL_Surface* surface = SDL_CreateSurfaceFrom(width, height, SDL_PIXELFORMAT_RGBA32, pixels,
-                                                     width * 4);
-        ok = surface &amp;&amp; SDL_SaveBMP(surface, path);
-        SDL_DestroySurface(surface);
-        SDL_UnmapGPUTransferBuffer(device_, staging);
-    }
-    SDL_ReleaseGPUTransferBuffer(device_, staging);
-    return ok;
-}</code></pre>
+<div class="plan"><div class="plan-t">Plan, in pseudocode</div><pre class="pseudo"><code>saveBmp(target, width, height, path):          // read the pixels back from the GPU
+    create a download staging buffer of width*height*4 bytes
+    command buffer → copy pass → download the texture region into the staging buffer → end pass
+    submit and get a fence;  wait for the fence               // the GPU runs asynchronously: never read before it finishes
+    map the staging buffer;  wrap the pixels in a surface (RGBA, width*4 bytes per row);  save it as BMP
+    unmap, release the buffer;  return whether every step worked</code></pre></div>
+<details class="hint"><summary>Hint: show the real code, one line at a time</summary>
+<div class="hintbar"><button type="button" class="h-next">Show next line</button><button type="button" class="h-all">Show all</button><button type="button" class="h-reset">Hide again</button><span class="h-count"></span></div>
+<pre><code><span class="ln">bool Renderer::saveBmp(SDL_GPUTexture* target, Uint32 width, Uint32 height, const char* path) {
+</span><span class="ln">    SDL_GPUTransferBufferCreateInfo info{SDL_GPU_TRANSFERBUFFERUSAGE_DOWNLOAD, width * height * 4, 0};
+</span><span class="ln">    SDL_GPUTransferBuffer* staging = SDL_CreateGPUTransferBuffer(device_, &amp;info);
+</span><span class="ln">    if (!staging) return false;
+</span><span class="ln">    SDL_GPUCommandBuffer* cmd = SDL_AcquireGPUCommandBuffer(device_);
+</span><span class="ln">    SDL_GPUCopyPass* copy = SDL_BeginGPUCopyPass(cmd);
+</span><span class="ln">    SDL_GPUTextureRegion from{};
+</span><span class="ln">    from.texture = target;
+</span><span class="ln">    from.w = width;
+</span><span class="ln">    from.h = height;
+</span><span class="ln">    from.d = 1;
+</span><span class="ln">    SDL_GPUTextureTransferInfo to{staging, 0, width, height};
+</span><span class="ln">    SDL_DownloadFromGPUTexture(copy, &amp;from, &amp;to);
+</span><span class="ln">    SDL_EndGPUCopyPass(copy);
+</span><span class="ln">    SDL_GPUFence* fence = SDL_SubmitGPUCommandBufferAndAcquireFence(cmd);
+</span><span class="ln">    bool ok = fence &amp;&amp; SDL_WaitForGPUFences(device_, true, &amp;fence, 1);
+</span><span class="ln">    SDL_ReleaseGPUFence(device_, fence);
+</span><span class="ln">    void* pixels = ok ? SDL_MapGPUTransferBuffer(device_, staging, false) : nullptr;
+</span><span class="ln">    ok = pixels != nullptr;
+</span><span class="ln">    if (ok) {
+</span><span class="ln">        SDL_Surface* surface = SDL_CreateSurfaceFrom(width, height, SDL_PIXELFORMAT_RGBA32, pixels,
+</span><span class="ln">                                                     width * 4);
+</span><span class="ln">        ok = surface &amp;&amp; SDL_SaveBMP(surface, path);
+</span><span class="ln">        SDL_DestroySurface(surface);
+</span><span class="ln">        SDL_UnmapGPUTransferBuffer(device_, staging);
+</span><span class="ln">    }
+</span><span class="ln">    SDL_ReleaseGPUTransferBuffer(device_, staging);
+</span><span class="ln">    return ok;
+</span><span class="ln">}</span></code></pre></details>
 <p>Learn: <a href="https://wiki.libsdl.org/SDL3/CategoryGPU">SDL_GPU docs</a>, <a href="https://github.com/TheSpydog/SDL_gpu_examples">SDL_gpu examples</a>, <a href="https://learnopengl.com/">LearnOpenGL</a> (different API, same ideas).</p>
 <div class="ex" data-ex="gpu-1"><h4>First triangle</h4><p>Three vertices, one pipeline, one draw call.</p><p><strong>Done when:</strong> it shows and the validation output is quiet.</p></div>
 <div class="ex" data-ex="gpu-2"><h4>Textured spinning cube</h4><p>Add a uv to each vertex, upload a texture, add depth and back-face culling.</p><p><strong>Done when:</strong> all six faces are right. If one is missing, its corners are in the wrong order.</p></div>
@@ -903,26 +1099,37 @@ void Renderer::draw(SDL_GPUGraphicsPipeline* pipe, const Mesh&amp; mesh, SDL_GPU
 <section id="camera"><h2>10. The 3D camera</h2>
 <p>A first-person camera is a position, a yaw and a pitch. The view matrix moves the world so the camera sits at the origin looking down -Z; the projection matrix makes far things small.</p>
 <p class="src"><code>engine/camera.h</code></p>
-<pre><code>struct Camera {
-    glm::vec3 position{0.0f, 1.6f, 0.0f};  // eye height in metres
-    float yaw = 0.0f;                      // 0 looks down -Z, positive turns right
-    float pitch = 0.0f;                    // positive looks up
+<div class="plan"><div class="plan-t">Plan, in pseudocode</div><pre class="pseudo"><code>Camera: position (eye height 1.6 m), yaw (0 looks down −Z, positive turns right), pitch (positive looks up)
 
-    void look(float dx, float dy, float sensitivity = 0.0025f) {
-        yaw += dx * sensitivity;
-        pitch = glm::clamp(pitch - dy * sensitivity, -1.55f, 1.55f);  // never flip over
-    }
-    glm::vec3 forward() const {
-        return {glm::sin(yaw) * glm::cos(pitch), glm::sin(pitch),
-                -glm::cos(yaw) * glm::cos(pitch)};
-    }
-    glm::vec3 right() const { return {glm::cos(yaw), 0.0f, glm::sin(yaw)}; }
-
-    glm::mat4 view() const { return glm::lookAt(position, position + forward(), {0, 1, 0}); }
-    static glm::mat4 projection(float aspect) {
-        return glm::perspective(glm::radians(70.0f), aspect, 0.1f, 200.0f);
-    }
-};</code></pre>
+look(dx, dy, sensitivity):
+    yaw += dx * sensitivity
+    pitch := clamp(pitch − dy * sensitivity, about −89°, about +89°)         // never flip over
+forward := ( sin(yaw)*cos(pitch),  sin(pitch),  −cos(yaw)*cos(pitch) )
+right   := ( cos(yaw), 0, sin(yaw) )                                         // no pitch: strafing stays on the floor
+view()  := look-at matrix from position toward position + forward, with +Y up
+projection(aspect) := perspective, 70° field of view, near plane 0.1, far plane 200</code></pre></div>
+<details class="hint"><summary>Hint: show the real code, one line at a time</summary>
+<div class="hintbar"><button type="button" class="h-next">Show next line</button><button type="button" class="h-all">Show all</button><button type="button" class="h-reset">Hide again</button><span class="h-count"></span></div>
+<pre><code><span class="ln">struct Camera {
+</span><span class="ln">    glm::vec3 position{0.0f, 1.6f, 0.0f};  // eye height in metres
+</span><span class="ln">    float yaw = 0.0f;                      // 0 looks down -Z, positive turns right
+</span><span class="ln">    float pitch = 0.0f;                    // positive looks up
+</span><span class="ln">
+</span><span class="ln">    void look(float dx, float dy, float sensitivity = 0.0025f) {
+</span><span class="ln">        yaw += dx * sensitivity;
+</span><span class="ln">        pitch = glm::clamp(pitch - dy * sensitivity, -1.55f, 1.55f);  // never flip over
+</span><span class="ln">    }
+</span><span class="ln">    glm::vec3 forward() const {
+</span><span class="ln">        return {glm::sin(yaw) * glm::cos(pitch), glm::sin(pitch),
+</span><span class="ln">                -glm::cos(yaw) * glm::cos(pitch)};
+</span><span class="ln">    }
+</span><span class="ln">    glm::vec3 right() const { return {glm::cos(yaw), 0.0f, glm::sin(yaw)}; }
+</span><span class="ln">
+</span><span class="ln">    glm::mat4 view() const { return glm::lookAt(position, position + forward(), {0, 1, 0}); }
+</span><span class="ln">    static glm::mat4 projection(float aspect) {
+</span><span class="ln">        return glm::perspective(glm::radians(70.0f), aspect, 0.1f, 200.0f);
+</span><span class="ln">    }
+</span><span class="ln">};</span></code></pre></details>
 <p>Keep the near plane as far out as you can (0.1, not 0.0001), or distant surfaces flicker (<em>z-fighting</em>).</p>
 <div class="ex" data-ex="camera-1"><h4>Fly around</h4><p>WASD and mouse look over a floor of cubes.</p><p><strong>Done when:</strong> you cannot flip upside down and diagonals are not faster.</p></div>
 </section>
@@ -930,60 +1137,83 @@ void Renderer::draw(SDL_GPUGraphicsPipeline* pipe, const Mesh&amp; mesh, SDL_GPU
 <section id="assets"><h2>11. Meshes, textures and assets</h2>
 <p>A cube you can write in code:</p>
 <p class="src"><code>game/main.cpp</code></p>
-<pre><code>// Two triangles for one face; a, b, c, d go counter-clockwise seen from outside.
-void face(std::vector&lt;Vertex&gt;&amp; out, glm::vec3 a, glm::vec3 b, glm::vec3 c, glm::vec3 d, float tile) {
-    glm::vec3 n = glm::normalize(glm::cross(b - a, c - a));
-    Vertex v[4] = {{a, n, {0, tile}}, {b, n, {tile, tile}}, {c, n, {tile, 0}}, {d, n, {0, 0}}};
-    for (int i : {0, 1, 2, 0, 2, 3}) out.push_back(v[i]);
-}
+<div class="plan"><div class="plan-t">Plan, in pseudocode</div><pre class="pseudo"><code>face(out, a, b, c, d, tile):           // one square from four corners, counter-clockwise as seen from outside
+    normal := normalize(cross(b − a, c − a))
+    four vertices (position, normal, uv); the uvs go (0,tile) (tile,tile) (tile,0) (0,0)
+    push two triangles:  corners 0,1,2  and  0,2,3
 
-std::vector&lt;Vertex&gt; cubeMesh() {
-    const float h = 0.5f;
-    std::vector&lt;Vertex&gt; out;
-    face(out, {-h, -h, h}, {h, -h, h}, {h, h, h}, {-h, h, h}, 1);      // front
-    face(out, {h, -h, -h}, {-h, -h, -h}, {-h, h, -h}, {h, h, -h}, 1);  // back
-    face(out, {h, -h, h}, {h, -h, -h}, {h, h, -h}, {h, h, h}, 1);      // right
-    face(out, {-h, -h, -h}, {-h, -h, h}, {-h, h, h}, {-h, h, -h}, 1);  // left
-    face(out, {-h, h, h}, {h, h, h}, {h, h, -h}, {-h, h, -h}, 1);      // top
-    face(out, {-h, -h, -h}, {h, -h, -h}, {h, -h, h}, {-h, -h, h}, 1);  // bottom
-    return out;
-}</code></pre>
+cubeMesh():
+    h := 0.5;  out := empty list
+    add six faces (front, back, right, left, top, bottom), each with its four corners in the right order
+    return out</code></pre></div>
+<details class="hint"><summary>Hint: show the real code, one line at a time</summary>
+<div class="hintbar"><button type="button" class="h-next">Show next line</button><button type="button" class="h-all">Show all</button><button type="button" class="h-reset">Hide again</button><span class="h-count"></span></div>
+<pre><code><span class="ln">// Two triangles for one face; a, b, c, d go counter-clockwise seen from outside.
+</span><span class="ln">void face(std::vector&lt;Vertex&gt;&amp; out, glm::vec3 a, glm::vec3 b, glm::vec3 c, glm::vec3 d, float tile) {
+</span><span class="ln">    glm::vec3 n = glm::normalize(glm::cross(b - a, c - a));
+</span><span class="ln">    Vertex v[4] = {{a, n, {0, tile}}, {b, n, {tile, tile}}, {c, n, {tile, 0}}, {d, n, {0, 0}}};
+</span><span class="ln">    for (int i : {0, 1, 2, 0, 2, 3}) out.push_back(v[i]);
+</span><span class="ln">}
+</span><span class="ln">
+</span><span class="ln">std::vector&lt;Vertex&gt; cubeMesh() {
+</span><span class="ln">    const float h = 0.5f;
+</span><span class="ln">    std::vector&lt;Vertex&gt; out;
+</span><span class="ln">    face(out, {-h, -h, h}, {h, -h, h}, {h, h, h}, {-h, h, h}, 1);      // front
+</span><span class="ln">    face(out, {h, -h, -h}, {-h, -h, -h}, {-h, h, -h}, {h, h, -h}, 1);  // back
+</span><span class="ln">    face(out, {h, -h, h}, {h, -h, -h}, {h, h, -h}, {h, h, h}, 1);      // right
+</span><span class="ln">    face(out, {-h, -h, -h}, {-h, -h, h}, {-h, h, h}, {-h, h, -h}, 1);  // left
+</span><span class="ln">    face(out, {-h, h, h}, {h, h, h}, {h, h, -h}, {-h, h, -h}, 1);      // top
+</span><span class="ln">    face(out, {-h, -h, -h}, {h, -h, -h}, {h, -h, h}, {-h, -h, h}, 1);  // bottom
+</span><span class="ln">    return out;
+</span><span class="ln">}</span></code></pre></details>
 <p>Real models come from <a href="https://www.blender.org/">Blender</a>. OBJ is the easiest format to read yourself. Validate everything: a file is outside input.</p>
 <p class="src"><code>engine/obj.cpp</code></p>
-<pre><code>std::vector&lt;Vertex&gt; loadObj(std::istream&amp; in) {
-    std::vector&lt;glm::vec3&gt; positions, normals;
-    std::vector&lt;glm::vec2&gt; uvs;
-    std::vector&lt;Vertex&gt; out;
-    std::string line;
-    while (std::getline(in, line)) {
-        std::istringstream words(line);
-        std::string kind;
-        words &gt;&gt; kind;
-        if (kind == "v" || kind == "vn") {
-            glm::vec3 v{};
-            if (!(words &gt;&gt; v.x &gt;&gt; v.y &gt;&gt; v.z)) throw std::runtime_error("obj: bad line: " + line);
-            (kind == "v" ? positions : normals).push_back(v);
-        } else if (kind == "vt") {
-            glm::vec2 t{};
-            if (!(words &gt;&gt; t.x &gt;&gt; t.y)) throw std::runtime_error("obj: bad line: " + line);
-            uvs.push_back({t.x, 1.0f - t.y});  // OBJ counts v from the bottom, textures from the top
-        } else if (kind == "f") {
-            std::string corner;
-            int corners = 0;
-            while (words &gt;&gt; corner) {
-                int p = 0, t = 0, n = 0;
-                if (std::sscanf(corner.c_str(), "%d/%d/%d", &amp;p, &amp;t, &amp;n) != 3 || p &lt; 1 || t &lt; 1 ||
-                    n &lt; 1 || p &gt; static_cast&lt;int&gt;(positions.size()) ||
-                    t &gt; static_cast&lt;int&gt;(uvs.size()) || n &gt; static_cast&lt;int&gt;(normals.size()))
-                    throw std::runtime_error("obj: bad face: " + line);
-                out.push_back({positions[p - 1], normals[n - 1], uvs[t - 1]});
-                ++corners;
-            }
-            if (corners != 3) throw std::runtime_error("obj: triangulate on export: " + line);
-        }
-    }
-    return out;
-}</code></pre>
+<div class="plan"><div class="plan-t">Plan, in pseudocode</div><pre class="pseudo"><code>loadObj(stream):
+    lists: positions, normals, uvs;  result: vertices
+    for each line, by its first word:
+        &quot;v&quot; or &quot;vn&quot;:  read three numbers (a bad line is an error);  add to positions or normals
+        &quot;vt&quot;:         read two numbers;  add (u, 1 − v)            // OBJ&#x27;s v counts from the bottom, textures from the top
+        &quot;f&quot;:          for each corner &quot;p/t/n&quot;:
+                          parse three integers;  each must be between 1 and the size of its list (OBJ counts from 1)
+                          add the vertex (positions[p−1], normals[n−1], uvs[t−1]);  count the corners
+                      if the corner count is not 3: error &quot;triangulate on export&quot;
+    return the vertices</code></pre></div>
+<details class="hint"><summary>Hint: show the real code, one line at a time</summary>
+<div class="hintbar"><button type="button" class="h-next">Show next line</button><button type="button" class="h-all">Show all</button><button type="button" class="h-reset">Hide again</button><span class="h-count"></span></div>
+<pre><code><span class="ln">std::vector&lt;Vertex&gt; loadObj(std::istream&amp; in) {
+</span><span class="ln">    std::vector&lt;glm::vec3&gt; positions, normals;
+</span><span class="ln">    std::vector&lt;glm::vec2&gt; uvs;
+</span><span class="ln">    std::vector&lt;Vertex&gt; out;
+</span><span class="ln">    std::string line;
+</span><span class="ln">    while (std::getline(in, line)) {
+</span><span class="ln">        std::istringstream words(line);
+</span><span class="ln">        std::string kind;
+</span><span class="ln">        words &gt;&gt; kind;
+</span><span class="ln">        if (kind == "v" || kind == "vn") {
+</span><span class="ln">            glm::vec3 v{};
+</span><span class="ln">            if (!(words &gt;&gt; v.x &gt;&gt; v.y &gt;&gt; v.z)) throw std::runtime_error("obj: bad line: " + line);
+</span><span class="ln">            (kind == "v" ? positions : normals).push_back(v);
+</span><span class="ln">        } else if (kind == "vt") {
+</span><span class="ln">            glm::vec2 t{};
+</span><span class="ln">            if (!(words &gt;&gt; t.x &gt;&gt; t.y)) throw std::runtime_error("obj: bad line: " + line);
+</span><span class="ln">            uvs.push_back({t.x, 1.0f - t.y});  // OBJ counts v from the bottom, textures from the top
+</span><span class="ln">        } else if (kind == "f") {
+</span><span class="ln">            std::string corner;
+</span><span class="ln">            int corners = 0;
+</span><span class="ln">            while (words &gt;&gt; corner) {
+</span><span class="ln">                int p = 0, t = 0, n = 0;
+</span><span class="ln">                if (std::sscanf(corner.c_str(), "%d/%d/%d", &amp;p, &amp;t, &amp;n) != 3 || p &lt; 1 || t &lt; 1 ||
+</span><span class="ln">                    n &lt; 1 || p &gt; static_cast&lt;int&gt;(positions.size()) ||
+</span><span class="ln">                    t &gt; static_cast&lt;int&gt;(uvs.size()) || n &gt; static_cast&lt;int&gt;(normals.size()))
+</span><span class="ln">                    throw std::runtime_error("obj: bad face: " + line);
+</span><span class="ln">                out.push_back({positions[p - 1], normals[n - 1], uvs[t - 1]});
+</span><span class="ln">                ++corners;
+</span><span class="ln">            }
+</span><span class="ln">            if (corners != 3) throw std::runtime_error("obj: triangulate on export: " + line);
+</span><span class="ln">        }
+</span><span class="ln">    }
+</span><span class="ln">    return out;
+</span><span class="ln">}</span></code></pre></details>
 <ul><li>For materials and animation use <strong>glTF</strong> with <a href="https://github.com/jkuhlmann/cgltf">cgltf</a>; don't write that parser.</li>
 <li>Images: <code>SDL_LoadPNG</code>, then <code>SDL_ConvertSurface(s, SDL_PIXELFORMAT_RGBA32)</code> before upload. Mind <code>pitch</code>: rows may have padding.</li>
 <li>Add <em>mipmaps</em> (<code>SDL_GenerateMipmapsForGPUTexture</code>) when distant textures shimmer.</li>
@@ -1006,50 +1236,75 @@ std::vector&lt;Vertex&gt; cubeMesh() {
 <section id="physics"><h2>13. Collision and physics</h2>
 <p>Most games need little physics: boxes, and not walking through walls. <strong>AABB</strong> means a box aligned with the axes.</p>
 <p class="src"><code>engine/collision.h</code></p>
-<pre><code>struct Box {
-    glm::vec3 min, max;
-    static Box around(glm::vec3 centre, glm::vec3 half) { return {centre - half, centre + half}; }
-};
+<div class="plan"><div class="plan-t">Plan, in pseudocode</div><pre class="pseudo"><code>Box: min corner, max corner
+around(centre, half) := the box from centre − half to centre + half
+overlaps(a, b) := the ranges overlap on x AND on y AND on z (strictly)
 
-inline bool overlaps(const Box&amp; a, const Box&amp; b) {
-    return a.min.x &lt; b.max.x &amp;&amp; a.max.x &gt; b.min.x &amp;&amp; a.min.y &lt; b.max.y &amp;&amp; a.max.y &gt; b.min.y &amp;&amp;
-           a.min.z &lt; b.max.z &amp;&amp; a.max.z &gt; b.min.z;
-}
-
-// Move one axis at a time, so you slide along a wall instead of sticking to it.
-// ponytail: tests every wall and assumes a step is shorter than a wall is thick;
-// add a grid and swept tests when either stops being true.
-inline glm::vec3 moveAndSlide(glm::vec3 pos, glm::vec3 half, glm::vec3 delta,
-                              std::span&lt;const Box&gt; walls) {
-    for (int axis = 0; axis &lt; 3; ++axis) {
-        glm::vec3 next = pos;
-        next[axis] += delta[axis];
-        bool blocked = false;
-        for (const Box&amp; wall : walls) blocked = blocked || overlaps(Box::around(next, half), wall);
-        if (!blocked) pos = next;
-    }
-    return pos;
-}</code></pre>
+moveAndSlide(pos, half, delta, walls):
+    for axis in x, y, z:                                  // one axis at a time: you slide along a wall instead of sticking to it
+        candidate := pos with delta[axis] added on that axis only
+        if the box around candidate overlaps no wall:  pos := candidate
+    return pos
+// limits: tests every wall, and assumes a step is thinner than a wall; add a grid and swept tests when that stops being true</code></pre></div>
+<details class="hint"><summary>Hint: show the real code, one line at a time</summary>
+<div class="hintbar"><button type="button" class="h-next">Show next line</button><button type="button" class="h-all">Show all</button><button type="button" class="h-reset">Hide again</button><span class="h-count"></span></div>
+<pre><code><span class="ln">struct Box {
+</span><span class="ln">    glm::vec3 min, max;
+</span><span class="ln">    static Box around(glm::vec3 centre, glm::vec3 half) { return {centre - half, centre + half}; }
+</span><span class="ln">};
+</span><span class="ln">
+</span><span class="ln">inline bool overlaps(const Box&amp; a, const Box&amp; b) {
+</span><span class="ln">    return a.min.x &lt; b.max.x &amp;&amp; a.max.x &gt; b.min.x &amp;&amp; a.min.y &lt; b.max.y &amp;&amp; a.max.y &gt; b.min.y &amp;&amp;
+</span><span class="ln">           a.min.z &lt; b.max.z &amp;&amp; a.max.z &gt; b.min.z;
+</span><span class="ln">}
+</span><span class="ln">
+</span><span class="ln">// Move one axis at a time, so you slide along a wall instead of sticking to it.
+</span><span class="ln">// ponytail: tests every wall and assumes a step is shorter than a wall is thick;
+</span><span class="ln">// add a grid and swept tests when either stops being true.
+</span><span class="ln">inline glm::vec3 moveAndSlide(glm::vec3 pos, glm::vec3 half, glm::vec3 delta,
+</span><span class="ln">                              std::span&lt;const Box&gt; walls) {
+</span><span class="ln">    for (int axis = 0; axis &lt; 3; ++axis) {
+</span><span class="ln">        glm::vec3 next = pos;
+</span><span class="ln">        next[axis] += delta[axis];
+</span><span class="ln">        bool blocked = false;
+</span><span class="ln">        for (const Box&amp; wall : walls) blocked = blocked || overlaps(Box::around(next, half), wall);
+</span><span class="ln">        if (!blocked) pos = next;
+</span><span class="ln">    }
+</span><span class="ln">    return pos;
+</span><span class="ln">}</span></code></pre></details>
 <h3>Rays: how guns hit</h3>
 <p>A <strong>hitscan</strong> weapon hits instantly along a ray. The nearest hit wins, walls included.</p>
 <p class="src"><code>engine/collision.h</code></p>
-<pre><code>// Slab test. Returns the distance along dir to the box, or nothing on a miss.
-inline std::optional&lt;float&gt; rayHit(glm::vec3 origin, glm::vec3 dir, const Box&amp; box) {
-    float enter = 0.0f, leave = std::numeric_limits&lt;float&gt;::max();
-    for (int axis = 0; axis &lt; 3; ++axis) {
-        if (dir[axis] == 0.0f) {
-            if (origin[axis] &lt; box.min[axis] || origin[axis] &gt; box.max[axis]) return std::nullopt;
-            continue;
-        }
-        float t0 = (box.min[axis] - origin[axis]) / dir[axis];
-        float t1 = (box.max[axis] - origin[axis]) / dir[axis];
-        if (t0 &gt; t1) std::swap(t0, t1);
-        enter = glm::max(enter, t0);
-        leave = glm::min(leave, t1);
-        if (enter &gt; leave) return std::nullopt;
-    }
-    return enter;
-}</code></pre>
+<div class="plan"><div class="plan-t">Plan, in pseudocode</div><pre class="pseudo"><code>rayHit(origin, direction, box):                         // the &quot;slab test&quot;: distance to the box, or no hit
+    enter := 0;  leave := infinity
+    for each axis:
+        if direction[axis] is 0:
+            if origin is outside the box&#x27;s range on this axis: return no hit
+            else continue
+        t0 := (box.min − origin) / direction;  t1 := (box.max − origin) / direction
+        if t0 &gt; t1: swap them
+        enter := max(enter, t0);  leave := min(leave, t1)
+        if enter &gt; leave: return no hit
+    return enter</code></pre></div>
+<details class="hint"><summary>Hint: show the real code, one line at a time</summary>
+<div class="hintbar"><button type="button" class="h-next">Show next line</button><button type="button" class="h-all">Show all</button><button type="button" class="h-reset">Hide again</button><span class="h-count"></span></div>
+<pre><code><span class="ln">// Slab test. Returns the distance along dir to the box, or nothing on a miss.
+</span><span class="ln">inline std::optional&lt;float&gt; rayHit(glm::vec3 origin, glm::vec3 dir, const Box&amp; box) {
+</span><span class="ln">    float enter = 0.0f, leave = std::numeric_limits&lt;float&gt;::max();
+</span><span class="ln">    for (int axis = 0; axis &lt; 3; ++axis) {
+</span><span class="ln">        if (dir[axis] == 0.0f) {
+</span><span class="ln">            if (origin[axis] &lt; box.min[axis] || origin[axis] &gt; box.max[axis]) return std::nullopt;
+</span><span class="ln">            continue;
+</span><span class="ln">        }
+</span><span class="ln">        float t0 = (box.min[axis] - origin[axis]) / dir[axis];
+</span><span class="ln">        float t1 = (box.max[axis] - origin[axis]) / dir[axis];
+</span><span class="ln">        if (t0 &gt; t1) std::swap(t0, t1);
+</span><span class="ln">        enter = glm::max(enter, t0);
+</span><span class="ln">        leave = glm::min(leave, t1);
+</span><span class="ln">        if (enter &gt; leave) return std::nullopt;
+</span><span class="ln">    }
+</span><span class="ln">    return enter;
+</span><span class="ln">}</span></code></pre></details>
 <ul><li>Gravity: <code>velocity.y -= 9.8f * dt; </code> then move; zero it when the floor blocks you.</li>
 <li>Fast bullets with travel time can jump through thin walls (<em>tunnelling</em>): cast a ray from the old to the new position.</li>
 <li>Many objects: a grid, so you only test neighbours.</li>
@@ -1061,38 +1316,50 @@ inline std::optional&lt;float&gt; rayHit(glm::vec3 origin, glm::vec3 dir, const 
 <section id="arch"><h2>14. Game objects and architecture</h2>
 <p>Keep the rules apart from the machinery. The world receives a <em>command</em> and a time step, and reports <em>events</em>. It never touches SDL, so tests, replays, bots and a network can all drive it.</p>
 <p class="src"><code>game/world.h</code></p>
-<pre><code>struct Enemy {
-    glm::vec3 position;
-    int health = 2;
-};
+<div class="plan"><div class="plan-t">Plan, in pseudocode</div><pre class="pseudo"><code>Enemy: position, health (starts at 2)
+Command (what the player wants this step; the world never sees keys or a mouse): forward, strafe (−1..1), fire, reload
+Event: Shot, Hit, Kill, Hurt            Status: Playing, Won, Lost
 
-// What the player wants this step. The world never sees keys or a mouse.
-struct Command {
-    float forward = 0, strafe = 0;  // -1..1
-    bool fire = false, reload = false;
-};
-
-enum class Event { Shot, Hit, Kill, Hurt };
-enum class Status { Playing, Won, Lost };
-
-struct World {
-    static constexpr int kMagazine = 8;
-    static constexpr float kReloadTime = 1.2f, kFireDelay = 0.25f;
-
-    Camera player;
-    std::vector&lt;Enemy&gt; enemies;
-    std::vector&lt;Box&gt; walls;
-    std::vector&lt;Event&gt; events;  // filled by update(), read by sound and effects
-    int health = 100;
-    int ammo = kMagazine;
-    float cooldown = 0, reloading = 0;
-
-    void reset();
-    void update(const Command&amp; command, float dt);
-    Status status() const;
-};
-
-Box enemyBox(const Enemy&amp; enemy);</code></pre>
+World:
+    constants: magazine 8, reload time 1.2 s, fire delay 0.25 s
+    data: the player&#x27;s camera, the enemies, the walls (boxes), events (filled by update, read by sound and effects),
+          health 100, ammo, cooldown timer, reloading timer
+    operations: reset(), update(command, dt), status()
+enemyBox(enemy) := the box around one enemy</code></pre></div>
+<details class="hint"><summary>Hint: show the real code, one line at a time</summary>
+<div class="hintbar"><button type="button" class="h-next">Show next line</button><button type="button" class="h-all">Show all</button><button type="button" class="h-reset">Hide again</button><span class="h-count"></span></div>
+<pre><code><span class="ln">struct Enemy {
+</span><span class="ln">    glm::vec3 position;
+</span><span class="ln">    int health = 2;
+</span><span class="ln">};
+</span><span class="ln">
+</span><span class="ln">// What the player wants this step. The world never sees keys or a mouse.
+</span><span class="ln">struct Command {
+</span><span class="ln">    float forward = 0, strafe = 0;  // -1..1
+</span><span class="ln">    bool fire = false, reload = false;
+</span><span class="ln">};
+</span><span class="ln">
+</span><span class="ln">enum class Event { Shot, Hit, Kill, Hurt };
+</span><span class="ln">enum class Status { Playing, Won, Lost };
+</span><span class="ln">
+</span><span class="ln">struct World {
+</span><span class="ln">    static constexpr int kMagazine = 8;
+</span><span class="ln">    static constexpr float kReloadTime = 1.2f, kFireDelay = 0.25f;
+</span><span class="ln">
+</span><span class="ln">    Camera player;
+</span><span class="ln">    std::vector&lt;Enemy&gt; enemies;
+</span><span class="ln">    std::vector&lt;Box&gt; walls;
+</span><span class="ln">    std::vector&lt;Event&gt; events;  // filled by update(), read by sound and effects
+</span><span class="ln">    int health = 100;
+</span><span class="ln">    int ammo = kMagazine;
+</span><span class="ln">    float cooldown = 0, reloading = 0;
+</span><span class="ln">
+</span><span class="ln">    void reset();
+</span><span class="ln">    void update(const Command&amp; command, float dt);
+</span><span class="ln">    Status status() const;
+</span><span class="ln">};
+</span><span class="ln">
+</span><span class="ln">Box enemyBox(const Enemy&amp; enemy);</span></code></pre></details>
 <h3>When one struct per kind stops being enough</h3>
 <ul><li><strong>Start:</strong> plain structs in vectors. This takes you far.</li>
 <li><strong>Components:</strong> when kinds share parts in many mixes (health, mover, shooter).</li>
@@ -1109,29 +1376,41 @@ Box enemyBox(const Enemy&amp; enemy);</code></pre>
 <section id="audio"><h2>15. Audio</h2>
 <p>Sound is a list of samples. Give SDL a stream, put samples in, it plays them.</p>
 <p class="src"><code>engine/audio.h</code></p>
-<pre><code>// One stream per sound, so a shot and a hit can play over each other.
-struct Sound {
-    SDL_AudioStream* stream = nullptr;
-    std::vector&lt;float&gt; samples;
+<div class="plan"><div class="plan-t">Plan, in pseudocode</div><pre class="pseudo"><code>Sound: one audio stream and one buffer of samples         // one stream per sound, so a shot and a hit can overlap
 
-    // A decaying beep. Load a WAV with SDL_LoadWAV when you have real sounds.
-    bool init(float hz, float seconds) {
-        const SDL_AudioSpec spec{SDL_AUDIO_F32, 1, 48000};
-        samples.resize(static_cast&lt;size_t&gt;(seconds * spec.freq));
-        for (size_t i = 0; i &lt; samples.size(); ++i) {
-            float fade = 1.0f - static_cast&lt;float&gt;(i) / samples.size();
-            samples[i] = 0.2f * fade * std::sin(6.2831853f * hz * i / spec.freq);
-        }
-        stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &amp;spec, nullptr, nullptr);
-        return stream &amp;&amp; SDL_ResumeAudioStreamDevice(stream);
-    }
-    void play() {
-        if (!stream) return;  // no sound card: the game still runs
-        SDL_ClearAudioStream(stream);
-        SDL_PutAudioStreamData(stream, samples.data(), static_cast&lt;int&gt;(samples.size() * sizeof(float)));
-    }
-    void quit() { SDL_DestroyAudioStream(stream); }
-};</code></pre>
+init(hz, seconds):
+    format: 32-bit float, 1 channel, 48000 samples a second
+    make `seconds * rate` samples; for each sample i:
+        fade := 1 − i / count
+        sample := 0.2 * fade * sin(2π * hz * i / rate)            // a beep that dies away
+    open a playback stream on the default device;  start it;  return whether that worked
+play():  if there is no stream: return (no sound card: the game still runs);  clear what is queued;  put the samples in
+quit():  destroy the stream</code></pre></div>
+<details class="hint"><summary>Hint: show the real code, one line at a time</summary>
+<div class="hintbar"><button type="button" class="h-next">Show next line</button><button type="button" class="h-all">Show all</button><button type="button" class="h-reset">Hide again</button><span class="h-count"></span></div>
+<pre><code><span class="ln">// One stream per sound, so a shot and a hit can play over each other.
+</span><span class="ln">struct Sound {
+</span><span class="ln">    SDL_AudioStream* stream = nullptr;
+</span><span class="ln">    std::vector&lt;float&gt; samples;
+</span><span class="ln">
+</span><span class="ln">    // A decaying beep. Load a WAV with SDL_LoadWAV when you have real sounds.
+</span><span class="ln">    bool init(float hz, float seconds) {
+</span><span class="ln">        const SDL_AudioSpec spec{SDL_AUDIO_F32, 1, 48000};
+</span><span class="ln">        samples.resize(static_cast&lt;size_t&gt;(seconds * spec.freq));
+</span><span class="ln">        for (size_t i = 0; i &lt; samples.size(); ++i) {
+</span><span class="ln">            float fade = 1.0f - static_cast&lt;float&gt;(i) / samples.size();
+</span><span class="ln">            samples[i] = 0.2f * fade * std::sin(6.2831853f * hz * i / spec.freq);
+</span><span class="ln">        }
+</span><span class="ln">        stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &amp;spec, nullptr, nullptr);
+</span><span class="ln">        return stream &amp;&amp; SDL_ResumeAudioStreamDevice(stream);
+</span><span class="ln">    }
+</span><span class="ln">    void play() {
+</span><span class="ln">        if (!stream) return;  // no sound card: the game still runs
+</span><span class="ln">        SDL_ClearAudioStream(stream);
+</span><span class="ln">        SDL_PutAudioStreamData(stream, samples.data(), static_cast&lt;int&gt;(samples.size() * sizeof(float)));
+</span><span class="ln">    }
+</span><span class="ln">    void quit() { SDL_DestroyAudioStream(stream); }
+</span><span class="ln">};</span></code></pre></details>
 <ul><li>Files: <code>SDL_LoadWAV</code> for effects. For music in OGG, add <code>stb_vorbis</code> or miniaudio.</li>
 <li>Restarting a stream cuts the previous shot. For overlap, keep a few streams per sound.</li>
 <li>Vary pitch slightly (<code>SDL_SetAudioStreamFrequencyRatio</code>) so repeats don't tire the ear.</li>
@@ -1142,40 +1421,53 @@ struct Sound {
 <section id="ui"><h2>16. UI and HUD</h2>
 <p>The HUD is 2D drawn after 3D: an orthographic projection in pixels, no depth test, alpha blending. The same shader does both.</p>
 <p class="src"><code>game/main.cpp</code></p>
-<pre><code>void drawScene(App&amp; app, Uint32 width, Uint32 height) {
-    const World&amp; w = app.world;
-    const glm::mat4 viewProjection =
-        Camera::projection(static_cast&lt;float&gt;(width) / height) * w.player.view();
-    auto box = [&amp;](const Box&amp; b, glm::vec4 colour, SDL_GPUTexture* tex) {
-        glm::mat4 model = glm::translate(glm::mat4(1), (b.min + b.max) * 0.5f);
-        model = glm::scale(model, b.max - b.min);
-        app.renderer.draw3D(app.cube, tex, {viewProjection * model, model, colour, {1, 0, 0, 0}});
-    };
-    for (int x = -14; x &lt; 15; x += 2)  // floor tiles
-        for (int z = -14; z &lt; 15; z += 2)
-            box({{x - 1.0f, -0.2f, z - 1.0f}, {x + 1.0f, 0.0f, z + 1.0f}}, {0.5f, 0.55f, 0.45f, 1},
-                app.checker);
-    for (const Box&amp; wall : w.walls) box(wall, {0.75f, 0.65f, 0.5f, 1}, app.checker);
-    for (const Enemy&amp; e : w.enemies)
-        box(enemyBox(e), e.health &gt; 1 ? glm::vec4{0.8f, 0.15f, 0.1f, 1} : glm::vec4{0.9f, 0.55f, 0.1f, 1},
-            app.white);
-
-    // 2D on top: pixels, origin top-left.
-    const glm::mat4 screen = glm::ortho(0.0f, float(width), float(height), 0.0f, 0.0f, 1.0f);
-    auto rect = [&amp;](float x, float y, float rw, float rh, glm::vec4 colour) {
-        glm::mat4 model = glm::translate(glm::mat4(1), {x, y, 0});
-        model = glm::scale(model, {rw, rh, 1});
-        app.renderer.draw2D(app.quad, app.white, {screen * model, model, colour, {0, 0, 0, 0}});
-    };
-    const float cx = width * 0.5f, cy = height * 0.5f;
-    rect(cx - 10, cy - 1, 20, 2, {1, 1, 1, 0.9f});  // crosshair
-    rect(cx - 1, cy - 10, 2, 20, {1, 1, 1, 0.9f});
-    rect(20, height - 40.0f, 2.0f * w.health, 20, {0.85f, 0.1f, 0.1f, 0.9f});
-    for (int i = 0; i &lt; w.ammo; ++i) rect(width - 30.0f - 16 * i, height - 44.0f, 10, 24, {1, 0.85f, 0.2f, 1});
-    if (w.status() != Status::Playing)  // green wash = won, red = lost; Enter restarts
-        rect(0, 0, float(width), float(height),
-             w.status() == Status::Won ? glm::vec4{0.1f, 0.8f, 0.2f, 0.35f} : glm::vec4{0.8f, 0, 0, 0.45f});
-}</code></pre>
+<div class="plan"><div class="plan-t">Plan, in pseudocode</div><pre class="pseudo"><code>drawScene(app, width, height):
+    viewProjection := projection(width / height) * the player&#x27;s view
+    helper box(b, colour, texture):
+        model := move to the centre of b, then scale to the size of b
+        draw the cube mesh with (viewProjection * model, model, colour, lit = 1)
+    floor: for x, z on a grid with step 2: a flat box tile;   walls: a box for each;   enemies: a box each, colour by health
+    2D on top: screen := orthographic matrix in pixels, origin top-left
+    helper rect(x, y, w, h, colour):  model := move, then scale a unit quad;  draw it with the screen matrix, lit = 0
+    crosshair: two thin rects crossing at the screen centre
+    health bar: a rect whose width is 2 * health;   ammo: one rect per bullet, counting from the right edge
+    if the game is over: one full-screen rect, green when won, red when lost</code></pre></div>
+<details class="hint"><summary>Hint: show the real code, one line at a time</summary>
+<div class="hintbar"><button type="button" class="h-next">Show next line</button><button type="button" class="h-all">Show all</button><button type="button" class="h-reset">Hide again</button><span class="h-count"></span></div>
+<pre><code><span class="ln">void drawScene(App&amp; app, Uint32 width, Uint32 height) {
+</span><span class="ln">    const World&amp; w = app.world;
+</span><span class="ln">    const glm::mat4 viewProjection =
+</span><span class="ln">        Camera::projection(static_cast&lt;float&gt;(width) / height) * w.player.view();
+</span><span class="ln">    auto box = [&amp;](const Box&amp; b, glm::vec4 colour, SDL_GPUTexture* tex) {
+</span><span class="ln">        glm::mat4 model = glm::translate(glm::mat4(1), (b.min + b.max) * 0.5f);
+</span><span class="ln">        model = glm::scale(model, b.max - b.min);
+</span><span class="ln">        app.renderer.draw3D(app.cube, tex, {viewProjection * model, model, colour, {1, 0, 0, 0}});
+</span><span class="ln">    };
+</span><span class="ln">    for (int x = -14; x &lt; 15; x += 2)  // floor tiles
+</span><span class="ln">        for (int z = -14; z &lt; 15; z += 2)
+</span><span class="ln">            box({{x - 1.0f, -0.2f, z - 1.0f}, {x + 1.0f, 0.0f, z + 1.0f}}, {0.5f, 0.55f, 0.45f, 1},
+</span><span class="ln">                app.checker);
+</span><span class="ln">    for (const Box&amp; wall : w.walls) box(wall, {0.75f, 0.65f, 0.5f, 1}, app.checker);
+</span><span class="ln">    for (const Enemy&amp; e : w.enemies)
+</span><span class="ln">        box(enemyBox(e), e.health &gt; 1 ? glm::vec4{0.8f, 0.15f, 0.1f, 1} : glm::vec4{0.9f, 0.55f, 0.1f, 1},
+</span><span class="ln">            app.white);
+</span><span class="ln">
+</span><span class="ln">    // 2D on top: pixels, origin top-left.
+</span><span class="ln">    const glm::mat4 screen = glm::ortho(0.0f, float(width), float(height), 0.0f, 0.0f, 1.0f);
+</span><span class="ln">    auto rect = [&amp;](float x, float y, float rw, float rh, glm::vec4 colour) {
+</span><span class="ln">        glm::mat4 model = glm::translate(glm::mat4(1), {x, y, 0});
+</span><span class="ln">        model = glm::scale(model, {rw, rh, 1});
+</span><span class="ln">        app.renderer.draw2D(app.quad, app.white, {screen * model, model, colour, {0, 0, 0, 0}});
+</span><span class="ln">    };
+</span><span class="ln">    const float cx = width * 0.5f, cy = height * 0.5f;
+</span><span class="ln">    rect(cx - 10, cy - 1, 20, 2, {1, 1, 1, 0.9f});  // crosshair
+</span><span class="ln">    rect(cx - 1, cy - 10, 2, 20, {1, 1, 1, 0.9f});
+</span><span class="ln">    rect(20, height - 40.0f, 2.0f * w.health, 20, {0.85f, 0.1f, 0.1f, 0.9f});
+</span><span class="ln">    for (int i = 0; i &lt; w.ammo; ++i) rect(width - 30.0f - 16 * i, height - 44.0f, 10, 24, {1, 0.85f, 0.2f, 1});
+</span><span class="ln">    if (w.status() != Status::Playing)  // green wash = won, red = lost; Enter restarts
+</span><span class="ln">        rect(0, 0, float(width), float(height),
+</span><span class="ln">             w.status() == Status::Won ? glm::vec4{0.1f, 0.8f, 0.2f, 0.35f} : glm::vec4{0.8f, 0, 0, 0.45f});
+</span><span class="ln">}</span></code></pre></details>
 <ul><li>Text: make a font texture (one cell per character) and draw a quad per letter. <code>stb_truetype</code> builds one from a TTF.</li>
 <li>Scale UI with window height; keep it inside the edges on any aspect ratio.</li>
 <li>Debug panels and editors: <a href="https://github.com/ocornut/imgui">Dear ImGui</a> has an SDL_GPU backend. Don't hand-build tools.</li>
@@ -1187,53 +1479,75 @@ struct Sound {
 <section id="ai"><h2>17. Game AI</h2>
 <p>Game AI only has to look convincing. Start with a <strong>state machine</strong>: idle → chase → attack, with clear rules for changing. The reference enemy simply walks at you:</p>
 <p class="src"><code>game/world.cpp</code></p>
-<pre><code>    // ponytail: enemies walk straight at you and slide on walls; A* on a grid when they get stuck.
-    for (Enemy&amp; enemy : enemies) {
-        glm::vec3 to = player.position - enemy.position;
-        to.y = 0;
-        float distance = glm::length(to);
-        if (distance &gt; 1.2f) {
-            enemy.position = moveAndSlide(enemy.position, {0.4f, 0.9f, 0.4f},
-                                          to / distance * 2.0f * dt, walls);
-        } else if (health &gt; 0) {
-            health = std::max(0, health - 1);  // 60 damage a second per enemy touching you
-            if (health % 10 == 0) events.push_back(Event::Hurt);
-        }
-    }</code></pre>
+<div class="plan"><div class="plan-t">Plan, in pseudocode</div><pre class="pseudo"><code>for each enemy:
+    to := player position − enemy position, with y := 0;  distance := length(to)
+    if distance &gt; 1.2:  move toward the player at 2 m/s with moveAndSlide          // walls block it
+    else if player health &gt; 0:  health −= 1                                        // 60 a second per enemy touching you
+         every 10 points of health: push a Hurt event
+// limit: it walks straight at you; add pathfinding when enemies get stuck</code></pre></div>
+<details class="hint"><summary>Hint: show the real code, one line at a time</summary>
+<div class="hintbar"><button type="button" class="h-next">Show next line</button><button type="button" class="h-all">Show all</button><button type="button" class="h-reset">Hide again</button><span class="h-count"></span></div>
+<pre><code><span class="ln">    // ponytail: enemies walk straight at you and slide on walls; A* on a grid when they get stuck.
+</span><span class="ln">    for (Enemy&amp; enemy : enemies) {
+</span><span class="ln">        glm::vec3 to = player.position - enemy.position;
+</span><span class="ln">        to.y = 0;
+</span><span class="ln">        float distance = glm::length(to);
+</span><span class="ln">        if (distance &gt; 1.2f) {
+</span><span class="ln">            enemy.position = moveAndSlide(enemy.position, {0.4f, 0.9f, 0.4f},
+</span><span class="ln">                                          to / distance * 2.0f * dt, walls);
+</span><span class="ln">        } else if (health &gt; 0) {
+</span><span class="ln">            health = std::max(0, health - 1);  // 60 damage a second per enemy touching you
+</span><span class="ln">            if (health % 10 == 0) events.push_back(Event::Hurt);
+</span><span class="ln">        }
+</span><span class="ln">    }</span></code></pre></details>
 <h3>Finding the way around walls: A*</h3>
 <p class="src"><code>engine/path.h</code></p>
-<pre><code>// A* on a grid of '.' (floor) and '#' (wall). Cells are y * width + x.
-// Returns the cells after start up to goal; empty if there is no way.
-inline std::vector&lt;int&gt; findPath(const std::string&amp; grid, int width, int start, int goal) {
-    const int size = static_cast&lt;int&gt;(grid.size());
-    auto guess = [&amp;](int c) {  // Manhattan distance: never more than the real cost
-        return std::abs(c % width - goal % width) + std::abs(c / width - goal / width);
-    };
-    std::vector&lt;int&gt; cost(size, -1), from(size, -1);
-    using Entry = std::pair&lt;int, int&gt;;  // estimated total, cell
-    std::priority_queue&lt;Entry, std::vector&lt;Entry&gt;, std::greater&lt;&gt;&gt; open;
-    cost[start] = 0;
-    open.push({guess(start), start});
-    while (!open.empty()) {
-        const int cell = open.top().second;
-        open.pop();
-        if (cell == goal) break;
-        const int next[] = {cell % width ? cell - 1 : -1, cell % width &lt; width - 1 ? cell + 1 : -1,
-                            cell - width, cell + width};
-        for (int n : next) {
-            if (n &lt; 0 || n &gt;= size || grid[n] == '#') continue;
-            if (cost[n] &gt;= 0 &amp;&amp; cost[n] &lt;= cost[cell] + 1) continue;
-            cost[n] = cost[cell] + 1;
-            from[n] = cell;
-            open.push({cost[n] + guess(n), n});
-        }
-    }
-    std::vector&lt;int&gt; path;
-    if (cost[goal] &lt; 0) return path;
-    for (int c = goal; c != start; c = from[c]) path.push_back(c);
-    std::reverse(path.begin(), path.end());
-    return path;
-}</code></pre>
+<div class="plan"><div class="plan-t">Plan, in pseudocode</div><pre class="pseudo"><code>findPath(grid, width, start, goal):         // &#x27;.&#x27; is floor, &#x27;#&#x27; is wall; cell number = y * width + x
+    guess(c) := |c.x − goal.x| + |c.y − goal.y|                   // Manhattan distance: never more than the true cost
+    cost[] := −1 for &quot;not reached&quot;;  from[] := −1;  open := a priority queue ordered by cost + guess
+    cost[start] := 0;  push start
+    while open is not empty:
+        cell := pop the cheapest;  if cell is the goal: stop
+        for each of the four neighbours n (left and right only inside the same row):
+            skip walls and cells outside the grid
+            skip if n was already reached at least as cheaply
+            cost[n] := cost[cell] + 1;  from[n] := cell;  push n with priority cost[n] + guess(n)
+    if the goal was not reached: return an empty path
+    walk from the goal back to the start through from[];  reverse it;  return the cells after the start</code></pre></div>
+<details class="hint"><summary>Hint: show the real code, one line at a time</summary>
+<div class="hintbar"><button type="button" class="h-next">Show next line</button><button type="button" class="h-all">Show all</button><button type="button" class="h-reset">Hide again</button><span class="h-count"></span></div>
+<pre><code><span class="ln">// A* on a grid of '.' (floor) and '#' (wall). Cells are y * width + x.
+</span><span class="ln">// Returns the cells after start up to goal; empty if there is no way.
+</span><span class="ln">inline std::vector&lt;int&gt; findPath(const std::string&amp; grid, int width, int start, int goal) {
+</span><span class="ln">    const int size = static_cast&lt;int&gt;(grid.size());
+</span><span class="ln">    auto guess = [&amp;](int c) {  // Manhattan distance: never more than the real cost
+</span><span class="ln">        return std::abs(c % width - goal % width) + std::abs(c / width - goal / width);
+</span><span class="ln">    };
+</span><span class="ln">    std::vector&lt;int&gt; cost(size, -1), from(size, -1);
+</span><span class="ln">    using Entry = std::pair&lt;int, int&gt;;  // estimated total, cell
+</span><span class="ln">    std::priority_queue&lt;Entry, std::vector&lt;Entry&gt;, std::greater&lt;&gt;&gt; open;
+</span><span class="ln">    cost[start] = 0;
+</span><span class="ln">    open.push({guess(start), start});
+</span><span class="ln">    while (!open.empty()) {
+</span><span class="ln">        const int cell = open.top().second;
+</span><span class="ln">        open.pop();
+</span><span class="ln">        if (cell == goal) break;
+</span><span class="ln">        const int next[] = {cell % width ? cell - 1 : -1, cell % width &lt; width - 1 ? cell + 1 : -1,
+</span><span class="ln">                            cell - width, cell + width};
+</span><span class="ln">        for (int n : next) {
+</span><span class="ln">            if (n &lt; 0 || n &gt;= size || grid[n] == '#') continue;
+</span><span class="ln">            if (cost[n] &gt;= 0 &amp;&amp; cost[n] &lt;= cost[cell] + 1) continue;
+</span><span class="ln">            cost[n] = cost[cell] + 1;
+</span><span class="ln">            from[n] = cell;
+</span><span class="ln">            open.push({cost[n] + guess(n), n});
+</span><span class="ln">        }
+</span><span class="ln">    }
+</span><span class="ln">    std::vector&lt;int&gt; path;
+</span><span class="ln">    if (cost[goal] &lt; 0) return path;
+</span><span class="ln">    for (int c = goal; c != start; c = from[c]) path.push_back(c);
+</span><span class="ln">    std::reverse(path.begin(), path.end());
+</span><span class="ln">    return path;
+</span><span class="ln">}</span></code></pre></details>
 <p>Recompute a few times a second, not every frame. For larger 3D levels use navigation meshes (<a href="https://github.com/recastnavigation/recastnavigation">Recast</a>).</p>
 <div class="ex" data-ex="ai-1"><h4>Enemy states</h4><p>Enemies idle until they see you (chapter 6 plus a ray for line of sight), chase, and give up after 3 seconds out of sight.</p><p><strong>Done when:</strong> you can hide behind a pillar and escape.</p></div>
 <div class="ex" data-ex="ai-2"><h4>Use A*</h4><p>Turn the arena into a grid and follow the path cell by cell.</p><p><strong>Done when:</strong> no enemy gets stuck behind a pillar.</p></div>
@@ -1254,29 +1568,39 @@ inline std::vector&lt;int&gt; findPath(const std::string&amp; grid, int width, i
 <h3>Test the rules</h3>
 <p>Include a case that must <em>fail to happen</em>: without the wall test below, a gun that shoots through walls passes.</p>
 <p class="src"><code>tests/tests.cpp</code></p>
-<pre><code>// A world with one enemy straight ahead and no walls.
-static World range() {
-    World w;
-    w.enemies = {{{0, 0.9f, -10}}};
-    return w;
-}
+<div class="plan"><div class="plan-t">Plan, in pseudocode</div><pre class="pseudo"><code>range(): a world with one enemy straight ahead, 10 m away, and no walls
 
-static void shooting() {
-    World w = range();
-    w.update({.fire = true}, 0.01f);
-    CHECK(w.ammo == World::kMagazine - 1);
-    CHECK(w.enemies.size() == 1 &amp;&amp; w.enemies[0].health == 1);
-    w.update({.fire = true}, 0.01f);  // too soon: fire delay
-    CHECK(w.ammo == World::kMagazine - 1);
-    w.update({}, World::kFireDelay);
-    w.update({.fire = true}, 0.01f);
-    CHECK(w.enemies.empty() &amp;&amp; w.status() == Status::Won);
-
-    World covered = range();  // known-bad control: a wall in the way must save the enemy
-    covered.walls = {Box::around({0, 1.5f, -5}, {2, 1.5f, 0.5f})};
-    covered.update({.fire = true}, 0.01f);
-    CHECK(covered.enemies[0].health == 2);
-}</code></pre>
+test &quot;shooting&quot;:
+    fire once            → ammo is one less; the enemy&#x27;s health went from 2 to 1
+    fire again at once   → nothing happens (fire delay); ammo is unchanged
+    wait one fire delay; fire again → the enemy is gone and the status is Won
+    KNOWN-BAD CONTROL: the same shot with a wall in the way → the enemy keeps full health
+// a test that cannot fail proves nothing; the control proves the wall check is real</code></pre></div>
+<details class="hint"><summary>Hint: show the real code, one line at a time</summary>
+<div class="hintbar"><button type="button" class="h-next">Show next line</button><button type="button" class="h-all">Show all</button><button type="button" class="h-reset">Hide again</button><span class="h-count"></span></div>
+<pre><code><span class="ln">// A world with one enemy straight ahead and no walls.
+</span><span class="ln">static World range() {
+</span><span class="ln">    World w;
+</span><span class="ln">    w.enemies = {{{0, 0.9f, -10}}};
+</span><span class="ln">    return w;
+</span><span class="ln">}
+</span><span class="ln">
+</span><span class="ln">static void shooting() {
+</span><span class="ln">    World w = range();
+</span><span class="ln">    w.update({.fire = true}, 0.01f);
+</span><span class="ln">    CHECK(w.ammo == World::kMagazine - 1);
+</span><span class="ln">    CHECK(w.enemies.size() == 1 &amp;&amp; w.enemies[0].health == 1);
+</span><span class="ln">    w.update({.fire = true}, 0.01f);  // too soon: fire delay
+</span><span class="ln">    CHECK(w.ammo == World::kMagazine - 1);
+</span><span class="ln">    w.update({}, World::kFireDelay);
+</span><span class="ln">    w.update({.fire = true}, 0.01f);
+</span><span class="ln">    CHECK(w.enemies.empty() &amp;&amp; w.status() == Status::Won);
+</span><span class="ln">
+</span><span class="ln">    World covered = range();  // known-bad control: a wall in the way must save the enemy
+</span><span class="ln">    covered.walls = {Box::around({0, 1.5f, -5}, {2, 1.5f, 0.5f})};
+</span><span class="ln">    covered.update({.fire = true}, 0.01f);
+</span><span class="ln">    CHECK(covered.enemies[0].health == 2);
+</span><span class="ln">}</span></code></pre></details>
 <h3>Debugging</h3>
 <ul><li>Nothing on screen? Check: shader loaded, pipeline not null, camera facing it, culling off to test, depth cleared to 1, validation output.</li>
 <li>Draw what the code believes: collision boxes, rays, paths.</li>
@@ -1305,47 +1629,67 @@ static void shooting() {
 <div class="ex" data-ex="cap-1"><h4>M1: Window, clock, input</h4><p><strong>Done when:</strong> tests for the clock pass and keys print actions.</p></div>
 <div class="ex" data-ex="cap-2"><h4>M2: One cube on screen</h4><p><strong>Done when:</strong> a lit, textured cube with depth testing.</p></div>
 <div class="ex" data-ex="cap-3"><h4>M3: Walk the arena</h4><p>Floor, walls, pillars, FPS camera.</p><details><summary>Hint: player movement</summary><p class="src"><code>game/world.cpp</code></p>
-<pre><code>    glm::vec3 ahead{glm::sin(player.yaw), 0, -glm::cos(player.yaw)};  // ignore pitch: no flying
-    glm::vec3 wish = ahead * command.forward + player.right() * command.strafe;
-    if (glm::length(wish) &gt; 1) wish = glm::normalize(wish);  // diagonals are not faster
-    player.position = moveAndSlide(player.position, {0.3f, 0.8f, 0.3f}, wish * 5.0f * dt, walls);</code></pre></details><p><strong>Done when:</strong> you slide along walls and cannot leave.</p></div>
+<div class="plan"><div class="plan-t">Plan, in pseudocode</div><pre class="pseudo"><code>ahead := (sin(yaw), 0, −cos(yaw))                       // ignore pitch: no flying
+wish := ahead * forward + right * strafe
+if length(wish) &gt; 1: wish := normalize(wish)              // diagonals are not faster
+player.position := moveAndSlide(position, half-size, wish * 5 m/s * dt, walls)</code></pre></div>
+<details class="hint"><summary>Hint: show the real code, one line at a time</summary>
+<div class="hintbar"><button type="button" class="h-next">Show next line</button><button type="button" class="h-all">Show all</button><button type="button" class="h-reset">Hide again</button><span class="h-count"></span></div>
+<pre><code><span class="ln">    glm::vec3 ahead{glm::sin(player.yaw), 0, -glm::cos(player.yaw)};  // ignore pitch: no flying
+</span><span class="ln">    glm::vec3 wish = ahead * command.forward + player.right() * command.strafe;
+</span><span class="ln">    if (glm::length(wish) &gt; 1) wish = glm::normalize(wish);  // diagonals are not faster
+</span><span class="ln">    player.position = moveAndSlide(player.position, {0.3f, 0.8f, 0.3f}, wish * 5.0f * dt, walls);</span></code></pre></details></details><p><strong>Done when:</strong> you slide along walls and cannot leave.</p></div>
 <div class="ex" data-ex="cap-4"><h4>M4: Shoot</h4><p>Crosshair, raycast, fire delay, magazine, reload.</p>
 <details><summary>Hint: the shooting step</summary><p class="src"><code>game/world.cpp</code></p>
-<pre><code>    cooldown = std::max(0.0f, cooldown - dt);
-    if (reloading &gt; 0) {
-        reloading -= dt;
-        if (reloading &lt;= 0) ammo = kMagazine;
-    } else if (command.reload &amp;&amp; ammo &lt; kMagazine) {
-        reloading = kReloadTime;
-    } else if (command.fire &amp;&amp; cooldown == 0 &amp;&amp; ammo &gt; 0) {
-        --ammo;
-        cooldown = kFireDelay;
-        events.push_back(Event::Shot);
-        // Hitscan: the nearest thing on the ray wins, so walls give cover.
-        float nearest = 100.0f;
-        for (const Box&amp; wall : walls)
-            if (auto t = rayHit(player.position, player.forward(), wall)) nearest = std::min(nearest, *t);
-        Enemy* target = nullptr;
-        for (Enemy&amp; enemy : enemies)
-            if (auto t = rayHit(player.position, player.forward(), enemyBox(enemy)); t &amp;&amp; *t &lt; nearest) {
-                nearest = *t;
-                target = &amp;enemy;
-            }
-        if (target) {
-            --target-&gt;health;
-            events.push_back(target-&gt;health &gt; 0 ? Event::Hit : Event::Kill);
-        }
-    }
-    std::erase_if(enemies, [](const Enemy&amp; e) { return e.health &lt;= 0; });</code></pre></details>
+<div class="plan"><div class="plan-t">Plan, in pseudocode</div><pre class="pseudo"><code>cooldown := max(0, cooldown − dt)
+if reloading:
+    reloading −= dt;  when it reaches 0: ammo := magazine
+else if reload was asked and ammo &lt; magazine:  reloading := reload time
+else if fire was asked and cooldown is 0 and ammo &gt; 0:
+    ammo −= 1;  cooldown := fire delay;  push a Shot event
+    // hitscan: the nearest thing on the ray wins, so walls give cover
+    nearest := 100 m
+    for each wall: if the ray hits it, nearest := min(nearest, distance)
+    target := nobody
+    for each enemy: if the ray hits its box nearer than `nearest`: nearest := that distance;  target := this enemy
+    if there is a target:  its health −= 1;  push Hit (or Kill when it died)
+remove the enemies whose health is 0 or less</code></pre></div>
+<details class="hint"><summary>Hint: show the real code, one line at a time</summary>
+<div class="hintbar"><button type="button" class="h-next">Show next line</button><button type="button" class="h-all">Show all</button><button type="button" class="h-reset">Hide again</button><span class="h-count"></span></div>
+<pre><code><span class="ln">    cooldown = std::max(0.0f, cooldown - dt);
+</span><span class="ln">    if (reloading &gt; 0) {
+</span><span class="ln">        reloading -= dt;
+</span><span class="ln">        if (reloading &lt;= 0) ammo = kMagazine;
+</span><span class="ln">    } else if (command.reload &amp;&amp; ammo &lt; kMagazine) {
+</span><span class="ln">        reloading = kReloadTime;
+</span><span class="ln">    } else if (command.fire &amp;&amp; cooldown == 0 &amp;&amp; ammo &gt; 0) {
+</span><span class="ln">        --ammo;
+</span><span class="ln">        cooldown = kFireDelay;
+</span><span class="ln">        events.push_back(Event::Shot);
+</span><span class="ln">        // Hitscan: the nearest thing on the ray wins, so walls give cover.
+</span><span class="ln">        float nearest = 100.0f;
+</span><span class="ln">        for (const Box&amp; wall : walls)
+</span><span class="ln">            if (auto t = rayHit(player.position, player.forward(), wall)) nearest = std::min(nearest, *t);
+</span><span class="ln">        Enemy* target = nullptr;
+</span><span class="ln">        for (Enemy&amp; enemy : enemies)
+</span><span class="ln">            if (auto t = rayHit(player.position, player.forward(), enemyBox(enemy)); t &amp;&amp; *t &lt; nearest) {
+</span><span class="ln">                nearest = *t;
+</span><span class="ln">                target = &amp;enemy;
+</span><span class="ln">            }
+</span><span class="ln">        if (target) {
+</span><span class="ln">            --target-&gt;health;
+</span><span class="ln">            events.push_back(target-&gt;health &gt; 0 ? Event::Hit : Event::Kill);
+</span><span class="ln">        }
+</span><span class="ln">    }
+</span><span class="ln">    std::erase_if(enemies, [](const Enemy&amp; e) { return e.health &lt;= 0; });</span></code></pre></details></details>
 <p><strong>Done when:</strong> tests show two shots kill, and a wall blocks them.</p></div>
 <div class="ex" data-ex="cap-5"><h4>M5: Enemies</h4><p><strong>Done when:</strong> standing still gets you killed (a test says so).</p></div>
 <div class="ex" data-ex="cap-6"><h4>M6: HUD, sound, win and lose</h4><p><strong>Done when:</strong> you can win, lose and restart without quitting.</p></div>
 <div class="ex" data-ex="cap-7"><h4>M7: Make it yours</h4><p>Pick two: a gun model, waves, a second weapon, A* enemies, health pickups, a level loaded from a file.</p><p><strong>Done when:</strong> someone else plays it and wants one more round.</p></div>
-<p>The finished reference:</p>
-<pre><code>cd game-practice
-cmake -B build &amp;&amp; cmake --build build
+<p>Build and run your own the same way:</p>
+<pre><code>cmake -B build &amp;&amp; cmake --build build
 ctest --test-dir build --output-on-failure
-./build/shooter      # WASD, mouse, left click, R, Enter, Esc</code></pre>
+./build/shooter</code></pre>
 </section>
 
 <section id="beyond"><h2>22. Where to go next</h2>
@@ -1406,6 +1750,29 @@ ctest --test-dir build --output-on-failure
     var dark=cur?cur==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
     r.setAttribute('data-theme',dark?'light':'dark'); });
   update();
+})();
+</script>
+<script>
+(function(){
+  // Hints: the real code is hidden; "Show next line" reveals it one line at a time. Without JavaScript the hint simply opens as plain code.
+  document.querySelectorAll('details.hint').forEach(function(d){
+    var lines=[].slice.call(d.querySelectorAll('.ln')), shown=0, count=d.querySelector('.h-count');
+    var next=d.querySelector('.h-next'), all=d.querySelector('.h-all'), reset=d.querySelector('.h-reset');
+    function blank(i){return !lines[i].textContent.trim();}
+    function paint(){
+      lines.forEach(function(l,i){l.classList.toggle('off',i>=shown);});
+      count.textContent=shown+' of '+lines.length+' lines';
+      next.disabled=all.disabled=shown>=lines.length; reset.disabled=shown===0;
+    }
+    next.addEventListener('click',function(){
+      if(shown<lines.length) shown++;
+      while(shown<lines.length && blank(shown-1)) shown++;   // a blank line is not a step: show the line after it too
+      paint();
+    });
+    all.addEventListener('click',function(){shown=lines.length;paint();});
+    reset.addEventListener('click',function(){shown=0;paint();});
+    paint();
+  });
 })();
 </script>
 </body>
