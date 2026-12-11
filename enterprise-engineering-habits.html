@@ -28,7 +28,6 @@
 .seg button+button{border-left:1px solid var(--line)}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
 .btn:hover,.seg button:hover{filter:brightness(.95)}
-.chips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px 0}
 .chips button{font:inherit;font-size:12px;padding:3px 9px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--fg);cursor:pointer}
 .chips button[aria-pressed="true"]{border-color:var(--danger);color:var(--danger)}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);padding:0 14px 10px}
@@ -161,9 +160,9 @@ nav .overall{font:400 12px/16px var(--md-font);color:var(--md-sys-color-on-surfa
 nav .bar,.pbar{height:4px;margin:0 12px 16px;border-radius:2px;overflow:hidden;background:var(--md-sys-color-secondary-container)}
 nav .bar span,.pbar i{display:block;height:100%;width:0;background:var(--md-sys-color-primary);transition:width .3s}
 nav ul{list-style:none;margin:0;padding:0}
-nav li a,nav > a{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border-radius:20px;
+nav li a,nav .links a{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border-radius:20px;
   color:var(--md-sys-color-on-surface-variant);text-decoration:none;font:500 14px/20px var(--md-font);letter-spacing:.1px}
-nav li a:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent);color:var(--md-sys-color-on-surface)}
+nav li a:hover,nav .links a:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent);color:var(--md-sys-color-on-surface)}
 nav li a:focus-visible{background:var(--md-sys-color-secondary-container)}
 nav li.part{font:500 12px/16px var(--md-font);letter-spacing:.5px;text-transform:uppercase;color:var(--md-sys-color-on-surface-variant);padding:16px 12px 4px}
 .prog{font-size:12px;color:var(--md-sys-color-on-surface-variant);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -229,8 +228,23 @@ details .why{margin:0}
 .vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
 .vs > div > b{display:block;font-size:13px;margin-top:6px}
 
+/* filters and project cards used by the roadmap and curriculum pages */
+nav .barrow{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:0 12px 12px;font-size:14px}
+nav .links{display:flex;flex-direction:column;margin-top:8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:32px;padding:0 12px;border:1px solid var(--md-sys-color-outline);background:none;color:var(--md-sys-color-on-surface-variant);border-radius:var(--md-shape-s);font:500 14px/30px var(--md-font);box-shadow:none}
+.chip:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent);box-shadow:none}
+.chip.on{background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);border-color:transparent}
+button.link{background:none;color:var(--md-sys-color-primary);padding:0 10px;border-radius:20px}
+button.link:hover{background:color-mix(in srgb,var(--md-sys-color-primary) 8%,transparent);box-shadow:none}
+.phase{background:var(--md-sys-color-surface-container-low);border-radius:var(--md-shape-l);padding:24px 28px;margin:16px 0}
+main > #pre:not(:empty),main > #post:not(:empty){background:var(--md-sys-color-surface-container-low);border-radius:var(--md-shape-l);padding:24px 28px;margin:16px 0}
+.phase > h2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:0}
+.phase details.proj{background:var(--md-sys-color-surface)}
+footer{color:var(--md-sys-color-on-surface-variant);font-size:14px;margin-top:24px}
+
 @media (max-width:860px){
-  .layout{grid-template-columns:1fr}
+  .layout{grid-template-columns:minmax(0,1fr)}
   nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--md-sys-color-outline-variant);padding:16px 12px}
   main{padding:20px 12px 60px}
   main > section,section.module,section.block{padding:18px 16px}

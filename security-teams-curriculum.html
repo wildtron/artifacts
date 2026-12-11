@@ -7,40 +7,6 @@
 <meta name="description" content="A curriculum for blue, red and purple security teams: what each does, the frameworks they use, phases to work through and optional certifications.">
 <meta name="category" content="Security">
 <style>
-  :root{
-    --bg:#fafaf7; --fg:#1d1d1b; --muted:#6b6a63; --card:#ffffff; --line:#e4e2da;
-    --accent:#3b3a8f; --accent-soft:#ecebf8; --ok:#2f7d4f; --chip:#efede5;
-    --on-team:#fff; --blue:#2b6cb0; --blue-bg:#eef4fc; --red:#b83232; --red-bg:#fcefee; --purple:#7a4fb0; --purple-bg:#f4eefb;
-  }
-  @media (prefers-color-scheme: dark){
-    :root{ --bg:#161614; --fg:#ecebe5; --muted:#a09f96; --card:#1f1f1c; --line:#33322d;
-      --accent:#a9a7f0; --accent-soft:#25243a; --ok:#5cc489; --chip:#2a2a26;
-      --on-team:#161614; --blue:#6aa6e8; --blue-bg:#172231; --red:#ee7d7d; --red-bg:#2e1a1a; --purple:#bb95ea; --purple-bg:#251d31; }
-  }
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 var(--md-font)}
-  .wrap{max-width:980px;margin:0 auto;padding:32px 16px 80px}
-  h1{font-size:2rem;margin:0 0 6px;letter-spacing:-.02em}
-  h2{font-size:1.35rem;margin:44px 0 12px;letter-spacing:-.01em}
-  h3{font-size:1rem;margin:18px 0 6px}
-  p{margin:8px 0}
-  a{color:var(--accent)}
-  .sub{color:var(--muted);max-width:72ch}
-  .nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.88rem;margin-bottom:14px}
-  .note{background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:8px;padding:12px 14px;margin:16px 0;font-size:.94rem}
-  .bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0;margin:20px 0 0}
-  .progress{height:10px;background:var(--chip);border-radius:99px;overflow:hidden}
-  .progress>i{display:block;height:100%;width:0;background:var(--ok);transition:width .25s}
-  .barrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:.9rem;color:var(--muted)}
-  .chips{display:flex;gap:6px;flex-wrap:wrap}
-  .chip{border:1px solid var(--line);background:var(--chip);color:var(--fg);border-radius:99px;padding:3px 11px;font-size:.82rem;cursor:pointer}
-  .chip.on{background:var(--accent);border-color:var(--accent);color:var(--on-team)}
-  button.link{background:none;border:none;color:var(--accent);cursor:pointer;font-size:.88rem;padding:0;text-decoration:underline}
-  .tbl{overflow-x:auto}
-  table{width:100%;border-collapse:collapse;font-size:.92rem;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
-  th{background:var(--chip);font-weight:600}
-  tr:last-child td{border-bottom:none}
   .map{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
   .map a{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--fg);text-decoration:none}
   .map a:hover{border-color:var(--accent)}
@@ -48,9 +14,7 @@
   .map small{color:var(--muted);display:block;margin:2px 0 8px}
   .mini{height:4px;background:var(--chip);border-radius:9px;overflow:hidden}
   .mini>i{display:block;height:100%;background:var(--ok);width:0}
-  .phase{margin-top:36px}
   .phase,details.proj,h2[id]{scroll-margin-top:calc(var(--bar-h,110px) + 8px)}
-  .phase>h2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
   .phase .tag{font-size:.75rem;font-weight:600;background:var(--accent-soft);color:var(--accent);padding:2px 9px;border-radius:99px}
   details.proj{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:12px 0;overflow:hidden}
   details.proj>summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
@@ -62,7 +26,7 @@
   .tg{font-size:.72rem;font-weight:600;background:var(--chip);border-radius:5px;padding:1px 7px;color:var(--fg)}
   .body{padding:2px 18px 18px;border-top:1px solid var(--line)}
   .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
-  @media (max-width:720px){.cols{grid-template-columns:1fr}}
+@media (max-width:720px){.cols{grid-template-columns:1fr}}
   ul.plain{margin:6px 0;padding-left:20px}
   ul.plain li{margin:3px 0}
   .fw{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
@@ -102,7 +66,7 @@
   .chiprow{display:flex;gap:6px;flex-wrap:wrap;width:100%}
   .hidden{display:none!important}
   footer{margin-top:50px;color:var(--muted);font-size:.85rem}
-  @media print{.bar{position:static}details.proj{break-inside:avoid}.chips,button{display:none}}
+@media print{details.proj{break-inside:avoid}}
 </style>
 <style id="md3">
 /* Material Design 3 theme for every page on artifacts.sjf.gdn.
@@ -226,9 +190,9 @@ nav .overall{font:400 12px/16px var(--md-font);color:var(--md-sys-color-on-surfa
 nav .bar,.pbar{height:4px;margin:0 12px 16px;border-radius:2px;overflow:hidden;background:var(--md-sys-color-secondary-container)}
 nav .bar span,.pbar i{display:block;height:100%;width:0;background:var(--md-sys-color-primary);transition:width .3s}
 nav ul{list-style:none;margin:0;padding:0}
-nav li a,nav > a{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border-radius:20px;
+nav li a,nav .links a{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border-radius:20px;
   color:var(--md-sys-color-on-surface-variant);text-decoration:none;font:500 14px/20px var(--md-font);letter-spacing:.1px}
-nav li a:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent);color:var(--md-sys-color-on-surface)}
+nav li a:hover,nav .links a:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent);color:var(--md-sys-color-on-surface)}
 nav li a:focus-visible{background:var(--md-sys-color-secondary-container)}
 nav li.part{font:500 12px/16px var(--md-font);letter-spacing:.5px;text-transform:uppercase;color:var(--md-sys-color-on-surface-variant);padding:16px 12px 4px}
 .prog{font-size:12px;color:var(--md-sys-color-on-surface-variant);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -294,8 +258,23 @@ details .why{margin:0}
 .vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
 .vs > div > b{display:block;font-size:13px;margin-top:6px}
 
+/* filters and project cards used by the roadmap and curriculum pages */
+nav .barrow{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:0 12px 12px;font-size:14px}
+nav .links{display:flex;flex-direction:column;margin-top:8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:32px;padding:0 12px;border:1px solid var(--md-sys-color-outline);background:none;color:var(--md-sys-color-on-surface-variant);border-radius:var(--md-shape-s);font:500 14px/30px var(--md-font);box-shadow:none}
+.chip:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent);box-shadow:none}
+.chip.on{background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);border-color:transparent}
+button.link{background:none;color:var(--md-sys-color-primary);padding:0 10px;border-radius:20px}
+button.link:hover{background:color-mix(in srgb,var(--md-sys-color-primary) 8%,transparent);box-shadow:none}
+.phase{background:var(--md-sys-color-surface-container-low);border-radius:var(--md-shape-l);padding:24px 28px;margin:16px 0}
+main > #pre:not(:empty),main > #post:not(:empty){background:var(--md-sys-color-surface-container-low);border-radius:var(--md-shape-l);padding:24px 28px;margin:16px 0}
+.phase > h2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:0}
+.phase details.proj{background:var(--md-sys-color-surface)}
+footer{color:var(--md-sys-color-on-surface-variant);font-size:14px;margin-top:24px}
+
 @media (max-width:860px){
-  .layout{grid-template-columns:1fr}
+  .layout{grid-template-columns:minmax(0,1fr)}
   nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--md-sys-color-outline-variant);padding:16px 12px}
   main{padding:20px 12px 60px}
   main > section,section.module,section.block{padding:18px 16px}
@@ -325,31 +304,32 @@ details .why{margin:0}
 </style>
 </head>
 <body><!--md3-bar--><header class="md3-bar"><a class="md3-home" href="https://artifacts.sjf.gdn/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg>All pages</a><span class="md3-title">Security Teams Curriculum: Blue, Red, Purple</span></header><!--/md3-bar-->
-<div class="wrap">
-  <div class="nav" id="nav"></div>
-  <h1 id="h1"></h1>
-  <p class="sub" id="intro"></p>
-<p class="uses"><b>Languages used:</b> none. This page has no code samples.</p>
-  <div id="pre"></div>
-
-  <div class="bar">
-    <div class="progress" aria-label="Overall progress"><i id="overallBar"></i></div>
-    <div class="barrow">
-      <span id="overallText">0 / 0</span>
-      <span class="chips chiprow" id="teamChips"></span>
-      <span class="chips chiprow" id="chips"></span>
-      <button class="link" id="expand">Expand all</button>
-      <button class="link" id="collapse">Collapse all</button>
-      <button class="link" id="reset">Reset progress</button>
-    </div>
+<div class="layout">
+<nav aria-label="Contents">
+  <div class="brand">Security Teams Curriculum</div>
+  <div class="overall" id="overallText">0 / 0</div>
+  <div class="bar"><span id="overallBar"></span></div>
+  <div class="barrow">
+    <span class="chips chiprow" id="teamChips"></span>
+    <span class="chips chiprow" id="chips"></span>
+    <span class="chips"><button class="link" id="expand">Expand all</button><button class="link" id="collapse">Collapse all</button><button class="link" id="reset">Reset progress</button></span>
   </div>
-
-  <h2>Map</h2>
-  <div class="map" id="map"></div>
+  <div class="links" id="nav"></div>
+</nav>
+<main>
+  <header class="hero">
+    <h1 id="h1"></h1>
+    <p class="sub" id="intro"></p>
+    <p class="uses"><b>Languages used:</b> none. This page has no code samples.</p>
+  </header>
+  <div id="pre"></div>
+  <section><h2>Map</h2>
+  <div class="map" id="map"></div></section>
 
   <div id="phases"></div>
   <div id="post"></div>
   <footer id="foot"></footer>
+</main>
 </div>
 <script>
 const CONFIG = {
@@ -1164,9 +1144,6 @@ function openHash(){
   }
 }
 render();
-const bar = document.querySelector(".bar");
-const fitBar = () => document.documentElement.style.setProperty("--bar-h", bar.offsetHeight + "px");
-fitBar(); new ResizeObserver(fitBar).observe(bar);
 window.addEventListener("hashchange", openHash);
 openHash();
 </script>

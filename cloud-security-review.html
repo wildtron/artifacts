@@ -129,9 +129,9 @@ nav .overall{font:400 12px/16px var(--md-font);color:var(--md-sys-color-on-surfa
 nav .bar,.pbar{height:4px;margin:0 12px 16px;border-radius:2px;overflow:hidden;background:var(--md-sys-color-secondary-container)}
 nav .bar span,.pbar i{display:block;height:100%;width:0;background:var(--md-sys-color-primary);transition:width .3s}
 nav ul{list-style:none;margin:0;padding:0}
-nav li a,nav > a{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border-radius:20px;
+nav li a,nav .links a{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border-radius:20px;
   color:var(--md-sys-color-on-surface-variant);text-decoration:none;font:500 14px/20px var(--md-font);letter-spacing:.1px}
-nav li a:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent);color:var(--md-sys-color-on-surface)}
+nav li a:hover,nav .links a:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent);color:var(--md-sys-color-on-surface)}
 nav li a:focus-visible{background:var(--md-sys-color-secondary-container)}
 nav li.part{font:500 12px/16px var(--md-font);letter-spacing:.5px;text-transform:uppercase;color:var(--md-sys-color-on-surface-variant);padding:16px 12px 4px}
 .prog{font-size:12px;color:var(--md-sys-color-on-surface-variant);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -197,8 +197,23 @@ details .why{margin:0}
 .vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
 .vs > div > b{display:block;font-size:13px;margin-top:6px}
 
+/* filters and project cards used by the roadmap and curriculum pages */
+nav .barrow{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:0 12px 12px;font-size:14px}
+nav .links{display:flex;flex-direction:column;margin-top:8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:32px;padding:0 12px;border:1px solid var(--md-sys-color-outline);background:none;color:var(--md-sys-color-on-surface-variant);border-radius:var(--md-shape-s);font:500 14px/30px var(--md-font);box-shadow:none}
+.chip:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent);box-shadow:none}
+.chip.on{background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);border-color:transparent}
+button.link{background:none;color:var(--md-sys-color-primary);padding:0 10px;border-radius:20px}
+button.link:hover{background:color-mix(in srgb,var(--md-sys-color-primary) 8%,transparent);box-shadow:none}
+.phase{background:var(--md-sys-color-surface-container-low);border-radius:var(--md-shape-l);padding:24px 28px;margin:16px 0}
+main > #pre:not(:empty),main > #post:not(:empty){background:var(--md-sys-color-surface-container-low);border-radius:var(--md-shape-l);padding:24px 28px;margin:16px 0}
+.phase > h2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:0}
+.phase details.proj{background:var(--md-sys-color-surface)}
+footer{color:var(--md-sys-color-on-surface-variant);font-size:14px;margin-top:24px}
+
 @media (max-width:860px){
-  .layout{grid-template-columns:1fr}
+  .layout{grid-template-columns:minmax(0,1fr)}
   nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--md-sys-color-outline-variant);padding:16px 12px}
   main{padding:20px 12px 60px}
   main > section,section.module,section.block{padding:18px 16px}
@@ -293,7 +308,7 @@ details .why{margin:0}
 <li>Google Cloud <strong>Unified Access Policies</strong> (preview, Nov 2026) put allow and deny rules in one policy format (<a href="https://cloud.google.com/blog/products/identity-security/how-to-simplify-cloud-access-with-unified-access-policies/" target="_blank" rel="noopener">Google Cloud</a>).</li>
 </ul>
 <h3 id="compliance-what-changed">Compliance: what changed</h3>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Framework</th>
@@ -370,10 +385,10 @@ details .why{margin:0}
 <td>27701 now works as a standalone privacy management system, without 27001 first (<a href="https://www.bsigroup.com/en-US/products-and-services/standards-services/iso-iec-27701-key-changes-and-guidance/" target="_blank" rel="noopener">BSI</a>)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="dates-ahead">Dates ahead</h3>
 <p>Taken from the sources linked above.</p>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Date</th>
@@ -426,7 +441,7 @@ details .why{margin:0}
 <td>NIST disallows quantum-vulnerable public-key algorithms</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="infrastructure-as-code-what-changed">Infrastructure as code: what changed</h3>
 <ul>
 <li><strong>Terraform 1.14</strong> (Nov 2025) added <strong>list resources</strong> and <code>terraform query</code> to discover existing infrastructure and generate config for bulk import, plus an <strong>actions</strong> block for provider-defined operations outside create/read/update/delete, such as invoking a Lambda (<a href="https://versionlog.com/terraform/1.14/" target="_blank" rel="noopener">versionlog</a>). <strong>Terraform 1.17</strong> (Oct 21, 2026) made <strong>Terraform Policy</strong> generally available for <code>plan</code>, <code>apply</code> and <code>query</code>, added a <code>-minimal-refresh</code> plan option, and allows variables and locals in provider requirements (<a href="https://github.com/hashicorp/terraform/blob/v1.17.0/CHANGELOG.md" target="_blank" rel="noopener">changelog</a>). The latest patch is 1.17.3, Dec 2, 2026 (<a href="https://github.com/hashicorp/terraform/releases/tag/v1.17.3" target="_blank" rel="noopener">release</a>).</li>
@@ -457,7 +472,7 @@ details .why{margin:0}
 <li><strong>Misconfiguration is a leading cause of breaches.</strong> Public buckets, open security groups and over-privileged roles are your side of the line, and they are where to look first.</li>
 </ul>
 <p>Core principles to be able to define and apply:</p>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Principle</th>
@@ -502,11 +517,11 @@ details .why{margin:0}
 <td>Rebuild AMIs or container images, redeploy</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="deep-dive">Deep dive</h3>
 <h4 id="shared-responsibility-by-service-model">Shared responsibility by service model</h4>
 <p>The more managed the service, the more the provider owns. Your data, identities and access configuration stay yours in every model.</p>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Layer</th>
@@ -559,12 +574,12 @@ details .why{margin:0}
 <td>Provider</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Exam trap: encryption of data at rest is usually a customer <em>configuration</em> choice even when the provider supplies the mechanism.</p>
 <p>Deployment models: public, private, hybrid, multi-cloud, community. Service models per NIST SP 800-145: IaaS, PaaS, SaaS. Essential characteristics: on-demand self-service, broad network access, resource pooling, rapid elasticity, measured service.</p>
 <h4 id="organization-structure-and-guardrails">Organization structure and guardrails</h4>
 <p>The account, subscription or project is the strongest isolation boundary you control. Build a <strong>landing zone</strong>: a pre-secured multi-account layout created by code.</p>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Concept</th>
@@ -605,7 +620,7 @@ details .why{margin:0}
 <td>Cloud Foundation / Fabric FAST</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Typical account layout: management (billing, org only, nothing else), security tooling, log archive (immutable), shared networking, and separate workload accounts per environment (dev, staging, prod).</p>
 <h4 id="network-security">Network security</h4>
 <ul>
@@ -630,7 +645,7 @@ details .why{margin:0}
 <h4 id="secrets-management">Secrets management</h4>
 <p>Secrets live in a secrets manager (AWS Secrets Manager, Azure Key Vault, GCP Secret Manager, HashiCorp Vault), are fetched at runtime by a workload identity, and rotate automatically. Never in source code, container images, plain environment files or Terraform state. Prefer no secret at all: IAM database auth, workload identity federation, short-lived tokens.</p>
 <h4 id="logging-monitoring-and-detection">Logging, monitoring and detection</h4>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Signal</th>
@@ -671,7 +686,7 @@ details .why{margin:0}
 <td>Google SecOps</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Centralize logs into the log-archive account, make them immutable, and alert on high-signal events: root login, CloudTrail stopped, IAM policy changes, security group opened to the world, access key created for a user, unusual region activity.</p>
 <h4 id="tool-categories-acronyms-you-will-see">Tool categories (acronyms you will see)</h4>
 <ul>
@@ -722,7 +737,7 @@ details .why{margin:0}
 <li><strong>Conditional / context-aware access</strong>: decisions consider device health, location, risk score (Entra Conditional Access, Google Context-Aware Access, Okta policies).</li>
 </ul>
 <h4 id="access-control-models">Access control models</h4>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Model</th>
@@ -763,12 +778,12 @@ details .why{margin:0}
 <td>Needs a dedicated authZ service</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Cloud IAM is RBAC at its core with ABAC conditions layered on (AWS tags in conditions, Azure ABAC conditions, GCP IAM Conditions).</p>
 <h4 id="aws-iam-in-depth">AWS IAM in depth</h4>
 <p><strong>Principals</strong>: root user (lock away, MFA, no access keys), IAM users (avoid for humans), <strong>IAM roles</strong> (assumed via STS for temporary credentials), federated identities via <strong>IAM Identity Center</strong> (formerly AWS SSO).</p>
 <p><strong>Policy types</strong>, from broadest guardrail to narrowest:</p>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Policy type</th>
@@ -815,7 +830,7 @@ details .why{margin:0}
 <td>Narrows one session</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>Evaluation rules to memorize</strong> (the flow diagram below shows the order):</p>
 <ol>
 <li>Everything starts as an <strong>implicit deny</strong>.</li>
@@ -895,7 +910,7 @@ details .why{margin:0}
 <li><strong>Workload Identity Federation</strong> lets AWS, Azure, GitHub Actions or on-prem OIDC/SAML identities get GCP tokens without keys.</li>
 </ul>
 <h4 id="workload-identity-no-static-secrets">Workload identity (no static secrets)</h4>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Workload</th>
@@ -924,7 +939,7 @@ details .why{margin:0}
 <td>Workload Identity Federation</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>For CI, the trust condition must pin the repository and branch or environment (the token's <code>sub</code> claim), otherwise any repo on the platform could assume your role. Check which <code>sub</code> format your repository uses: newer ones look like <code>repo:octo-org@123456/octo-repo@456789:ref:refs/heads/main</code>. SPIFFE/SPIRE provides the same idea for service-to-service identity across platforms.</p>
 <h4 id="privileged-access-management">Privileged access management</h4>
 <ul>
@@ -959,7 +974,7 @@ details .why{margin:0}
 <p>In the cloud, compliance is shared just like security. You <strong>inherit</strong> the provider's physical and infrastructure controls (download their reports from AWS Artifact, Microsoft Service Trust Portal, Google Cloud Compliance Reports Manager), but you still own everything you configure.</p>
 <h3 id="deep-dive_2">Deep dive</h3>
 <h4 id="the-main-frameworks-at-a-glance">The main frameworks at a glance</h4>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Framework</th>
@@ -1048,7 +1063,7 @@ details .why{margin:0}
 <td>CCM v4.1 (Jan 2026)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h4 id="isoiec-270012022">ISO/IEC 27001:2022</h4>
 <ul>
 <li>Certifies an <strong>Information Security Management System (ISMS)</strong>: a risk-driven management process, not just a list of controls.</li>
@@ -1118,7 +1133,7 @@ details .why{margin:0}
 <li><strong>Immutable infrastructure</strong>: replace resources instead of modifying them in place.</li>
 <li><strong>Shift left</strong>: catch misconfigurations at code-review time, where they are cheapest to fix.</li>
 </ul>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Tool</th>
@@ -1171,7 +1186,7 @@ details .why{margin:0}
 <td>Agentless over SSH/WinRM</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="deep-dive_3">Deep dive</h3>
 <h4 id="terraformopentofu-mechanics">Terraform/OpenTofu mechanics</h4>
 <ul>
@@ -1222,7 +1237,7 @@ resource &quot;aws_s3_bucket_versioning&quot; &quot;logs&quot; {
 </code></pre>
 <p>Package patterns like this as an internal module so teams get encryption, versioning and public-access blocking without remembering them. Pin versions: <code>required_version</code>, <code>required_providers</code> with constraints, commit <code>.terraform.lock.hcl</code>, and reference modules by tag or commit SHA.</p>
 <h4 id="scanning-and-policy-as-code">Scanning and policy as code</h4>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Layer</th>
@@ -1262,7 +1277,7 @@ resource &quot;aws_s3_bucket_versioning&quot; &quot;logs&quot; {
 <td>SCPs/RCPs, Azure Policy, GCP Org Policy, CSPM</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Scan the <strong>plan</strong> as well as the code: <code>terraform show -json tfplan &gt; plan.json</code> resolves variables and modules, so policies see real values. Example Rego rules that block SSH open to the world over IPv4. The second covers <code>aws_vpc_security_group_ingress_rule</code>, which the AWS provider now recommends (<a href="https://github.com/hashicorp/terraform-provider-aws/blob/main/website/docs/r/security_group_rule.html.markdown" target="_blank" rel="noopener">provider docs</a>). They are teaching rules: inline rules, IPv6 and other gaps need more.</p>
 <pre><code class="language-rego">package terraform.sg
 
@@ -1391,7 +1406,7 @@ jobs:
 <p>Sections 1–5 cover what a strong practitioner must know. Getting to principal-engineer or PhD level needs three more things: deeper foundations under the cloud abstractions, adjacent specialties the current reviewer only touches, and skills that are not technical knowledge at all (judgment, research, influence).</p>
 <p>Be realistic about time. Study can make you an expert in about 3–5 years of steady part-time work. Principal-level judgment also needs years of owning real systems and incidents, and a PhD-level contribution means producing new knowledge, not just absorbing it. The ladder below shows what to prove at each step.</p>
 <h3 id="gaps-in-the-current-curriculum">Gaps in the current curriculum</h3>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Gap</th>
@@ -1461,9 +1476,9 @@ jobs:
 <td>Research track</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="level-ladder">Level ladder</h3>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Level</th>
@@ -1510,7 +1525,7 @@ jobs:
 <td>Reproduced paper; a workshop or peer-reviewed paper, or a widely adopted original tool with written evaluation</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Certifications are optional checkpoints, not the goal: AWS Security Specialty at L2, CCSP or CKS (Kubernetes Security Specialist) at L3. Beyond L3, public work (talks, papers, tools) counts for more than certificates.</p>
 <h3 id="new-modules">New modules</h3>
 <p>Each module lists what to learn, in rough order, and one exercise that proves it.</p>
@@ -1581,7 +1596,7 @@ jobs:
 </ul>
 <h3 id="reading-list">Reading list</h3>
 <p>One or two books per level is enough; depth beats breadth.</p>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Level</th>
@@ -1682,7 +1697,7 @@ jobs:
 <td>Principal-level influence and strategy</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="research-track-toward-phd-level">Research track (toward PhD level)</h3>
 <p><strong>Landmark papers to read, in this order:</strong></p>
 <ol>
@@ -1711,7 +1726,7 @@ jobs:
 <p><strong>Open problems worth exploring:</strong> least-privilege policy synthesis from real usage, authorization for AI agents acting on behalf of users, verifying IaC changes before deploy, post-quantum migration at scale, and detecting abuse of non-human identities.</p>
 <h3 id="build-it-projects-in-go">Build-it projects (in Go)</h3>
 <p>Building the tool teaches more than using it. Each project maps to a level and grows into a portfolio piece.</p>
-<table>
+<div class="tbl"><table>
 <thead>
 <tr>
 <th>Level</th>
@@ -1756,7 +1771,7 @@ jobs:
 <td>Formal methods, the research frontier</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Publish each on GitHub with a README that states the threat model, design decisions and limitations. That README is practice for principal-level writing.</p>
 <h3 id="study-system">Study system</h3>
 <ul>

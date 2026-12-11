@@ -12,36 +12,14 @@
     --accent:#c4501b; --accent-soft:#fbe9df; --ok:#2f7d4f; --chip:#efede5;
     --ph-p0:#7a5ea8; --ph-p1:#c4501b; --ph-p2:#2b6cb0; --ph-p3:#2f7d4f; --ph-p4:#a07a12; --ph-p5:#b03a72; --ph-p6:#0f7c8c; --ph-p7:#6b7d1e; --ph-p8:#4a4fc4;
   }
-  @media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark){
     :root{ --bg:#161614; --fg:#ecebe5; --muted:#a09f96; --card:#1f1f1c; --line:#33322d;
       --accent:#ee7a45; --accent-soft:#33241b; --ok:#5cc489; --chip:#2a2a26;
       --ph-p0:#a98fd6; --ph-p1:#ee7a45; --ph-p2:#6aa6e8; --ph-p3:#5cc489; --ph-p4:#d9b24a; --ph-p5:#e07aaa; --ph-p6:#4fc3d1; --ph-p7:#a9bd4f; --ph-p8:#8f94f0; }
   }
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 var(--md-font)}
-  .wrap{max-width:980px;margin:0 auto;padding:32px 20px 80px}
-  h1{font-size:2rem;margin:0 0 6px;letter-spacing:-.02em}
-  h2{font-size:1.35rem;margin:44px 0 12px;letter-spacing:-.01em}
-  h3{font-size:1rem;margin:18px 0 6px}
-  p{margin:8px 0}
-  .sub{color:var(--muted);max-width:70ch}
   code,.mono{font-family:var(--md-mono);font-size:.88em}
-  code{background:var(--chip);padding:1px 5px;border-radius:4px}
-  .bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0;margin:20px 0 0}
-  .progress{height:10px;background:var(--chip);border-radius:99px;overflow:hidden}
-  .progress>i{display:block;height:100%;width:0;background:var(--ok);transition:width .25s}
-  .barrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:.9rem;color:var(--muted)}
-  .chips{display:flex;gap:6px;flex-wrap:wrap}
-  .chip{border:1px solid var(--line);background:var(--chip);color:var(--fg);border-radius:99px;padding:3px 11px;font-size:.82rem;cursor:pointer}
-  .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
-  button.link{background:none;border:none;color:var(--accent);cursor:pointer;font-size:.88rem;padding:0;text-decoration:underline}
-  table{width:100%;border-collapse:collapse;font-size:.92rem;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
-  th{background:var(--chip);font-weight:600}
-  tr:last-child td{border-bottom:none}
-  @media (max-width:720px){table{display:block;overflow-x:auto}td{min-width:130px}}
   /* phone: the two wordy tables stack, so nothing hides off to the side */
-  @media (max-width:720px){
+@media (max-width:720px){
     #devices,#versions,#devices tbody,#versions tbody,#devices tr,#versions tr,#devices td,#versions td{display:block}
     #devices thead,#versions thead{display:none}
     #devices td,#versions td{border-bottom:none;padding:3px 12px}
@@ -60,8 +38,6 @@
   .arch-legend .ln.dash{border-top-style:dashed}
   .arch-cap{margin:8px 0 0;font-size:.85rem;color:var(--muted);min-height:1.3em}
   details.proj{scroll-margin-top:120px}
-  .phase{margin-top:36px}
-  .phase>h2{display:flex;align-items:baseline;gap:10px}
   .phase .tag{font-size:.75rem;font-weight:600;background:var(--accent-soft);color:var(--accent);padding:2px 9px;border-radius:99px}
   details.proj{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:12px 0;overflow:hidden}
   details.proj>summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
@@ -70,10 +46,9 @@
   .pmeta{color:var(--muted);font-size:.85rem;grid-column:1/2}
   .pstat{font-size:.82rem;color:var(--muted);grid-row:1/3;grid-column:2/3;text-align:right;white-space:nowrap}
   .langs{display:inline-flex;gap:5px;margin-left:6px;vertical-align:middle}
-  .lang{font-size:.72rem;font-weight:600;background:var(--chip);border-radius:5px;padding:1px 7px;color:var(--fg)}
   .body{padding:2px 18px 18px;border-top:1px solid var(--line)}
   .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
-  @media (max-width:720px){.cols{grid-template-columns:1fr}}
+@media (max-width:720px){.cols{grid-template-columns:1fr}}
   ul.plain{margin:6px 0;padding-left:20px}
   ul.plain li{margin:3px 0}
   .ms{margin-top:14px}
@@ -92,7 +67,7 @@
   .done-box{margin-top:14px;padding:10px 12px;background:var(--accent-soft);border-radius:8px;font-size:.92rem}
   .hidden{display:none!important}
   footer{margin-top:50px;color:var(--muted);font-size:.85rem}
-  @media print{.bar{position:static}details.proj{break-inside:avoid}.chips,button{display:none}}
+@media print{details.proj{break-inside:avoid}}
 </style>
 <style id="md3">
 /* Material Design 3 theme for every page on artifacts.sjf.gdn.
@@ -216,9 +191,9 @@ nav .overall{font:400 12px/16px var(--md-font);color:var(--md-sys-color-on-surfa
 nav .bar,.pbar{height:4px;margin:0 12px 16px;border-radius:2px;overflow:hidden;background:var(--md-sys-color-secondary-container)}
 nav .bar span,.pbar i{display:block;height:100%;width:0;background:var(--md-sys-color-primary);transition:width .3s}
 nav ul{list-style:none;margin:0;padding:0}
-nav li a,nav > a{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border-radius:20px;
+nav li a,nav .links a{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border-radius:20px;
   color:var(--md-sys-color-on-surface-variant);text-decoration:none;font:500 14px/20px var(--md-font);letter-spacing:.1px}
-nav li a:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent);color:var(--md-sys-color-on-surface)}
+nav li a:hover,nav .links a:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent);color:var(--md-sys-color-on-surface)}
 nav li a:focus-visible{background:var(--md-sys-color-secondary-container)}
 nav li.part{font:500 12px/16px var(--md-font);letter-spacing:.5px;text-transform:uppercase;color:var(--md-sys-color-on-surface-variant);padding:16px 12px 4px}
 .prog{font-size:12px;color:var(--md-sys-color-on-surface-variant);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -284,8 +259,23 @@ details .why{margin:0}
 .vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
 .vs > div > b{display:block;font-size:13px;margin-top:6px}
 
+/* filters and project cards used by the roadmap and curriculum pages */
+nav .barrow{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:0 12px 12px;font-size:14px}
+nav .links{display:flex;flex-direction:column;margin-top:8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:32px;padding:0 12px;border:1px solid var(--md-sys-color-outline);background:none;color:var(--md-sys-color-on-surface-variant);border-radius:var(--md-shape-s);font:500 14px/30px var(--md-font);box-shadow:none}
+.chip:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent);box-shadow:none}
+.chip.on{background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);border-color:transparent}
+button.link{background:none;color:var(--md-sys-color-primary);padding:0 10px;border-radius:20px}
+button.link:hover{background:color-mix(in srgb,var(--md-sys-color-primary) 8%,transparent);box-shadow:none}
+.phase{background:var(--md-sys-color-surface-container-low);border-radius:var(--md-shape-l);padding:24px 28px;margin:16px 0}
+main > #pre:not(:empty),main > #post:not(:empty){background:var(--md-sys-color-surface-container-low);border-radius:var(--md-shape-l);padding:24px 28px;margin:16px 0}
+.phase > h2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:0}
+.phase details.proj{background:var(--md-sys-color-surface)}
+footer{color:var(--md-sys-color-on-surface-variant);font-size:14px;margin-top:24px}
+
 @media (max-width:860px){
-  .layout{grid-template-columns:1fr}
+  .layout{grid-template-columns:minmax(0,1fr)}
   nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--md-sys-color-outline-variant);padding:16px 12px}
   main{padding:20px 12px 60px}
   main > section,section.module,section.block{padding:18px 16px}
@@ -315,23 +305,24 @@ details .why{margin:0}
 </style>
 </head>
 <body><!--md3-bar--><header class="md3-bar"><a class="md3-home" href="https://artifacts.sjf.gdn/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg>All pages</a><span class="md3-title">Systems Programming Roadmap: Stash File Sharing</span></header><!--/md3-bar-->
-<div class="wrap">
-  <h1>Systems Programming Roadmap</h1>
+<div class="layout">
+<nav aria-label="Contents">
+  <div class="brand">Systems Roadmap</div>
+  <div class="overall" id="overallText">0 / 0 deliverables</div>
+  <div class="bar"><span id="overallBar"></span></div>
+  <div class="barrow">
+    <span class="chips" id="chips"></span>
+    <span class="chips"><button class="link" id="expand">Expand all</button><button class="link" id="collapse">Collapse all</button><button class="link" id="reset">Reset progress</button></span>
+  </div>
+</nav>
+<main>
+<header class="hero">
+<h1>Systems Programming Roadmap</h1>
   <p class="sub">One flagship project (<b>stash</b>, a quick way to send files, text, links, photos and video between your Linux, Windows, Android and iPhone devices, on your home network or over the internet) that every language plugs into. Each project below has a scope, what you learn, milestone checklists, and a clear "done when". Tick boxes as you go; progress is saved in your browser.</p>
 <p class="uses"><b>Languages used:</b> C23, C++26, Rust 1.100, Zig 0.17, Go 1.27, TypeScript 7.0, PHP 8.6, Python 3.15, Perl 5.44, HTML, CSS and WebAssembly 3.0. See "Versions to start with".</p>
-
-  <div class="bar">
-    <div class="progress" aria-label="Overall progress"><i id="overallBar"></i></div>
-    <div class="barrow">
-      <span id="overallText">0 / 0 deliverables</span>
-      <span class="chips" id="chips"></span>
-      <button class="link" id="expand">Expand all</button>
-      <button class="link" id="collapse">Collapse all</button>
-      <button class="link" id="reset">Reset progress</button>
-    </div>
-  </div>
-
-  <h2>How each device shares</h2>
+</header>
+<section>
+<h2>How each device shares</h2>
   <p class="sub">One always-on machine runs the hub. Everything talks to it over HTTP, so a browser is enough to start. Sharing and sync must work both on your home network and over the internet. There are no native phone apps to write: Swift and Kotlin are not on the language list, and a web app plus the iPhone's Shortcuts app covers sharing.</p>
   <table id="devices">
     <thead><tr><th>Device</th><th>Send</th><th>Receive</th><th>Limits to plan around</th></tr></thead>
@@ -342,8 +333,9 @@ details .why{margin:0}
       <tr><td><b>iPhone</b></td><td>Share sheet to a Shortcut, or the web page</td><td>Web app on the Home Screen; a Shortcut that copies the latest text</td><td>Safari has no web share target (still missing in November 2026; check again when you get there). Transfers can stop when the app is in the background. The HTTPS certificate must be trusted. Safari deletes a site's stored data, your pairing token included, after seven days of Safari use in which you do not tap or type on the site; a Home Screen web app counts its own days.</td></tr>
     </tbody>
   </table>
-
-  <h2>Home network and internet</h2>
+</section>
+<section>
+<h2>Home network and internet</h2>
   <p class="sub">One name for the hub, two ways to reach it. Your devices need no settings change when you leave the house.</p>
   <table id="routes">
     <thead><tr><th></th><th>At home</th><th>Over the internet</th></tr></thead>
@@ -357,15 +349,17 @@ details .why{margin:0}
     </tbody>
   </table>
   <p class="sub">Serve the web app and its API from the one hub name. Chrome asks permission before a public page calls a home address (Local Network Access), and the <a href="https://wicg.github.io/local-network-access/">specification</a> exempts requests to the page's own origin.</p>
-
-  <h2>The shape of the system</h2>
+</section>
+<section>
+<h2>The shape of the system</h2>
   <div class="arch">
     <canvas id="archCanvas" role="img" aria-label="System diagram: your devices, the web app, public links and sync, the first server, the stash hub, integrity checks, desktop tools, the distributed store, networking and the Tack language"><ul id="archFallback"></ul></canvas>
     <div class="arch-legend" id="archLegend"></div>
     <p class="arch-cap" id="archCap">Hover a box to see its details, or click it to jump to that project.</p>
   </div>
-
-  <h2>Suggested pacing</h2>
+</section>
+<section>
+<h2>Suggested pacing</h2>
   <p class="sub">Estimates assume about 6 to 8 focused hours a week alongside work and law school. One "weekend" is roughly one 4 to 6 hour block. They are guesses, so adjust as you learn how fast you move. You can share between all four devices on your home network at the end of phase 0, and over the internet in phase 2. Every later phase makes that nicer or teaches something deeper.</p>
   <table>
     <thead><tr><th>Phase</th><th>What</th><th>Languages</th><th>Estimate</th></tr></thead>
@@ -381,8 +375,9 @@ details .why{margin:0}
       <tr><td>8</td><td>Tack, your own language for file rules: interpreter, compiler to WebAssembly, editor tooling</td><td>Go, Rust, TypeScript, WASM</td><td>11 to 16 weekends</td></tr>
     </tbody>
   </table>
-
-  <h2>How the C and C++ projects differ</h2>
+</section>
+<section>
+<h2>How the C and C++ projects differ</h2>
   <p class="sub">The two languages get different kinds of work, so nothing repeats. C projects are small, file-and-bytes programs where you do everything by hand. C++ projects are long-running, interactive programs where abstraction and RAII are the point.</p>
   <table>
     <thead><tr><th></th><th>C</th><th>C++</th></tr></thead>
@@ -393,8 +388,9 @@ details .why{margin:0}
       <tr><td><b>Tooling focus</b></td><td>Valgrind, ASan, libFuzzer or AFL++, Makefile</td><td>CMake, clang-tidy, sanitizers, unit-test framework</td></tr>
     </tbody>
   </table>
-
-  <h2>Versions to start with</h2>
+</section>
+<section>
+<h2>Versions to start with</h2>
   <p class="sub">Checked 29 November 2026. These move fast: look again when you start a phase, then pin the version in the repo.</p>
   <table id="versions">
     <thead><tr><th>Tool</th><th>Current</th><th>Watch out for</th></tr></thead>
@@ -411,10 +407,10 @@ details .why{margin:0}
       <tr><td><b>Linux kernel</b></td><td><a href="https://www.kernel.org/category/releases.html">6.18 long-term</a>, 7.3 stable</td><td>6.18 is supported until December 2028.</td></tr>
     </tbody>
   </table>
-
-  <div id="phases"></div>
-
-  <footer>Tip: keep one git repo per project, write the README first (scope and "done when"), and commit at every ticked box. Each project lists its own references (books, official docs, specs and papers). The core shelf: The Linux Programming Interface, Designing Data-Intensive Applications, Database Internals, TCP/IP Illustrated, Engineering a Compiler, and the Raft paper.</footer>
+</section>
+<div id="phases"></div>
+<footer>Tip: keep one git repo per project, write the README first (scope and "done when"), and commit at every ticked box. Each project lists its own references (books, official docs, specs and papers). The core shelf: The Linux Programming Interface, Designing Data-Intensive Applications, Database Internals, TCP/IP Illustrated, Engineering a Compiler, and the Raft paper.</footer>
+</main>
 </div>
 
 <script>
