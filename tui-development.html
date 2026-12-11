@@ -265,7 +265,7 @@ footer{color:var(--md-sys-color-on-surface-variant);font-size:14px;margin-top:24
 <main>
 <header class="hero">
 <h1>Terminal UIs from Scratch</h1>
-<p>Learn how a terminal really works, then write your own small TUI library in C, C++, Rust, Go, Bash and Python, and use it to remake six tools people use every day: less, htop, vim, tmux, fzf and lazygit. You write the code. A tested reference sits in <code>tui-practice/</code> for when you are stuck.</p>
+<p>Learn how a terminal really works, then write your own small TUI library in C, C++, Rust, Go, Bash and Python, and use it to remake six tools people use every day: less, htop, vim, tmux, fzf and lazygit. You write all of the code yourself. The page gives you the plan in pseudocode, the manual pages and documentation to read, the traps to expect, and a checklist to prove each tool works.</p>
 <p class="uses"><b>Languages used:</b> C23 (GCC 16.2), C++26 (GCC 16.2), Rust 1.100 (edition 2024), Go 1.27, Bash 5.3 and Python 3.15, plus terminal escape sequences and a little shell.</p>
 </header>
 
@@ -285,12 +285,16 @@ footer{color:var(--md-sys-color-on-surface-variant);font-size:14px;margin-top:24
 <tr><td>Python</td><td><b>lazygit</b>, the git client</td><td>Running another program, panels, pop-ups, prompts</td><td>1.3k / 0.3k</td><td>84k</td></tr>
 </tbody></table></div>
 <p class="note"><b>How the six were picked.</b> "Most used" is hard to measure. This page used two counts, both read on 9 December 2026: <a href="https://popcon.debian.org/main/by_inst">Debian popularity-contest</a> (how many Debian machines have the package, and how many use it regularly) and the star counts of the <a href="https://github.com/htop-dev/htop">htop</a>, <a href="https://github.com/vim/vim">vim</a>, <a href="https://github.com/neovim/neovim">neovim</a>, <a href="https://github.com/tmux/tmux">tmux</a>, <a href="https://github.com/junegunn/fzf">fzf</a> and <a href="https://github.com/jesseduffield/lazygit">lazygit</a> repositories. They disagree: htop has only 8.5k stars but 110k installs, while lazygit has 84k stars but 1.3k installs, because Debian packaged it late and servers rarely have it. <code>nano</code> (295k installs, 53k regular users) and Midnight Commander (52k, 13k) beat fzf and lazygit on Debian. The six were chosen because each teaches something the others do not, and because they run on every kind of machine you will meet. <code>nano</code> and <code>mc</code> are stretch exercises in section 8.</p>
-<h3>Run the reference code</h3>
-<pre><code>cd tui-practice
-./run.sh check          # builds everything, prints the compiler versions, runs every test
-./run.sh check go       # one language: c cpp rust go bash python</code></pre>
-<p>You need Docker, <code>uv</code>, GCC 16, Go 1.27 and Bash 5.3. Rust 1.100 and Python 3.15 run in Docker images, so you do not install them. Every test starts the program on a pseudo-terminal, types at it, and reads the screen with <a href="https://github.com/selectel/pyte">pyte</a>, a terminal emulator written in Python. So the tests see what a person would see.</p>
-<p class="note">The code blocks on this page are cut out of the real files by <code>tui-practice/make_page.py</code>, so they cannot drift from code that is tested. The reference was built and tested on Linux. It was not played with by a person on a real keyboard, and it has not been run on macOS or Windows.</p>
+<h3>How each language section works</h3>
+<ol>
+<li><b>Read these first.</b> The manual pages and documentation you need, in the order to read them. This is where you learn the calls.</li>
+<li><b>Your library.</b> A table of what to build, and pseudocode for the hard parts. The pseudocode shows the order of the steps, not the syntax.</li>
+<li><b>The tool.</b> The data you keep, and a pseudocode outline of its main loop and keys.</li>
+<li><b>Traps.</b> The mistakes that cost the most time. Read them before you start, and again when something does not work.</li>
+<li><b>Acceptance checklist.</b> What must be true. Section 1.9 shows how to test each line with a program instead of by eye.</li>
+</ol>
+<p>There is no finished code to copy. If you are stuck, read the real tool's source: <a href="https://github.com/tmux/tmux">tmux</a>, <a href="https://github.com/junegunn/fzf">fzf</a>, <a href="https://github.com/jesseduffield/lazygit">lazygit</a>, <a href="https://github.com/vim/vim">vim</a>, <a href="https://github.com/htop-dev/htop">htop</a> and <a href="https://github.com/gwsw/less">less</a> are all open.</p>
+<p class="note"><b>The pseudocode</b> uses plain words, <code>//</code> for comments and indentation for nesting. It was written from the manual pages and the specifications, and the ideas were checked against working programs, but the pseudocode itself is not compiled. If it disagrees with a manual page, trust the manual page.</p>
 </section>
 
 <section id="basics"><h2>1. How a terminal really works</h2>
@@ -348,7 +352,7 @@ footer{color:var(--md-sys-color-on-surface-variant);font-size:14px;margin-top:24
 <tr><td>Ctrl and Right</td><td><code>ESC [ 1 ; 5 C</code>: a number before the letter says which modifiers were held</td></tr>
 <tr><td>é, ✓</td><td>two bytes (C3 A9), three bytes (E2 9C 93): UTF-8, so the first byte tells you how many follow</td></tr>
 </tbody></table></div>
-<p><b>The Esc problem.</b> The Esc key sends one byte, 27. Every arrow key also starts with 27. When you read a 27 you cannot know which it is. The fix every program uses is a short wait: if nothing follows within about 25 ms, it was the Esc key. Vim calls this <code>ttimeoutlen</code> and tmux calls it <code>escape-time</code>. All six libraries here use 25 ms. A side effect: if bytes arrive faster than a person can type (a script, or a test that writes <code>Esc</code> and <code>O</code> in one go), <code>Esc O</code> is read as the start of a key sequence. The tests send Esc by itself for this reason.</p>
+<p><b>The Esc problem.</b> The Esc key sends one byte, 27. Every arrow key also starts with 27. When you read a 27 you cannot know which it is. The fix every program uses is a short wait: if nothing follows within about 25 ms, it was the Esc key. Vim calls this <code>ttimeoutlen</code> and tmux calls it <code>escape-time</code>. All six libraries here use 25 ms. A side effect: if bytes arrive faster than a person can type (a script, or a test that writes <code>Esc</code> and <code>O</code> in one go), <code>Esc O</code> is read as the start of a key sequence. When you test, send Esc by itself for this reason.</p>
 
 <h3>1.5 The screen is a grid of cells, drawn by difference</h3>
 <p>Sending the whole screen after every key flickers and wastes bandwidth over ssh. Every library here does what curses does, in about 30 lines:</p>
@@ -370,7 +374,7 @@ footer{color:var(--md-sys-color-on-surface-variant);font-size:14px;margin-top:24
 <p>The same wake-up path carries SIGTERM, SIGHUP and SIGINT. They become a "quit" event, so your code leaves its main loop <em>normally</em> and the clean-up runs on the normal path.</p>
 
 <h3>1.7 Put it back: the rule that matters most</h3>
-<p>If your program ends without undoing raw mode, the user's shell is left with no echo and no line editing. They have to type <code>reset</code> blind. A TUI library is judged on this, so each language below has one test for it: send SIGTERM and compare the terminal's <code>termios</code> with what it was before. The test works because the master side of the pseudo-terminal can read the slave's settings.</p>
+<p>If your program ends without undoing raw mode, the user's shell is left with no echo and no line editing. They have to type <code>reset</code> blind. A TUI library is judged on this, so each language below has a check for it (section 1.9): send SIGTERM and compare the terminal's <code>termios</code> with what it was before. The test works because the master side of the pseudo-terminal can read the slave's settings.</p>
 <div class="tbl"><table>
 <thead><tr><th>Language</th><th>What puts the terminal back</th></tr></thead>
 <tbody>
@@ -390,6 +394,27 @@ footer{color:var(--md-sys-color-on-surface-variant);font-size:14px;margin-top:24
 <li>Mouse input, bracketed paste, true colour, the kitty keyboard protocol, and Windows consoles.</li>
 </ul>
 
+<h3>1.9 Check your work with a program</h3>
+<p>A TUI is easy to get "almost right" and hard to check by looking. Write a small test harness once, in any language you like, and use it for all six tools. The idea: run your program on a pseudo-terminal that <em>you</em> own, type at it, and read what it draws into a terminal emulator that you can ask questions.</p>
+<pre><code>function start(program, rows, cols):
+    master, slave := open a pty pair; set its size to rows, cols
+    saved_settings := termios of the slave (you can read it through the master)
+    start program with the slave as its stdin, stdout, stderr and controlling terminal
+    screen := a terminal emulator of that size (such as pyte), stream := its byte feeder
+
+function send(bytes):      write bytes to the master
+function wait_for(text):   repeat until 3 seconds pass: read what is available from the master,
+                           feed it to the emulator, return if any screen line contains text; else fail
+function lines():          the emulator's screen as a list of strings
+function restored():       termios of the slave now == saved_settings
+function exit_code():      wait for the program and return its status</code></pre>
+<ul>
+<li><b>Python's <a href="https://docs.python.org/3/library/pty.html">pty</a> module</b> and <a href="https://github.com/selectel/pyte">pyte</a>, a terminal emulator in Python, make this harness about 80 lines. Any language works, because the program under test is just a process.</li>
+<li><b>"Restored" is the most important test.</b> Send SIGTERM, wait for exit, and compare the termios settings with the saved ones. Do it for each tool.</li>
+<li><b>Send Esc by itself.</b> If you send <code>Esc</code> and the next key in one write, your own 25 ms rule reads them as one sequence.</li>
+<li><b>Capture the raw bytes too.</b> pyte ignores the alternate screen, so to check "the traceback printed after leaving the alternate screen" you need to look at the order of the bytes.</li>
+<li>For a quick look by hand, <a href="https://man7.org/linux/man-pages/man1/script.1.html">script(1)</a> records a session, and <code>stty -a</code> before and after shows whether you restored everything.</li>
+</ul>
 <div class="exhead">Exercises</div>
 <div class="ex" data-ex="f1"><h4><span class="num">F1</span>See the bytes</h4>
 <p>Run these in Bash. The first shows the bytes behind a colour. The second makes the terminal raw for 12 bytes, so you can see what your keys send. Press Up, Esc, Ctrl-C and é.</p>
@@ -408,185 +433,109 @@ stty raw -echo; head -c 12 | cat -v; stty sane</code></pre>
 </section>
 
 <section id="c" class="cte"><h2>2. C: less</h2>
-<p class="lede">C talks to the kernel directly: <code>tcgetattr</code>, <code>ioctl</code>, <code>read</code>, <code>write</code>. Nothing is hidden, so this is the best place to see exactly what a TUI library does. The reference library is <code>c/tui.h</code> and <code>c/tui.c</code> (<!--LOC c/tui.c-->202<!--/LOC--> lines), the remake is <code>c/myless.c</code> (<!--LOC c/myless.c-->135<!--/LOC--> lines). Build flags: <code>-std=c23 -Wall -Wextra</code>.</p>
-<h3>2.1 Raw mode and the way back</h3>
-<p>One function saves the old settings and one puts them back. The restore is used by <code>atexit</code> and by the signal handler, so it may only call things that are safe inside a handler.</p>
-<!--SRC c/tui.c | ^void tui_restore | ^}--><div class="src">c/tui.c</div><pre><code>void tui_restore(void) {                  // only async-signal-safe calls: write and tcsetattr
-    if (!active) return;
-    active = false;
-    OUT(&quot;\x1b[0m\x1b[?25h\x1b[?1049l&quot;);   // reset colours, show cursor, leave alternate screen
-    tcsetattr(tty, TCSAFLUSH, &amp;saved);
-}</code></pre><!--/SRC-->
-<!--SRC c/tui.c | ^static void on_signal | ^}--><div class="src">c/tui.c</div><pre><code>static void on_signal(int sig) {
-    if (sig == SIGWINCH) { got_winch = 1; return; }
-    tui_restore();
-    _exit(128 + sig);
-}</code></pre><!--/SRC-->
-<!--SRC c/tui.c | ^void tui_init | ^}--><div class="src">c/tui.c</div><pre><code>void tui_init(void) {
-    tty = open(&quot;/dev/tty&quot;, O_RDWR | O_CLOEXEC);
-    if (tty &lt; 0) { perror(&quot;/dev/tty&quot;); exit(1); }
-    tcgetattr(tty, &amp;saved);
-    struct termios raw = saved;
-    cfmakeraw(&amp;raw);                      // no echo, no line editing, no Ctrl-C signal, no output tweaks
-    raw.c_cc[VMIN] = 1; raw.c_cc[VTIME] = 0;
-    tcsetattr(tty, TCSAFLUSH, &amp;raw);
-    active = true;
-    atexit(tui_restore);
+<p class="lede">C talks to the kernel directly, so nothing is hidden. It is the best place to see what a TUI library really does. You will write a small library (call it <code>tui</code>) and then <code>myless</code> on top of it. Compile with <code>-std=c23 -Wall -Wextra</code>.</p>
+<h3>2.1 Read these first</h3>
+<ul>
+<li><a href="https://man7.org/linux/man-pages/man3/termios.3.html">termios(3)</a>: every flag from the table in section 1.2, and <code>cfmakeraw</code>. Read the <code>VMIN</code> and <code>VTIME</code> part twice.</li>
+<li><a href="https://man7.org/linux/man-pages/man2/ioctl_tty.2.html">ioctl_tty(2)</a>: <code>TIOCGWINSZ</code>, the call that gives the window size.</li>
+<li><a href="https://man7.org/linux/man-pages/man2/poll.2.html">poll(2)</a>, which also describes <code>ppoll</code>: wait for a key with a timeout, and unblock a signal while waiting.</li>
+<li><a href="https://man7.org/linux/man-pages/man2/sigaction.2.html">sigaction(2)</a> and <a href="https://man7.org/linux/man-pages/man2/sigprocmask.2.html">sigprocmask(2)</a>: install handlers, and block SIGWINCH until you choose to wait.</li>
+<li><a href="https://man7.org/linux/man-pages/man7/signal-safety.7.html">signal-safety(7)</a>: the list of calls you may use inside a signal handler. <code>write</code> and <code>tcsetattr</code> are on it. <code>printf</code> and <code>malloc</code> are not.</li>
+<li><a href="https://man7.org/linux/man-pages/man3/atexit.3.html">atexit(3)</a> and <a href="https://man7.org/linux/man-pages/man7/utf-8.7.html">utf-8(7)</a>.</li>
+<li><a href="https://gcc.gnu.org/projects/c-status.html#c23">GCC's C23 status</a>: which new features your compiler has.</li>
+</ul>
+<h3>2.2 Your library: what to build</h3>
+<div class="tbl"><table>
+<thead><tr><th>Function</th><th>Job</th></tr></thead>
+<tbody>
+<tr><td><code>tui_init</code></td><td>Raw mode, alternate screen, hidden cursor, signal handlers, allocate the two grids</td></tr>
+<tr><td><code>tui_restore</code></td><td>Undo all of that. Safe to call twice, and safe to call from a signal handler</td></tr>
+<tr><td><code>tui_size</code></td><td>Rows and columns now</td></tr>
+<tr><td><code>tui_clear</code>, <code>tui_put</code></td><td>Write into the <em>back</em> grid: a character, a colour, a style at a row and column</td></tr>
+<tr><td><code>tui_flush</code></td><td>Compare back with front, build one string of changes, one <code>write</code></td></tr>
+<tr><td><code>tui_key</code></td><td>Wait up to a timeout. Return a key, a resize, or "timed out"</td></tr>
+</tbody></table></div>
+<pre><code>function init():
+    tty := open("/dev/tty")                      // not stdin: pipes must keep working
+    saved := get_termios(tty)
+    raw := copy of saved with ICANON, ECHO, ISIG, IEXTEN, IXON, ICRNL, OPOST cleared   // or cfmakeraw
+    set_termios(tty, raw, flush_pending_input)
+    write(tty, ENTER_ALT_SCREEN + HIDE_CURSOR)
+    block SIGWINCH                                // you will unblock it only inside the wait
+    install handlers for SIGTERM, SIGHUP, SIGINT: restore(), then reset to default and re-raise
+    register restore() with atexit
+    (rows, cols) := window_size(tty)
+    back, front := new grids; fill front with an impossible cell so the first flush draws everything
 
-    struct sigaction sa = { .sa_handler = on_signal };
-    sigemptyset(&amp;sa.sa_mask);
-    static const int sigs[] = { SIGTERM, SIGHUP, SIGINT, SIGQUIT, SIGWINCH };
-    for (size_t i = 0; i &lt; sizeof sigs / sizeof *sigs; i++) sigaction(sigs[i], &amp;sa, NULL);
-    sigset_t block;                       // SIGWINCH stays blocked except inside ppoll, so it can&#x27;t be lost
-    sigemptyset(&amp;block); sigaddset(&amp;block, SIGWINCH);
-    sigprocmask(SIG_BLOCK, &amp;block, &amp;orig_mask);
+function restore():                              // only async-signal-safe calls in here
+    if already_restored: return
+    already_restored := true
+    write(tty, SHOW_CURSOR + RESET_STYLE + LEAVE_ALT_SCREEN)
+    set_termios(tty, saved)
 
-    OUT(&quot;\x1b[?1049h\x1b[?25l&quot;);
-    resize_buffers();
-}</code></pre><!--/SRC-->
-<h3>2.2 One frame, one write</h3>
-<!--SRC c/tui.c | ^void tui_flush | ^}--><div class="src">c/tui.c</div><pre><code>void tui_flush(void) {
-    char *buf = NULL; size_t len = 0, cap = 0;
-    #define ADD(...) do { if (len + 64 &gt; cap) buf = realloc(buf, cap = cap * 2 + 4096); \
-                          len += (size_t)sprintf(buf + len, __VA_ARGS__); } while (0)
-    int cr = -1, cc = -1;                              // where the terminal&#x27;s cursor is
-    Cell cur = { 0, -2, -2, 0xff };                    // the style the terminal is in (&quot;unknown&quot;)
-    for (int r = 0; r &lt; rows; r++)
-        for (int c = 0; c &lt; cols; c++) {
-            Cell *b = &amp;back[r * cols + c], *f = &amp;front[r * cols + c];
-            if (same(b, f)) continue;
-            if (cr != r || cc != c) ADD(&quot;\x1b[%d;%dH&quot;, r + 1, c + 1);
-            if (cur.fg != b-&gt;fg || cur.bg != b-&gt;bg || cur.attr != b-&gt;attr) {
-                ADD(&quot;\x1b[0&quot;);
-                if (b-&gt;attr &amp; TUI_BOLD) ADD(&quot;;1&quot;);
-                if (b-&gt;attr &amp; TUI_DIM) ADD(&quot;;2&quot;);
-                if (b-&gt;attr &amp; TUI_UNDERLINE) ADD(&quot;;4&quot;);
-                if (b-&gt;attr &amp; TUI_REVERSE) ADD(&quot;;7&quot;);
-                if (b-&gt;fg &gt;= 0) ADD(&quot;;38;5;%d&quot;, b-&gt;fg);
-                if (b-&gt;bg &gt;= 0) ADD(&quot;;48;5;%d&quot;, b-&gt;bg);
-                ADD(&quot;m&quot;);
-                cur = *b;
-            }
-            char u[4]; int n = tui_utf8(b-&gt;ch, u);
-            memcpy(buf + len, u, (size_t)n); len += (size_t)n;
-            *f = *b; cr = r; cc = c + 1;
-        }
-    if (len) out(buf, len);                            // one write for the whole frame
-    free(buf);
-}</code></pre><!--/SRC-->
-<h3>2.3 Keys, with the Esc timeout</h3>
-<!--SRC c/tui.c | ^static int rd\( | ^}--><div class="src">c/tui.c</div><pre><code>static int rd(int ms) {                                // one byte, -1 on timeout, -2 on resize
-    struct pollfd p = { tty, POLLIN, 0 };
-    struct timespec ts = { ms / 1000, (ms % 1000) * 1000000L };
-    for (;;) {
-        if (got_winch) return -2;
-        int r = ppoll(&amp;p, 1, ms &lt; 0 ? NULL : &amp;ts, &amp;orig_mask);   // unblocks SIGWINCH only while waiting
-        if (r == 0) return -1;
-        if (r &gt; 0) {
-            unsigned char c;
-            ssize_t n = read(tty, &amp;c, 1);
-            if (n == 1) return c;
-            if (n == 0) exit(0);                       // the terminal went away
-        } else if (errno != EINTR) return -1;
-    }
-}</code></pre><!--/SRC-->
-<!--SRC c/tui.c | ^static Key escape | ^}--><div class="src">c/tui.c</div><pre><code>static Key escape(void) {
-    int c = rd(25);                                    // a real Esc key is not followed by anything
-    if (c != &#x27;[&#x27; &amp;&amp; c != &#x27;O&#x27;) return (Key){ K_ESC, 0 };
-    int param = 0, first = 0, semi = 0, f;
-    while ((f = rd(25)) &gt;= 0) {                        // read digits and &#x27;;&#x27; up to the final letter
-        if (f &gt;= &#x27;0&#x27; &amp;&amp; f &lt;= &#x27;9&#x27;) { param = param * 10 + f - &#x27;0&#x27;; continue; }
-        if (f == &#x27;;&#x27; &amp;&amp; !semi) { first = param; semi = 1; param = 0; continue; }
-        if (f == &#x27;;&#x27;) { param = 0; continue; }
-        break;
-    }
-    if (!semi) first = param;
-    switch (f) {
-    case &#x27;A&#x27;: return (Key){ K_UP, 0 };    case &#x27;B&#x27;: return (Key){ K_DOWN, 0 };
-    case &#x27;C&#x27;: return (Key){ K_RIGHT, 0 }; case &#x27;D&#x27;: return (Key){ K_LEFT, 0 };
-    case &#x27;H&#x27;: return (Key){ K_HOME, 0 };  case &#x27;F&#x27;: return (Key){ K_END, 0 };
-    case &#x27;~&#x27;: switch (first) {
-        case 1: case 7: return (Key){ K_HOME, 0 };  case 4: case 8: return (Key){ K_END, 0 };
-        case 3: return (Key){ K_DELETE, 0 };        case 5: return (Key){ K_PGUP, 0 };
-        case 6: return (Key){ K_PGDN, 0 };
-    }
-    }
-    return (Key){ K_NONE, 0 };
-}</code></pre><!--/SRC-->
-<h3>2.4 The remake: myless</h3>
-<p>The main loop of <code>myless</code> reads the file once, then redraws from a top line number. It opens <code>/dev/tty</code> for keys, so <code>cat big.txt | ./myless</code> works.</p>
-<!--SRC c/myless.c | ^static void draw | ^}--><div class="src">c/myless.c</div><pre><code>static void draw(void) {
-    int C = tui_cols(), R = tui_rows();
-    tui_clear();
-    for (int r = 0; r &lt; body(); r++) {
-        int i = top + r;
-        if (i &gt;= nlines) { tui_put(r, 0, &#x27;~&#x27;, TUI_DEFAULT, TUI_DEFAULT, TUI_DIM); continue; }
-        const char *line = lines[i];
-        tui_text(r, 0, skip(line, hscroll), TUI_DEFAULT, TUI_DEFAULT, 0);
-        if (*pattern)
-            for (const char *p = strstr(line, pattern); p; p = strstr(p + 1, pattern)) {
-                char tmp[256]; snprintf(tmp, sizeof tmp, &quot;%s&quot;, p); tmp[strlen(pattern)] = 0;
-                tui_text(r, chars(line, p) - hscroll, tmp, TUI_DEFAULT, TUI_DEFAULT, TUI_REVERSE);
-            }
-    }
-    char bar[512];
-    int last = top + body() &lt; nlines ? top + body() : nlines;
-    if (prompt_text) snprintf(bar, sizeof bar, &quot;/%s&quot;, prompt_text);
-    else if (*msg) snprintf(bar, sizeof bar, &quot;%s&quot;, msg);
-    else if (last &gt;= nlines) snprintf(bar, sizeof bar, &quot;%s  lines %d-%d/%d  (END)&quot;, name, nlines ? top + 1 : 0, last, nlines);
-    else snprintf(bar, sizeof bar, &quot;%s  lines %d-%d/%d  %d%%&quot;, name, top + 1, last, nlines, last * 100 / nlines);
-    int n = tui_text(R - 1, 0, bar, TUI_DEFAULT, TUI_DEFAULT, prompt_text ? 0 : TUI_REVERSE);
-    if (prompt_text) tui_put(R - 1, n, &#x27; &#x27;, TUI_DEFAULT, TUI_DEFAULT, TUI_REVERSE);   // a block as the cursor
-    else for (; n &lt; C; n++) tui_put(R - 1, n, &#x27; &#x27;, TUI_DEFAULT, TUI_DEFAULT, TUI_REVERSE);
-}</code></pre><!--/SRC-->
-<!--SRC c/myless.c | ^int main | ^}--><div class="src">c/myless.c</div><pre><code>int main(int argc, char **argv) {
-    FILE *f = stdin;
-    if (argc &gt; 1) { name = argv[1]; f = fopen(argv[1], &quot;r&quot;); if (!f) { perror(argv[1]); return 1; } }
-    else if (isatty(0)) { fputs(&quot;usage: myless FILE   (or pipe text into it)\n&quot;, stderr); return 1; }
-    load(f);
-    tui_init();                                       // reads keys from /dev/tty, so a pipe on stdin is fine
-    for (;;) {
-        draw(); tui_flush();
-        Key k = tui_key(-1);
-        msg[0] = 0;
-        int page = body() &gt; 1 ? body() - 1 : 1, half = body() / 2 ? body() / 2 : 1;
-        switch (k.code) {
-        case K_ENTER: case K_DOWN: scroll(1); break;
-        case K_UP: scroll(-1); break;
-        case K_PGDN: scroll(page); break;
-        case K_PGUP: scroll(-page); break;
-        case K_HOME: top = 0; break;
-        case K_END: top = max_top(); break;
-        case K_RIGHT: hscroll += 8; break;
-        case K_LEFT: hscroll = hscroll &gt; 8 ? hscroll - 8 : 0; break;
-        case K_CTRL: if (k.ch == &#x27;c&#x27;) return 0; break;
-        case K_CHAR:
-            switch (k.ch) {
-            case &#x27;q&#x27;: return 0;
-            case &#x27;j&#x27;: scroll(1); break;
-            case &#x27;k&#x27;: scroll(-1); break;
-            case &#x27; &#x27;: case &#x27;f&#x27;: scroll(page); break;
-            case &#x27;b&#x27;: scroll(-page); break;
-            case &#x27;d&#x27;: scroll(half); break;
-            case &#x27;u&#x27;: scroll(-half); break;
-            case &#x27;g&#x27;: top = 0; break;
-            case &#x27;G&#x27;: top = max_top(); break;
-            case &#x27;l&#x27;: hscroll += 8; break;
-            case &#x27;h&#x27;: hscroll = hscroll &gt; 8 ? hscroll - 8 : 0; break;
-            case &#x27;/&#x27;: if (read_pattern()) search(1); break;
-            case &#x27;n&#x27;: if (*pattern) search(1); break;
-            case &#x27;N&#x27;: if (*pattern) search(-1); break;
-            }
-            break;
-        default: break;                               // K_RESIZE and the rest: just redraw
-        }
-    }
-}</code></pre><!--/SRC-->
-<h3>What the tests check</h3>
-<!--TESTS c--><ul class="tests"><li>first page and status</li><li>scrolling keys</li><li>search highlights and jumps</li><li>resize redraws</li><li>pipe into it</li><li>quit restores the terminal</li><li>sigterm restores the terminal</li></ul><!--/TESTS-->
+function flush():
+    out := empty string
+    for each cell (r, c) where back != front:
+        if the cursor is not already at (r, c): out += move_to(r, c)
+        if the style changed since the last cell written: out += style_codes
+        out += the character as UTF-8
+        front[r][c] := back[r][c]
+    one write(tty, out)
+
+function key(timeout):
+    loop:
+        wait with ppoll on tty, SIGWINCH unblocked for the wait only, for timeout
+        if interrupted by SIGWINCH: re-read the size, rebuild grids, return RESIZE
+        if timed out: return NONE
+        b := read one byte
+        if b != ESC: decode as plain key, control key, or the start of a UTF-8 character
+        else:
+            if no byte arrives within 25 ms: return ESC_KEY
+            otherwise read the rest of the sequence and look it up in your key table
+            // an unknown sequence: swallow it all, return NONE; never leave half of it in the input</code></pre>
+<h3>2.3 The tool: myless</h3>
+<pre><code>state: lines[]  (the whole file, tabs already expanded to spaces), top, left_col, search_text, matches
+read the file, or all of stdin when it is a pipe     // then take keys from /dev/tty
+
+draw():
+    for screen row r in 0 .. rows-2:
+        i := top + r
+        if i &lt; len(lines): put the part of lines[i] that starts at left_col, highlight search matches
+        else: put "~"
+    status line (reverse video): name, "lines a-b/N", percent  OR  "(END)" when the last line is visible
+
+loop:
+    draw(); flush()
+    k := key(forever)
+    switch k:
+        j, down, Enter: top += 1            k, up: top -= 1
+        space, f, PageDown: top += rows-1   b, PageUp: top -= rows-1
+        d / u: half a page                  g / G: first line / last line
+        h / l, left / right: left_col -= 8 / += 8
+        "/": read a line of text at the bottom, find all matches, jump to the first one after top
+        n / N: next / previous match        q: leave
+        RESIZE: nothing (draw() uses the new size)
+    clamp top so the last page is never emptier than it must be</code></pre>
+<h3>2.4 Traps</h3>
+<ul>
+<li>Reading keys from <code>stdin</code> breaks <code>cat file | ./myless</code>. Read the file from stdin, keys from <code>/dev/tty</code>.</li>
+<li>A <code>read</code> interrupted by a signal returns -1 with <code>EINTR</code>. For SIGWINCH that is not an error: it is the news that you must redraw.</li>
+<li>An unblocked signal can arrive between "check the flag" and "go to sleep", and then you sleep through it. <code>ppoll</code> exists to close that gap.</li>
+<li>A tab in the file is one byte but many columns. Expand tabs when you load the file, or the cursor and the highlights will be off.</li>
+<li>Highlighting a match must not change the width of the line: apply the style to cells, do not insert escape codes into the text.</li>
+</ul>
+<h3>Acceptance checklist</h3>
+<ul class="tests">
+<li>The first page and the status line are right</li>
+<li>Every scrolling key above works</li>
+<li>Search highlights, jumps, and <code>n</code> and <code>N</code> move between matches</li>
+<li>A resize redraws, with the footer on the last row</li>
+<li><code>seq 1 1000 | ./myless</code> works</li>
+<li>After <code>q</code>, and after SIGTERM, the terminal is exactly as it was before</li>
+</ul>
 <div class="exhead">Exercise</div>
 <div class="ex" data-ex="c1"><h4><span class="num">C1</span>Write your own <code>less</code> <span class="tag">library + tool</span></h4>
-<p>Write <code>tui.h</code>/<code>tui.c</code> yourself first (raw mode, alternate screen, double buffer with diff flush, key reader with the 25 ms Esc timeout, SIGWINCH, restore on every exit path). Then write <code>myless FILE</code> or <code>cmd | myless</code> with these keys:</p>
+<p>Write the library from 2.2, then <code>myless FILE</code> or <code>cmd | myless</code> with these keys:</p>
 <div class="tbl"><table><thead><tr><th>Keys</th><th>Does</th></tr></thead><tbody>
 <tr><td><code>j</code> <code>k</code> arrows Enter</td><td>one line down or up</td></tr>
 <tr><td>space, <code>f</code>, PgDn / <code>b</code>, PgUp</td><td>a page down / up</td></tr>
@@ -596,252 +545,162 @@ stty raw -echo; head -c 12 | cat -v; stty sane</code></pre>
 <tr><td><code>/text</code> Enter, <code>n</code>, <code>N</code></td><td>search, highlight, next, previous</td></tr>
 <tr><td><code>q</code></td><td>quit</td></tr>
 </tbody></table></div>
-<p>The last line shows the name, the line range, and a percent, or <code>(END)</code>. Tabs and a window resize must not break the screen.</p>
-<p><b>Done when</b> all of these hold: the file is shown on the alternate screen and your shell is untouched after <code>q</code>; <code>seq 1 1000 | ./myless</code> works (keys come from <code>/dev/tty</code>); a resize redraws with the footer on the last row; <code>kill -TERM</code> leaves <code>stty -a</code> unchanged from before.</p>
-<details><summary>Hint: the three places that go wrong</summary><p>(1) Reading keys from <code>STDIN_FILENO</code> breaks pipes: open <code>/dev/tty</code>. (2) A <code>read</code> that is interrupted by SIGWINCH returns -1 with <code>EINTR</code>: that is a resize, not an error. (3) A lone Esc and the start of an arrow key are the same first byte: wait 25 ms with <code>ppoll</code>.</p></details></div>
+<p><b>Done when</b> every line of the acceptance checklist is true when you check it with section 1.9.</p>
+<details><summary>What real <code>less</code> does, to compare</summary><p>Run the real one next to yours and read <a href="https://man7.org/linux/man-pages/man1/less.1.html">less(1)</a>. Yours does not need regular expressions, marks, or following a growing file.</p></details></div>
 </section>
 
 <section id="cpp" class="cte"><h2>3. C++: htop</h2>
-<p class="lede">C++ gives you the same calls as C, and a destructor. That one feature is why the C++ library is shorter: a <code>Terminal</code> object puts the terminal back when it goes out of scope, however it goes out. Files: <code>cpp/tui.hpp</code> (<!--LOC cpp/tui.hpp-->222<!--/LOC--> lines) and the remake <code>cpp/mytop.cpp</code> (<!--LOC cpp/mytop.cpp-->304<!--/LOC--> lines). Build flags: <code>-std=c++26 -Wall -Wextra</code>.</p>
-<h3>3.1 RAII: a terminal that cleans up after itself</h3>
-<!--SRC cpp/tui.hpp | ^    Terminal\(\) \{ | ^    \}$--><div class="src">cpp/tui.hpp</div><pre><code>    Terminal() {
-        tty_ = ::open(&quot;/dev/tty&quot;, O_RDWR | O_CLOEXEC);
-        if (tty_ &lt; 0) throw std::system_error(errno, std::generic_category(), &quot;/dev/tty&quot;);
-        ::tcgetattr(tty_, &amp;saved_);
-        termios raw = saved_;
-        ::cfmakeraw(&amp;raw);                               // no echo, no line editing, no Ctrl-C signal
-        raw.c_cc[VMIN] = 1; raw.c_cc[VTIME] = 0;
-        ::tcsetattr(tty_, TCSAFLUSH, &amp;raw);
+<p class="lede">C++ has the same system calls as C, and one more thing that matters here: a destructor. A <code>Terminal</code> object that enters raw mode in its constructor and leaves it in its destructor cannot forget to clean up. The tool is <code>htop</code>, a process viewer, which also teaches you the <code>/proc</code> files. Compile with <code>-std=c++26 -Wall -Wextra</code>.</p>
+<h3>3.1 Read these first</h3>
+<ul>
+<li>Everything in section 2.1, because the system calls are the same.</li>
+<li><a href="https://en.cppreference.com/w/cpp/language/raii">RAII</a> on cppreference, and <a href="https://en.cppreference.com/w/cpp/language/destructor">destructors</a>: when they run, and when they do not (signals, <code>_exit</code>, an uncaught exception).</li>
+<li><a href="https://en.cppreference.com/w/cpp/utility/format">std::format</a> for building the table rows, and <a href="https://en.cppreference.com/w/cpp/filesystem/directory_iterator">std::filesystem::directory_iterator</a> to list <code>/proc</code>.</li>
+<li><a href="https://man7.org/linux/man-pages/man5/proc.5.html">proc(5)</a>: the <code>/proc/stat</code>, <code>/proc/meminfo</code>, <code>/proc/uptime</code>, <code>/proc/loadavg</code> and <code>/proc/PID/stat</code> files. Read the field list for <code>/proc/PID/stat</code> with a pencil.</li>
+<li><a href="https://man7.org/linux/man-pages/man3/sysconf.3.html">sysconf(3)</a> for <code>_SC_CLK_TCK</code> and the page size, and <a href="https://man7.org/linux/man-pages/man2/kill.2.html">kill(2)</a>.</li>
+<li><a href="https://gcc.gnu.org/projects/cxx-status.html#cxx26">GCC's C++26 status</a>, and <a href="https://htop.dev/">htop</a> itself, to see what you are copying.</li>
+</ul>
+<h3>3.2 Your library: what to build</h3>
+<p>The same six jobs as the C library (section 2.2), as a class:</p>
+<pre><code>class Terminal:
+    constructor():                      // acquire
+        do what init() did in C
+    destructor():                       // release, on every normal way out of a scope
+        restore()
+    size(), clear(), put(r, c, cell), flush()
+    key(timeout) returns Key            // includes Key::Quit when a signal arrived and Key::Resize
 
-        struct sigaction sa{};
-        sa.sa_handler = on_signal;
-        for (int sig : {SIGTERM, SIGHUP, SIGINT, SIGQUIT, SIGWINCH}) ::sigaction(sig, &amp;sa, nullptr);
-        sigset_t block;                                  // SIGWINCH stays blocked except inside ppoll
-        sigemptyset(&amp;block); sigaddset(&amp;block, SIGWINCH);
-        ::sigprocmask(SIG_BLOCK, &amp;block, &amp;orig_mask_);
+// A signal handler cannot call the destructor. So the handler only records the signal number,
+// key() notices it and returns Quit, your main loop ends normally, and the destructor runs.
+// For an uncaught exception, catch everything in main so that the destructor still runs.</code></pre>
+<h3>3.3 The tool: mytop</h3>
+<p>Once a second (or <code>-d ms</code>), read the system, compute, draw. The one idea to get right: CPU use is a <em>difference</em> between two readings.</p>
+<pre><code>sample():
+    cpu_now := for each "cpuN" line in /proc/stat: user, nice, system, idle, iowait, irq, softirq, steal
+    for each cpu:
+        busy_ticks  := (sum of all fields) - (idle + iowait)   // for now minus before
+        total_ticks := (sum of all fields)                     // for now minus before
+        percent := 100 * busy_ticks / total_ticks
+    memory := MemTotal - MemAvailable, from /proc/meminfo
+    for each directory in /proc whose name is a number (a PID):
+        read /proc/PID/stat
+        // the process name is in brackets and may contain spaces and brackets:
+        // find the LAST ")" and split the rest on spaces
+        ticks := utime + stime                                 // fields 14 and 15, in clock ticks
+        cpu% := 100 * (ticks_now - ticks_before) / (CLK_TCK * seconds_between_samples)
+        mem% := 100 * rss_pages * page_size / MemTotal
+        user := name for the uid in /proc/PID/status
+    remember the ticks for the next sample (a process you see for the first time shows 0)
 
-        write_all(&quot;\x1b[?1049h\x1b[?25l&quot;);               // alternate screen, hide the cursor
-        resize();
-    }</code></pre><!--/SRC-->
-<!--SRC cpp/tui.hpp | ^    ~Terminal\(\) | ^    \}$--><div class="src">cpp/tui.hpp</div><pre><code>    ~Terminal() {                                        // runs on return AND when an exception unwinds
-        write_all(&quot;\x1b[0m\x1b[?25h\x1b[?1049l&quot;);
-        ::tcsetattr(tty_, TCSAFLUSH, &amp;saved_);
-        ::close(tty_);
-    }</code></pre><!--/SRC-->
-<p>Signals do not run destructors. So the handler only records the signal, <code>key()</code> returns a "quit" key, the main loop ends normally and the destructor runs.</p>
-<!--SRC cpp/tui.hpp | ^    void flush | ^    \}$--><div class="src">cpp/tui.hpp</div><pre><code>    void flush() {                                       // send only the cells that changed
-        std::string out;
-        int cr = -1, cc = -1;                            // where the terminal&#x27;s cursor is
-        Style cur{-2, -2, 0xff};                         // the style it is in (&quot;unknown&quot;)
-        for (int r = 0; r &lt; rows_; r++)
-            for (int c = 0; c &lt; cols_; c++) {
-                Cell&amp; b = back_[r * cols_ + c];
-                if (b == front_[r * cols_ + c]) continue;
-                if (cr != r || cc != c) std::format_to(std::back_inserter(out), &quot;\x1b[{};{}H&quot;, r + 1, c + 1);
-                if (!(cur == b.style)) {
-                    out += &quot;\x1b[0&quot;;
-                    if (b.style.attr &amp; Bold) out += &quot;;1&quot;;
-                    if (b.style.attr &amp; Dim) out += &quot;;2&quot;;
-                    if (b.style.attr &amp; Underline) out += &quot;;4&quot;;
-                    if (b.style.attr &amp; Reverse) out += &quot;;7&quot;;
-                    if (b.style.fg &gt;= 0) std::format_to(std::back_inserter(out), &quot;;38;5;{}&quot;, b.style.fg);
-                    if (b.style.bg &gt;= 0) std::format_to(std::back_inserter(out), &quot;;48;5;{}&quot;, b.style.bg);
-                    out += &#x27;m&#x27;;
-                    cur = b.style;
-                }
-                append_utf8(out, b.ch);
-                front_[r * cols_ + c] = b; cr = r; cc = c + 1;
-            }
-        write_all(out);                                  // one write for the whole frame
-    }</code></pre><!--/SRC-->
-<h3>3.2 The remake: mytop</h3>
-<p>htop has no secret. Once a second it reads <code>/proc/stat</code>, <code>/proc/meminfo</code> and every <code>/proc/PID/stat</code>, turns two samples into percentages, and draws a table. The one hard idea is that CPU use is a <em>difference</em> between two readings, so the first frame has nothing to show.</p>
-<!--SRC cpp/mytop.cpp | ^std::vector<CpuTimes> read_cpus | ^}--><!--/SRC-->
-<!--SRC cpp/mytop.cpp | ^void bar\( | ^}--><div class="src">cpp/mytop.cpp</div><pre><code>void bar(tui::Terminal&amp; t, int r, int c, int w, std::string_view label, double frac, std::string_view tail, int colour) {
-    int inner = w - static_cast&lt;int&gt;(label.size()) - 2;
-    if (inner &lt; 4) return;
-    t.text(r, c, label, {6, tui::Default, tui::Bold});
-    t.put(r, c + static_cast&lt;int&gt;(label.size()), &#x27;[&#x27;);
-    int fill = static_cast&lt;int&gt;(std::lround(std::clamp(frac, 0.0, 1.0) * inner));
-    for (int i = 0; i &lt; inner; i++) t.put(r, c + static_cast&lt;int&gt;(label.size()) + 1 + i, i &lt; fill ? &#x27;|&#x27; : &#x27; &#x27;, {i &lt; fill ? colour : tui::Default});
-    t.text(r, c + static_cast&lt;int&gt;(label.size()) + 1 + inner - static_cast&lt;int&gt;(tail.size()), tail, {tui::Default, tui::Default, tui::Dim});
-    t.put(r, c + w - 1, &#x27;]&#x27;);
-}</code></pre><!--/SRC-->
-<!--SRC cpp/mytop.cpp | ^    void sample\(\) | ^    \}$--><div class="src">cpp/mytop.cpp</div><pre><code>    void sample() {
-        cpu_prev = cpu_now;
-        cpu_now = read_cpus();
-        cpu_pct.assign(cpu_now.size(), 0);
-        if (cpu_prev.size() == cpu_now.size())           // CPU use needs TWO samples: the change between them
-            for (std::size_t i = 0; i &lt; cpu_now.size(); i++) {
-                double dt = static_cast&lt;double&gt;(cpu_now[i].total - cpu_prev[i].total);
-                if (dt &gt; 0) cpu_pct[i] = 100.0 * static_cast&lt;double&gt;(cpu_now[i].busy - cpu_prev[i].busy) / dt;
-            }
-        mem = read_mem();
-        auto all = read_procs(mem.total);
-        all_procs = static_cast&lt;int&gt;(all.size());
-        running = static_cast&lt;int&gt;(std::ranges::count(all, &#x27;R&#x27;, &amp;Proc::state));
-        double cores = static_cast&lt;double&gt;(std::max&lt;std::size_t&gt;(cpu_now.size(), 2) - 1);
-        double dtotal = cpu_prev.size() == cpu_now.size() ? static_cast&lt;double&gt;(cpu_now[0].total - cpu_prev[0].total) : 0;
-        std::unordered_map&lt;int, unsigned long long&gt; ticks;
-        for (auto&amp; p : all) {
-            ticks[p.pid] = p.ticks;
-            auto it = last_ticks.find(p.pid);
-            if (it != last_ticks.end() &amp;&amp; dtotal &gt; 0)    // 100% means one whole core, like htop
-                p.cpu = static_cast&lt;double&gt;(p.ticks - it-&gt;second) * cores * 100.0 / dtotal;
-        }
-        last_ticks = std::move(ticks);
-        std::erase_if(all, [&amp;](const Proc&amp; p) { return !filter.empty() &amp;&amp; p.cmd.find(filter) == std::string::npos &amp;&amp; p.user.find(filter) == std::string::npos; });
-        switch (sort) {
-            case Sort::Cpu: std::ranges::sort(all, std::greater{}, &amp;Proc::cpu); break;
-            case Sort::Mem: std::ranges::sort(all, std::greater{}, &amp;Proc::mem); break;
-            case Sort::Pid: std::ranges::sort(all, {}, &amp;Proc::pid); break;
-            case Sort::Time: std::ranges::sort(all, std::greater{}, &amp;Proc::ticks); break;
-        }
-        procs = std::move(all);
-    }</code></pre><!--/SRC-->
-<h3>What the tests check</h3>
-<!--TESTS cpp--><ul class="tests"><li>screen layout</li><li>sorting</li><li>cpu percent uses two samples</li><li>filter and kill</li><li>kill can be cancelled</li><li>resize keeps footer on last row</li><li>quit and sigterm restore the terminal</li></ul><!--/TESTS-->
+draw(): header with one bar per cpu and a memory bar, "Tasks:", "Load average:", "Uptime:"
+        then a table, sorted by the chosen column (mark it with a triangle), filtered by the typed text,
+        the selected row in reverse video; footer with the keys
+
+keys: up/down move the selection        P M N T  sort by cpu, memory, pid, time
+      "/" type a filter, Enter keeps it, Esc clears it
+      "k" ask "kill PID? (y/n)"; on y send SIGTERM to that pid; anything else cancels        q quit</code></pre>
+<h3>3.4 Traps</h3>
+<ul>
+<li>The first frame has no previous sample. Show zeros, do not divide by zero.</li>
+<li>A process can vanish between listing <code>/proc</code> and reading its file. Treat a failed read as "gone", not as an error.</li>
+<li>Keep the selection on the same <em>process</em> when the list re-sorts, not on the same row number, or the cursor will jump every second.</li>
+<li>Test the CPU column with a program you control, for example <code>yes &gt; /dev/null</code>. It must show close to 100 and then fall when you stop it.</li>
+</ul>
+<h3>Acceptance checklist</h3>
+<ul class="tests">
+<li>The header, bars, task counts and table appear, with the footer on the last row</li>
+<li>Sorting by CPU, memory, PID and time reorders the table and moves the triangle</li>
+<li>A busy loop shows near 100% CPU after two refreshes</li>
+<li>The filter narrows the list; clearing it brings everything back</li>
+<li><code>k</code> then <code>y</code> ends a test process; <code>k</code> then <code>n</code> does not</li>
+<li>Quitting and SIGTERM both leave the terminal as it was</li>
+</ul>
 <div class="exhead">Exercise</div>
 <div class="ex" data-ex="cpp1"><h4><span class="num">C++1</span>Write your own <code>htop</code> <span class="tag">library + tool</span></h4>
-<p>Write <code>tui.hpp</code> yourself with a <code>Terminal</code> class (constructor enters raw mode and the alternate screen, destructor undoes both). Then write <code>mytop [-d ms]</code>:</p>
+<p>Write the <code>Terminal</code> class, then <code>mytop [-d ms]</code>:</p>
 <ul>
 <li>A header with one bar per CPU core and a memory bar, then <code>Tasks:</code>, <code>Load average:</code> and <code>Uptime:</code>.</li>
 <li>A table of processes: PID, USER, state, CPU%, MEM%, RES, TIME+, command. The sort column is marked with <code>▽</code>.</li>
-<li>Arrows move the selection. <code>P</code>, <code>M</code>, <code>N</code>, <code>T</code> sort by CPU, memory, PID, time. <code>/</code> filters by name. <code>k</code> sends SIGTERM after a <code>y/n</code> question. <code>q</code> quits.</li>
+<li>The keys from 3.3.</li>
 </ul>
-<p><b>Done when</b> a CPU burner that you start with <code>yes &gt; /dev/null</code> reaches the top of the list within two refreshes, shows a CPU% near 100, and pressing <code>k</code> then <code>y</code> ends it; <code>n</code> does not; the footer stays on the last row after a resize; and the terminal is restored after <code>q</code> and after SIGTERM.</p>
-<details><summary>Hint: the CPU percent</summary><p>Read <code>utime + stime</code> (fields 14 and 15 of <code>/proc/PID/stat</code>, in clock ticks) twice. The percent is the change in ticks, divided by ticks per second times seconds between the readings, times 100. Beware: the process name is field 2, in brackets, and may contain spaces. Find the <em>last</em> <code>)</code> first and count fields after it.</p></details></div>
+<p><b>Done when</b> the acceptance checklist is true when you check it with section 1.9.</p></div>
 </section>
 
 <section id="rust" class="pg"><h2>4. Rust: vim</h2>
-<p class="lede">Rust has no terminal calls in its standard library, so the library declares the few C functions it needs itself (<code>extern "C"</code>, from glibc, with no crates). What Rust adds is <code>Drop</code> for clean-up and the compiler's help with the editor's data. Files: <code>rust/src/tui.rs</code> (<!--LOC rust/src/tui.rs-->295<!--/LOC--> lines) and <code>rust/src/main.rs</code> (<!--LOC rust/src/main.rs-->320<!--/LOC--> lines). Cargo.toml has an empty <code>[dependencies]</code>.</p>
-<h3>4.1 Reaching the C library, and the restore</h3>
-<!--SRC rust/src/tui.rs | ^/// glibc | ^const _--><div class="src">rust/src/tui.rs</div><pre><code>/// glibc&#x27;s `struct termios` (not the kernel&#x27;s: it is bigger). Cross-check with a C program:
-/// `printf(&quot;%zu&quot;, sizeof(struct termios))` prints 60 on x86-64 and aarch64 Linux with glibc.
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct Termios { iflag: u32, oflag: u32, cflag: u32, lflag: u32, line: u8, cc: [u8; 32], ispeed: u32, ospeed: u32 }
-#[cfg(all(target_os = &quot;linux&quot;, target_env = &quot;gnu&quot;))]
-const _: () = assert!(size_of::&lt;Termios&gt;() == 60);</code></pre><!--/SRC-->
-<!--SRC rust/src/tui.rs | ^fn restore | ^}--><div class="src">rust/src/tui.rs</div><pre><code>fn restore() {
-    if !ACTIVE.swap(false, Ordering::SeqCst) { return; }
-    if let Some(s) = SAVED.get() {
-        let seq = b&quot;\x1b[0 q\x1b[0m\x1b[?25h\x1b[?1049l&quot;;   // cursor shape, colours, cursor, main screen
-        unsafe { write(s.tty, seq.as_ptr().cast(), seq.len()); tcsetattr(s.tty, TCSAFLUSH, &amp;s.termios); }
-    }
-}</code></pre><!--/SRC-->
-<!--SRC rust/src/tui.rs | ^extern "C" fn on_signal | ^}--><div class="src">rust/src/tui.rs</div><pre><code>extern &quot;C&quot; fn on_signal(sig: i32) {
-    let b = sig as u8;
-    unsafe { write(WAKE_W.load(Ordering::Relaxed), (&amp;raw const b).cast(), 1); }
-}</code></pre><!--/SRC-->
-<!--SRC rust/src/tui.rs | ^    pub fn new\(\) | ^    }$--><div class="src">rust/src/tui.rs</div><pre><code>    pub fn new() -&gt; io::Result&lt;Terminal&gt; {
-        let tty = OpenOptions::new().read(true).write(true).open(&quot;/dev/tty&quot;)?;   // works even when stdin is a pipe
-        let fd = tty.as_raw_fd();
-        let mut saved: Termios = unsafe { zeroed() };
-        if unsafe { tcgetattr(fd, &amp;mut saved) } != 0 { return Err(io::Error::last_os_error()); }
-        let _ = SAVED.set(Saved { tty: fd, termios: saved });
-        let mut raw = saved;
-        unsafe { cfmakeraw(&amp;mut raw); }               // no echo, no line editing, no Ctrl-C signal
-        raw.cc[VMIN] = 1;
-        raw.cc[VTIME] = 0;
-        if unsafe { tcsetattr(fd, TCSAFLUSH, &amp;raw) } != 0 { return Err(io::Error::last_os_error()); }
+<p class="lede">Rust's standard library has no terminal calls, so you declare the few C functions you need yourself, with no crates. What Rust adds is <code>Drop</code> for clean-up and an <code>enum</code> plus <code>match</code> for the editor's modes, where the compiler tells you when you forgot a case. Use edition 2024.</p>
+<h3>4.1 Read these first</h3>
+<ul>
+<li><a href="https://doc.rust-lang.org/reference/items/external-blocks.html">External blocks</a> in the Rust Reference, and the <a href="https://doc.rust-lang.org/nomicon/ffi.html">FFI chapter of the Rustonomicon</a>: how to declare <code>tcgetattr</code>, <code>tcsetattr</code>, <code>ioctl</code>, <code>poll</code>, <code>sigaction</code>. You must also write the <code>struct termios</code> layout for your platform: read <a href="https://man7.org/linux/man-pages/man3/termios.3.html">termios(3)</a> and your system's <code>termios.h</code>.</li>
+<li><a href="https://doc.rust-lang.org/std/ops/trait.Drop.html">Drop</a> and <a href="https://doc.rust-lang.org/std/panic/fn.set_hook.html">std::panic::set_hook</a>: restore first, then print the panic message.</li>
+<li><a href="https://doc.rust-lang.org/std/os/fd/index.html">std::os::fd</a> and <a href="https://doc.rust-lang.org/std/fs/struct.File.html">File</a>: open <code>/dev/tty</code> and use its raw descriptor.</li>
+<li>The C pages from section 2.1: <a href="https://man7.org/linux/man-pages/man7/signal-safety.7.html">signal-safety(7)</a> and <a href="https://man7.org/linux/man-pages/man2/pipe.2.html">pipe(2)</a> (for the self-pipe below).</li>
+<li><a href="https://vimhelp.org/">The Vim help</a>: <code>:help motion.txt</code>, <code>:help insert.txt</code>, <code>:help undo.txt</code>.</li>
+<li><a href="https://doc.rust-lang.org/edition-guide/rust-2024/index.html">The 2024 edition guide</a>: for example, <code>extern</code> blocks are now written <code>unsafe extern</code>.</li>
+</ul>
+<h3>4.2 Your library: what to build</h3>
+<p>The same jobs as section 2.2, with two Rust-shaped changes. The terminal is a struct, and a signal cannot reach it directly, so a <b>self-pipe</b> turns signals into bytes you can wait for.</p>
+<pre><code>struct Terminal: tty file, saved termios, back and front grids, rows, cols, signal pipe (read end)
 
-        let mut p = [0i32; 2];
-        if unsafe { pipe(p.as_mut_ptr()) } != 0 { return Err(io::Error::last_os_error()); }
-        WAKE_W.store(p[1], Ordering::Relaxed);
-        let wake = unsafe { File::from_raw_fd(p[0]) };
-        for sig in [1, 2, 3, 15, SIGWINCH as i32] { unsafe { signal(sig, on_signal); } }
+new():
+    open /dev/tty; save termios; apply raw flags; write enter-alt-screen and hide-cursor
+    create a pipe; make both ends non-blocking
+    install handlers for SIGWINCH, SIGTERM, SIGHUP, SIGINT
+    install a panic hook:  restore the terminal first, then call the previous hook
 
-        ACTIVE.store(true, Ordering::SeqCst);
-        // A panic prints its message. If we are still on the alternate screen the message vanishes
-        // when we leave it, so the hook restores the terminal FIRST, then lets the normal hook print.
-        let previous = std::panic::take_hook();
-        std::panic::set_hook(Box::new(move |info| { restore(); previous(info); }));
+handler(sig):                  // only async-signal-safe calls
+    write one byte (the signal number) into the pipe's write end; ignore errors
 
-        let mut t = Terminal { tty, wake, rows: 0, cols: 0, back: vec![], front: vec![], cursor: None,
-                               shape: Shape::Block, shown_shape: None, stash: None };
-        t.send(&quot;\x1b[?1049h\x1b[?25l&quot;);               // alternate screen, hide the cursor
-        t.resize();
-        Ok(t)
-    }</code></pre><!--/SRC-->
-<p>The signal handler writes one byte to a pipe and does nothing else. <code>read1</code> waits on both the keyboard and that pipe, so a signal is never missed.</p>
-<!--SRC rust/src/tui.rs | ^    fn read1 | ^    }$--><div class="src">rust/src/tui.rs</div><pre><code>    fn read1(&amp;mut self, ms: i32) -&gt; Read1 {
-        let mut fds = [PollFd { fd: self.tty.as_raw_fd(), events: POLLIN, revents: 0 },
-                       PollFd { fd: self.wake.as_raw_fd(), events: POLLIN, revents: 0 }];
-        loop {
-            let r = unsafe { poll(fds.as_mut_ptr(), 2, ms) };
-            if r == 0 { return Read1::Timeout; }
-            if r &lt; 0 { if io::Error::last_os_error().kind() == io::ErrorKind::Interrupted { continue; } return Read1::Timeout; }
-            let mut b = [0u8; 1];
-            if fds[1].revents &amp; POLLIN != 0 &amp;&amp; self.wake.read(&amp;mut b).unwrap_or(0) == 1 { return Read1::Wake(b[0]); }
-            if fds[0].revents != 0 {
-                if fds[0].revents &amp; POLLIN != 0 &amp;&amp; self.tty.read(&amp;mut b).unwrap_or(0) == 1 { return Read1::Byte(b[0]); }
-                return Read1::Wake(1);                                // hang-up: the terminal went away
-            }
-        }
-    }</code></pre><!--/SRC-->
-<h3>4.2 The remake: myvi</h3>
-<p>vim is a <em>modal</em> editor: the same key means different things in different modes. In Rust that is an <code>enum Mode</code> and a <code>match</code>, and the compiler tells you when you forgot a case. The text is a <code>Vec&lt;String&gt;</code> of lines. Undo is a stack of whole-buffer copies, which is wasteful but obviously correct. (Real editors store changes. That is a good next step.)</p>
-<!--SRC rust/src/main.rs | ^    fn word_forward | ^    }$--><div class="src">rust/src/main.rs</div><pre><code>    fn word_forward(&amp;mut self) {
-        let (mut r, mut c) = (self.row, self.col);
-        let start = self.lines[r].get(c).map(|&amp;ch| class(ch));
-        if let Some(cl) = start { while c &lt; self.lines[r].len() &amp;&amp; class(self.lines[r][c]) == cl &amp;&amp; cl != Class::Space { c += 1; } }
-        loop {                                       // skip spaces, and line ends
-            while c &lt; self.lines[r].len() &amp;&amp; class(self.lines[r][c]) == Class::Space { c += 1; }
-            if c &lt; self.lines[r].len() || r + 1 &gt;= self.lines.len() { break; }
-            r += 1; c = 0;
-        }
-        self.row = r; self.col = c.min(self.lines[r].len().saturating_sub(1));
-    }</code></pre><!--/SRC-->
-<!--SRC rust/src/main.rs | ^    fn insert | ^    }$--><div class="src">rust/src/main.rs</div><pre><code>    fn insert(&amp;mut self, k: Key) {
-        match k {
-            Key::Esc =&gt; { self.mode = Mode::Normal; self.col = self.col.saturating_sub(1); }
-            Key::Char(c) =&gt; { self.lines[self.row].insert(self.col, c); self.col += 1; }
-            Key::Tab =&gt; { self.lines[self.row].insert(self.col, &#x27;\t&#x27;); self.col += 1; }
-            Key::Enter =&gt; {
-                let rest = self.lines[self.row].split_off(self.col);
-                self.row += 1; self.col = 0;
-                self.lines.insert(self.row, rest);
-            }
-            Key::Backspace =&gt; {
-                if self.col &gt; 0 { self.col -= 1; self.lines[self.row].remove(self.col); }
-                else if self.row &gt; 0 {                               // at the start of a line: join it to the one above
-                    let line = self.lines.remove(self.row);
-                    self.row -= 1; self.col = self.line_len();
-                    self.lines[self.row].extend(line);
-                }
-            }
-            Key::Delete =&gt; {
-                if self.col &lt; self.line_len() { self.lines[self.row].remove(self.col); }
-                else if self.row + 1 &lt; self.lines.len() { let next = self.lines.remove(self.row + 1); self.lines[self.row].extend(next); }
-            }
-            Key::Left =&gt; self.col = self.col.saturating_sub(1),
-            Key::Right =&gt; self.col += 1,
-            Key::Up =&gt; self.row = self.row.saturating_sub(1),
-            Key::Down =&gt; self.row += 1,
-            _ =&gt; {}
-        }
-        self.clamp();
-    }</code></pre><!--/SRC-->
-<!--SRC rust/src/main.rs | ^fn main | ^}--><div class="src">rust/src/main.rs</div><pre><code>fn main() {
-    let mut ed = Editor::open(env::args().nth(1));
-    let mut term = match Terminal::new() {
-        Ok(t) =&gt; t,
-        Err(e) =&gt; { eprintln!(&quot;myvi: {e}&quot;); process::exit(1); }
-    };
-    let code = loop {
-        ed.draw(&amp;mut term);
-        term.flush();
-        match term.key(None) {
-            Key::Quit(sig) =&gt; break 128 + sig,
-            k =&gt; if !ed.key(k, term.rows().saturating_sub(3).max(1)) { break 0; },
-        }
-    };
-    drop(term);                                      // give the terminal back before exiting
-    process::exit(code);
-}</code></pre><!--/SRC-->
-<h3>What the tests check</h3>
-<!--TESTS rust--><ul class="tests"><li>opens and shows the file</li><li>motions move the real cursor</li><li>insert and save</li><li>delete yank put and undo</li><li>open lines and append</li><li>backspace joins lines</li><li>quit refuses when dirty and q bang discards</li><li>scrolls a long file</li><li>resize</li><li>cursor shape and restore</li><li>sigterm and panic restore the terminal</li></ul><!--/TESTS-->
+key(timeout):
+    poll on [tty, pipe read end] with the timeout
+    if the pipe is readable: read the bytes; for each: WINCH becomes Resize, any other becomes Quit
+    if the tty is readable: decode a key, with the 25 ms wait after ESC (a second poll with a short timeout)
+
+drop():  restore()            // runs when the value goes out of scope, also during a panic unwind</code></pre>
+<h3>4.3 The tool: myvi</h3>
+<pre><code>enum Mode: Normal, Insert, Command
+struct Editor: lines: list of strings, cursor (row, col), top row, mode, yank buffer,
+               undo stack: list of whole-buffer copies, saved copy (to know if it changed), message, command text
+
+on key(k), by mode:
+    Normal:
+        h j k l / arrows:   move, then keep col inside the line (one past the end is allowed only in Insert)
+        0, $:               start / end of line         w, b:  next / previous word start
+        gg, G:              first / last line           x: delete char    dd: delete line   yy: copy line   p: put below
+        i, a, o, O:         enter Insert (a: one right, o / O: open a new line below / above)
+        u:                  pop the undo stack
+        ":":                mode := Command, command text := ""
+        before any change:  push a copy of lines on the undo stack
+    Insert:
+        Esc:       mode := Normal, move the cursor one left
+        Enter:     split the line at the cursor      Backspace: delete before the cursor, or join with the line above at col 0
+        text:      insert at the cursor
+    Command:
+        Enter runs it:  "w" save   "q" quit unless changed   "q!" quit   "wq" save and quit
+        Esc cancels
+
+modified := (lines != saved copy)            // compare, do not keep a flag: undoing back to the start makes it clean
+
+draw: text rows (scroll so the cursor row is visible), then a status line:
+      mode, file name, "[+]" if modified, "row,col"; then the message or the command being typed
+      cursor shape: block in Normal, bar in Insert (the sequences for this are in the xterm list)</code></pre>
+<h3>4.4 Traps</h3>
+<ul>
+<li>Words: decide what a "word" is (letters and digits and underscore; punctuation is its own kind) before you write <code>w</code> and <code>b</code>, and test them on a line that ends in the middle of a word.</li>
+<li>Columns are in characters, not bytes. If a line holds <code>é</code>, then <code>l</code> must move one character. Keep text as strings of characters and convert at the edge, or store a list of characters per line.</li>
+<li>A dirty flag that you set on every key goes wrong: entering Insert does not change the text. Compare with the saved copy instead.</li>
+<li>If your panic hook restores after printing, the message is written to the alternate screen and disappears. Order matters.</li>
+<li>Add a hidden command (the real one has <code>:panic</code>) that panics on purpose, so you can see the hook work.</li>
+</ul>
+<h3>Acceptance checklist</h3>
+<ul class="tests">
+<li>It opens a file and shows it; a long file scrolls</li>
+<li>Each motion moves the real cursor to where you expect</li>
+<li><code>i</code>, <code>a</code>, <code>o</code> and <code>O</code> open the right place; Enter and Backspace split and join lines</li>
+<li><code>x</code>, <code>dd</code>, <code>yy</code>, <code>p</code> and <code>u</code> behave</li>
+<li><code>:w</code> saves (check with <code>cat</code>); <code>:q</code> refuses on a changed buffer and <code>:q!</code> does not</li>
+<li>The cursor is a block in Normal and a bar in Insert</li>
+<li>SIGTERM and a panic both restore the terminal, and the panic message is readable</li>
+</ul>
 <div class="exhead">Exercise</div>
 <div class="ex" data-ex="rust1"><h4><span class="num">R1</span>Write your own <code>vim</code> <span class="tag">library + tool</span></h4>
 <p>Write the terminal library with no crates, then <code>myvi FILE</code> with a text buffer and these modes:</p>
@@ -850,221 +709,99 @@ const _: () = assert!(size_of::&lt;Termios&gt;() == 60);</code></pre><!--/SRC-->
 <tr><td>Insert</td><td>text, Enter splits the line, Backspace joins lines at column 0, Esc goes back</td></tr>
 <tr><td>Command</td><td><code>:w</code> save, <code>:q</code> quit (refuses if changed), <code>:q!</code> quit anyway, <code>:wq</code></td></tr>
 </tbody></table></div>
-<p>The cursor must be a block in normal mode and a bar in insert mode. A status line shows the mode, the file name, <code>[+]</code> when changed, and the row and column.</p>
-<p><b>Done when</b> you can open a file, change a word, undo it, save, and see the change with <code>cat</code>; a long file scrolls; <code>:q</code> on a changed file refuses and <code>:q!</code> works; and a panic (the reference has <code>:panic</code>) prints the message on the normal screen with the terminal restored.</p>
-<details><summary>Hint: the panic hook</summary><p>Use <code>std::panic::set_hook</code> to restore the terminal <em>first</em>, then call the old hook. If the order is the other way round, the message is written to the alternate screen and disappears when you leave it.</p></details></div>
+<p><b>Done when</b> the acceptance checklist is true when you check it with section 1.9.</p></div>
 </section>
 
 <section id="go" class="my"><h2>5. Go: tmux</h2>
-<p class="lede">Go has <code>os/signal</code>, goroutines and <code>syscall</code>, so a Go TUI is mostly channels: one goroutine reads keys, one watches signals, and the main loop selects on both. tmux needs more: it must run other programs <em>inside</em> your screen. That takes three new pieces, a pseudo-terminal per pane, a terminal emulator that understands what those programs print, and a layout tree. Files: <code>go/tui/tui.go</code> (<!--LOC go/tui/tui.go-->368<!--/LOC--> lines), <code>go/pty/pty.go</code> (<!--LOC go/pty/pty.go-->68<!--/LOC-->), and <code>go/cmd/mytmux/</code> with <code>vt.go</code> (<!--LOC go/cmd/mytmux/vt.go-->314<!--/LOC-->), <code>layout.go</code> and <code>main.go</code>. No modules besides the standard library.</p>
-<h3>5.1 The terminal and its events</h3>
-<!--SRC go/tui/tui.go | ^func Open | ^}--><div class="src">go/tui/tui.go</div><pre><code>func Open() (*Terminal, error) {
-	tty, err := os.OpenFile(&quot;/dev/tty&quot;, os.O_RDWR, 0) // works even when stdin is a pipe
-	if err != nil {
-		return nil, err
-	}
-	t := &amp;Terminal{tty: tty, events: make(chan Event, 64), sigs: make(chan os.Signal, 8)}
-	if err := t.ioctl(syscall.TCGETS, unsafe.Pointer(&amp;t.saved)); err != nil {
-		return nil, fmt.Errorf(&quot;not a terminal: %w&quot;, err)
-	}
-	raw := t.saved // what cfmakeraw does: no echo, no line editing, no signals from keys, no output tweaks
-	raw.Iflag &amp;^= syscall.IGNBRK | syscall.BRKINT | syscall.PARMRK | syscall.ISTRIP | syscall.INLCR | syscall.IGNCR | syscall.ICRNL | syscall.IXON
-	raw.Oflag &amp;^= syscall.OPOST
-	raw.Lflag &amp;^= syscall.ECHO | syscall.ECHONL | syscall.ICANON | syscall.ISIG | syscall.IEXTEN
-	raw.Cflag &amp;^= syscall.CSIZE | syscall.PARENB
-	raw.Cflag |= syscall.CS8
-	raw.Cc[syscall.VMIN], raw.Cc[syscall.VTIME] = 1, 0
-	if err := t.ioctl(tcsetsf, unsafe.Pointer(&amp;raw)); err != nil {
-		return nil, err
-	}
-	t.write(&quot;\x1b[?1049h\x1b[?25l&quot;)
-	t.Fit()
+<p class="lede">A Go TUI is mostly channels: one goroutine reads keys, one watches signals, and the main loop selects on both. tmux needs three more pieces: a pseudo-terminal for each pane, a small terminal emulator that understands what the programs in the panes print, and a tree that decides where each pane goes. Use Go 1.27 and only the standard library plus <code>golang.org/x/sys/unix</code> if you want it.</p>
+<h3>5.1 Read these first</h3>
+<ul>
+<li><a href="https://pkg.go.dev/syscall">syscall</a> and <a href="https://pkg.go.dev/golang.org/x/sys/unix">golang.org/x/sys/unix</a>: <code>IoctlGetTermios</code> and <code>IoctlSetTermios</code>, <code>IoctlGetWinsize</code>, <code>Poll</code>. The <code>syscall</code> package is frozen, so <code>x/sys/unix</code> is the better one to use.</li>
+<li><a href="https://pkg.go.dev/os/signal">os/signal</a>: <code>signal.Notify</code> turns signals into values on a channel.</li>
+<li><a href="https://pkg.go.dev/os/exec">os/exec</a> and its <code>SysProcAttr</code> (<code>Setsid</code>, <code>Setctty</code>, <code>Ctty</code>): how to give a child a controlling terminal.</li>
+<li><a href="https://man7.org/linux/man-pages/man7/pty.7.html">pty(7)</a>, <a href="https://man7.org/linux/man-pages/man3/posix_openpt.3.html">posix_openpt(3)</a> and <a href="https://man7.org/linux/man-pages/man2/ioctl_tty.2.html">ioctl_tty(2)</a>. In Go you open <code>/dev/ptmx</code> and use the <code>TIOCSPTLCK</code> and <code>TIOCGPTN</code> requests, which these pages describe.</li>
+<li><a href="https://pkg.go.dev/unicode/utf8">unicode/utf8</a>.</li>
+<li>For the emulator: <a href="https://vt100.net/emu/dec_ansi_parser">the DEC parser state machine</a> and sections 2 and 3 of <a href="terminal-emulator.html">Write Your Own Terminal Emulator</a>. A pane is a very small terminal, and those sections describe the parser and the grid you need.</li>
+<li><a href="https://github.com/tmux/tmux/wiki">The tmux wiki</a> and <code>man tmux</code>, to see what the real one does.</li>
+</ul>
+<h3>5.2 Your library: what to build</h3>
+<pre><code>Open():
+    tty := open /dev/tty; save termios; raw mode; alt screen; hide cursor
+    events := channel of Event
+    goroutine A:  loop: read bytes from tty; decode keys (25 ms wait after ESC); send Key events on events
+    goroutine B:  signals := Notify(SIGWINCH, SIGTERM, SIGHUP, SIGINT)
+                  loop: on WINCH send Resize on events; on the others send Quit on events
+    return Terminal(events, ...)
 
-	signal.Notify(t.sigs, syscall.SIGWINCH, syscall.SIGTERM, syscall.SIGHUP, syscall.SIGINT, syscall.SIGQUIT)
-	go func() {
-		for s := range t.sigs {
-			if s == syscall.SIGWINCH {
-				t.events &lt;- Event{Code: Resize}
-			} else {
-				t.events &lt;- Event{Code: Quit, Signal: s.(syscall.Signal)}
-			}
-		}
-	}()
-	bytes := make(chan byte, 256)
-	go func() { // one goroutine only reads bytes...
-		buf := make([]byte, 256)
-		for {
-			n, err := t.tty.Read(buf)
-			for _, b := range buf[:n] {
-				bytes &lt;- b
-			}
-			if err != nil {
-				close(bytes)
-				return
-			}
-		}
-	}()
-	go t.decode(&amp;reader{ch: bytes}) // ...another turns them into events
-	return t, nil
-}</code></pre><!--/SRC-->
-<!--SRC go/tui/tui.go | ^func escape | ^}--><div class="src">go/tui/tui.go</div><pre><code>func escape(r *reader) Event {
-	raw := []byte{0x1b}
-	c, ok := r.next(25 * time.Millisecond) // a real Esc key is followed by nothing
-	if !ok {
-		return Event{Code: Esc, Raw: raw}
-	}
-	if c != &#x27;[&#x27; &amp;&amp; c != &#x27;O&#x27; {
-		r.unread(c) // Alt+key: report Esc now, and the key as the next event
-		return Event{Code: Esc, Raw: raw}
-	}
-	raw = append(raw, c)
-	param, first, semi := 0, 0, false
-	for {
-		f, ok := r.next(25 * time.Millisecond)
-		if !ok {
-			return Event{Code: None, Raw: raw}
-		}
-		raw = append(raw, f)
-		switch {
-		case f &gt;= &#x27;0&#x27; &amp;&amp; f &lt;= &#x27;9&#x27;:
-			param = param*10 + int(f-&#x27;0&#x27;)
-		case f == &#x27;;&#x27;:
-			if !semi {
-				first, semi = param, true
-			}
-			param = 0
-		default:
-			if !semi {
-				first = param
-			}
-			code := None
-			switch f {
-			case &#x27;A&#x27;:
-				code = Up
-			case &#x27;B&#x27;:
-				code = Down
-			case &#x27;C&#x27;:
-				code = Right
-			case &#x27;D&#x27;:
-				code = Left
-			case &#x27;H&#x27;:
-				code = Home
-			case &#x27;F&#x27;:
-				code = End
-			case &#x27;~&#x27;:
-				code = map[int]Code{1: Home, 7: Home, 4: End, 8: End, 3: Delete, 5: PgUp, 6: PgDn}[first]
-			}
-			return Event{Code: code, Raw: raw}
-		}
-	}
-}</code></pre><!--/SRC-->
-<h3>5.2 A pseudo-terminal for each pane</h3>
-<p>To run a shell in a pane you open a master and slave pair (<code>/dev/ptmx</code>), start the shell with the slave as its stdin, stdout, stderr and controlling terminal, and tell the kernel how big the pane is. What the shell prints, you read from the master.</p>
-<!--SRC go/pty/pty.go | ^func Start | ^}--><div class="src">go/pty/pty.go</div><pre><code>func Start(argv []string, env []string, rows, cols int) (master *os.File, cmd *exec.Cmd, err error) {
-	master, err = os.OpenFile(&quot;/dev/ptmx&quot;, os.O_RDWR|syscall.O_NOCTTY, 0)
-	if err != nil {
-		return nil, nil, err
-	}
-	var unlock int32 // 0 means &quot;unlock the slave&quot;
-	var n uint32
-	if err = ioctl(master, syscall.TIOCSPTLCK, unsafe.Pointer(&amp;unlock)); err == nil {
-		err = ioctl(master, syscall.TIOCGPTN, unsafe.Pointer(&amp;n))
-	}
-	if err != nil {
-		master.Close()
-		return nil, nil, err
-	}
-	slave, err := os.OpenFile(fmt.Sprintf(&quot;/dev/pts/%d&quot;, n), os.O_RDWR|syscall.O_NOCTTY, 0)
-	if err != nil {
-		master.Close()
-		return nil, nil, err
-	}
-	defer slave.Close() // the child has its own copy; keeping ours would stop us seeing it exit
-	_ = SetSize(master, rows, cols)
-	cmd = exec.Command(argv[0], argv[1:]...)
-	cmd.Env = env
-	cmd.Stdin, cmd.Stdout, cmd.Stderr = slave, slave, slave
-	// New session, and make the slave (the child&#x27;s file descriptor 0) its controlling terminal.
-	cmd.SysProcAttr = &amp;syscall.SysProcAttr{Setsid: true, Setctty: true, Ctty: 0}
-	if err = cmd.Start(); err != nil {
-		master.Close()
-		return nil, nil, err
-	}
-	return master, cmd, nil
-}</code></pre><!--/SRC-->
-<h3>5.3 An emulator: read what the shell prints</h3>
-<p>A program in a pane does not draw into your grid. It writes bytes, including escape sequences ("move to row 3", "erase line", "scroll"). Your program must understand them and keep its own copy of the pane's screen. This is a small state machine, in <code>vt.go</code>. Here is how plain characters are placed and the line feed scrolls:</p>
-<!--SRC go/cmd/mytmux/vt.go | ^func \(v \*VT\) control | ^}--><div class="src">go/cmd/mytmux/vt.go</div><pre><code>func (v *VT) control(b byte) {
-	switch b {
-	case &#x27;\n&#x27;, &#x27;\v&#x27;, &#x27;\f&#x27;:
-		v.linefeed()
-	case &#x27;\r&#x27;:
-		v.x = 0
-	case &#x27;\b&#x27;:
-		v.x = max(v.x-1, 0)
-	case &#x27;\t&#x27;:
-		v.x = min((v.x/8+1)*8, v.cols-1)
-	}
-}</code></pre><!--/SRC-->
-<!--SRC go/cmd/mytmux/vt.go | ^func \(v \*VT\) print | ^}--><div class="src">go/cmd/mytmux/vt.go</div><pre><code>func (v *VT) print(r rune) {
-	if v.x &gt;= v.cols { // wrap at the right edge
-		v.x = 0
-		v.linefeed()
-	}
-	v.grid[v.y][v.x] = tui.Cell{Ch: r, Style: v.style}
-	v.x++
-}</code></pre><!--/SRC-->
-<h3>5.4 A tree of panes</h3>
-<!--SRC go/cmd/mytmux/layout.go | ^func \(n \*Node\) Split | ^}--><div class="src">go/cmd/mytmux/layout.go</div><pre><code>func (n *Node) Split(dir Dir, pane *Pane) *Node {
-	old := &amp;Node{Pane: n.Pane}
-	fresh := &amp;Node{Pane: pane}
-	*n = Node{Dir: dir, A: old, B: fresh, Parent: n.Parent, Rect: n.Rect}
-	old.Parent, fresh.Parent = n, n
-	return fresh
-}</code></pre><!--/SRC-->
-<!--SRC go/cmd/mytmux/layout.go | ^func \(n \*Node\) Layout | ^}--><div class="src">go/cmd/mytmux/layout.go</div><pre><code>func (n *Node) Layout(r Rect) {
-	n.Rect = r
-	if n.leaf() {
-		return
-	}
-	if n.Dir == Vertical {
-		w := (r.W - 1) / 2
-		n.A.Layout(Rect{r.X, r.Y, w, r.H})
-		n.B.Layout(Rect{r.X + w + 1, r.Y, r.W - w - 1, r.H})
-	} else {
-		h := (r.H - 1) / 2
-		n.A.Layout(Rect{r.X, r.Y, r.W, h})
-		n.B.Layout(Rect{r.X, r.Y + h + 1, r.W, r.H - h - 1})
-	}
-}</code></pre><!--/SRC-->
-<h3>5.5 Prefix keys</h3>
-<p>tmux grabs one key (Ctrl-B) as a <em>prefix</em>. Everything else is passed to the focused pane untouched. After the prefix, the next key is a command:</p>
-<!--SRC go/cmd/mytmux/main.go | ^func \(a \*App\) command | ^}--><div class="src">go/cmd/mytmux/main.go</div><pre><code>func (a *App) command(ev tui.Event) (quit bool) {
-	switch {
-	case ev.Code == tui.Char &amp;&amp; ev.Rune == &#x27;%&#x27;:
-		a.split(Vertical)
-	case ev.Code == tui.Char &amp;&amp; ev.Rune == &#x27;&quot;&#x27;:
-		a.split(Horizontal)
-	case ev.Code == tui.Char &amp;&amp; ev.Rune == &#x27;o&#x27;:
-		leaves := a.root.Leaves()
-		for i, n := range leaves {
-			if n == a.active {
-				a.active = leaves[(i+1)%len(leaves)]
-				break
-			}
-		}
-	case ev.Code == tui.Char &amp;&amp; ev.Rune == &#x27;x&#x27;:
-		a.closePane(a.active)
-		return a.root == nil
-	case ev.Code == tui.Char &amp;&amp; ev.Rune == &#x27;d&#x27;:
-		return true
-	case ev.Code == tui.Ctrl &amp;&amp; ev.Rune == &#x27;b&#x27;:
-		a.forward([]byte{0x02}) // Ctrl-b twice sends one real Ctrl-b
-	}
-	return false
-}</code></pre><!--/SRC-->
-<h3>What the tests check</h3>
-<!--TESTS go--><ul class="tests"><li>runs a shell in a pane with a status bar</li><li>pane gets the size it draws</li><li>split side by side and switch panes</li><li>split top and bottom</li><li>a pane closes when its program exits</li><li>close pane command and nested split</li><li>keys are forwarded untouched</li><li>colours pass through</li><li>leaving hangs up the programs and restores the terminal</li><li>sigterm restores the terminal</li></ul><!--/TESTS-->
+Close():  restore everything; safe to call twice; use  defer term.Close()  in main
+// A panic in ANOTHER goroutine does not run main's defers: give every goroutine you start a recover that restores first.</code></pre>
+<h3>5.3 A pty for each pane</h3>
+<pre><code>StartPane(argv, rows, cols):
+    master := open("/dev/ptmx")
+    unlock the slave:  ioctl(master, TIOCSPTLCK, 0)
+    n := ioctl(master, TIOCGPTN)                  // the slave is /dev/pts/n
+    slave := open("/dev/pts/" + n)
+    set window size on master (rows, cols)
+    cmd := command(argv); stdin, stdout, stderr := slave
+    cmd.SysProcAttr := new session, controlling terminal = file descriptor 0 of the child
+    cmd.Env := environment + TERM=xterm-256color
+    start cmd; close slave in the parent
+    goroutine: loop: read from master into a buffer; pane.vt.Write(buffer); tell the main loop "pane changed"
+               when read fails (the program ended): tell the main loop "pane closed"
+    return Pane(master, vt, cmd)</code></pre>
+<h3>5.4 The emulator inside a pane</h3>
+<p>Each pane has its own grid of cells (character, colour, style), its own cursor, and a parser. Programs write into it, and your screen draws it inside the pane's rectangle. For <code>mytmux</code> you need a small subset of the sequences:</p>
+<pre><code>VT.Write(bytes):
+    for each byte through the state machine (ground, escape, csi):
+        printable (decode UTF-8 first):   put it at the cursor with the current style; move right; wrap at the last column
+        CR, LF, BS, TAB, BEL:             move the cursor; LF at the bottom row scrolls the pane up
+        ESC [ params final:
+            A B C D            cursor up, down, forward, back
+            H, f               cursor to row; column
+            J, K               erase in display, erase in line
+            L, M               insert, delete lines (inside the scroll region)
+            r                  set scroll region
+            m                  colours and styles
+            s, u, ESC 7, ESC 8 save and restore the cursor
+        unknown sequence: ignore it completely; never fail
+// Colours must pass through to your screen, so that the programs in the panes keep their colours.
+// A sequence can be split across two reads: keep the state between calls to Write.</code></pre>
+<h3>5.5 A tree of panes</h3>
+<pre><code>Node: either a Pane (leaf) or a Split(direction, first child, second child)    // the ratio is half and half to start
+
+Split(leaf, dir):  replace the leaf by Split(dir, leaf, new pane)
+Layout(node, rect):
+    if leaf: pane.rect := rect;  resize its pty and its emulator to the rect's size
+    else:    give the first child the left part (or top part), minus one column for a border line; the second gets the rest; recurse
+Close(leaf):  the sibling takes the parent's place; if it was the last pane, quit
+Focus order:  the leaves from left to right, top to bottom</code></pre>
+<h3>5.6 Prefix keys</h3>
+<pre><code>state: waiting_for_command := false
+on key k:
+    if waiting_for_command:
+        waiting_for_command := false
+        switch k:  "%" split side by side   '"' split top and bottom   "o" next pane   "x" close pane   "d" leave
+                   Ctrl-B again: send a real Ctrl-B (0x02) to the focused pane
+    else if k == Ctrl-B: waiting_for_command := true
+    else: forward the original bytes of k to the focused pane's master    // not a re-encoded version</code></pre>
+<h3>5.7 Traps</h3>
+<ul>
+<li>Forward the <em>bytes</em> the user typed, not your decoded key. Re-encoding loses things (and breaks keys you do not know).</li>
+<li>The main loop must be the only goroutine that touches the screen and the layout. Other goroutines send it messages.</li>
+<li>When you close a pane, close the master and wait for the child, or you leak processes. When you leave, hang up all children.</li>
+<li>Draw a pane only inside its rectangle: clip every write.</li>
+<li>Cell widths again: one cell per character. Say so in your notes.</li>
+</ul>
+<h3>Acceptance checklist</h3>
+<ul class="tests">
+<li>It starts a shell in one pane with a status bar on the last row</li>
+<li>Each pane is told its own size (check with <code>stty size</code> in the pane)</li>
+<li>Splitting side by side and top and bottom works, also splitting a pane that is already a split</li>
+<li>Focus moves with the prefix key; keys go to the focused pane only</li>
+<li>Colours from the programs in the panes pass through</li>
+<li>A pane closes when its program exits; closing the last one leaves</li>
+<li>Leaving and SIGTERM hang up the programs and restore the terminal</li>
+</ul>
 <div class="exhead">Exercise</div>
 <div class="ex" data-ex="go1"><h4><span class="num">G1</span>Write your own <code>tmux</code> <span class="tag">library + tool</span></h4>
 <p>Write the terminal package, a pty package, a small emulator, and <code>mytmux [command]</code>:</p>
@@ -1073,126 +810,86 @@ const _: () = assert!(size_of::&lt;Termios&gt;() == 60);</code></pre><!--/SRC-->
 <li>Prefix Ctrl-B, then <code>%</code> splits side by side, <code>"</code> splits top and bottom, <code>o</code> moves focus, <code>x</code> closes the pane, <code>d</code> leaves. Ctrl-B twice sends a real Ctrl-B to the pane.</li>
 <li>Each pane is told its own size. Output keeps its colours. A pane whose program exits closes by itself. When the last one closes, you leave.</li>
 </ul>
-<p><b>Done when</b> two panes each run a program (try <code>top</code> in one and <code>vim</code> in the other) without disturbing each other; resizing the window resizes the panes, so <code>stty size</code> in each pane shows its own size; and <code>d</code> and SIGTERM both hang up the children and leave the terminal as it was.</p>
-<details><summary>Hint: what the emulator needs at the least</summary><p>Printing, <code>\r \n \b \t</code>, cursor movement (<code>A B C D H</code>), erase (<code>J K</code>), insert and delete line (<code>L M</code>), scroll, colours (<code>m</code>), and save/restore cursor. Ignore what you do not know: never fail on an unknown sequence. Write the parser so it handles sequences split across two reads.</p></details></div>
+<p><b>Done when</b> two panes each run a program (try <code>top</code> in one and <code>vim</code> in the other) without disturbing each other, and the acceptance checklist is true when you check it with section 1.9.</p></div>
 </section>
 
 <section id="bash" class="ora"><h2>6. Bash: fzf</h2>
-<p class="lede">Bash has no <code>ioctl</code>, no <code>read</code> of single bytes with a timeout in the C sense, and it is slow. What it does have: <code>stty</code> for raw mode, <code>read -rsN1 -t</code> for keys, <code>trap</code> for signals, and arrays. So the library draws <em>rows</em>, not cells, and compares each row with the last one. Files: <code>bash/tui.sh</code> (<!--LOC bash/tui.sh-->89<!--/LOC--> lines) and <code>bash/myfzf</code> (<!--LOC bash/myfzf-->92<!--/LOC--> lines). The only outside program is <code>stty</code>.</p>
-<h3>6.1 Raw mode with stty, and the way back with trap</h3>
-<!--SRC bash/tui.sh | ^tui_init | ^}--><div class="src">bash/tui.sh</div><pre><code>tui_init() {
-    exec 3&lt;&gt;/dev/tty || { echo &quot;no terminal&quot; &gt;&amp;2; exit 1; }   # fd 3 is the terminal, whatever stdin and stdout are
-    _saved_stty=$(stty -g &lt;&amp;3)
-    stty raw -echo &lt;&amp;3                                        # no line editing, no Ctrl-C signal, no output changes
-    printf &#x27;\e[?1049h\e[?25l\e[2J&#x27; &gt;&amp;3                        # alternate screen, hide cursor
-    trap tui_exit EXIT                                        # runs on every way out of the script
-    trap &#x27;exit 130&#x27; INT HUP QUIT
-    trap &#x27;exit 143&#x27; TERM
-    trap &#x27;_winch=1&#x27; WINCH
-    tui_size
-}</code></pre><!--/SRC-->
-<!--SRC bash/tui.sh | ^tui_exit | ^}--><div class="src">bash/tui.sh</div><pre><code>tui_exit() {
-    trap - EXIT
-    printf &#x27;\e[0m\e[?25h\e[?1049l&#x27; &gt;&amp;3
-    stty &quot;$_saved_stty&quot; &lt;&amp;3
-}</code></pre><!--/SRC-->
-<h3>6.2 Drawing and keys</h3>
-<!--SRC bash/tui.sh | ^tui_flush | ^}--><div class="src">bash/tui.sh</div><pre><code>tui_flush() {
-    local out= r
-    for ((r = 0; r &lt; TUI_ROWS; r++)); do
-        [[ ${_back[r]-} == &quot;${_front[r]-}&quot; ]] &amp;&amp; continue
-        out+=&quot;\e[$((r + 1));1H${_back[r]-}\e[0m\e[K&quot;          # move there, draw, erase the rest of the row
-        _front[r]=${_back[r]-}
-    done
-    out+=${_cursor:-&quot;\e[?25l&quot;}
-    printf &#x27;%b&#x27; &quot;$out&quot; &gt;&amp;3                                    # one write for the whole frame
-}</code></pre><!--/SRC-->
-<p><code>read</code> does not return when a trapped signal arrives, so a resize would go unnoticed while waiting. The library waits in short slices and looks at a <code>_winch</code> flag between them.</p>
-<!--SRC bash/tui.sh | ^tui_key | ^}--><div class="src">bash/tui.sh</div><pre><code>tui_key() {
-    local c rest seq ch code
-    KEY=
-    while ! IFS= read -rsN1 -t &quot;${1:-0.2}&quot; c &lt;&amp;3; do          # wait in short slices: bash&#x27;s read does not return when a trap runs
-        if ((_winch)); then
-            _winch=0; tui_size; _front=(); printf &#x27;\e[2J&#x27; &gt;&amp;3
-            KEY=resize; return 0
-        fi
-        [[ -n ${1-} ]] &amp;&amp; return 1                            # the caller&#x27;s own timeout ran out
-    done
-    case $c in
-    $&#x27;\e&#x27;)
-        IFS= read -rsN1 -t 0.025 rest &lt;&amp;3 || { KEY=esc; return 0; }   # a real Esc key is followed by nothing
-        if [[ $rest != &#x27;[&#x27; &amp;&amp; $rest != O ]]; then KEY=esc; return 0; fi
-        seq=$rest
-        while IFS= read -rsN1 -t 0.025 ch &lt;&amp;3; do
-            seq+=$ch
-            [[ $ch == [@-~] ]] &amp;&amp; break                       # the final byte of a sequence is in @ to ~
-        done
-        case $seq in
-        &#x27;[A&#x27; | OA) KEY=up ;;      &#x27;[B&#x27; | OB) KEY=down ;;
-        &#x27;[C&#x27; | OC) KEY=right ;;   &#x27;[D&#x27; | OD) KEY=left ;;
-        &#x27;[H&#x27; | OH | &#x27;[1~&#x27;) KEY=home ;;  &#x27;[F&#x27; | OF | &#x27;[4~&#x27;) KEY=end ;;
-        &#x27;[3~&#x27;) KEY=delete ;;      &#x27;[5~&#x27;) KEY=pgup ;;     &#x27;[6~&#x27;) KEY=pgdn ;;
-        *) KEY=unknown ;;
-        esac ;;
-    $&#x27;\r&#x27; | $&#x27;\n&#x27;) KEY=enter ;;
-    $&#x27;\x7f&#x27; | $&#x27;\b&#x27;) KEY=bs ;;
-    $&#x27;\t&#x27;) KEY=tab ;;
-    [$&#x27;\x01&#x27;-$&#x27;\x1a&#x27;])                                        # Ctrl-A is 1 ... Ctrl-Z is 26
-        printf -v code &#x27;%d&#x27; &quot;&#x27;$c&quot;
-        printf -v KEY &#x27;ctrl-\\x%x&#x27; $((code + 96))
-        printf -v KEY &#x27;%b&#x27; &quot;$KEY&quot; ;;
-    *) KEY=$c ;;
-    esac
-}</code></pre><!--/SRC-->
-<h3>6.3 The remake: myfzf</h3>
-<p>fzf reads lines from stdin, lets you type, shows the lines that match, and prints the one you choose. The two tricks are the <em>fuzzy</em> match (your letters must appear in the line in order, not next to each other) and the plumbing: the screen is drawn on <code>/dev/tty</code> and only the answer goes to stdout, so <code>$(... | myfzf)</code> works.</p>
-<!--SRC bash/myfzf | ^match\(\) | ^}--><div class="src">bash/myfzf</div><pre><code>match() {
-    local q=$1 s=$2 rest c before i pos=0 first=-1 last=0
-    [[ $q == *[[:upper:]]* ]] || s=${s,,}
-    rest=$s POS=()
-    for ((i = 0; i &lt; ${#q}; i++)); do
-        c=${q:i:1}
-        [[ $rest == *&quot;$c&quot;* ]] || return 1
-        before=${rest%%&quot;$c&quot;*}
-        pos=$((pos + ${#before}))
-        ((first &lt; 0)) &amp;&amp; first=$pos
-        last=$pos POS+=(&quot;$pos&quot;)
-        rest=${rest#*&quot;$c&quot;} pos=$((pos + 1))
-    done
-    SCORE=$((first + 2 * (last - first)))                     # an early, tight match beats a late, spread one
-}</code></pre><!--/SRC-->
-<!--SRC bash/myfzf | ^update\(\) | ^}--><div class="src">bash/myfzf</div><pre><code>update() {                                                    # rebuild the list for the current query
-    local item lines=() line
-    if [[ -z $query ]]; then filtered=(&quot;${items[@]}&quot;); sel=0; off=0; return; fi
-    for item in &quot;${items[@]}&quot;; do
-        match &quot;$query&quot; &quot;$item&quot; &amp;&amp; lines+=(&quot;$SCORE&quot;$&#x27;\t&#x27;&quot;${#item}&quot;$&#x27;\t&#x27;&quot;$item&quot;)
-    done
-    filtered=()
-    if ((${#lines[@]})); then                                 # best first; a stable sort keeps input order for ties
-        while IFS= read -r line; do line=${line#*$&#x27;\t&#x27;}; filtered+=(&quot;${line#*$&#x27;\t&#x27;}&quot;); done \
-            &lt; &lt;(printf &#x27;%s\n&#x27; &quot;${lines[@]}&quot; | sort -s -t $&#x27;\t&#x27; -k1,1n -k2,2n)
-    fi
-    sel=0 off=0
-}</code></pre><!--/SRC-->
-<!--SRC bash/myfzf | ^while :; do | ^done--><div class="src">bash/myfzf</div><pre><code>while :; do
-    draw
-    tui_key || continue
-    case $KEY in
-    enter)      ((${#filtered[@]})) || exit 1; finish &quot;${filtered[sel]}&quot; ;;
-    esc | ctrl-c | ctrl-g | ctrl-q) exit 130 ;;
-    up | ctrl-p | ctrl-k)   ((sel + 1 &lt; ${#filtered[@]})) &amp;&amp; ((sel++)) ;;
-    down | ctrl-n)          ((sel &gt; 0)) &amp;&amp; ((sel--)) ;;
-    pgup)       sel=$((sel + TUI_ROWS - 3 &lt; ${#filtered[@]} ? sel + TUI_ROWS - 3 : ${#filtered[@]} - 1)); ((sel &lt; 0)) &amp;&amp; sel=0 ;;
-    pgdn)       sel=$((sel &gt; TUI_ROWS - 3 ? sel - (TUI_ROWS - 3) : 0)) ;;
-    bs)         query=${query%?}; update ;;
-    ctrl-u)     query=; update ;;
-    ctrl-w)     query=${query%&quot;${query##*[![:space:]]}&quot;}; query=${query%&quot;${query##*[[:space:]]}&quot;}; update ;;
-    resize)     ;;
-    ?)          query+=$KEY; update ;;                        # a single character: type it
-    esac
-done</code></pre><!--/SRC-->
-<h3>What the tests check</h3>
-<!--TESTS bash--><ul class="tests"><li>lists everything with a count</li><li>typing narrows with a fuzzy match</li><li>best match is nearest the prompt</li><li>enter prints the selection to stdout</li><li>arrow and ctrl keys move the selection</li><li>no match exits 1 and cancel exits 130</li><li>smart case and clear keys</li><li>matched letters are coloured</li><li>unicode items and query</li><li>long list scrolls and resizes</li><li>works in a pipeline and stdout stays clean</li><li>sigterm and quit restore the terminal</li></ul><!--/TESTS-->
+<p class="lede">Bash has no <code>ioctl</code>, no cheap per-cell loops, and <code>read</code> does not return when a trapped signal arrives. What it does have: <code>stty</code> for raw mode, <code>read -rsN1 -t</code> for keys, <code>trap</code> for signals, and arrays. So the library draws whole <em>rows</em> and compares each row with the last one. The only outside program is <code>stty</code>. Use Bash 5.3.</p>
+<h3>6.1 Read these first</h3>
+<ul>
+<li><a href="https://www.gnu.org/software/bash/manual/html_node/Bash-Builtins.html">Bash builtins</a>: <code>read</code> (<code>-r -s -N -t -u</code>), <code>mapfile</code>, <code>trap</code>, <code>printf</code> (<code>%q</code>, <code>-v</code>), <code>exec</code> with file descriptors.</li>
+<li><a href="https://www.gnu.org/software/bash/manual/html_node/Signals.html">Signals in Bash</a> and <a href="https://www.gnu.org/software/bash/manual/html_node/Redirections.html">Redirections</a>: how to open <code>/dev/tty</code> as file descriptor 3 and use it for all drawing and key reading.</li>
+<li><a href="https://www.gnu.org/software/coreutils/manual/html_node/stty-invocation.html">stty</a>: <code>stty -g</code> saves the settings in a form you can give back to <code>stty</code>; <code>stty raw -echo</code>; <code>stty size</code>.</li>
+<li><a href="https://www.gnu.org/software/bash/manual/html_node/Shell-Parameter-Expansion.html">Parameter expansion</a> and <a href="https://www.gnu.org/software/bash/manual/html_node/Arrays.html">arrays</a>: you will slice strings and keep a row array.</li>
+<li>The fzf project, to see the behaviour you copy: <a href="https://github.com/junegunn/fzf">fzf</a>, and its <a href="https://github.com/junegunn/fzf/blob/master/ADVANCED.md">advanced guide</a>.</li>
+</ul>
+<h3>6.2 Your library: what to build</h3>
+<pre><code>init():
+    exec 3&lt;&gt;/dev/tty                       // fd 3 is the terminal; stdout stays free for the answer
+    saved := stty -g (on fd 3)
+    stty raw -echo (on fd 3)
+    trap restore EXIT
+    trap "exit 130" INT;  trap "exit 143" TERM;  trap "exit 129" HUP     // exit runs the EXIT trap
+    trap "winch := 1" WINCH
+    print ENTER_ALT_SCREEN HIDE_CURSOR to fd 3
+
+restore(): print SHOW_CURSOR LEAVE_ALT_SCREEN to fd 3; stty $saved
+
+put(row, text):     rows[row] := text           // may contain colour codes
+flush():
+    for each row whose text differs from shown[row]:  move to it, erase the line, print it
+    shown := rows
+
+key(seconds):
+    loop in slices of 0.05 s up to the total:        // a plain long read would not notice a resize
+        if winch: winch := 0; KEY := "resize"; return
+        if read -rsN1 -t 0.05 c from fd 3 succeeded:
+            if c is ESC: try to read more with a very short timeout (25 ms) and look the sequence up
+            set KEY to a name: up, down, enter, esc, bs, ctrl-n, or the character; return
+    return failure for a timeout</code></pre>
+<h3>6.3 The tool: myfzf</h3>
+<pre><code>read all of stdin into items[]                    // BEFORE you touch the terminal; the keyboard is fd 3, not stdin
+query := the -q argument or ""
+selected := 0
+
+match(query, item):
+    walk through item; for each letter of the query, find the next occurrence (ignore case unless the query has a capital)
+    if some letter is not found: no match
+    score := a number that is lower for matches that start early and have letters close together
+    positions := where each letter was found      // used to colour the matched letters
+
+update():  results := the items that match, sorted by score (then by original order)
+
+draw():
+    row for the prompt:  "> " + query            row for the count:  results/total
+    list rows, from the bottom up so that the best match is nearest the prompt;
+    scroll so that the selected one is visible; reverse video for it; matched letters in colour
+
+loop:
+    update(); draw(); flush(); key()
+    printable: query += it, selected := 0         bs: remove the last character
+    up / ctrl-p, down / ctrl-n: move              ctrl-u: clear the query
+    enter: restore the terminal FIRST, then print the selected item to stdout, exit 0     (no results: exit 1)
+    esc / ctrl-c: exit 130</code></pre>
+<h3>6.4 Traps</h3>
+<ul>
+<li>Print the answer <em>after</em> leaving the alternate screen, or it vanishes with the screen.</li>
+<li>Set a UTF-8 locale (for example <code>LC_ALL=C.UTF-8</code>) or <code>read -N1</code> reads bytes, and <code>café</code> breaks.</li>
+<li>Do not use a subshell or a pipe inside the key loop: each one costs a process, and a keystroke feels slow. Keep the loop in the shell itself.</li>
+<li>Do the matching with parameter expansion and arithmetic, not by starting <code>grep</code> or <code>awk</code> per item.</li>
+<li>Limit what you draw to the rows on screen. Matching 10 000 items is fine; drawing them is not.</li>
+</ul>
+<h3>Acceptance checklist</h3>
+<ul class="tests">
+<li>It lists everything, with a count, before you type</li>
+<li>Typing narrows the list with a fuzzy match; smart case works; <code>ctrl-u</code> clears</li>
+<li>The best match is nearest the prompt; matched letters are coloured</li>
+<li>Arrows and Ctrl-N, Ctrl-P move the selection; a long list scrolls; a resize redraws</li>
+<li>Enter prints exactly the selected line on stdout and exits 0; with no match it exits 1; Esc and Ctrl-C exit 130</li>
+<li>It works in a pipeline, and stdout holds nothing else</li>
+<li>Lines and queries with non-ASCII characters work</li>
+<li>Leaving, Ctrl-C and SIGTERM restore the terminal</li>
+</ul>
 <div class="exhead">Exercise</div>
 <div class="ex" data-ex="bash1"><h4><span class="num">B1</span>Write your own <code>fzf</code> <span class="tag">library + tool</span></h4>
 <p>Write <code>tui.sh</code>, then <code>some-command | myfzf [-q QUERY]</code>:</p>
@@ -1201,135 +898,89 @@ done</code></pre><!--/SRC-->
 <li>Typing narrows the list. A query with a capital letter is case sensitive, otherwise it is not. The matched letters are coloured.</li>
 <li>Up, Down, Ctrl-P, Ctrl-N move. Enter prints the selected line to stdout and exits 0. Esc or Ctrl-C exits 130. No match plus Enter exits 1.</li>
 </ul>
-<p><b>Done when</b> <code>vim "$(find . -type f | ./myfzf)"</code> works and your shell is clean afterwards; a list longer than the screen scrolls; non-ASCII lines such as <code>café</code> work; and nothing but the chosen line is ever written to stdout.</p>
-<details><summary>Hint: restore the terminal before you print</summary><p>The answer must be printed after <code>tui_exit</code> has left the alternate screen, or it vanishes with the screen it was drawn on.</p></details></div>
+<p><b>Done when</b> <code>vim "$(find . -type f | ./myfzf)"</code> works and your shell is clean afterwards, and the acceptance checklist is true when you check it with section 1.9.</p></div>
 </section>
 
 <section id="python" class="pg"><h2>7. Python: lazygit</h2>
-<p class="lede">Python has <code>termios</code>, <code>tty</code>, <code>select</code> and <code>signal</code> in the standard library, so the library is shorter than the C one and reads easily. Its context manager is the Python version of RAII. lazygit adds one new idea: your program runs <em>another</em> program (git) and shows what it says. Files: <code>python/tui.py</code> (<!--LOC python/tui.py-->219<!--/LOC--> lines) and <code>python/mylazygit.py</code> (<!--LOC python/mylazygit.py-->279<!--/LOC--> lines). The library sets the raw flags itself instead of calling <code>tty.setraw</code>, to show what they are.</p>
-<h3>7.1 A context manager that cannot forget</h3>
-<!--SRC python/tui.py | ^    def __enter__ | ^        return self--><div class="src">python/tui.py</div><pre><code>    def __enter__(self):
-        self.tty = os.open(&quot;/dev/tty&quot;, os.O_RDWR)           # works even when stdin is a pipe
-        self.saved = termios.tcgetattr(self.tty)
-        a = termios.tcgetattr(self.tty)                     # [iflag, oflag, cflag, lflag, ispeed, ospeed, cc]
-        a[0] &amp;= ~(termios.IGNBRK | termios.BRKINT | termios.PARMRK | termios.ISTRIP
-                  | termios.INLCR | termios.IGNCR | termios.ICRNL | termios.IXON)
-        a[1] &amp;= ~termios.OPOST                              # raw mode, the way cfmakeraw does it
-        a[2] = (a[2] &amp; ~(termios.CSIZE | termios.PARENB)) | termios.CS8
-        a[3] &amp;= ~(termios.ECHO | termios.ECHONL | termios.ICANON | termios.ISIG | termios.IEXTEN)
-        a[6][termios.VMIN], a[6][termios.VTIME] = 1, 0
-        termios.tcsetattr(self.tty, termios.TCSAFLUSH, a)
+<p class="lede">Python has <code>termios</code>, <code>select</code> and <code>signal</code> in its standard library, so the library is short and reads easily. A <code>with</code> block does the job that RAII does in C++. lazygit adds one new idea: your program runs <em>another</em> program (git) and shows what it says. Use Python 3.15 and the standard library only. Set the raw-mode flags yourself instead of calling <code>tty.setraw</code>, so you see what they are.</p>
+<h3>7.1 Read these first</h3>
+<ul>
+<li><a href="https://docs.python.org/3/library/termios.html">termios</a> (the list returned by <code>tcgetattr</code> has seven items, and the flag lists are by index) and <a href="https://docs.python.org/3/library/tty.html">tty</a>.</li>
+<li><a href="https://docs.python.org/3/library/select.html">select</a> and <a href="https://docs.python.org/3/library/signal.html#signal.set_wakeup_fd">signal.set_wakeup_fd</a>: C-level code writes the signal number into a pipe, and <code>select</code> waits on the keyboard and that pipe together.</li>
+<li><a href="https://docs.python.org/3/reference/datamodel.html#context-managers">Context managers</a>, <a href="https://docs.python.org/3/library/dataclasses.html">dataclasses</a> and <a href="https://docs.python.org/3/reference/compound_stmts.html#the-match-statement">the match statement</a>: a key as a small value you can match on.</li>
+<li><a href="https://docs.python.org/3/library/subprocess.html">subprocess</a>: run git, capture its output, and the difference between <code>stdout=PIPE</code> and <code>stderr=STDOUT</code>.</li>
+<li>Git: <a href="https://git-scm.com/docs/git-status#_porcelain_format_version_1">status --porcelain=v1</a> (use <code>-z</code>), <a href="https://git-scm.com/docs/git-diff">diff</a>, <a href="https://git-scm.com/docs/git-restore">restore</a>, <a href="https://git-scm.com/docs/git-commit">commit</a>, <a href="https://git-scm.com/docs/git-checkout">checkout</a>, <a href="https://git-scm.com/docs/git-branch">branch</a>, <a href="https://git-scm.com/docs/git-log">log</a>, <a href="https://git-scm.com/docs/git-show">show</a>.</li>
+<li><a href="https://github.com/jesseduffield/lazygit">lazygit</a> itself, for the layout and keys you copy.</li>
+</ul>
+<h3>7.2 Your library: what to build</h3>
+<pre><code>class Terminal (a context manager):
+    __enter__():
+        tty := open /dev/tty; saved := tcgetattr(tty)
+        raw := a copy of saved with the same flags cleared as in section 1.2; read returns after 1 byte
+        tcsetattr(tty, raw); write ENTER_ALT_SCREEN HIDE_CURSOR
+        pipe := os.pipe(); set both ends non-blocking; signal.set_wakeup_fd(pipe write end)
+        install (empty) handlers for SIGWINCH, SIGTERM, SIGHUP, SIGINT so that Python really delivers them
+        size := window size; back, front := grids
+        return self
+    __exit__(exception, ...):         // runs for return, exceptions and everything else
+        write SHOW_CURSOR RESET LEAVE_ALT_SCREEN; tcsetattr(tty, saved); signal.set_wakeup_fd(-1)
+        return False                   // do not hide the exception: the traceback prints afterwards on the normal screen
 
-        # A signal handler may run between any two lines. So the handler does nothing, and Python writes
-        # the signal number into a pipe that we wait on together with the keyboard: nothing is lost.
-        self._r, self._w = os.pipe()
-        os.set_blocking(self._w, False)
-        self._old_wakeup = signal.set_wakeup_fd(self._w, warn_on_full_buffer=False)
-        self._old_handlers = {s: signal.signal(s, lambda *_: None) for s in _SIGNALS}
+    key(timeout):  select on [tty, pipe read end]; the pipe gives Resize or Quit(signal number); the tty gives a Key
+    text(row, col, string, style, max_width), box(row, col, h, w, title, style), put(row, col, cell), flush(), set_cursor(row, col)
 
-        self._buf = b&quot;&quot;
-        self._stalled = False                               # we waited for the rest of a sequence and it never came
-        self._cursor = None
-        self._write(&quot;\x1b[?1049h\x1b[?25l&quot;)                 # alternate screen, hide the cursor
-        self._fit()
-        return self</code></pre><!--/SRC-->
-<!--SRC python/tui.py | ^    def __exit__ | ^        return False--><div class="src">python/tui.py</div><pre><code>    def __exit__(self, *exc):                               # runs on return, on exceptions, on everything
-        self._write(&quot;\x1b[0m\x1b[?25h\x1b[?1049l&quot;)
-        termios.tcsetattr(self.tty, termios.TCSAFLUSH, self.saved)
-        for s, h in self._old_handlers.items():
-            signal.signal(s, h)
-        signal.set_wakeup_fd(self._old_wakeup)
-        os.close(self._r); os.close(self._w); os.close(self.tty)
-        return False                                        # an exception goes on, and prints on a normal screen</code></pre><!--/SRC-->
-<p>Signals come in through <code>signal.set_wakeup_fd</code>: C-level code writes the signal number to a pipe, and <code>select</code> waits on the keyboard and that pipe together.</p>
-<!--SRC python/tui.py | ^    def key\( | ^    def _take--><div class="src">python/tui.py</div><pre><code>    def key(self, timeout: float | None = None) -&gt; Key:
-        &quot;&quot;&quot;Wait for a key. A timeout gives Key(&quot;none&quot;).&quot;&quot;&quot;
-        deadline = None if timeout is None else time.monotonic() + timeout
-        while True:
-            parsed = self._parse()
-            if parsed:
-                self._stalled = False
-                return parsed
-            if self._buf:
-                wait = 0.025                                # a real Esc key is followed by nothing: don&#x27;t wait long
-            else:
-                wait = None if deadline is None else max(0.0, deadline - time.monotonic())
-            ready, _, _ = select.select([self.tty, self._r], [], [], wait)
-            if not ready:
-                if self._buf:
-                    self._stalled = True
-                    continue
-                return Key(&quot;none&quot;)
-            if self._r in ready:
-                sig = os.read(self._r, 1)[0]
-                if sig == signal.SIGWINCH:
-                    self._fit()
-                    return Key(&quot;resize&quot;)
-                return Key(&quot;quit&quot;, sig=sig)
-            data = os.read(self.tty, 4096)
-            if not data:
-                return Key(&quot;quit&quot;, sig=signal.SIGHUP)       # the terminal went away
-            self._buf += data
+Key := a small value: (kind, text), such as ("char", "a"), ("ctrl", "c"), ("up", ""), ("esc", ""), ("pgdn", "")</code></pre>
+<h3>7.3 The tool: mylazygit</h3>
+<pre><code>panels: Files, Branches, Commits  (each: items, selected index, first visible item)
+focus: which panel;  main: the lines shown on the right;  main_scroll;  message;  prompt: none, or (question, typed text, what to do)
 
-    def _take(self, n: int) -&gt; bytes:</code></pre><!--/SRC-->
-<h3>7.2 Keys as values, and pattern matching</h3>
-<p>A key is a small dataclass, so the app can use <code>match</code>:</p>
-<!--SRC python/mylazygit.py | ^    def key\(self, k | ^        return True--><div class="src">python/mylazygit.py</div><pre><code>    def key(self, k: Key) -&gt; bool:
-        &quot;&quot;&quot;Handle one key. Returns False to quit.&quot;&quot;&quot;
-        if k.code == &quot;quit&quot;:
-            return False
-        if self.prompt:
-            return self.typing(k)
-        self.message = &quot;&quot;
-        panel = self.panels[self.focus]
-        match k:
-            case Key(&quot;char&quot;, &quot;q&quot;) | Key(&quot;ctrl&quot;, &quot;c&quot;):
-                return False
-            case Key(&quot;tab&quot;) | Key(&quot;right&quot;):
-                self.focus = (self.focus + 1) % 3; self.show()
-            case Key(&quot;left&quot;):
-                self.focus = (self.focus - 1) % 3; self.show()
-            case Key(&quot;char&quot;, &quot;1&quot; | &quot;2&quot; | &quot;3&quot; as n):
-                self.focus = int(n) - 1; self.show()
-            case Key(&quot;char&quot;, &quot;j&quot;) | Key(&quot;down&quot;):
-                panel.move(1); self.show()
-            case Key(&quot;char&quot;, &quot;k&quot;) | Key(&quot;up&quot;):
-                panel.move(-1); self.show()
-            case Key(&quot;pgdn&quot;):
-                self.mscroll = min(self.mscroll + 10, max(0, len(self.main) - 1))
-            case Key(&quot;pgup&quot;):
-                self.mscroll = max(self.mscroll - 10, 0)
-            case Key(&quot;char&quot;, &quot;R&quot;):
-                self.refresh()
-            case _ if self.focus == 0:
-                self.files_key(k, panel)
-            case _ if self.focus == 1:
-                self.branches_key(k, panel)
-        return True</code></pre><!--/SRC-->
-<h3>7.3 The remake: mylazygit</h3>
-<p>Every number and every line on screen comes from a real <code>git</code> call. The program keeps no copy of the repository: it asks git again after each change. The one care needed is the format. <code>git status --porcelain=v1 -z</code> is meant for programs: two status letters, a space, the path, NUL-separated (a rename adds a second path).</p>
-<!--SRC python/mylazygit.py | ^    def refresh | ^        self.show\(\)--><div class="src">python/mylazygit.py</div><pre><code>    def refresh(self):
-        files, branches, commits = self.panels
-        rc, out = self.git(&quot;status&quot;, &quot;--porcelain=v1&quot;, &quot;-z&quot;, &quot;-uall&quot;)
-        entries, parts, i = [], out.split(&quot;\0&quot;) if rc == 0 else [], 0
-        while i &lt; len(parts):
-            e = parts[i]
-            if e:
-                xy, path = e[:2], e[3:]
-                if xy[0] in &quot;RC&quot;:
-                    i += 1                              # a rename has the old name as the next entry
-                entries.append((xy, path))
-            i += 1
-        files.items = entries
-        rc, out = self.git(&quot;branch&quot;, &quot;--format=%(HEAD)%(refname:short)&quot;)
-        branches.items = [(line[0] == &quot;*&quot;, line[1:]) for line in out.splitlines()] if rc == 0 else []
-        rc, out = self.git(&quot;log&quot;, &quot;--oneline&quot;, &quot;--no-color&quot;, &quot;-n&quot;, &quot;200&quot;)
-        commits.items = [tuple(line.split(&quot; &quot;, 1)) for line in out.splitlines()] if rc == 0 else []
-        for p in self.panels:
-            p.sel = max(0, min(p.sel, len(p.items) - 1))
-        self.show()</code></pre><!--/SRC-->
-<h3>What the tests check</h3>
-<!--TESTS python--><ul class="tests"><li>first screen shows files branches commits and a diff</li><li>moving changes the right hand side</li><li>space stages and unstages</li><li>commit with a message prompt</li><li>errors from git are shown and escape cancels</li><li>branches panel</li><li>discard asks first</li><li>resize and long diffs scroll</li><li>quit and sigterm restore the terminal</li><li>a crash restores the terminal before the traceback</li></ul><!--/TESTS-->
+git(args, merge_stderr):  run  git -C repo args...  with LANG=C and no pager; return (exit code, output)
+
+refresh():                                     // after every change, ask git again; keep no copy of the repository
+    files    := parse  git status --porcelain=v1 -z -uall      // "XY path", NUL separated; a rename has a second path
+    branches := git branch --format=...         // mark the current one
+    commits  := git log --oneline -n 200
+    keep each panel's selection inside its list
+    show()
+
+show():                                         // fill the right side for what is selected
+    Files:    untracked file: git diff --no-index /dev/null file    (exit code 1 means "differs", not an error)
+              else: staged part (diff --cached) and unstaged part (diff), with headings
+    Branches: git log --oneline of that branch
+    Commits:  git show --stat --patch of that commit
+
+on key:
+    Tab / 1 2 3: change panel         j k arrows: move, then show()        PgUp PgDn: scroll the right side
+    Files:    space: if only staged, "restore --staged"; else "add";   a: add -A
+              c: prompt "Commit message"; on Enter run  commit -m text
+              d: prompt "Discard changes to FILE? (y/n)"; y: untracked → clean -f; tracked → checkout HEAD -- file
+    Branches: Enter: checkout;  n: prompt for a name, then  checkout -b
+    prompt:   typing edits the text; Enter runs it; Esc cancels; a yes/no prompt takes one key
+    after each command: message := what happened, or git's last error line; refresh()
+
+draw():  three boxes on the left (the focused one's title highlighted), one on the right, a message row, a row of key hints for the focused panel
+         diff colouring: lines starting "+" green, "-" red, "@@" cyan
+         a popup for the prompt, with the cursor inside the box</code></pre>
+<h3>7.4 Traps</h3>
+<ul>
+<li>Use <code>-z</code> and split on NUL. File names can contain spaces and even newlines, and without <code>-z</code> git quotes them.</li>
+<li>A command can fail ("nothing to commit"). Show the message. A crash here would lose the user's typed commit message.</li>
+<li>Unstaging needs <code>git restore --staged</code>. A repository with no commits yet has no <code>HEAD</code>, so decide what your program does there.</li>
+<li>Do not run git on every key press. Run it when something changed (a command you ran, or <code>R</code> for refresh), and when you move the selection.</li>
+<li>Test with a throwaway repository you create for the purpose, never your real one.</li>
+</ul>
+<h3>Acceptance checklist</h3>
+<ul class="tests">
+<li>The first screen shows files, branches, commits and a coloured diff</li>
+<li>Moving the selection changes the right-hand side</li>
+<li>Space stages and unstages; <code>git diff --cached</code> agrees</li>
+<li><code>c</code> asks for a message and the commit shows in <code>git log</code>; Esc cancels the prompt</li>
+<li>A git error is shown on the message line, with no crash</li>
+<li>Branches: <code>n</code> creates and switches; Enter checks out another</li>
+<li><code>d</code> asks first; <code>n</code> keeps the work; <code>y</code> discards (and removes an untracked file)</li>
+<li>A long diff scrolls; a resize redraws</li>
+<li>Quitting, SIGTERM and an exception all restore the terminal, and the traceback is readable</li>
+</ul>
 <div class="exhead">Exercise</div>
 <div class="ex" data-ex="py1"><h4><span class="num">P1</span>Write your own <code>lazygit</code> <span class="tag">library + tool</span></h4>
 <p>Write <code>tui.py</code> (standard library only), then <code>mylazygit [REPO]</code> with three panels on the left and a main panel on the right:</p>
@@ -1339,8 +990,7 @@ done</code></pre><!--/SRC-->
 <tr><td>3 Commits</td><td>short hash and subject; the right side shows <code>git show</code></td><td>-</td></tr>
 </tbody></table></div>
 <p>Everywhere: Tab or <code>1 2 3</code> switch panel, <code>j k</code> or arrows move, PgUp and PgDn scroll the right side, <code>q</code> quits. The bottom row lists the keys for the current panel, the row above it shows what happened or what git complained about.</p>
-<p><b>Done when</b> you can change a file, stage it, commit it and see it in <code>git log</code>, all inside your program; <code>c</code> with nothing staged shows git's error and does not crash; <code>d</code> followed by <code>n</code> keeps your work; and a Python exception prints its traceback <em>after</em> leaving the alternate screen.</p>
-<details><summary>Hint: untracked files</summary><p><code>git diff</code> does not show them. Use <code>git diff --no-index /dev/null FILE</code>, which exits with 1 when the files differ: do not treat that as a failure.</p></details></div>
+<p><b>Done when</b> the acceptance checklist is true when you check it with section 1.9.</p></div>
 </section>
 
 <section id="next" class="cte"><h2>8. Compare, then go further</h2>
@@ -1357,12 +1007,12 @@ done</code></pre><!--/SRC-->
 <h3>Stretch exercises</h3>
 <div class="ex" data-ex="x1"><h4><span class="num">X1</span>Wide characters</h4>
 <p>Pick one library and make <code>日本語</code> take two columns. You need a width function (<code>wcwidth</code>) and a rule for the second cell.</p>
-<p><b>Done when</b> a line mixing Latin and Japanese stays aligned in a test on pyte.</p></div>
+<p><b>Done when</b> a line mixing Latin and Japanese stays aligned in a check with your harness from section 1.9.</p></div>
 <div class="ex" data-ex="x2"><h4><span class="num">X2</span>nano or Midnight Commander</h4>
 <p>Debian's popularity numbers put <code>nano</code> and <code>mc</code> ahead of fzf and lazygit. Remake one in the language you liked least.</p>
-<p><b>Done when</b> you wrote the tests first, saw them fail, and then made them pass.</p></div>
+<p><b>Done when</b> you wrote the harness checks first, saw them fail, and then made them pass.</p></div>
 <div class="ex" data-ex="x3"><h4><span class="num">X3</span>Cell-level undo</h4>
-<p>In the Rust editor, replace whole-buffer undo with a list of edits (position, removed text, inserted text).</p>
+<p>In your editor, replace whole-buffer undo with a list of edits (position, removed text, inserted text).</p>
 <p><b>Done when</b> undo and redo work and memory use stays flat when you edit a 100 000-line file.</p></div>
 <h3>Where to read more</h3>
 <ul>
