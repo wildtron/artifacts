@@ -1,0 +1,844 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Write Your Own Terminal Emulator: A Guide in Pseudocode</title>
+<meta name="description" content="How a GPU terminal like Ghostty, Alacritty or kitty works inside, and how to build one: the pty, the escape-sequence parser, the screen grid, fonts, the renderer, input, and a ten-step build plan. Pseudocode, with links to real source code.">
+<meta name="category" content="Programming">
+<style id="md3">
+/* Material Design 3 theme for every page on artifacts.sjf.gdn.
+   build.js copies this file into each page (as a style element with id md3), so edit it here, then
+   run `node build.js`. Colours are the M3 baseline scheme; each page's own variable names are
+   mapped onto the M3 colour roles at the bottom, so the pages keep their layouts. */
+@import url("https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..700&family=Roboto+Mono:wght@400;500&display=swap");
+
+:root{
+  --md-font:"Roboto Flex",Roboto,system-ui,sans-serif;
+  --md-mono:"Roboto Mono",ui-monospace,monospace;
+  --md-shape-xs:4px; --md-shape-s:8px; --md-shape-m:12px; --md-shape-l:16px; --md-shape-xl:28px;
+  --md-elev-1:0 1px 2px rgb(0 0 0/.3),0 1px 3px 1px rgb(0 0 0/.15);
+  --md-elev-2:0 1px 2px rgb(0 0 0/.3),0 2px 6px 2px rgb(0 0 0/.15);
+  color-scheme:light;
+  --md-sys-color-primary:#6750a4; --md-sys-color-on-primary:#fff;
+  --md-sys-color-primary-container:#eaddff; --md-sys-color-on-primary-container:#21005d;
+  --md-sys-color-secondary:#625b71; --md-sys-color-secondary-container:#e8def8; --md-sys-color-on-secondary-container:#1d192b;
+  --md-sys-color-tertiary:#7d5260; --md-sys-color-tertiary-container:#ffd8e4; --md-sys-color-on-tertiary-container:#31111d;
+  --md-sys-color-error:#b3261e; --md-sys-color-error-container:#f9dedc;
+  --md-sys-color-success:#386a20; --md-sys-color-success-container:#b8f397;
+  --md-sys-color-warning:#7c5800;
+  --md-sys-color-surface:#fef7ff; --md-sys-color-on-surface:#1d1b20; --md-sys-color-on-surface-variant:#49454f;
+  --md-sys-color-surface-container-lowest:#fff; --md-sys-color-surface-container-low:#f7f2fa;
+  --md-sys-color-surface-container:#f3edf7; --md-sys-color-surface-container-high:#ece6f0;
+  --md-sys-color-surface-container-highest:#e6e0e9;
+  --md-sys-color-outline:#79747e; --md-sys-color-outline-variant:#cac4d0;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --md-sys-color-primary:#d0bcff; --md-sys-color-on-primary:#381e72;
+    --md-sys-color-primary-container:#4f378b; --md-sys-color-on-primary-container:#eaddff;
+    --md-sys-color-secondary:#ccc2dc; --md-sys-color-secondary-container:#4a4458; --md-sys-color-on-secondary-container:#e8def8;
+    --md-sys-color-tertiary:#efb8c8; --md-sys-color-tertiary-container:#633b48; --md-sys-color-on-tertiary-container:#ffd8e4;
+    --md-sys-color-error:#f2b8b5; --md-sys-color-error-container:#8c1d18;
+    --md-sys-color-success:#9dd67d; --md-sys-color-success-container:#205107;
+    --md-sys-color-warning:#f6be48;
+    --md-sys-color-surface:#141218; --md-sys-color-on-surface:#e6e0e9; --md-sys-color-on-surface-variant:#cac4d0;
+    --md-sys-color-surface-container-lowest:#0f0d13; --md-sys-color-surface-container-low:#1d1b20;
+    --md-sys-color-surface-container:#211f26; --md-sys-color-surface-container-high:#2b2930;
+    --md-sys-color-surface-container-highest:#36343b;
+    --md-sys-color-outline:#938f99; --md-sys-color-outline-variant:#49454f;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --md-sys-color-primary:#d0bcff; --md-sys-color-on-primary:#381e72;
+  --md-sys-color-primary-container:#4f378b; --md-sys-color-on-primary-container:#eaddff;
+  --md-sys-color-secondary:#ccc2dc; --md-sys-color-secondary-container:#4a4458; --md-sys-color-on-secondary-container:#e8def8;
+  --md-sys-color-tertiary:#efb8c8; --md-sys-color-tertiary-container:#633b48; --md-sys-color-on-tertiary-container:#ffd8e4;
+  --md-sys-color-error:#f2b8b5; --md-sys-color-error-container:#8c1d18;
+  --md-sys-color-success:#9dd67d; --md-sys-color-success-container:#205107;
+  --md-sys-color-warning:#f6be48;
+  --md-sys-color-surface:#141218; --md-sys-color-on-surface:#e6e0e9; --md-sys-color-on-surface-variant:#cac4d0;
+  --md-sys-color-surface-container-lowest:#0f0d13; --md-sys-color-surface-container-low:#1d1b20;
+  --md-sys-color-surface-container:#211f26; --md-sys-color-surface-container-high:#2b2930;
+  --md-sys-color-surface-container-highest:#36343b;
+  --md-sys-color-outline:#938f99; --md-sys-color-outline-variant:#49454f;
+}
+
+/* Each page family's own variables -> M3 roles. Triple :root beats the pages' own
+   light and dark rules, whatever order they come in. */
+:root:root:root{
+  --bg:var(--md-sys-color-surface);
+  --surface:var(--md-sys-color-surface-container-low);
+  --card:var(--md-sys-color-surface-container-low);
+  --side:var(--md-sys-color-surface-container-low);
+  --node:var(--md-sys-color-surface-container-lowest);
+  --row:var(--md-sys-color-surface-container);
+  --ink:var(--md-sys-color-on-surface);
+  --fg:var(--md-sys-color-on-surface);
+  --muted:var(--md-sys-color-on-surface-variant);
+  --line:var(--md-sys-color-outline-variant);
+  --accent:var(--md-sys-color-primary);
+  --accent-soft:var(--md-sys-color-primary-container);
+  --chip:var(--md-sys-color-secondary-container);
+  --code-bg:var(--md-sys-color-surface-container-highest);
+  --code:var(--md-sys-color-surface-container-highest);
+  --track-a:var(--md-sys-color-secondary);
+  --track-b:var(--md-sys-color-success);
+  --ok:var(--md-sys-color-success);
+  --ok-soft:var(--md-sys-color-success-container);
+  --danger:var(--md-sys-color-error);
+  --danger-soft:var(--md-sys-color-error-container);
+  --warn:var(--md-sys-color-warning);
+  --font:var(--md-font);
+  --mono:var(--md-mono);
+}
+
+/* Colours that only some pages use, as M3 roles or extended colours. */
+:root:root:root{
+  --pg:var(--md-sys-color-primary); --my:var(--md-sys-color-warning); --ora:var(--md-sys-color-error);
+  --blue:#0b57d0; --blue-bg:#d3e3fd; --red:var(--md-sys-color-error); --red-bg:var(--md-sys-color-error-container);
+  --purple:var(--md-sys-color-primary); --purple-bg:var(--md-sys-color-primary-container); --on-team:#fff;
+}
+@media (prefers-color-scheme:dark){:root:root:root:not([data-theme="light"]){--blue:#a8c7fa;--blue-bg:#0842a0;--on-team:#1d1b20}}
+:root:root:root[data-theme="dark"]{--blue:#a8c7fa;--blue-bg:#0842a0;--on-team:#1d1b20}
+
+/* ---------- The shared shell: every page gets this layout, type scale and set of components. ---------- */
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--md-bar-h)}
+body{margin:0;background:var(--md-sys-color-surface);color:var(--md-sys-color-on-surface);font:400 16px/1.6 var(--md-font)}
+a{color:var(--md-sys-color-primary);text-underline-offset:2px;overflow-wrap:anywhere}
+code{font:400 .88em var(--md-mono);background:var(--md-sys-color-surface-container-highest);padding:1px 6px;border-radius:var(--md-shape-xs)}
+h1,h2,h3,h4{font-family:var(--md-font);letter-spacing:0;text-wrap:balance}
+h1{font:400 36px/44px var(--md-font);margin:0 0 8px}
+h2{font:400 28px/36px var(--md-font);margin:0 0 12px;scroll-margin-top:16px}
+h3{font:500 20px/28px var(--md-font);margin:28px 0 10px;scroll-margin-top:16px}
+h4{font:500 16px/24px var(--md-font);margin:20px 0 6px}
+button{font:500 14px/20px var(--md-font);letter-spacing:.1px;height:32px;padding:0 14px;border-radius:var(--md-shape-s);cursor:pointer;
+  background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);border:0}
+button:hover{box-shadow:var(--md-elev-1)}
+
+/* page frame: navigation drawer + content column */
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr);max-width:1320px;margin:0 auto}
+nav{position:sticky;top:var(--md-bar-h);height:calc(100vh - var(--md-bar-h));overflow-y:auto;padding:20px 12px 24px;
+  background:none;border:0;border-right:1px solid var(--md-sys-color-outline-variant)}
+nav .brand{font:500 22px/28px var(--md-font);padding:0 12px;margin-bottom:4px}
+nav .overall{font:400 12px/16px var(--md-font);color:var(--md-sys-color-on-surface-variant);padding:0 12px;margin-bottom:8px}
+nav .bar,.pbar{height:4px;margin:0 12px 16px;border-radius:2px;overflow:hidden;background:var(--md-sys-color-secondary-container)}
+nav .bar span,.pbar i{display:block;height:100%;width:0;background:var(--md-sys-color-primary);transition:width .3s}
+nav ul{list-style:none;margin:0;padding:0}
+nav li a,nav .links a{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border-radius:20px;
+  color:var(--md-sys-color-on-surface-variant);text-decoration:none;font:500 14px/20px var(--md-font);letter-spacing:.1px}
+nav li a:hover,nav .links a:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent);color:var(--md-sys-color-on-surface)}
+nav li a:focus-visible{background:var(--md-sys-color-secondary-container)}
+nav li.part{font:500 12px/16px var(--md-font);letter-spacing:.5px;text-transform:uppercase;color:var(--md-sys-color-on-surface-variant);padding:16px 12px 4px}
+.prog{font-size:12px;color:var(--md-sys-color-on-surface-variant);font-variant-numeric:tabular-nums;white-space:nowrap}
+.prog.done{color:var(--md-sys-color-success);font-weight:500}
+nav .tools{margin:16px 12px 0;display:flex;gap:8px;flex-wrap:wrap}
+main{padding:32px 48px 80px;min-width:0}
+header.hero{margin-bottom:24px}
+header.hero h1{font:400 36px/44px var(--md-font);margin:0 0 8px}
+header.hero p{color:var(--md-sys-color-on-surface-variant);margin:0 0 6px}
+.uses{color:var(--md-sys-color-on-surface)}
+.lede{font-size:18px;line-height:28px;color:var(--md-sys-color-on-surface-variant);margin-top:0}
+
+/* content cards */
+main > section,section.module,section.block{background:var(--md-sys-color-surface-container-low);border:0;border-radius:var(--md-shape-l);
+  padding:24px 28px;margin:16px 0;scroll-margin-top:12px}
+main > section > h2:first-child,section.module > h2:first-child,section.block > h2:first-child{margin-top:0}
+pre{background:var(--md-sys-color-surface-container-highest);padding:12px 16px;border-radius:var(--md-shape-m);overflow-x:auto;font-size:13px;line-height:1.5;margin:8px 0}
+pre code{background:none;padding:0;word-break:normal}
+main p code,main li code,main td code{overflow-wrap:anywhere;word-break:break-word}
+code,pre{font-variant-ligatures:none}
+.tbl{overflow-x:auto;margin:10px 0 16px;border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-shape-m)}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:20px}
+th,td{text-align:left;padding:10px 14px;vertical-align:top;border-bottom:1px solid var(--md-sys-color-outline-variant)}
+th{background:var(--md-sys-color-surface-container-high);font-weight:500;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:first-child code,table.cmp td:first-child,table.cmp th:first-child{white-space:nowrap}
+.note{background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container);border-radius:var(--md-shape-m);padding:12px 16px}
+.note a,.note code{color:inherit}
+details{border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-shape-m);padding:8px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:500}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0}
+.flow span{position:relative;border:1px solid var(--md-sys-color-outline);border-radius:var(--md-shape-s);padding:4px 12px;font:500 14px/24px var(--md-font)}
+.flow span:not(:last-child)::after{content:"→";position:absolute;left:100%;margin-left:5px;color:var(--md-sys-color-primary)}
+.flow span:not(:last-child){margin-right:22px}
+.src{margin:14px 0 -4px;font:500 12px/16px var(--md-mono);color:var(--md-sys-color-on-surface-variant)}
+main li{margin:3px 0}
+dl div{padding:8px 0;border-bottom:1px solid var(--md-sys-color-outline-variant)}
+dt{font-weight:500}dd{margin:0;color:var(--md-sys-color-on-surface-variant)}
+ul.checklist{list-style:none;padding:0;margin:8px 0 16px}
+li.task label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:var(--md-shape-s);cursor:pointer}
+li.task label:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent)}
+li.task input{margin-top:4px;width:18px;height:18px;flex:none}
+li.task input:checked + span{color:var(--md-sys-color-on-surface-variant);text-decoration:line-through}
+
+/* exercises */
+.exhead{margin-top:28px;padding-top:12px;border-top:1px solid var(--md-sys-color-outline-variant);font:500 20px/28px var(--md-font)}
+.ex{border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-shape-m);padding:16px 20px;margin:14px 0;background:var(--md-sys-color-surface)}
+.ex.done{opacity:.65}
+.ex h4{display:flex;align-items:center;gap:10px;margin:0 0 6px;font:500 16px/24px var(--md-font)}
+.ex h4 input{width:18px;height:18px;flex:none;margin:0}
+.ex .num{font:500 12px/20px var(--md-mono);background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container);border-radius:var(--md-shape-xs);padding:0 8px}
+.ex .tag{font:500 12px/20px var(--md-font);color:var(--md-sys-color-on-surface-variant);border:1px solid var(--md-sys-color-outline);border-radius:var(--md-shape-s);padding:0 8px}
+.ex > p{margin:4px 0 8px}
+.ex details{background:var(--md-sys-color-surface-container-low)}
+.expect .lbl{font:500 12px/16px var(--md-font);text-transform:uppercase;letter-spacing:.5px;color:var(--md-sys-color-on-surface-variant);margin-top:10px}
+.out td{font:400 13px var(--md-mono);white-space:pre}
+.out th{font:500 12px var(--md-mono)}
+.rows,.more{font-size:12px;color:var(--md-sys-color-on-surface-variant);margin:-8px 0 6px}
+.lang{font:500 12px/16px var(--md-font);color:var(--md-sys-color-on-surface-variant);margin-top:8px}
+pre.err{color:var(--md-sys-color-error);white-space:pre-wrap}
+.why{font-size:14px;color:var(--md-sys-color-on-surface-variant);margin:8px 0 0}
+details .why{margin:0}
+.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.vs > div > b{display:block;font-size:13px;margin-top:6px}
+
+/* filters and project cards used by the roadmap and curriculum pages */
+nav .barrow{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:0 12px 12px;font-size:14px}
+nav .links{display:flex;flex-direction:column;margin-top:8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:32px;padding:0 12px;border:1px solid var(--md-sys-color-outline);background:none;color:var(--md-sys-color-on-surface-variant);border-radius:var(--md-shape-s);font:500 14px/30px var(--md-font);box-shadow:none}
+.chip:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent);box-shadow:none}
+.chip.on{background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);border-color:transparent}
+button.link{background:none;color:var(--md-sys-color-primary);padding:0 10px;border-radius:20px}
+button.link:hover{background:color-mix(in srgb,var(--md-sys-color-primary) 8%,transparent);box-shadow:none}
+.phase{background:var(--md-sys-color-surface-container-low);border-radius:var(--md-shape-l);padding:24px 28px;margin:16px 0}
+main > #pre:not(:empty),main > #post:not(:empty){background:var(--md-sys-color-surface-container-low);border-radius:var(--md-shape-l);padding:24px 28px;margin:16px 0}
+.phase > h2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:0}
+.phase details.proj{background:var(--md-sys-color-surface)}
+footer{color:var(--md-sys-color-on-surface-variant);font-size:14px;margin-top:24px}
+
+@media (max-width:860px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--md-sys-color-outline-variant);padding:16px 12px}
+  main{padding:20px 12px 60px}
+  main > section,section.module,section.block{padding:18px 16px}
+  .ex{padding:12px 14px}
+  h1,header.hero h1{font-size:30px;line-height:38px}
+}
+@media print{
+  nav{display:none}.layout{display:block}main{padding:0}
+  details{border:0;padding:0}details > *{display:block}
+  main > section,section.module,section.block{break-inside:auto}
+  a{color:inherit}
+}
+
+/* Top app bar with the way back to the index (added by build.js). */
+.md3-bar{position:sticky;top:0;z-index:50;box-sizing:border-box;height:64px;display:flex;align-items:center;gap:8px;padding:8px max(16px,env(safe-area-inset-left));
+  background:var(--md-sys-color-surface-container);color:var(--md-sys-color-on-surface);font-family:var(--md-font)}
+/* The bar stays put, so everything else that sticks or jumps must start below it. */
+:root{--md-bar-h:64px}
+.md3-home{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 12px;border-radius:20px;
+  color:var(--md-sys-color-on-secondary-container);background:var(--md-sys-color-secondary-container);
+  font:500 14px/20px var(--md-font);letter-spacing:.1px;text-decoration:none}
+.md3-home:hover{box-shadow:var(--md-elev-1)}
+.md3-home svg{width:20px;height:20px;fill:currentColor}
+.md3-bar .md3-title{font:400 22px/28px var(--md-font);margin-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:600px){.md3-bar .md3-title{display:none}}
+@media print{.md3-bar{display:none}}
+</style>
+</head>
+<body><!--md3-bar--><header class="md3-bar"><a class="md3-home" href="https://artifacts.sjf.gdn/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg>All pages</a><span class="md3-title">Write Your Own Terminal Emulator: A Guide in Pseudocode</span></header><!--/md3-bar-->
+<div class="layout">
+<nav aria-label="Contents">
+  <div class="brand">Terminal Emulator</div>
+  <div class="overall"><span id="doneCount">0</span> of <span id="totalCount">0</span> milestones done</div>
+  <div class="bar"><span id="overallBar"></span></div>
+  <ul id="toc"></ul>
+  <div class="tools"><button id="themeBtn" type="button">Light / dark</button><button id="resetBtn" type="button">Reset progress</button></div>
+</nav>
+<main>
+<header class="hero">
+<h1>Write Your Own Terminal Emulator</h1>
+<p>A terminal emulator is the program that holds the window: Ghostty, Alacritty, kitty, WezTerm, GNOME Terminal. It starts your shell, understands the bytes the shell prints, keeps a grid of characters, and draws that grid. This guide shows how each part works and how to build one in ten steps. The code is <b>pseudocode</b>, so you can write it in any language. Real source code to read comes with every part.</p>
+<p class="uses"><b>Languages used:</b> pseudocode only; it is not meant to be run. The projects linked below are written in Rust (Alacritty, WezTerm), Zig (Ghostty), C (st, foot, most of kitty), Python and Go (the rest of kitty).</p>
+</header>
+
+<section id="start"><h2>0. What you are building</h2>
+<p class="lede">The terminal emulator is the other half of the "TUI from scratch" guide. There you wrote programs that run <em>inside</em> a terminal. Here you write the terminal.</p>
+<p>The <a href="tui-development.html">Terminal UIs from Scratch</a> guide helps here: its Go chapter builds a small pty, a small emulator and a layout tree for <code>mytmux</code>. Read it first if raw mode, escape sequences and SIGWINCH are new to you. This page assumes you know them.</p>
+<h3>The parts</h3>
+<div class="flow"><span>Window and input</span><span>Key encoder</span><span>PTY</span><span>Shell and programs</span><span>Parser</span><span>Screen grid</span><span>Renderer</span></div>
+<p>Data goes round in a circle. A key press becomes bytes and is written to the <b>pty</b>. The program answers with bytes. The <b>parser</b> turns the bytes into actions. The actions change the <b>grid</b> of cells. The <b>renderer</b> draws the grid into the window. That is all a terminal does.</p>
+<div class="tbl"><table class="cmp">
+<thead><tr><th>Part</th><th>Job</th><th>Hard part</th></tr></thead>
+<tbody>
+<tr><td>PTY</td><td>Start the shell on a pseudo-terminal, move bytes, tell it the window size</td><td>Small, but the details of sessions, controlling terminals and signals must be exact</td></tr>
+<tr><td>Parser</td><td>Bytes to "print this", "move the cursor", "set the colour"</td><td>Sequences split across reads, bad input, UTF-8, speed</td></tr>
+<tr><td>Grid</td><td>Rows of cells, a cursor, scrolling, scrollback, the alternate screen</td><td>Wrapping rules, scroll regions, resize with reflow</td></tr>
+<tr><td>Text</td><td>Fonts, glyphs, wide characters, emoji, ligatures</td><td>The largest part, and the one that is never finished</td></tr>
+<tr><td>Renderer</td><td>Draw the grid fast, every frame</td><td>The glyph atlas and keeping the GPU fed without locks</td></tr>
+<tr><td>Input</td><td>Keys, mouse, paste, IME to bytes</td><td>Many legacy encodings, and newer protocols on top</td></tr>
+</tbody></table></div>
+<h3>How the real ones differ</h3>
+<p>They all have the same parts. The choices differ. Read each project's own docs, because they change.</p>
+<div class="tbl"><table class="cmp">
+<thead><tr><th>Terminal</th><th>Language</th><th>Drawing</th><th>Why read it</th></tr></thead>
+<tbody>
+<tr><td><a href="https://github.com/alacritty/alacritty">Alacritty</a></td><td>Rust</td><td>OpenGL</td><td>Small and focused. <a href="https://jwilm.io/blog/announcing-alacritty/">The launch post</a> explains why it was written for the GPU. The parser is the separate <a href="https://github.com/alacritty/vte">vte</a> crate</td></tr>
+<tr><td><a href="https://github.com/ghostty-org/ghostty">Ghostty</a></td><td>Zig</td><td>Metal on macOS, OpenGL on Linux</td><td>The terminal core is a library, <a href="https://docs.rs/libghostty-vt/0.2.0/libghostty_vt/">libghostty-vt</a>, with a clean split between the emulation and the window</td></tr>
+<tr><td><a href="https://github.com/kovidgoyal/kitty">kitty</a></td><td>C, Python, Go</td><td>OpenGL</td><td>Invented the <a href="https://sw.kovidgoyal.net/kitty/graphics-protocol/">graphics</a> and <a href="https://sw.kovidgoyal.net/kitty/keyboard-protocol/">keyboard</a> protocols that other terminals now copy</td></tr>
+<tr><td><a href="https://github.com/wezterm/wezterm">WezTerm</a></td><td>Rust</td><td>OpenGL or WebGPU</td><td>Its parts are separate crates (<code>vtparse</code>, <code>termwiz</code>, <code>term</code>) and it has a built-in multiplexer</td></tr>
+<tr><td><a href="https://codeberg.org/dnkl/foot">foot</a></td><td>C</td><td>CPU, for Wayland</td><td>Proof that a fast terminal does not need a GPU. <code>vt.c</code> cites the DEC parser diagram</td></tr>
+<tr><td><a href="https://st.suckless.org/">st</a></td><td>C</td><td>X11 and Xft</td><td>The shortest real terminal. One file for the emulation, one for the window. Read this first</td></tr>
+</tbody></table></div>
+<h3>Notation</h3>
+<p>The pseudocode uses plain words. <code>//</code> starts a comment. <code>:=</code> sets a value. Names ending in <code>()</code> are functions you write. Indentation shows nesting. <code>cell(r, c)</code> is the cell at row r, column c, counted from 0 (the escape sequences themselves count from 1, so subtract one). Nothing here has been compiled or run. I wrote it from the specifications and the sources linked below, so check anything that matters against them.</p>
+<p class="note"><b>Where the facts come from.</b> I read the pages linked in this guide on 11 December 2026 (see <a href="#sources">section 11</a>). Source trees move: the directory names given for Ghostty, kitty, Alacritty and WezTerm are the ones I know, and a file may have been renamed since. Use the repository search if one is missing.</p>
+</section>
+
+<section id="pty"><h2>1. The PTY: starting the shell</h2>
+<p class="lede">A pty is a pair of linked files. You keep the <b>master</b> side and give the <b>slave</b> side to the shell. What the shell writes, you read. What you write, the shell reads as typing. See <a href="https://man7.org/linux/man-pages/man7/pty.7.html">pty(7)</a>.</p>
+<h3>1.1 Open it and start the shell</h3>
+<pre><code>function spawn(shell, rows, cols):
+    master := open_pty_master()            // posix_openpt, grantpt, unlockpt
+    slave_name := name_of_slave(master)    // ptsname
+    set_window_size(master, rows, cols, pixel_w, pixel_h)   // ioctl TIOCSWINSZ
+
+    pid := fork()
+    if pid == 0:                           // ---- child ----
+        new_session()                      // setsid: the child leads a new session
+        slave := open(slave_name)          // opening it makes it the controlling terminal
+                                           // (on some systems you must ioctl TIOCSCTTY too)
+        copy slave onto file descriptors 0, 1 and 2
+        close master and slave             // the child must not keep the master open
+        set environment TERM, COLORTERM=truecolor, and your own name and version
+        exec shell with argv[0] = "-" + name   // a leading "-" makes it a login shell
+        exit(127)                          // only reached if exec failed
+    close(slave)                           // the parent does not need it
+    make_nonblocking(master)
+    return Pty(master, pid)</code></pre>
+<p>Libraries wrap this: <code>forkpty</code> (<a href="https://man7.org/linux/man-pages/man3/forkpty.3.html">forkpty(3)</a>) does the whole block in one call. Write it by hand once, because every bug here is confusing: a shell that prints "no job control in this shell" never got a controlling terminal, and a shell that does not die when you close the window kept a stale master open.</p>
+<h3>1.2 The event loop that moves bytes</h3>
+<pre><code>loop forever:
+    wait until one of these is ready: pty master readable, pty master writable (only if
+        output_queue is not empty), wakeup pipe, child exited
+    if master readable:
+        n := read(master, buffer of 64 KiB)
+        if n == 0, or the read failed with "I/O error" (Linux says that when the child is gone):
+            shell_exited()
+        else:
+            lock(grid)
+            parser.feed(buffer[0..n])      // section 2: this changes the grid
+            unlock(grid)
+            request_redraw()
+    if master writable:
+        n := write(master, output_queue)   // the pty can accept only part of it
+        drop the first n bytes from output_queue
+    if wakeup pipe readable:               // the window thread says: user typed, or resized
+        handle_message()</code></pre>
+<p>Three rules that save days:</p>
+<ul>
+<li><b>Read big, lock once.</b> Read up to 64 KiB, parse the whole block under one lock. A lock per byte makes <code>cat big.txt</code> crawl.</li>
+<li><b>Never block on the write.</b> If a program prints a lot and does not read its input, the pty fills. A blocking write would freeze your whole window. Keep a queue and write when the master says it is writable.</li>
+<li><b>Queries need answers.</b> Some programs ask the terminal a question (cursor position, device attributes). The answer is bytes you <em>write to the master</em>. The parser must have a way to put bytes into <code>output_queue</code>.</li>
+</ul>
+<h3>1.3 Size, environment and exit</h3>
+<pre><code>on window resized to (pixel_w, pixel_h):
+    cols := floor(pixel_w / cell_width)
+    rows := floor(pixel_h / cell_height)
+    lock(grid); grid.resize(rows, cols); unlock(grid)    // section 3.6
+    set_window_size(master, rows, cols, pixel_w, pixel_h)   // the kernel sends SIGWINCH to the shell's foreground group
+
+on child exited:
+    status := wait_for(pid)
+    show the exit status, or close the window, depending on the user's setting</code></pre>
+<ul>
+<li><b>TERM.</b> This tells programs which terminfo entry to use. <code>xterm-256color</code> works everywhere, because every machine has it. Alacritty, kitty and Ghostty ship their own entries (<code>alacritty</code>, <code>xterm-kitty</code>, <code>xterm-ghostty</code>), which then have to be installed on every server you ssh to. Start with <code>xterm-256color</code>.</li>
+<li><b>UTF-8.</b> Set the <code>IUTF8</code> flag on the pty's termios so the kernel line editor deletes a whole character on backspace.</li>
+<li><b>Windows</b> has no Unix pty. It has ConPTY (<code>CreatePseudoConsole</code>), which gives you two pipes and does the translation for you. The grid, parser and renderer stay the same.</li>
+</ul>
+<div class="exhead">Checkpoint</div>
+<p>Before you write any parser: write the code above, run <code>cat -v</code> as the "shell", type a few keys and print what comes back. Then run <code>stty size</code>, resize your window and run it again.</p>
+</section>
+
+<section id="parser"><h2>2. The parser: from bytes to actions</h2>
+<p class="lede">The shell does not say "move the cursor". It sends the bytes <code>ESC [ 5 ; 1 0 H</code>. The parser turns those bytes into a call <code>cursor_position(row 5, column 10)</code>. It must work one byte at a time, because a sequence can be cut in half between two reads.</p>
+<h3>2.1 Use the standard state machine</h3>
+<p>Paul Williams drew <a href="https://vt100.net/emu/dec_ansi_parser">the state machine of the DEC terminals</a>. Nearly every emulator follows it, including <a href="https://github.com/alacritty/vte">Alacritty's vte</a>, the <code>vtparse</code> crate in WezTerm, and <code>foot</code>. It is a table: (state, byte) gives (action, next state). You do not have to invent anything.</p>
+<div class="tbl"><table>
+<thead><tr><th>State</th><th>Means</th></tr></thead>
+<tbody>
+<tr><td>ground</td><td>Normal text. Printable bytes are printed. Control bytes (CR, LF, BS, TAB, BEL) are executed</td></tr>
+<tr><td>escape</td><td>Saw ESC. The next byte says what kind of sequence this is</td></tr>
+<tr><td>csi entry, param, intermediate, ignore</td><td>Inside <code>ESC [ ...</code>. Collecting numbers, then a final byte that says what to do. "Ignore" eats a bad sequence until it ends</td></tr>
+<tr><td>osc string</td><td>Inside <code>ESC ] ...</code>, text up to BEL or <code>ESC \</code>. Window titles, hyperlinks, clipboard</td></tr>
+<tr><td>dcs entry, param, intermediate, passthrough, ignore</td><td>Device control strings. Sixel images, terminfo queries</td></tr>
+<tr><td>sos, pm, apc string</td><td>Strings to skip. The kitty graphics protocol uses APC</td></tr>
+</tbody></table></div>
+<p>Three rules apply in every state, and they are why this machine is useful against garbage: <b>CAN</b> (0x18) and <b>SUB</b> (0x1A) cancel the sequence and go to ground; <b>ESC</b> starts a new sequence at once; <b>control bytes</b> inside a CSI are executed and do not break it.</p>
+<h3>2.2 The loop</h3>
+<pre><code>state := ground
+params := [], intermediates := [], osc_buffer := []
+
+function feed(bytes):
+    for each byte b in bytes:
+        if state == ground and b is the start of a UTF-8 character:
+            decode_utf8_incrementally(b)           // may need 1 to 3 more bytes, from the next read
+            when a full code point is ready: actions.print(code_point)
+            continue
+        (action, next) := table[state][b]
+        do action:
+            print:     actions.print(b)
+            execute:   actions.control(b)           // CR LF BS HT BEL and so on
+            clear:     params := [0], intermediates := []
+            collect:   append b to intermediates
+            param:     if b is a digit: last(params) := last(params) * 10 + digit
+                       if b is ';':    append 0 to params           // also ':' for sub-parameters
+            esc_dispatch: actions.escape(intermediates, b)          // ESC 7, ESC M, ESC c
+            csi_dispatch: actions.csi(intermediates, params, b)     // the "final byte" picks the action
+            osc_start: osc_buffer := []
+            osc_put:   append b to osc_buffer
+            osc_end:   actions.osc(osc_buffer)
+        state := next
+        run the "exit" action of the old state and the "entry" action of the new state</code></pre>
+<p>Two things the original diagram leaves out, and every real parser adds: <b>UTF-8</b> in the ground state (the diagram predates it), and <b>BEL as the end of an OSC string</b> (xterm allows it, so programs use it).</p>
+<h3>2.3 Dispatch: what the final byte means</h3>
+<pre><code>function csi(intermediates, params, final):
+    n := params[0] or 1 if missing or 0                 // the usual default is 1
+    switch (intermediates, final):
+        "A": cursor_up(n)          "B": cursor_down(n)      "C": cursor_forward(n)   "D": cursor_back(n)
+        "H" or "f": cursor_to(params[0] or 1, params[1] or 1)         // row ; column, from 1
+        "J": erase_display(params[0] or 0)      // 0 below, 1 above, 2 all, 3 scrollback
+        "K": erase_line(params[0] or 0)         // 0 to the right, 1 to the left, 2 all
+        "L": insert_lines(n)       "M": delete_lines(n)     "@": insert_chars(n)     "P": delete_chars(n)
+        "m": sgr(params)                         // colours and styles, section 3.5
+        "r": set_scroll_region(params[0] or 1, params[1] or rows)
+        "h" or "l" with intermediate "?": set_private_mode(each param, on = (final == "h"))
+        "n": device_status_report(params[0])     // answers go to output_queue
+        "c": device_attributes()
+        anything else: ignore it                 // never crash on an unknown sequence</code></pre>
+<p>The complete list is <a href="https://invisible-island.net/xterm/ctlseqs/ctlseqs.html">XTerm Control Sequences</a>. It is long. Section 4 lists the small subset that makes real programs work.</p>
+<h3>2.4 Make it fast</h3>
+<ul>
+<li><b>ASCII fast path.</b> In ground state, a run of printable ASCII bytes can be found with a scan and printed in one call. Most output (<code>cat</code>, compiler logs) is this.</li>
+<li><b>No allocation per sequence.</b> Keep the parameter list in a fixed array. A sequence with more than about 16 parameters is garbage, so ignore it.</li>
+<li><b>Cap the strings.</b> Limit the size of OSC and DCS buffers, or a program can fill your memory. A few KiB is plenty for a title; images need more, so give them their own, larger limit.</li>
+</ul>
+<div class="exhead">Checkpoint</div>
+<p>Feed the parser <code>"a" ESC [ 3 1 m "b" ESC [ 0 m</code> one byte at a time, then all at once. Both must give the same actions: print a, set red, print b, reset.</p>
+</section>
+
+<section id="grid"><h2>3. The grid: what is on the screen</h2>
+<p class="lede">The grid is the terminal's memory of the screen. The parser changes it. The renderer reads it. Get this right and everything else is easy, because you can test it with no window at all.</p>
+<h3>3.1 The data</h3>
+<pre><code>Cell:
+    text        // one code point, or an index into a table of multi-code-point clusters
+    width       // 1 normally; 2 for the left half of a wide character; 0 for its right half (the "spacer")
+    fg, bg      // a colour: "default", "palette index 0..255", or "red, green, blue"
+    flags       // bold, dim, italic, underline (and its style), blink, inverse, hidden, strike
+    link        // id of a hyperlink, or none
+
+Row:
+    cells[cols]
+    wrapped     // true if this line continues on the next row (a soft wrap, not a real newline)
+
+Screen:
+    rows[]      // the visible rows, plus the scrollback above them
+    cursor      // row, column, and "pending_wrap" (section 3.2)
+    pen         // the current style: what the next printed character will look like
+    scroll_top, scroll_bottom      // the scroll region, from DECSTBM
+    tab_stops[], saved_cursor, modes
+
+Terminal:
+    primary: Screen (with scrollback)
+    alternate: Screen (no scrollback)
+    active := primary           // full-screen programs switch to alternate</code></pre>
+<p>Store the rows in a <b>ring buffer</b>: scrolling by one line then moves a start index and clears one row, with no copying. Scrollback is the same buffer with more rows than the window shows. Cap its length (10 000 lines is a common default).</p>
+<h3>3.2 Printing, and the "pending wrap" rule</h3>
+<p>This is the rule people get wrong first. When a character is printed in the <em>last column</em>, the cursor does not move to the next line yet. It stays on the last column and a flag is set. Only if another character is printed does the cursor wrap. Without it, a full 80-character line followed by a newline would produce a blank line.</p>
+<pre><code>function print(ch):
+    w := display_width(ch)                // 0, 1 or 2 columns; section 5
+    if w == 0:
+        attach ch to the previous cell (a combining mark); return
+    if cursor.pending_wrap and mode autowrap:
+        row(cursor.row).wrapped := true
+        carriage_return(); line_feed()
+        cursor.pending_wrap := false
+    if w == 2 and cursor.col == cols - 1:         // no room for a wide character on this row
+        fill the last cell with a blank; wrap as above
+    if mode insert: shift the cells right of the cursor to the right by w
+    set cell(cursor) := Cell(ch, pen)
+    if w == 2: set cell(cursor + 1) := spacer
+    if cursor.col + w &lt; cols:
+        cursor.col += w
+    else:
+        cursor.pending_wrap := true           // stay on the last column
+
+// Every cursor movement clears pending_wrap, including carriage return, backspace, and absolute moves.</code></pre>
+<h3>3.3 Scrolling</h3>
+<pre><code>function line_feed():
+    if cursor.row == scroll_bottom:
+        scroll_up(1)
+    else if cursor.row &lt; rows - 1:
+        cursor.row += 1
+
+function scroll_up(n):                        // the region scroll_top..scroll_bottom moves up
+    for each of n times:
+        removed := row(scroll_top)
+        move rows scroll_top+1 .. scroll_bottom up by one (ring buffer: advance the start)
+        row(scroll_bottom) := blank row, filled with the pen's background colour
+        if active is primary and scroll_top == 0:
+            keep removed in the scrollback         // only a full-screen scroll feeds the scrollback
+        // inside a smaller region the removed row is thrown away</code></pre>
+<p>The scroll region is how <code>vim</code> keeps a status line still while text scrolls, and how <code>tmux</code> draws panes. Setting it (<code>CSI top ; bottom r</code>) also moves the cursor to the top-left. <code>IL</code> and <code>DL</code> (insert and delete lines) work inside the region too.</p>
+<h3>3.4 The alternate screen</h3>
+<pre><code>on private mode 1049 set:      saved_cursor := cursor; active := alternate; clear(alternate)
+on private mode 1049 reset:    active := primary; cursor := saved_cursor
+// Nothing a full-screen program draws touches your scrollback, and when it quits the old screen is back.</code></pre>
+<h3>3.5 Colours and styles (SGR)</h3>
+<pre><code>function sgr(params):
+    if params is empty: params := [0]
+    i := 0
+    while i &lt; len(params):
+        p := params[i]
+        0:                  pen := default
+        1 / 2 / 3 / 4 / 7 / 9 :    set bold / dim / italic / underline / inverse / strike
+        22 / 23 / 24 / 27 / 29 :   clear bold-and-dim / italic / underline / inverse / strike
+        30..37, 90..97:     pen.fg := palette(p - 30), or the bright palette(p - 90 + 8)
+        40..47, 100..107:   pen.bg := the same for background
+        38 or 48:           // extended colour; the next parameters say which kind
+            if params[i+1] == 5: colour := palette(params[i+2]); i += 2
+            if params[i+1] == 2: colour := rgb(params[i+2], params[i+3], params[i+4]); i += 4
+            assign it to fg (38) or bg (48)
+        39 / 49:            pen.fg / pen.bg := default
+        i += 1
+// Also accept the colon form 38:2::r:g:b, which kitty and others prefer. Ignore what you don't know.</code></pre>
+<p>Erase commands fill with the pen's <em>background</em> colour (the "back colour erase" rule). Without it, a program that sets a blue background and clears the line leaves a hole.</p>
+<h3>3.6 Resize and reflow</h3>
+<p>Making the window narrower must not lose text. Lines that were wrapped by the terminal (<code>wrapped = true</code>) are joined and wrapped again at the new width. Lines that ended with a real newline stay as they are.</p>
+<pre><code>function resize(new_rows, new_cols):
+    if active is alternate:
+        resize_without_reflow(); return           // full-screen programs redraw after SIGWINCH
+    logical_lines := join consecutive rows while row.wrapped is true
+    rebuild rows by cutting each logical line at new_cols (trim trailing blanks first)
+    place the cursor on the same character as before, not at the same row and column
+    keep the bottom of the screen anchored: extra rows come from the scrollback when growing</code></pre>
+<p>This is the hardest part of the grid. Do the simple version first (cut or pad, no reflow), then come back. Ghostty and WezTerm both treat reflow as a feature of the page or line storage, so read how they store lines before you design yours.</p>
+<h3>3.7 Dirty tracking</h3>
+<p>Give every row a "changed" flag, or one counter for the whole grid that goes up on every change. The renderer can then skip rows that did not change. On a modern GPU you can also just redraw everything each frame, so start with a single counter ("did anything change since the last frame?") and add per-row flags only if you measure a need.</p>
+<div class="exhead">Checkpoint</div>
+<p>Build the grid and the parser into a <b>headless</b> program: it starts a shell, feeds the output through the parser, and on request prints the grid as plain text. You can now test most of a terminal without a window. Run <code>printf 'a\e[2;5Hb\n'</code> and check that <code>a</code> is at row 1, column 1 and <code>b</code> at row 2, column 5.</p>
+</section>
+
+<section id="seqs"><h2>4. The sequences that matter</h2>
+<p class="lede">Do not implement all of xterm. Implement this list, in this order, and run real programs after each group.</p>
+<div class="tbl"><table>
+<thead><tr><th>Group</th><th>What</th><th>Needed by</th></tr></thead>
+<tbody>
+<tr><td>1. Controls</td><td>CR, LF, BS, HT (tab), BEL; ESC 7 and ESC 8 (save, restore cursor); ESC M (reverse index); ESC c (full reset)</td><td>the shell prompt</td></tr>
+<tr><td>2. Cursor and erase</td><td>CSI A B C D E F G H d f (moves); J K X (erase); @ P L M (insert, delete); S T (scroll); r (scroll region); s u (save, restore)</td><td>readline, <code>less</code>, <code>vim</code></td></tr>
+<tr><td>3. Style</td><td>SGR with 16, 256 and true colour; underline styles; reverse video</td><td><code>ls --color</code>, every editor</td></tr>
+<tr><td>4. Modes (CSI ? ... h / l)</td><td>1 cursor keys, 7 autowrap, 12 cursor blink, 25 cursor visible, 47/1047/1049 alternate screen, 2004 bracketed paste</td><td><code>vim</code>, <code>less</code>, shells</td></tr>
+<tr><td>5. Answers</td><td>DSR: CSI 5 n and CSI 6 n (cursor position report); DA: CSI c; the version query CSI &gt; q</td><td>many programs wait for these before they start</td></tr>
+<tr><td>6. Mouse and focus</td><td>modes 1000, 1002, 1003 (what to report), 1006 (SGR encoding), 1004 (focus in and out)</td><td><code>tmux</code>, <code>htop</code>, <code>vim</code> with a mouse</td></tr>
+<tr><td>7. OSC</td><td>0, 1, 2 (titles); 4 and 10 to 12 (palette and colour queries); 7 (working directory); 8 (hyperlinks); 52 (clipboard); 133 (prompt marks)</td><td>shells, <code>ls --hyperlink</code>, remote copy</td></tr>
+<tr><td>8. Newer</td><td>synchronized output (mode 2026); the kitty keyboard protocol; the kitty graphics protocol; Sixel</td><td>modern TUI libraries, image viewers</td></tr>
+</tbody></table></div>
+<p>The OSC and newer items are not in the old manuals. Their specifications: <a href="https://gist.github.com/egmontkob/eb114294efbcd5adb1944c9f3cb5feda">hyperlinks (OSC 8)</a>, <a href="https://iterm2.com/3.6/documentation-escape-codes.html">iTerm2's escape codes</a> (where OSC 133 and many others started), <a href="https://contour-terminal.org/vt-extensions/synchronized-output/">synchronized output</a>, and kitty's <a href="https://sw.kovidgoyal.net/kitty/keyboard-protocol/">keyboard</a> and <a href="https://sw.kovidgoyal.net/kitty/graphics-protocol/">graphics</a> protocols.</p>
+<h3>Answering queries</h3>
+<pre><code>function device_status_report(kind):
+    if kind == 5: reply("ESC [ 0 n")                          // "terminal is fine"
+    if kind == 6: reply("ESC [ " + (cursor.row+1) + ";" + (cursor.col+1) + " R")
+
+function device_attributes():
+    reply("ESC [ ? 6 2 ; c")                                  // claims a VT220-class terminal; copy what a real terminal sends
+
+// reply() appends to output_queue; the pty loop writes it to the master.
+// If you answer a query wrongly or too late, the program may hang for seconds waiting for you.</code></pre>
+<h3>How to tell it works</h3>
+<ul>
+<li>Run, in this order: <code>cat</code>, <code>ls --color</code>, <code>less</code>, <code>nano</code>, <code>vim</code>, <code>htop</code>, <code>tmux</code>. Each uses more sequences than the one before.</li>
+<li>Run <a href="https://invisible-island.net/vttest/">vttest</a>, the classic conformance test. The first menus (cursor movement, screen features) are the useful ones.</li>
+<li>Compare with a real terminal. Write the same escape sequences into your terminal and into Ghostty or xterm and look at the difference.</li>
+</ul>
+</section>
+
+<section id="text"><h2>5. Text: Unicode, fonts and glyphs</h2>
+<p class="lede">Everything above treats a character as one cell. Real text is harder: some characters are two cells wide, some take no space, and the picture of a character comes from a font file. This is the largest part of a terminal, and the part where good terminals differ most.</p>
+<h3>5.1 How many cells does a character take?</h3>
+<pre><code>function display_width(code_point):
+    if it is a combining mark, a zero-width joiner, or a variation selector: return 0
+    if the Unicode "East Asian Width" is Wide or Fullwidth (most CJK, many emoji): return 2
+    return 1</code></pre>
+<p>The data comes from <a href="https://www.unicode.org/reports/tr11/">UAX #11 (East Asian Width)</a>. Emoji with joiners (a family, a flag, a skin tone) are <em>grapheme clusters</em>: several code points that must be shown as one picture, and all in the same two cells. The rules are in <a href="https://www.unicode.org/reports/tr29/">UAX #29</a>. Terminals disagree here, and programs disagree with terminals, which is why modern terminals added a mode for it. Start with the width table, add clusters later, and say clearly in your docs what you do.</p>
+<h3>5.2 From code point to picture</h3>
+<pre><code>On startup, and when the font or the display scale changes:
+    face := load the font (regular, bold, italic, bold italic) with a font library
+    cell_width  := the advance width of one character, in pixels, rounded
+    cell_height := ascent + descent + line gap, in pixels, rounded
+    // Every cell is exactly this size. This is what makes it a terminal and not a text box.
+
+function glyph_for(cell):
+    font := the face for cell.flags (bold, italic)
+    glyph_id := font.lookup(cell.text)
+    if glyph_id is missing:
+        font := the first fallback font that has it         // emoji, CJK, symbols
+        glyph_id := font.lookup(cell.text)
+    return (font, glyph_id)</code></pre>
+<ul>
+<li><b>Libraries.</b> FreeType loads and draws glyphs, HarfBuzz decides which glyphs a run of text needs, and fontconfig finds fonts on Linux. macOS has CoreText and Windows has DirectWrite for all three jobs.</li>
+<li><b>Ligatures</b> (<code>-&gt;</code> drawn as an arrow) need <em>shaping</em>: give HarfBuzz a whole run of cells with the same style, and draw what comes back across those cells. Terminals that skip shaping have no ligatures and are simpler and faster.</li>
+<li><b>Box-drawing and block characters</b> (U+2500 to U+259F, and the Powerline symbols) look wrong from most fonts, because the lines do not meet at the cell edges. Many terminals draw them in code, as rectangles that fill the cell exactly.</li>
+<li><b>Scale.</b> On a high-DPI display, rasterize at the real pixel size (font size times the scale factor). A blurry terminal usually forgot this.</li>
+</ul>
+<h3>5.3 The glyph cache</h3>
+<p>Drawing a glyph with FreeType is slow. Doing it once per cell per frame would be impossible. So each glyph is drawn <em>once</em> into a picture, kept, and reused.</p>
+<pre><code>cache: map from (font, glyph_id, size, subpixel_offset) to a place in the atlas
+
+function atlas_slot(key):
+    if key is in cache: return cache[key]
+    bitmap := rasterize(key)                   // FreeType or the OS
+    place := atlas.find_space(bitmap.width, bitmap.height)     // shelf or skyline packing
+    if no space: grow the atlas, or throw away the least recently used glyphs
+    copy bitmap into the atlas texture at place; remember the change for the next upload
+    cache[key] := place
+    return place</code></pre>
+<p>The atlas is one big texture, usually one channel for plain text and one with colour for emoji. <a href="https://jwilm.io/blog/announcing-alacritty/">Alacritty's launch post</a> explains why it draws on the GPU, and its <a href="https://docs.rs/crate/alacritty/0.17.0/source/src/renderer/text/mod.rs">text renderer source</a> is a real example of loading glyphs into an atlas and clearing it when it is full.</p>
+</section>
+
+<section id="render"><h2>6. The renderer</h2>
+<p class="lede">The GPU is not needed to draw a terminal, and <a href="https://codeberg.org/dnkl/foot">foot</a> is quick without it. But the GPU makes it cheap: with a glyph atlas, a whole screen is one draw call.</p>
+<h3>6.1 The window and the graphics API</h3>
+<div class="tbl"><table>
+<thead><tr><th>Choice</th><th>Options</th></tr></thead>
+<tbody>
+<tr><td>Window and events</td><td>GLFW, SDL3, winit (Rust), GTK 4, or native: AppKit on macOS, Win32 on Windows, Wayland or X11 on Linux. Ghostty uses native toolkits per platform, so that tabs, menus and input methods behave as users expect</td></tr>
+<tr><td>Drawing</td><td>OpenGL 3.3 (works nearly everywhere), Metal (macOS), Vulkan, Direct3D, or an abstraction such as wgpu</td></tr>
+<tr><td>No GPU</td><td>A CPU buffer you fill yourself, and the compositor shows it. Slower to start, always correct, and easy to debug</td></tr>
+</tbody></table></div>
+<h3>6.2 One frame</h3>
+<pre><code>function render_frame():
+    lock(grid)
+    if nothing changed since the last frame and no cursor blink is due: unlock; return
+    instances := []
+    for each visible row r, each column c:
+        cell := cell(r, c)
+        bg, fg := resolve colours (palette, defaults, inverse, selection, dim)
+        slot := atlas_slot(glyph_for(cell))            // may rasterize new glyphs
+        append Instance(x = c, y = r, bg, fg, slot.rect, flags) to instances
+    add the cursor, underline and strikethrough rectangles, and any images
+    unlock(grid)                                       // the grid is free again; the rest does not need it
+
+    upload any new glyph pictures to the atlas texture
+    upload instances to the GPU buffer
+    clear the window
+    draw(background pass, instances)          // one coloured rectangle per cell
+    draw(text pass, instances)                // one textured rectangle per cell, from the atlas
+    present()                                 // wait for vsync</code></pre>
+<p>The shaders are small. Pseudocode:</p>
+<pre><code>vertex shader, run for each corner of each instance:
+    corner := one of the 4 corners of a unit square
+    pixel_position := (instance.x, instance.y) * cell_size + corner * cell_size
+    gl_position := convert pixel_position to the window's -1..1 range
+    pass on: instance.fg, instance.bg, and the atlas coordinate for this corner
+
+fragment shader, run for each pixel:
+    background pass:  output instance.bg
+    text pass:        coverage := sample(atlas, atlas_coordinate).alpha
+                      output instance.fg with alpha = coverage          // blend over the background
+                      // for colour emoji: output the sampled colour itself</code></pre>
+<p>A 200-by-60 window has 12 000 cells. At about 32 bytes each that is under 400 KB, small enough to upload in full every frame. So you do not need clever partial updates. A single "something changed" flag is enough to start.</p>
+<h3>6.3 Threads</h3>
+<p>Terminals do two jobs that must not wait for each other: reading and parsing output, and drawing at the screen's refresh rate. A common split:</p>
+<ul>
+<li><b>IO thread:</b> the pty loop of section 1.2. It locks the grid only while parsing a block.</li>
+<li><b>Render thread (or the main thread):</b> wakes up on a "changed" signal and at vsync, takes the lock <em>briefly</em> to copy what it needs (the <code>instances</code> above), and then draws without the lock.</li>
+</ul>
+<p>The write-up of <a href="https://dev.to/nick_skriabin/attyx-tiny-and-fast-gpu-accelerated-terminal-emulator-1fbd">Attyx</a>, a small Zig terminal, shows a lock-free variant with a generation counter. <a href="https://docs.rs/libghostty-vt/0.2.0/libghostty_vt/">libghostty-vt's docs</a> advise running the emulation on its own thread and note that it is not thread-safe unless a function says it is.</p>
+<h3>6.4 Speed without cheating</h3>
+<ul>
+<li><b>Draw at most once per vsync.</b> If the shell prints 100 MB, parse it all and draw only the last state. This is the biggest win, and it is why synchronized output (mode 2026) exists: a program can say "do not draw until I finish this frame".</li>
+<li><b>Measure.</b> Alacritty's <a href="https://github.com/alacritty/vtebench">vtebench</a> times how fast a terminal consumes different kinds of output. Also measure the delay from key press to pixel, which matters more to how fast the terminal <em>feels</em>.</li>
+<li><b>Know what the GPU does not fix.</b> Slow parsing, slow glyph rasterization and lock fights show up as slowness no matter how fast the draw call is.</li>
+</ul>
+</section>
+
+<section id="input"><h2>7. Input: keys, mouse, paste</h2>
+<p class="lede">The window gives you events: "the A key went down with Shift held". The shell wants bytes. The encoder is the reverse of the parser, and it is full of historical accidents.</p>
+<h3>7.1 Keyboard</h3>
+<pre><code>function encode_key(event):
+    if the window system gave you text (after dead keys, compose and IME):
+        bytes := utf8(text)
+        if Alt is held: bytes := ESC + bytes        // "meta sends escape"
+        if Ctrl is held and text is one ASCII letter: bytes := that letter minus 64   // Ctrl-A is 1
+        return bytes
+    switch event.key:                               // keys that make no text
+        Enter: "\r"           Tab: "\t"          Backspace: 0x7F          Escape: ESC
+        Up/Down/Right/Left: if mode DECCKM (application cursor keys): "ESC O A..D"  else "ESC [ A..D"
+        Home/End: "ESC [ H" / "ESC [ F"            Delete/PageUp/PageDown: "ESC [ 3 ~" / "5 ~" / "6 ~"
+        F1..F4: "ESC O P..S"       F5..F12: "ESC [ 15 ~" ... "ESC [ 24 ~"
+    with a modifier (Shift 1, Alt 2, Ctrl 4, added to 1): "ESC [ 1 ; mod A" and so on</code></pre>
+<p>Which bytes mean which key is the same table as section 1.4 of the <a href="tui-development.html#basics">Terminal UIs guide</a>, read the other way round. The old scheme cannot tell Ctrl-I from Tab, or Esc from the start of a sequence, or Ctrl-Shift-A from Ctrl-A. The <a href="https://sw.kovidgoyal.net/kitty/keyboard-protocol/">kitty keyboard protocol</a> fixes this: a program turns it on with a sequence, and then every key is reported as <code>CSI code ; modifiers u</code>, including key releases if asked. Support the old table first. Add the protocol when your own programs want it.</p>
+<h3>7.2 Mouse, focus and paste</h3>
+<pre><code>on mouse event (button, cell position, modifiers):
+    if no mouse mode is on, or Shift is held:
+        use it for selecting text yourself (section 7.3)
+    else:
+        report to the program, in the mode it asked for
+            // SGR encoding (mode 1006): "ESC [ &lt; button ; col ; row M" for press and drag, "m" for release
+            // columns and rows count from 1; the old X10 encoding stops at column 223, so avoid it
+
+on focus change, if mode 1004 is on:  write "ESC [ I" (in) or "ESC [ O" (out)
+
+on paste (text from the clipboard):
+    if mode 2004 (bracketed paste) is on:
+        write "ESC [ 200 ~" + text + "ESC [ 201 ~"     // the program can tell paste from typing
+        // remove any ESC [ 201 ~ inside the text first, or the paste can break out
+    else:
+        write text, with newlines changed to "\r"</code></pre>
+<h3>7.3 Selecting and copying</h3>
+<pre><code>selection := (start, end)  // in absolute line numbers, counting the scrollback, so it survives scrolling
+on mouse drag in your own mouse mode: update selection.end, request redraw
+function selected_text():
+    for each row from start to end:
+        take the cells in range, skipping the right half (spacer) of wide characters
+        trim trailing blanks
+        append them; if the row is not marked wrapped, also append "\n"
+    // Joining wrapped rows without a newline is what lets you copy a long command line intact.</code></pre>
+<p>Add double-click to select a word, triple-click for a line, and Alt-drag for a rectangle once the basics work. For the clipboard use the system's: on Linux, both "clipboard" and "primary selection" exist. OSC 52 lets a program on a remote machine set your clipboard, so many terminals ask or limit it for safety.</p>
+<h3>7.4 Input methods</h3>
+<p>Chinese, Japanese and Korean input, and also dead keys and the emoji picker, go through an <b>input method</b>. The system sends you "pre-edit" text (shown underlined at the cursor, not yet sent to the shell) and later "commit" text (the final characters). Your terminal must draw the pre-edit text and tell the system where the cursor is, so the candidate window opens next to it. Plan for this from the start, because it is hard to bolt on later.</p>
+</section>
+
+<section id="more"><h2>8. Features that make it feel finished</h2>
+<div class="tbl"><table>
+<thead><tr><th>Feature</th><th>How it works</th></tr></thead>
+<tbody>
+<tr><td>Window title</td><td>OSC 0 and 2. Also keep a stack, so that programs can save and restore it</td></tr>
+<tr><td>Hyperlinks</td><td>OSC 8 gives a run of cells a link id. Underline on hover, open on Ctrl-click. Never run a link without the user asking</td></tr>
+<tr><td>Prompt marks</td><td>OSC 133 tells you where each prompt, command and output starts. This gives you "jump to the previous prompt", "select the output of the last command" and "notify me when a long command finishes"</td></tr>
+<tr><td>Working directory</td><td>OSC 7. A new tab or split can start in the same place</td></tr>
+<tr><td>Images</td><td>The kitty graphics protocol (APC) and Sixel (DCS). Images are placed on a layer that scrolls with the cells. Keep a limit on the memory they may use</td></tr>
+<tr><td>Config and themes</td><td>A plain text file, reloaded when it changes. Colours, font, size, padding, cursor shape, key bindings</td></tr>
+<tr><td>Search and scrollback</td><td>Search the rows you store, highlight matches, jump between them</td></tr>
+<tr><td>Tabs and splits</td><td>Optional. <code>tmux</code> already does it everywhere. WezTerm and kitty have their own</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="test"><h2>9. Test it without a window</h2>
+<p class="lede">The parser and the grid have no idea there is a window. That is the best thing about the design: you can test most of the terminal in plain unit tests.</p>
+<ul>
+<li><b>Golden tests.</b> Feed a byte string, compare the grid (as text, plus colours) with a stored answer. Record real sessions with <code>script</code> and replay them.</li>
+<li><b>Split-read tests.</b> Feed the same bytes in every possible split into two chunks. The grid must always be the same. This finds every "sequence cut in half" bug.</li>
+<li><b>Fuzzing.</b> Feed random bytes. The terminal must not crash, hang or grow without limit. Garbage in is normal: a program can <code>cat</code> a binary file.</li>
+<li><b>Conformance.</b> <a href="https://invisible-island.net/vttest/">vttest</a> and the <code>esctest</code> suite from the iTerm2 project both compare behaviour with xterm. Compare with xterm, not with the manual: programs were written against real terminals.</li>
+<li><b>Speed.</b> <a href="https://github.com/alacritty/vtebench">vtebench</a>, <code>cat</code> of a large file, and a key-to-pixel delay measurement.</li>
+<li><b>Real programs.</b> Keep a list: <code>vim</code>, <code>less</code>, <code>htop</code>, <code>tmux</code>, <code>mc</code>, <code>fzf</code>, <code>lazygit</code>. The tools you build in the <a href="tui-development.html">Terminal UIs guide</a> are good test programs: each one exercises different sequences, and each ships with a tested screen model you can compare against.</li>
+</ul>
+</section>
+
+<section id="plan"><h2>10. Ten milestones</h2>
+<p class="lede">Build in this order. After each step you have something that works, and the window and GPU come late, because they are the hardest to debug.</p>
+<div class="ex" data-ex="m1"><h4><span class="num">M1</span>PTY, parser and grid, with no window <span class="tag">sections 1 to 3</span></h4>
+<p>Start a shell on a pty, run the bytes through the Williams state machine, keep a grid, and print it as text on request.</p>
+<p><b>Done when</b> <code>printf 'a\e[2;5Hb'</code> gives <code>a</code> at row 1, column 1 and <code>b</code> at row 2, column 5, and the same bytes cut into one-byte pieces give the same grid.</p>
+<details><summary>Hint</summary><p>Write the split-read test now. It is five lines and it finds most parser bugs.</p></details></div>
+<div class="ex" data-ex="m2"><h4><span class="num">M2</span>A window that shows the grid <span class="tag">sections 5 and 6, simple</span></h4>
+<p>Open a window and draw each cell with a plain bitmap or a library's text call. No GPU tricks and no atlas. Send typed characters to the pty.</p>
+<p><b>Done when</b> you can type <code>ls</code>, press Enter and read the answer in your own window.</p></div>
+<div class="ex" data-ex="m3"><h4><span class="num">M3</span>Enough sequences for <code>vim</code> and <code>less</code> <span class="tag">section 4, groups 1 to 4</span></h4>
+<p>Cursor moves, erase, scroll regions, insert and delete, the alternate screen, and the cursor keys mode.</p>
+<p><b>Done when</b> you can open <code>vim</code>, edit a file, save it and quit, and the screen you had before is back.</p></div>
+<div class="ex" data-ex="m4"><h4><span class="num">M4</span>Colours and styles <span class="tag">section 3.5</span></h4>
+<p>SGR: 16, 256 and true colour, bold, italic, underline, inverse. Back colour erase.</p>
+<p><b>Done when</b> a true-colour gradient script shows a smooth ramp, and <code>ls --color</code>, <code>git diff</code> and <code>htop</code> look right next to a real terminal.</p></div>
+<div class="ex" data-ex="m5"><h4><span class="num">M5</span>Scrollback, selection and resize <span class="tag">sections 3.3, 3.6, 7.3</span></h4>
+<p>A ring buffer with scrollback, scrolling with the wheel, selecting and copying, and resizing the window with the shell told about it.</p>
+<p><b>Done when</b> <code>seq 1 5000</code> can be scrolled back to 1, a copied wrapped line pastes as one line, and <code>stty size</code> is right after every resize.</p></div>
+<div class="ex" data-ex="m6"><h4><span class="num">M6</span>Real text <span class="tag">section 5</span></h4>
+<p>UTF-8, wide characters, combining marks, a fallback font for emoji and symbols, and box-drawing drawn in code.</p>
+<p><b>Done when</b> a line mixing Latin, Japanese and an emoji stays aligned, and <code>tmux</code> borders have no gaps.</p></div>
+<div class="ex" data-ex="m7"><h4><span class="num">M7</span>The GPU renderer <span class="tag">section 6</span></h4>
+<p>Replace the M2 drawing with a glyph atlas and an instanced draw call, and move parsing onto its own thread.</p>
+<p><b>Done when</b> <code>cat</code> of a 100 MB file does not freeze the window, the window stays responsive while it runs, and your own measurement of a frame shows the cost of drawing.</p></div>
+<div class="ex" data-ex="m8"><h4><span class="num">M8</span>Input that matches xterm <span class="tag">section 7</span></h4>
+<p>Modifiers on arrows and function keys, mouse reporting (mode 1006), focus events, bracketed paste, and dead keys.</p>
+<p><b>Done when</b> <code>tmux</code> works with the mouse, pasting a multi-line block into <code>vim</code> does not auto-indent it wrongly, and <code>cat -v</code> shows the same bytes as in a reference terminal for twenty keys you choose.</p></div>
+<div class="ex" data-ex="m9"><h4><span class="num">M9</span>Integration: titles, links, clipboard, prompts <span class="tag">section 8</span></h4>
+<p>OSC 0 and 2, 7, 8, 52 and 133. A config file.</p>
+<p><b>Done when</b> <code>ls --hyperlink=auto</code> gives clickable names, the title follows the running program, and a shell with prompt marks lets you jump to the last prompt.</p></div>
+<div class="ex" data-ex="m10"><h4><span class="num">M10</span>Prove it <span class="tag">section 9</span></h4>
+<p>Golden tests, split-read tests, a fuzzer, vttest, and a benchmark you can run again.</p>
+<p><b>Done when</b> one command runs all of them, the fuzzer ran for an hour without a crash, and you can write down which parts of xterm you do not support.</p></div>
+</section>
+
+<section id="sources"><h2>11. Where to read real code</h2>
+<p class="lede">Read these in this order. The smaller the program, the easier it is to see the parts.</p>
+<div class="tbl"><table class="cmp">
+<thead><tr><th>Project</th><th>Where to look</th><th>What you will learn</th></tr></thead>
+<tbody>
+<tr><td><a href="https://git.suckless.org/st/">st</a> (C)</td><td><code>st.c</code> (emulation), <code>x.c</code> (window and drawing)</td><td>The whole design in a few thousand lines. Start with the functions that handle a printed character, a control character and a CSI sequence</td></tr>
+<tr><td><a href="https://codeberg.org/dnkl/foot">foot</a> (C)</td><td><code>vt.c</code>, <code>csi.c</code>, <code>osc.c</code>, <code>terminal.c</code>, <code>render.c</code></td><td>A careful, fast, CPU-drawn terminal with the Williams state machine in <code>vt.c</code></td></tr>
+<tr><td><a href="https://github.com/alacritty/alacritty">Alacritty</a> (Rust)</td><td><code>alacritty_terminal/</code> (grid, term, pty and event loop), <code>alacritty/src/renderer/</code></td><td>A clean split between the terminal library and the window; a GPU text renderer; and the <a href="https://github.com/alacritty/vte">vte</a> parser</td></tr>
+<tr><td><a href="https://github.com/ghostty-org/ghostty">Ghostty</a> (Zig)</td><td><code>src/terminal/</code>, <code>src/renderer/</code>, <code>src/termio/</code>; docs at <a href="https://ghostty.org/docs">ghostty.org/docs</a></td><td>A terminal core you can use as a library; how screen memory is organised; native windows on each system</td></tr>
+<tr><td><a href="https://github.com/kovidgoyal/kitty">kitty</a> (C, Python, Go)</td><td><code>kitty/vt-parser.c</code>, <code>kitty/screen.c</code>, <code>kitty/shaders.c</code>, <code>kitty/fonts.c</code></td><td>Fast parsing in C, and the reference for the graphics and keyboard protocols</td></tr>
+<tr><td><a href="https://github.com/wezterm/wezterm">WezTerm</a> (Rust)</td><td><code>term/</code>, <code>termwiz/</code>, <code>vtparse/</code>, <code>wezterm-gui/</code></td><td>The same parts as reusable crates, plus a multiplexer</td></tr>
+</tbody></table></div>
+<h3>Articles and specifications</h3>
+<ul>
+<li><a href="https://vt100.net/emu/dec_ansi_parser">A parser for DEC's ANSI-compatible video terminals</a>, by Paul Williams: the state machine.</li>
+<li><a href="https://invisible-island.net/xterm/ctlseqs/ctlseqs.html">XTerm Control Sequences</a>: every sequence, as xterm does it.</li>
+<li><a href="https://man7.org/linux/man-pages/man7/pty.7.html">pty(7)</a>, <a href="https://man7.org/linux/man-pages/man3/forkpty.3.html">forkpty(3)</a> and <a href="https://man7.org/linux/man-pages/man4/tty_ioctl.4.html">tty_ioctl(4)</a> (for the window size).</li>
+<li><a href="https://neugierig.org/software/blog/2016/07/terminal-emulators.html">Adventures in terminal emulators</a>, by Evan Martin: what he learned writing one.</li>
+<li><a href="https://github.com/viktomas/gritty">gritty</a> (Go) and the <a href="https://web.stanford.edu/~kaicui/projects/tern">Tern</a> project page (Rust and Metal): two from-scratch terminals with the parser, grid and renderer in separate parts.</li>
+<li><a href="https://dev.to/nick_skriabin/attyx-tiny-and-fast-gpu-accelerated-terminal-emulator-1fbd">Attyx</a>: a small GPU terminal in Zig, with the thread design explained.</li>
+<li>Specifications for newer features: <a href="https://sw.kovidgoyal.net/kitty/graphics-protocol/">kitty graphics</a>, <a href="https://sw.kovidgoyal.net/kitty/keyboard-protocol/">kitty keyboard</a>, <a href="https://gist.github.com/egmontkob/eb114294efbcd5adb1944c9f3cb5feda">hyperlinks</a>, <a href="https://iterm2.com/3.6/documentation-escape-codes.html">iTerm2 escape codes</a>, <a href="https://contour-terminal.org/vt-extensions/synchronized-output/">synchronized output</a>.</li>
+<li>Unicode: <a href="https://www.unicode.org/reports/tr11/">UAX #11, East Asian Width</a> and <a href="https://www.unicode.org/reports/tr29/">UAX #29, text segmentation</a>.</li>
+</ul>
+<p class="note">A <a href="https://leanpub.com/modernterminalarchitecture">paid book on modern terminal architecture</a> also exists, covering the same ground ending in a Rust terminal. I have not read it, so I cannot say whether it is good.</p>
+</section>
+</main>
+</div>
+<script>
+(function(){
+  var KEY='terminal-emulator-progress';
+  var state={};
+  try{state=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){state={};}
+  function save(){ try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){} }
+  var toc=document.getElementById('toc'), progs=[];
+  document.querySelectorAll('main > section').forEach(function(sec){
+    var a=document.createElement('a'), span=document.createElement('span'), li=document.createElement('li');
+    a.href='#'+sec.id; a.textContent=sec.querySelector('h2').textContent;
+    span.className='prog'; a.appendChild(span); li.appendChild(a); toc.appendChild(li);
+    sec.querySelectorAll('.ex[data-ex]').forEach(function(ex){
+      var box=document.createElement('input'), id=ex.getAttribute('data-ex');
+      box.type='checkbox'; box.dataset.id=id; box.checked=!!state[id];
+      box.setAttribute('aria-label','Done');
+      ex.classList.toggle('done',box.checked);
+      ex.querySelector('h4').prepend(box);
+      box.addEventListener('change',function(){ state[id]=box.checked; ex.classList.toggle('done',box.checked); save(); update(); });
+    });
+    progs.push([sec,span]);
+  });
+  function update(){
+    progs.forEach(function(p){
+      var all=p[0].querySelectorAll('input[data-id]'), done=p[0].querySelectorAll('input[data-id]:checked');
+      p[1].textContent=all.length?done.length+'/'+all.length:'';
+      p[1].classList.toggle('done',all.length>0&&done.length===all.length);
+    });
+    var all=document.querySelectorAll('input[data-id]').length, done=document.querySelectorAll('input[data-id]:checked').length;
+    document.getElementById('doneCount').textContent=done;
+    document.getElementById('totalCount').textContent=all;
+    document.getElementById('overallBar').style.width=(all?100*done/all:0)+'%';
+  }
+  var resetBtn=document.getElementById('resetBtn'), armed=null;
+  resetBtn.addEventListener('click',function(){
+    if(!armed){ resetBtn.textContent='Click again to clear'; armed=setTimeout(function(){ armed=null; resetBtn.textContent='Reset progress'; },3000); return; }
+    clearTimeout(armed); armed=null; resetBtn.textContent='Reset progress';
+    state={}; save();
+    document.querySelectorAll('input[data-id]').forEach(function(b){b.checked=false;});
+    document.querySelectorAll('.ex.done').forEach(function(e){e.classList.remove('done');});
+    update(); });
+  document.getElementById('themeBtn').addEventListener('click',function(){
+    var r=document.documentElement, cur=r.getAttribute('data-theme');
+    var dark=cur?cur==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    r.setAttribute('data-theme',dark?'light':'dark'); });
+  update();
+})();
+</script>
+</body>
+</html>
