@@ -1,8 +1,0 @@
-[package]
-name = "myvi"
-version = "0.1.0"
-edition = "2024"
-rust-version = "1.100"
-
-[dependencies]
-# none on purpose: the terminal code is written by hand in src/tui.rs
