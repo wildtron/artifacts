@@ -177,8 +177,13 @@ main > section{border:0;border-radius:var(--md-shape-l);background:var(--md-sys-
 header.hero h1,.hero h1{font-weight:400}
 
 /* Top app bar with the way back to the index (added by build.js). */
-.md3-bar{display:flex;align-items:center;gap:8px;min-height:64px;padding:8px max(16px,env(safe-area-inset-left));
+.md3-bar{position:sticky;top:0;z-index:50;box-sizing:border-box;height:64px;display:flex;align-items:center;gap:8px;padding:8px max(16px,env(safe-area-inset-left));
   background:var(--md-sys-color-surface-container);color:var(--md-sys-color-on-surface);font-family:var(--md-font)}
+/* The bar stays put, so everything else that sticks or jumps must start below it. */
+:root{--md-bar-h:64px}
+html{scroll-padding-top:var(--md-bar-h)}
+html nav{top:var(--md-bar-h);height:calc(100vh - var(--md-bar-h))}
+html .wrap > .bar{top:var(--md-bar-h)}
 .md3-home{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 12px;border-radius:20px;
   color:var(--md-sys-color-on-secondary-container);background:var(--md-sys-color-secondary-container);
   font:500 14px/20px var(--md-font);letter-spacing:.1px;text-decoration:none}
