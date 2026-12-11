@@ -1,0 +1,1212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algorithms from Beginner to Hard: With Big O and Little o in Depth</title>
+<meta name="description" content="A study guide to algorithms and their analysis. A long, careful treatment of O, Omega, Theta, little o and little omega, then recurrences, data structures, sorting, graphs, dynamic programming, strings, randomness, NP-completeness and advanced topics. Pseudocode and exercises.">
+<meta name="category" content="Programming">
+<style id="md3">
+/* Material Design 3 theme for every page on artifacts.sjf.gdn.
+   build.js copies this file into each page (as a style element with id md3), so edit it here, then
+   run `node build.js`. Colours are the M3 baseline scheme; each page's own variable names are
+   mapped onto the M3 colour roles at the bottom, so the pages keep their layouts. */
+@import url("https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..700&family=Roboto+Mono:wght@400;500&display=swap");
+
+:root{
+  --md-font:"Roboto Flex",Roboto,system-ui,sans-serif;
+  --md-mono:"Roboto Mono",ui-monospace,monospace;
+  --md-shape-xs:4px; --md-shape-s:8px; --md-shape-m:12px; --md-shape-l:16px; --md-shape-xl:28px;
+  --md-elev-1:0 1px 2px rgb(0 0 0/.3),0 1px 3px 1px rgb(0 0 0/.15);
+  --md-elev-2:0 1px 2px rgb(0 0 0/.3),0 2px 6px 2px rgb(0 0 0/.15);
+  color-scheme:light;
+  --md-sys-color-primary:#6750a4; --md-sys-color-on-primary:#fff;
+  --md-sys-color-primary-container:#eaddff; --md-sys-color-on-primary-container:#21005d;
+  --md-sys-color-secondary:#625b71; --md-sys-color-secondary-container:#e8def8; --md-sys-color-on-secondary-container:#1d192b;
+  --md-sys-color-tertiary:#7d5260; --md-sys-color-tertiary-container:#ffd8e4; --md-sys-color-on-tertiary-container:#31111d;
+  --md-sys-color-error:#b3261e; --md-sys-color-error-container:#f9dedc;
+  --md-sys-color-success:#386a20; --md-sys-color-success-container:#b8f397;
+  --md-sys-color-warning:#7c5800;
+  --md-sys-color-surface:#fef7ff; --md-sys-color-on-surface:#1d1b20; --md-sys-color-on-surface-variant:#49454f;
+  --md-sys-color-surface-container-lowest:#fff; --md-sys-color-surface-container-low:#f7f2fa;
+  --md-sys-color-surface-container:#f3edf7; --md-sys-color-surface-container-high:#ece6f0;
+  --md-sys-color-surface-container-highest:#e6e0e9;
+  --md-sys-color-outline:#79747e; --md-sys-color-outline-variant:#cac4d0;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --md-sys-color-primary:#d0bcff; --md-sys-color-on-primary:#381e72;
+    --md-sys-color-primary-container:#4f378b; --md-sys-color-on-primary-container:#eaddff;
+    --md-sys-color-secondary:#ccc2dc; --md-sys-color-secondary-container:#4a4458; --md-sys-color-on-secondary-container:#e8def8;
+    --md-sys-color-tertiary:#efb8c8; --md-sys-color-tertiary-container:#633b48; --md-sys-color-on-tertiary-container:#ffd8e4;
+    --md-sys-color-error:#f2b8b5; --md-sys-color-error-container:#8c1d18;
+    --md-sys-color-success:#9dd67d; --md-sys-color-success-container:#205107;
+    --md-sys-color-warning:#f6be48;
+    --md-sys-color-surface:#141218; --md-sys-color-on-surface:#e6e0e9; --md-sys-color-on-surface-variant:#cac4d0;
+    --md-sys-color-surface-container-lowest:#0f0d13; --md-sys-color-surface-container-low:#1d1b20;
+    --md-sys-color-surface-container:#211f26; --md-sys-color-surface-container-high:#2b2930;
+    --md-sys-color-surface-container-highest:#36343b;
+    --md-sys-color-outline:#938f99; --md-sys-color-outline-variant:#49454f;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --md-sys-color-primary:#d0bcff; --md-sys-color-on-primary:#381e72;
+  --md-sys-color-primary-container:#4f378b; --md-sys-color-on-primary-container:#eaddff;
+  --md-sys-color-secondary:#ccc2dc; --md-sys-color-secondary-container:#4a4458; --md-sys-color-on-secondary-container:#e8def8;
+  --md-sys-color-tertiary:#efb8c8; --md-sys-color-tertiary-container:#633b48; --md-sys-color-on-tertiary-container:#ffd8e4;
+  --md-sys-color-error:#f2b8b5; --md-sys-color-error-container:#8c1d18;
+  --md-sys-color-success:#9dd67d; --md-sys-color-success-container:#205107;
+  --md-sys-color-warning:#f6be48;
+  --md-sys-color-surface:#141218; --md-sys-color-on-surface:#e6e0e9; --md-sys-color-on-surface-variant:#cac4d0;
+  --md-sys-color-surface-container-lowest:#0f0d13; --md-sys-color-surface-container-low:#1d1b20;
+  --md-sys-color-surface-container:#211f26; --md-sys-color-surface-container-high:#2b2930;
+  --md-sys-color-surface-container-highest:#36343b;
+  --md-sys-color-outline:#938f99; --md-sys-color-outline-variant:#49454f;
+}
+
+/* Each page family's own variables -> M3 roles. Triple :root beats the pages' own
+   light and dark rules, whatever order they come in. */
+:root:root:root{
+  --bg:var(--md-sys-color-surface);
+  --surface:var(--md-sys-color-surface-container-low);
+  --card:var(--md-sys-color-surface-container-low);
+  --side:var(--md-sys-color-surface-container-low);
+  --node:var(--md-sys-color-surface-container-lowest);
+  --row:var(--md-sys-color-surface-container);
+  --ink:var(--md-sys-color-on-surface);
+  --fg:var(--md-sys-color-on-surface);
+  --muted:var(--md-sys-color-on-surface-variant);
+  --line:var(--md-sys-color-outline-variant);
+  --accent:var(--md-sys-color-primary);
+  --accent-soft:var(--md-sys-color-primary-container);
+  --chip:var(--md-sys-color-secondary-container);
+  --code-bg:var(--md-sys-color-surface-container-highest);
+  --code:var(--md-sys-color-surface-container-highest);
+  --track-a:var(--md-sys-color-secondary);
+  --track-b:var(--md-sys-color-success);
+  --ok:var(--md-sys-color-success);
+  --ok-soft:var(--md-sys-color-success-container);
+  --danger:var(--md-sys-color-error);
+  --danger-soft:var(--md-sys-color-error-container);
+  --warn:var(--md-sys-color-warning);
+  --font:var(--md-font);
+  --mono:var(--md-mono);
+}
+
+/* Colours that only some pages use, as M3 roles or extended colours. */
+:root:root:root{
+  --pg:var(--md-sys-color-primary); --my:var(--md-sys-color-warning); --ora:var(--md-sys-color-error);
+  --blue:#0b57d0; --blue-bg:#d3e3fd; --red:var(--md-sys-color-error); --red-bg:var(--md-sys-color-error-container);
+  --purple:var(--md-sys-color-primary); --purple-bg:var(--md-sys-color-primary-container); --on-team:#fff;
+}
+@media (prefers-color-scheme:dark){:root:root:root:not([data-theme="light"]){--blue:#a8c7fa;--blue-bg:#0842a0;--on-team:#1d1b20}}
+:root:root:root[data-theme="dark"]{--blue:#a8c7fa;--blue-bg:#0842a0;--on-team:#1d1b20}
+
+/* ---------- The shared shell: every page gets this layout, type scale and set of components. ---------- */
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--md-bar-h)}
+body{margin:0;background:var(--md-sys-color-surface);color:var(--md-sys-color-on-surface);font:400 16px/1.6 var(--md-font)}
+a{color:var(--md-sys-color-primary);text-underline-offset:2px;overflow-wrap:anywhere}
+code{font:400 .88em var(--md-mono);background:var(--md-sys-color-surface-container-highest);padding:1px 6px;border-radius:var(--md-shape-xs)}
+h1,h2,h3,h4{font-family:var(--md-font);letter-spacing:0;text-wrap:balance}
+h1{font:400 36px/44px var(--md-font);margin:0 0 8px}
+h2{font:400 28px/36px var(--md-font);margin:0 0 12px;scroll-margin-top:16px}
+h3{font:500 20px/28px var(--md-font);margin:28px 0 10px;scroll-margin-top:16px}
+h4{font:500 16px/24px var(--md-font);margin:20px 0 6px}
+button{font:500 14px/20px var(--md-font);letter-spacing:.1px;height:32px;padding:0 14px;border-radius:var(--md-shape-s);cursor:pointer;
+  background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);border:0}
+button:hover{box-shadow:var(--md-elev-1)}
+
+/* page frame: navigation drawer + content column */
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr);max-width:1320px;margin:0 auto}
+nav{position:sticky;top:var(--md-bar-h);height:calc(100vh - var(--md-bar-h));overflow-y:auto;padding:20px 12px 24px;
+  background:none;border:0;border-right:1px solid var(--md-sys-color-outline-variant)}
+nav .brand{font:500 22px/28px var(--md-font);padding:0 12px;margin-bottom:4px}
+nav .overall{font:400 12px/16px var(--md-font);color:var(--md-sys-color-on-surface-variant);padding:0 12px;margin-bottom:8px}
+nav .bar,.pbar{height:4px;margin:0 12px 16px;border-radius:2px;overflow:hidden;background:var(--md-sys-color-secondary-container)}
+nav .bar span,.pbar i{display:block;height:100%;width:0;background:var(--md-sys-color-primary);transition:width .3s}
+nav ul{list-style:none;margin:0;padding:0}
+nav li a,nav .links a{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border-radius:20px;
+  color:var(--md-sys-color-on-surface-variant);text-decoration:none;font:500 14px/20px var(--md-font);letter-spacing:.1px}
+nav li a:hover,nav .links a:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent);color:var(--md-sys-color-on-surface)}
+nav li a:focus-visible{background:var(--md-sys-color-secondary-container)}
+nav li.part{font:500 12px/16px var(--md-font);letter-spacing:.5px;text-transform:uppercase;color:var(--md-sys-color-on-surface-variant);padding:16px 12px 4px}
+.prog{font-size:12px;color:var(--md-sys-color-on-surface-variant);font-variant-numeric:tabular-nums;white-space:nowrap}
+.prog.done{color:var(--md-sys-color-success);font-weight:500}
+nav .tools{margin:16px 12px 0;display:flex;gap:8px;flex-wrap:wrap}
+main{padding:32px 48px 80px;min-width:0}
+header.hero{margin-bottom:24px}
+header.hero h1{font:400 36px/44px var(--md-font);margin:0 0 8px}
+header.hero p{color:var(--md-sys-color-on-surface-variant);margin:0 0 6px}
+.uses{color:var(--md-sys-color-on-surface)}
+.lede{font-size:18px;line-height:28px;color:var(--md-sys-color-on-surface-variant);margin-top:0}
+
+/* content cards */
+main > section,section.module,section.block{background:var(--md-sys-color-surface-container-low);border:0;border-radius:var(--md-shape-l);
+  padding:24px 28px;margin:16px 0;scroll-margin-top:12px}
+main > section > h2:first-child,section.module > h2:first-child,section.block > h2:first-child{margin-top:0}
+pre{background:var(--md-sys-color-surface-container-highest);padding:12px 16px;border-radius:var(--md-shape-m);overflow-x:auto;font-size:13px;line-height:1.5;margin:8px 0}
+pre code{background:none;padding:0;word-break:normal}
+main p code,main li code,main td code{overflow-wrap:anywhere;word-break:break-word}
+code,pre{font-variant-ligatures:none}
+.tbl{overflow-x:auto;margin:10px 0 16px;border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-shape-m)}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:20px}
+th,td{text-align:left;padding:10px 14px;vertical-align:top;border-bottom:1px solid var(--md-sys-color-outline-variant)}
+th{background:var(--md-sys-color-surface-container-high);font-weight:500;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:first-child code,table.cmp td:first-child,table.cmp th:first-child{white-space:nowrap}
+.note{background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container);border-radius:var(--md-shape-m);padding:12px 16px}
+.note a,.note code{color:inherit}
+details{border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-shape-m);padding:8px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:500}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0}
+.flow span{position:relative;border:1px solid var(--md-sys-color-outline);border-radius:var(--md-shape-s);padding:4px 12px;font:500 14px/24px var(--md-font)}
+.flow span:not(:last-child)::after{content:"→";position:absolute;left:100%;margin-left:5px;color:var(--md-sys-color-primary)}
+.flow span:not(:last-child){margin-right:22px}
+.src{margin:14px 0 -4px;font:500 12px/16px var(--md-mono);color:var(--md-sys-color-on-surface-variant)}
+main li{margin:3px 0}
+dl div{padding:8px 0;border-bottom:1px solid var(--md-sys-color-outline-variant)}
+dt{font-weight:500}dd{margin:0;color:var(--md-sys-color-on-surface-variant)}
+ul.checklist{list-style:none;padding:0;margin:8px 0 16px}
+li.task label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:var(--md-shape-s);cursor:pointer}
+li.task label:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent)}
+li.task input{margin-top:4px;width:18px;height:18px;flex:none}
+li.task input:checked + span{color:var(--md-sys-color-on-surface-variant);text-decoration:line-through}
+
+/* exercises */
+.exhead{margin-top:28px;padding-top:12px;border-top:1px solid var(--md-sys-color-outline-variant);font:500 20px/28px var(--md-font)}
+.ex{border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-shape-m);padding:16px 20px;margin:14px 0;background:var(--md-sys-color-surface)}
+.ex.done{opacity:.65}
+.ex h4{display:flex;align-items:center;gap:10px;margin:0 0 6px;font:500 16px/24px var(--md-font)}
+.ex h4 input{width:18px;height:18px;flex:none;margin:0}
+.ex .num{font:500 12px/20px var(--md-mono);background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container);border-radius:var(--md-shape-xs);padding:0 8px}
+.ex .tag{font:500 12px/20px var(--md-font);color:var(--md-sys-color-on-surface-variant);border:1px solid var(--md-sys-color-outline);border-radius:var(--md-shape-s);padding:0 8px}
+.ex > p{margin:4px 0 8px}
+.ex details{background:var(--md-sys-color-surface-container-low)}
+.expect .lbl{font:500 12px/16px var(--md-font);text-transform:uppercase;letter-spacing:.5px;color:var(--md-sys-color-on-surface-variant);margin-top:10px}
+.out td{font:400 13px var(--md-mono);white-space:pre}
+.out th{font:500 12px var(--md-mono)}
+.rows,.more{font-size:12px;color:var(--md-sys-color-on-surface-variant);margin:-8px 0 6px}
+.lang{font:500 12px/16px var(--md-font);color:var(--md-sys-color-on-surface-variant);margin-top:8px}
+pre.err{color:var(--md-sys-color-error);white-space:pre-wrap}
+.why{font-size:14px;color:var(--md-sys-color-on-surface-variant);margin:8px 0 0}
+details .why{margin:0}
+.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.vs > div > b{display:block;font-size:13px;margin-top:6px}
+
+/* filters and project cards used by the roadmap and curriculum pages */
+nav .barrow{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:0 12px 12px;font-size:14px}
+nav .links{display:flex;flex-direction:column;margin-top:8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:32px;padding:0 12px;border:1px solid var(--md-sys-color-outline);background:none;color:var(--md-sys-color-on-surface-variant);border-radius:var(--md-shape-s);font:500 14px/30px var(--md-font);box-shadow:none}
+.chip:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent);box-shadow:none}
+.chip.on{background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);border-color:transparent}
+button.link{background:none;color:var(--md-sys-color-primary);padding:0 10px;border-radius:20px}
+button.link:hover{background:color-mix(in srgb,var(--md-sys-color-primary) 8%,transparent);box-shadow:none}
+.phase{background:var(--md-sys-color-surface-container-low);border-radius:var(--md-shape-l);padding:24px 28px;margin:16px 0}
+main > #pre:not(:empty),main > #post:not(:empty){background:var(--md-sys-color-surface-container-low);border-radius:var(--md-shape-l);padding:24px 28px;margin:16px 0}
+.phase > h2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:0}
+.phase details.proj{background:var(--md-sys-color-surface)}
+footer{color:var(--md-sys-color-on-surface-variant);font-size:14px;margin-top:24px}
+
+/* "Plan in pseudocode", with the real code behind a hint that opens one line at a time */
+.plan{margin:8px 0 0}
+.plan-t{font:500 12px/16px var(--md-font);text-transform:uppercase;letter-spacing:.5px;color:var(--md-sys-color-on-surface-variant);margin:8px 0 2px}
+pre.pseudo{background:var(--md-sys-color-surface-container-high);border-left:4px solid var(--md-sys-color-primary);border-radius:0 var(--md-shape-m) var(--md-shape-m) 0}
+details.hint{border-style:dashed;margin:6px 0 12px}
+details.hint pre{margin:4px 0}
+.hintbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 2px}
+.hintbar button:disabled{opacity:.45;cursor:default;box-shadow:none}
+.h-count{font-size:12px;color:var(--md-sys-color-on-surface-variant)}
+.hint .ln.off{display:none}
+
+@media (max-width:860px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--md-sys-color-outline-variant);padding:16px 12px}
+  main{padding:20px 12px 60px}
+  main > section,section.module,section.block{padding:18px 16px}
+  .ex{padding:12px 14px}
+  h1,header.hero h1{font-size:30px;line-height:38px}
+}
+@media print{
+  nav{display:none}.layout{display:block}main{padding:0}
+  details{border:0;padding:0}details > *{display:block}
+  main > section,section.module,section.block{break-inside:auto}
+  a{color:inherit}
+}
+
+/* Top app bar with the way back to the index (added by build.js). */
+.md3-bar{position:sticky;top:0;z-index:50;box-sizing:border-box;height:64px;display:flex;align-items:center;gap:8px;padding:8px max(16px,env(safe-area-inset-left));
+  background:var(--md-sys-color-surface-container);color:var(--md-sys-color-on-surface);font-family:var(--md-font)}
+/* The bar stays put, so everything else that sticks or jumps must start below it. */
+:root{--md-bar-h:64px}
+.md3-home{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 12px;border-radius:20px;
+  color:var(--md-sys-color-on-secondary-container);background:var(--md-sys-color-secondary-container);
+  font:500 14px/20px var(--md-font);letter-spacing:.1px;text-decoration:none}
+.md3-home:hover{box-shadow:var(--md-elev-1)}
+.md3-home svg{width:20px;height:20px;fill:currentColor}
+.md3-bar .md3-title{font:400 22px/28px var(--md-font);margin-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:600px){.md3-bar .md3-title{display:none}}
+@media print{.md3-bar{display:none}}
+
+/* algorithm study: definition boxes and the ratio explorer */
+.def{background:var(--md-sys-color-surface-container-high);border-left:4px solid var(--md-sys-color-primary);border-radius:0 var(--md-shape-m) var(--md-shape-m) 0;padding:12px 16px;margin:10px 0}
+.explorer{border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-shape-m);padding:12px 16px;margin:14px 0}
+.explorer select{font:inherit;padding:4px 8px;border-radius:8px;background:var(--md-sys-color-surface);color:inherit;border:1px solid var(--md-sys-color-outline)}
+.exrow label{margin-right:12px}
+</style>
+</head>
+<body><!--md3-bar--><header class="md3-bar"><a class="md3-home" href="https://artifacts.sjf.gdn/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg>All pages</a><span class="md3-title">Algorithms from Beginner to Hard: With Big O and Little o in Depth</span></header><!--/md3-bar-->
+<div class="layout">
+<nav aria-label="Contents">
+  <div class="brand">Algorithms</div>
+  <div class="overall"><span id="doneCount">0</span> of <span id="totalCount">0</span> exercises done</div>
+  <div class="bar"><span id="overallBar"></span></div>
+  <ul id="toc"></ul>
+  <div class="tools"><button id="themeBtn" type="button">Light / dark</button><button id="resetBtn" type="button">Reset progress</button></div>
+</nav>
+<main>
+<header class="hero">
+<h1>Algorithms from Beginner to Hard</h1>
+<p>A study guide for algorithms and for the language used to talk about them. The first third is a slow, careful treatment of asymptotic notation: <b>O</b>, <b>Ω</b>, <b>Θ</b>, and the often neglected <b>little o</b> and <b>little ω</b>. The rest builds on it: recurrences, data structures, sorting, graphs, dynamic programming, strings, randomness, NP-completeness and some advanced topics.</p>
+<p class="uses"><b>Languages used:</b> pseudocode only. Do the exercises in any language you like. If you want a suggestion, use Python 3.15 for quick experiments and C++26 (GCC 16) when the speed matters.</p>
+</header>
+
+<section id="start"><h2>0. How to use this</h2>
+<p class="lede">You learn algorithms by writing them, proving them and measuring them. Reading is the smallest part.</p>
+<h3>The levels</h3>
+<div class="tbl"><table class="cmp">
+<thead><tr><th>Level</th><th>Sections</th><th>You can already</th><th>You will be able to</th></tr></thead>
+<tbody>
+<tr><td>Beginner</td><td>1, 2 (first half), 4, 5</td><td>write loops, functions, arrays</td><td>count steps, name the growth of a function, use arrays, hash tables, heaps, sort and search</td></tr>
+<tr><td>Intermediate</td><td>2 (second half), 3, 6, 7</td><td>the above, and basic proofs by induction</td><td>prove bounds from the definitions, solve recurrences, use graph algorithms, design greedy and dynamic-programming solutions</td></tr>
+<tr><td>Hard</td><td>8 to 11</td><td>the above</td><td>analyse randomised and amortised algorithms, prove lower bounds, recognise NP-hard problems and choose a way around them</td></tr>
+</tbody></table></div>
+<h3>The method</h3>
+<ol>
+<li><b>Read a section, then close it.</b> Write down the definition from memory.</li>
+<li><b>Do the exercises before you open the hints.</b> Each hint is a separate fold: Hint 1 nudges, Hint 2 gives the idea, the Sketch gives the answer. Take only as many as you need.</li>
+<li><b>Prove it, then run it.</b> For every algorithm, write the running time as a formula, then time it for several input sizes and check that the numbers agree (section 2.12 shows how).</li>
+<li><b>Keep a notebook</b> of the statements that surprised you. The surprises are where the learning is.</li>
+</ol>
+<h3>Prerequisites</h3>
+<p>Powers and logarithms, sums with a sigma, proof by induction, and what a function is. If logarithms feel shaky, read section 2.0 slowly. You do not need calculus for most of the page. Limits appear in section 2 and they are explained as they come.</p>
+<h3>Pseudocode</h3>
+<p>The algorithms are written in plain words and indentation. <code>:=</code> sets a value. Arrays start at index 1 when the maths is easier that way, and the text says so when it does. <code>A[i..j]</code> is the slice from i to j, ends included. <code>⌊x⌋</code> rounds down and <code>⌈x⌉</code> rounds up. Nothing here is compiled. The pseudocode is meant to be short enough to hold in your head and exact enough to translate.</p>
+<p class="note"><b>Sources.</b> The structure follows the common university courses (see section 12). Statements of theorems come from those books and from the Wikipedia pages that I link where it helps. Where I give a proof or a number, I checked it. The numerical examples (the constants in section 2.7, the recurrence limits in section 3) were checked with a short script when this page was written.</p>
+</section>
+
+<section id="count"><h2>1. Counting work</h2>
+<p class="lede">Before notation: what are we counting, and why do we count it that way?</p>
+<h3>1.1 The model</h3>
+<p>We cannot measure seconds. They depend on the machine, the language, the compiler and what else is running. So we count <b>basic steps</b> on an imaginary computer, the <b>RAM model</b> (random access machine): one step is an addition, a comparison, an assignment, or reading or writing one memory cell by its address. Every step costs 1.</p>
+<p>This is wrong in detail, and useful in practice. Real machines have caches, and a memory read can cost a hundred times an addition. The model hides that. When it matters, you change the model (section 11). Always know which model you are using.</p>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>What costs 1</th><th>Used for</th></tr></thead>
+<tbody>
+<tr><td>Unit-cost RAM</td><td>Arithmetic on numbers, any size</td><td>Most algorithm courses. Can mislead when numbers get huge</td></tr>
+<tr><td>Word RAM</td><td>Arithmetic on numbers of w bits, where w ≥ log n</td><td>Hashing, integer sorting, honest about big numbers</td></tr>
+<tr><td>Bit model</td><td>One bit operation</td><td>Multiplying big integers, cryptography</td></tr>
+<tr><td>Comparison model</td><td>One comparison of two items. Nothing else is counted</td><td>Lower bounds for sorting and searching</td></tr>
+<tr><td>External memory</td><td>One block transfer between disk and memory</td><td>Databases, huge data</td></tr>
+</tbody></table></div>
+<h3>1.2 Input size, and the cases</h3>
+<p>The running time is a function of the <b>size of the input</b>, written n. For a list, n is its length. For a graph, there are two numbers, V (vertices) and E (edges). For a number, the size is the count of its <em>digits</em>, not its value. That last point causes real mistakes, and it comes back in section 7.4 and section 10.</p>
+<ul>
+<li><b>Worst case:</b> the largest running time over all inputs of size n. This is the usual guarantee.</li>
+<li><b>Best case:</b> the smallest. Rarely useful. An algorithm that is fast on one lucky input has told you nothing.</li>
+<li><b>Average case:</b> the mean over some chosen distribution of inputs. You must say which distribution. "Average" with no distribution means nothing.</li>
+<li><b>Expected case:</b> the mean over the algorithm's own random choices, for the worst input. This one is a guarantee, and it is the subject of section 9.</li>
+<li><b>Amortised:</b> the average over a sequence of operations, for the worst sequence. No probability in it. See section 4.5.</li>
+</ul>
+<h3>1.3 Counting by example</h3>
+<pre class="pseudo"><code>function sum(A[1..n]):
+    total := 0                       // 1 step
+    for i := 1 to n:                 // the test runs n+1 times
+        total := total + A[i]        // 2 steps (read and add) plus 1 to store: n times
+    return total</code></pre>
+<p>About <code>4n + 3</code> steps, depending on how finely you count. A finer count changes the numbers, not the shape. The shape is "a constant times n". That is what the notation in section 2 keeps.</p>
+<pre class="pseudo"><code>function has_duplicate(A[1..n]):
+    for i := 1 to n:
+        for j := i + 1 to n:
+            if A[i] == A[j]: return true
+    return false</code></pre>
+<p>The inner test runs <code>(n−1) + (n−2) + … + 1 = n(n−1)/2</code> times in the worst case (no duplicate). That is <code>n²/2 − n/2</code>. Again the shape is what counts: a constant times n². The best case is 1 test (the first two are equal). So "the running time" is not one number until you say which case.</p>
+<pre class="pseudo"><code>function count_halvings(n):
+    steps := 0
+    while n &gt; 1:
+        n := ⌊n / 2⌋
+        steps := steps + 1
+    return steps</code></pre>
+<p>The loop runs <code>⌊log₂ n⌋</code> times. Whenever a value is halved (or multiplied by a constant) each round, expect a logarithm.</p>
+<h3>1.4 Four sums to know by heart</h3>
+<div class="tbl"><table>
+<thead><tr><th>Sum</th><th>Value</th><th>Shape</th></tr></thead>
+<tbody>
+<tr><td>1 + 2 + … + n</td><td>n(n+1)/2</td><td>n²</td></tr>
+<tr><td>1² + 2² + … + n²</td><td>n(n+1)(2n+1)/6</td><td>n³</td></tr>
+<tr><td>1 + 2 + 4 + … + 2<sup>k</sup></td><td>2<sup>k+1</sup> − 1</td><td>the last term, times 2</td></tr>
+<tr><td>1 + ½ + ⅓ + … + 1/n (the harmonic number H<sub>n</sub>)</td><td>ln n + 0.5772… + small</td><td>log n</td></tr>
+</tbody></table></div>
+<p>The third line is worth remembering: <em>in a geometric sum that grows, the last term is about as large as everything before it</em>. A geometric sum that shrinks is dominated by its first term.</p>
+<div class="exhead">Exercises</div>
+<div class="ex" data-ex="e1-1"><h4><span class="num">1.1</span>Count a loop <span class="tag">beginner</span></h4>
+<p>For each fragment write the exact number of times the marked line runs, as a function of n, and then say its shape.</p>
+<pre class="pseudo"><code>(a) for i := 1 to n: for j := 1 to n: work()
+(b) for i := 1 to n: for j := 1 to i: work()
+(c) for i := 1 to n: for j := 1 to n by doubling j: work()      // j = 1, 2, 4, 8, ...
+(d) i := n;  while i &gt;= 1: work(); i := ⌊i / 3⌋
+(e) for i := 1 to n: for j := i to n by adding i to j: work()     // j = i, 2i, 3i, ...</code></pre>
+<p><b>Done when</b> you have an answer for all five, and you checked each by running it for n = 10, 100, 1000.</p>
+<details><summary>Hint 1</summary><p>For (e), the inner loop runs about n/i times. Then you must add up n/i for i from 1 to n.</p></details>
+<details><summary>Hint 2</summary><p>That sum is n times the harmonic number of n.</p></details>
+<details><summary>Sketch</summary><p>(a) n², shape n². (b) n(n+1)/2, shape n². (c) n · (⌊log₂ n⌋+1), shape n log n. (d) ⌊log₃ n⌋ + 1, shape log n. (e) about n·H<sub>n</sub> ≈ n ln n, shape n log n.</p></details></div>
+<div class="ex" data-ex="e1-2"><h4><span class="num">1.2</span>Best and worst case of linear search <span class="tag">beginner</span></h4>
+<p>Write linear search for a value in an unsorted array. Give the number of comparisons in the best case, the worst case, and the average case if the value is present and every position is equally likely.</p>
+<p><b>Done when</b> your average-case figure is derived, not guessed, and you can say what the assumption "every position is equally likely" was.</p>
+<details><summary>Sketch</summary><p>Best 1. Worst n. Average (1 + 2 + … + n)/n = (n+1)/2. If the value may be missing, you must also say how likely that is.</p></details></div>
+<div class="ex" data-ex="e1-3"><h4><span class="num">1.3</span>The size of a number <span class="tag">beginner</span></h4>
+<p>A program tests whether m is prime by trying every divisor from 2 up to ⌊√m⌋. It takes about √m steps. What is the input size, in bits? Write the running time as a function of that size.</p>
+<p><b>Done when</b> you can explain why this algorithm is called <em>exponential</em> even though √m looks small.</p>
+<details><summary>Sketch</summary><p>The input m has b = ⌈log₂(m+1)⌉ bits, so m is about 2<sup>b</sup> and √m is about 2<sup>b/2</sup>. In the size of the input the running time is exponential.</p></details></div>
+</section>
+
+<section id="asym"><h2>2. Asymptotic notation: O, Ω, Θ, o and ω</h2>
+<p class="lede">This section is long on purpose. Almost every wrong claim about running time comes from reading the notation loosely. Go slowly, and do the exercises.</p>
+
+<h3>2.0 A refresher on logarithms and powers</h3>
+<ul>
+<li><code>log<sub>b</sub> x = y</code> means <code>b<sup>y</sup> = x</code>. In this page <code>log</code> with no base is base 2, and <code>ln</code> is the natural logarithm (base e ≈ 2.718).</li>
+<li><code>log(xy) = log x + log y</code>, <code>log(x<sup>k</sup>) = k·log x</code>, and <code>log<sub>a</sub> x = log<sub>b</sub> x / log<sub>b</sub> a</code>. The last rule says that <b>changing the base multiplies by a constant</b>. That is why the base of a logarithm never appears inside O.</li>
+<li><code>x<sup>a+b</sup> = x<sup>a</sup>·x<sup>b</sup></code> and <code>(x<sup>a</sup>)<sup>b</sup> = x<sup>ab</sup></code>. And <code>a<sup>log<sub>b</sub> c</sup> = c<sup>log<sub>b</sub> a</sup></code>: you can swap the base and the argument. This one is used in the master theorem.</li>
+<li>Exponentials with different bases are <em>not</em> a constant apart: <code>4<sup>n</sup> = (2<sup>n</sup>)²</code>, and 2<sup>n</sup> is far smaller.</li>
+<li><code>log n</code> is the number of times you can halve n before reaching 1. <code>log* n</code> (the iterated logarithm) is the number of times you can take log before reaching 1. It is at most 5 for any n you will meet.</li>
+</ul>
+
+<h3>2.1 Why a notation at all</h3>
+<p>Counting steps gave <code>4n + 3</code> for one loop and <code>n²/2 − n/2</code> for another (section 1). Two things in those formulas are noise:</p>
+<ol>
+<li><b>Constants.</b> They change with the machine and with how finely you count. A faster computer divides every running time by a constant.</li>
+<li><b>Lower-order terms.</b> For n = 1000, the term <code>n²/2</code> is 500 000 and <code>−n/2</code> is −500. For large n they vanish in comparison.</li>
+</ol>
+<p>What remains is the <b>growth rate</b>: how the running time changes when n grows. That is what the notation names. It answers "what happens when the input is ten times bigger", a question that is the same on every machine.</p>
+
+<h3>2.2 The five definitions</h3>
+<p>Let f and g be functions from the positive integers (or reals) to the non-negative reals. Think of f as "the running time of my algorithm" and g as "a simple function I compare it with".</p>
+<div class="def"><b>Big O</b> (an upper bound, "at most"). <code>f(n) = O(g(n))</code> means:
+<br>there exist a constant <i>c</i> &gt; 0 and a number <i>n</i><sub>0</sub> such that <code>f(n) ≤ c · g(n)</code> for every <i>n</i> ≥ <i>n</i><sub>0</sub>.</div>
+<div class="def"><b>Big Omega</b> (a lower bound, "at least"). <code>f(n) = Ω(g(n))</code> means:
+<br>there exist <i>c</i> &gt; 0 and <i>n</i><sub>0</sub> such that <code>f(n) ≥ c · g(n)</code> for every <i>n</i> ≥ <i>n</i><sub>0</sub>.</div>
+<div class="def"><b>Big Theta</b> (a tight bound, "the same order"). <code>f(n) = Θ(g(n))</code> means <code>f = O(g)</code> and <code>f = Ω(g)</code>.
+<br>In words: there exist <i>c</i><sub>1</sub>, <i>c</i><sub>2</sub> &gt; 0 and <i>n</i><sub>0</sub> such that <code>c<sub>1</sub>·g(n) ≤ f(n) ≤ c<sub>2</sub>·g(n)</code> for all <i>n</i> ≥ <i>n</i><sub>0</sub>.</div>
+<div class="def"><b>Little o</b> (strictly smaller). <code>f(n) = o(g(n))</code> means:
+<br>for <b>every</b> constant <i>c</i> &gt; 0 there is an <i>n</i><sub>0</sub> such that <code>f(n) &lt; c · g(n)</code> for every <i>n</i> ≥ <i>n</i><sub>0</sub>.</div>
+<div class="def"><b>Little omega</b> (strictly larger). <code>f(n) = ω(g(n))</code> means:
+<br>for <b>every</b> constant <i>c</i> &gt; 0 there is an <i>n</i><sub>0</sub> such that <code>f(n) &gt; c · g(n)</code> for every <i>n</i> ≥ <i>n</i><sub>0</sub>.</div>
+<p>Two sentences carry most of the meaning. <b>In O, the constant is chosen by you, once, after you see f and g.</b> <b>In o, the constant is chosen by your opponent, any size, however tiny, and you must still win by taking n large enough.</b> That is the whole difference between O and o, and it is a difference of the quantifiers: "<i>there exists</i> c" against "<i>for all</i> c".</p>
+<svg viewBox="0 0 520 220" role="img" aria-label="f stays below c times g after n0" style="max-width:560px;width:100%;margin:8px 0">
+<rect x="0" y="0" width="520" height="220" rx="12" fill="none"/>
+<line x1="40" y1="190" x2="500" y2="190" stroke="currentColor" stroke-width="1.5"/><line x1="40" y1="190" x2="40" y2="14" stroke="currentColor" stroke-width="1.5"/>
+<path d="M40 170 C 120 150, 180 90, 260 70 S 420 30, 500 22" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4"/>
+<path d="M40 180 C 100 120, 160 130, 220 100 S 330 78, 380 62 S 450 44, 500 40" fill="none" stroke="var(--md-sys-color-primary)" stroke-width="3"/>
+<line x1="220" y1="190" x2="220" y2="20" stroke="currentColor" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="224" y="212" font-size="13" fill="currentColor">n₀</text>
+<text x="404" y="18" font-size="13" fill="currentColor">c · g(n)</text>
+<text x="440" y="70" font-size="13" fill="var(--md-sys-color-primary)">f(n)</text>
+<text x="46" y="30" font-size="12" fill="currentColor">Before n₀, f may do anything. After n₀, it stays below c·g.</text>
+</svg>
+<h3>2.3 Reading the five as comparisons of numbers</h3>
+<p>For two numbers a and b you know the symbols ≤, ≥, =, &lt;, &gt;. The five notations are the same five ideas for the <em>growth</em> of two functions:</p>
+<div class="tbl"><table class="cmp">
+<thead><tr><th>Notation</th><th>Like</th><th>Reads as</th><th>Limit test (when the limit exists)</th></tr></thead>
+<tbody>
+<tr><td>f = O(g)</td><td>a ≤ b</td><td>f grows no faster than g</td><td>lim f/g &lt; ∞</td></tr>
+<tr><td>f = Ω(g)</td><td>a ≥ b</td><td>f grows at least as fast as g</td><td>lim f/g &gt; 0</td></tr>
+<tr><td>f = Θ(g)</td><td>a = b</td><td>same growth, up to a constant</td><td>0 &lt; lim f/g &lt; ∞</td></tr>
+<tr><td>f = o(g)</td><td>a &lt; b</td><td>f grows strictly slower</td><td>lim f/g = 0</td></tr>
+<tr><td>f = ω(g)</td><td>a &gt; b</td><td>f grows strictly faster</td><td>lim f/g = ∞</td></tr>
+</tbody></table></div>
+<p>The analogy is good, and it has one place where it fails (section 2.9): for numbers, any two are comparable. Two functions need not be.</p>
+<p>The relations between the five: <code>f = o(g)</code> implies <code>f = O(g)</code>, and says more: g is not O(f). <code>f = Θ(g)</code> excludes both <code>f = o(g)</code> and <code>f = ω(g)</code>. Also <code>f = O(g)</code> if and only if <code>g = Ω(f)</code> ("transpose symmetry"), and <code>f = o(g)</code> if and only if <code>g = ω(f)</code>. A useful way to say it: <b>O is "o or Θ"</b>. A function that is O(g) is either of strictly smaller order than g, or of the same order. There is no third kind, with one exception (functions that jump around, section 2.9).</p>
+
+<h3>2.4 The limit test, and where it breaks</h3>
+<p>If <code>g(n) &gt; 0</code> for large n, look at the ratio f/g as n → ∞. When the limit exists it settles everything, as the table above says. It is the fastest way to decide, and you should use it first.</p>
+<div class="def"><b>The precise form.</b> Use <code>limsup</code> (the largest value that the ratio keeps coming back near) and <code>liminf</code> (the smallest).
+<br><code>f = O(g)</code> ⇔ <code>limsup f/g &lt; ∞</code>.&nbsp; <code>f = Ω(g)</code> ⇔ <code>liminf f/g &gt; 0</code>.&nbsp; <code>f = o(g)</code> ⇔ <code>lim f/g = 0</code>.&nbsp; <code>f = ω(g)</code> ⇔ <code>lim f/g = ∞</code>.</div>
+<p>Why the care? Take <code>f(n) = n·(2 + sin n)</code> and <code>g(n) = n</code>. The ratio is <code>2 + sin n</code>, which keeps wandering between 1 and 3 and has <em>no limit</em>. Yet f = Θ(n): it is between n and 3n. The limit test would say "I cannot tell"; the definition says Θ. This is not a toy: running times of real algorithms can oscillate with the bits of n.</p>
+<p><b>Tools for finding the limit.</b></p>
+<ul>
+<li>Divide top and bottom by the highest power of n. For polynomials the answer is the ratio of the leading terms.</li>
+<li><b>L'Hôpital's rule</b>: if both functions go to ∞ (or both to 0), then <code>lim f/g = lim f′/g′</code> when the second limit exists. You may treat n as a real variable for this.</li>
+<li>Take logarithms. If <code>ln f − ln g → −∞</code>, the ratio goes to 0. This is how you compare n<sup>log n</sup> with 2<sup>n</sup>: ln of the first is <code>(ln n)²/ln 2</code>, ln of the second is <code>n ln 2</code>, and the second is far larger.</li>
+<li>Remember the ladder in section 2.6, so that you do not need to compute the common cases.</li>
+</ul>
+
+<h3>2.5 Rules you can rely on</h3>
+<div class="tbl"><table>
+<thead><tr><th>Rule</th><th>Statement</th><th>Use</th></tr></thead>
+<tbody>
+<tr><td>Reflexive</td><td>f = Θ(f)</td><td></td></tr>
+<tr><td>Transitive</td><td>f = O(g) and g = O(h) give f = O(h). The same for Ω, Θ, o, ω</td><td>chain a bound through a simpler function</td></tr>
+<tr><td>Symmetric (Θ only)</td><td>f = Θ(g) iff g = Θ(f)</td><td>Θ is an equivalence relation: it sorts functions into growth classes</td></tr>
+<tr><td>Transpose</td><td>f = O(g) iff g = Ω(f).&nbsp; f = o(g) iff g = ω(f)</td><td>turn an upper bound into a lower bound</td></tr>
+<tr><td>Constant factors</td><td>c·f = Θ(f) for any constant c &gt; 0</td><td>drop constants</td></tr>
+<tr><td>Sum</td><td>f<sub>1</sub> = O(g<sub>1</sub>) and f<sub>2</sub> = O(g<sub>2</sub>) give f<sub>1</sub> + f<sub>2</sub> = O(g<sub>1</sub> + g<sub>2</sub>) = O(max(g<sub>1</sub>, g<sub>2</sub>))</td><td>run two things one after the other: the slower one wins</td></tr>
+<tr><td>Product</td><td>f<sub>1</sub> = O(g<sub>1</sub>) and f<sub>2</sub> = O(g<sub>2</sub>) give f<sub>1</sub>·f<sub>2</sub> = O(g<sub>1</sub>·g<sub>2</sub>)</td><td>nested loops, a loop around a call</td></tr>
+<tr><td>Max</td><td>f + g = Θ(max(f, g))</td><td>a sum of non-negative terms is its largest term, up to a constant (for a fixed number of terms)</td></tr>
+<tr><td>Little o absorbs</td><td>f = o(g) gives f + g = Θ(g)</td><td>drop the smaller term</td></tr>
+<tr><td>Little o times anything</td><td>f<sub>1</sub> = o(g<sub>1</sub>) and f<sub>2</sub> = O(g<sub>2</sub>) give f<sub>1</sub>·f<sub>2</sub> = o(g<sub>1</sub>·g<sub>2</sub>)</td><td></td></tr>
+<tr><td>Logarithm</td><td>If f = O(g) and g ≥ 2 for large n, then log f = O(log g)</td><td>log of a polynomial is Θ(log n)</td></tr>
+</tbody></table></div>
+<p><b>Rules you may <em>not</em> assume</b> (each is false):</p>
+<ul>
+<li><code>f = O(g)</code> does <em>not</em> give <code>2<sup>f</sup> = O(2<sup>g</sup>)</code>. Take f = 2n and g = n: then 2<sup>f</sup> = 4<sup>n</sup>, which is not O(2<sup>n</sup>). Constants in an exponent are not constants of the whole.</li>
+<li><code>f = O(g)</code> does <em>not</em> give <code>f<sup>2</sup> = O(g)</code>, of course, and, less obviously, does not give <code>f<sup>f</sup> = O(g<sup>g</sup>)</code> either.</li>
+<li>A sum of <em>n</em> terms, each O(1), is not "O(1)". It is O(n), if the hidden constant is the same for every term (section 2.11, mistake 8).</li>
+<li>Subtraction and division do not follow rules: <code>f = O(g)</code> and <code>h = O(g)</code> say nothing about <code>f − h</code> or <code>f/h</code> beyond what is plain.</li>
+</ul>
+
+<h3>2.6 The ladder of growth</h3>
+<p>Each function on this list is little-o of the next. Learn the order, and you can compare most running times by sight.</p>
+<div class="tbl"><table class="cmp">
+<thead><tr><th>Name</th><th>f(n)</th><th>n = 10</th><th>n = 1 000</th><th>n = 10<sup>6</sup></th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>constant</td><td>1</td><td>1</td><td>1</td><td>1</td><td>array index, hash lookup (expected)</td></tr>
+<tr><td>inverse Ackermann</td><td>α(n)</td><td>≤ 4</td><td>≤ 4</td><td>≤ 4</td><td>union-find</td></tr>
+<tr><td>log log</td><td>log log n</td><td>1.7</td><td>3.3</td><td>4.3</td><td>van Emde Boas tree</td></tr>
+<tr><td>logarithmic</td><td>log n</td><td>3.3</td><td>10</td><td>20</td><td>binary search, balanced tree</td></tr>
+<tr><td>polylog</td><td>(log n)<sup>k</sup></td><td>11 (k = 2)</td><td>99</td><td>397</td><td>some parallel algorithms</td></tr>
+<tr><td>root</td><td>n<sup>ε</sup>, ε &lt; 1 (e.g. √n)</td><td>3.2</td><td>32</td><td>1 000</td><td>trial division, jump search</td></tr>
+<tr><td>linear</td><td>n</td><td>10</td><td>1 000</td><td>10<sup>6</sup></td><td>scan, BFS</td></tr>
+<tr><td>linearithmic</td><td>n log n</td><td>33</td><td>10 000</td><td>2·10<sup>7</sup></td><td>merge sort, FFT</td></tr>
+<tr><td>quadratic</td><td>n²</td><td>100</td><td>10<sup>6</sup></td><td>10<sup>12</sup></td><td>insertion sort, edit distance</td></tr>
+<tr><td>cubic</td><td>n³</td><td>1 000</td><td>10<sup>9</sup></td><td>10<sup>18</sup></td><td>Floyd–Warshall, simple matrix multiply</td></tr>
+<tr><td>polynomial</td><td>n<sup>k</sup></td><td colspan="3">k fixed</td><td>"efficient", in theory</td></tr>
+<tr><td>quasi-polynomial</td><td>n<sup>log n</sup> = 2<sup>(log n)²</sup></td><td>2·10<sup>3</sup></td><td>10<sup>30</sup></td><td>10<sup>120</sup></td><td>some recent results; superpolynomial, subexponential</td></tr>
+<tr><td>exponential</td><td>2<sup>n</sup></td><td>1 024</td><td>10<sup>301</sup></td><td>10<sup>301 029</sup></td><td>subsets, brute-force search</td></tr>
+<tr><td>factorial</td><td>n!</td><td>3.6·10<sup>6</sup></td><td>4·10<sup>2567</sup></td><td>—</td><td>permutations</td></tr>
+<tr><td>n to the n</td><td>n<sup>n</sup></td><td>10<sup>10</sup></td><td>10<sup>3000</sup></td><td>—</td><td>rare</td></tr>
+</tbody></table></div>
+<p>Facts that hold for the whole ladder, each with a one-line reason:</p>
+<ul>
+<li><b>Every power of a log is little-o of every positive power of n.</b> <code>(log n)<sup>k</sup> = o(n<sup>ε</sup>)</code> for all k and all ε &gt; 0. So <code>n log<sup>100</sup> n</code> is <code>o(n<sup>1.01</sup>)</code>, even though log<sup>100</sup> n is huge for any n you can write down. (This is the "asymptotics does not mean small" warning. See section 2.11.)</li>
+<li><b>Every polynomial is little-o of every exponential with base above 1.</b> <code>n<sup>k</sup> = o(b<sup>n</sup>)</code> for all k and all b &gt; 1.</li>
+<li><b>Exponentials with a bigger base win:</b> <code>2<sup>n</sup> = o(3<sup>n</sup>)</code>. And the base is not a constant factor: <code>3<sup>n</sup>/2<sup>n</sup> = 1.5<sup>n</sup> → ∞</code>.</li>
+<li><code>2<sup>n</sup> = o(n!)</code> and <code>n! = o(n<sup>n</sup>)</code>.</li>
+</ul>
+<p><b>How big can n be?</b> A rule of thumb for a computer that does about 10<sup>8</sup> simple steps in a second: Θ(n) works up to n ≈ 10<sup>8</sup>, Θ(n log n) up to about 5·10<sup>6</sup>, Θ(n²) up to about 10<sup>4</sup>, Θ(n³) up to about 500, Θ(2<sup>n</sup>) up to about 25, Θ(n!) up to about 11. Use it to choose an algorithm from the size of the problem before you write any code.</p>
+
+<h3>2.7 Worked proofs</h3>
+<p>Each of these uses only the definitions. Read the statement, try it yourself, then open the proof.</p>
+<details><summary><b>P1.</b> 3n² + 5n = Θ(n²)</summary>
+<p><b>Upper bound.</b> For n ≥ 5 we have 5n ≤ n², so 3n² + 5n ≤ 3n² + n² = 4n². Take c = 4 and n<sub>0</sub> = 5.</p>
+<p><b>Lower bound.</b> For all n ≥ 1 we have 3n² + 5n ≥ 3n². Take c = 3 and n<sub>0</sub> = 1.</p>
+<p>Both together give Θ(n²), with c<sub>1</sub> = 3, c<sub>2</sub> = 4, n<sub>0</sub> = 5. Notice that a different choice of constants also works. You only have to show that <em>some</em> constants exist. Also notice that at n = 4 the upper bound fails (3·16 + 20 = 68 &gt; 64): n<sub>0</sub> matters.</p></details>
+<details><summary><b>P2.</b> Any polynomial of degree k with positive leading coefficient is Θ(n<sup>k</sup>)</summary>
+<p>Write p(n) = a<sub>k</sub>n<sup>k</sup> + a<sub>k−1</sub>n<sup>k−1</sup> + … + a<sub>0</sub> with a<sub>k</sub> &gt; 0. Divide by n<sup>k</sup>: p(n)/n<sup>k</sup> = a<sub>k</sub> + a<sub>k−1</sub>/n + … + a<sub>0</sub>/n<sup>k</sup>. Every term except the first goes to 0 as n → ∞, so the ratio tends to a<sub>k</sub>, a positive finite number. By the limit test p = Θ(n<sup>k</sup>). Also, for any k′ &gt; k, p = o(n<sup>k′</sup>), because the ratio is n<sup>k−k′</sup> times something that stays bounded.</p></details>
+<details><summary><b>P3.</b> n log n = o(n²), and n² ≠ O(n log n)</summary>
+<p>The ratio is (n log n)/n² = (log n)/n. By L'Hôpital applied to (ln n)/n: the derivatives are (1/n) and 1, so the limit is lim 1/n = 0. Since log n = ln n / ln 2, the ratio tends to 0 too. So n log n = o(n²). By transpose symmetry n² = ω(n log n), which means n² is not O(n log n).</p></details>
+<details><summary><b>P4.</b> log n = o(n<sup>ε</sup>) for every ε &gt; 0</summary>
+<p>Look at (ln n)/n<sup>ε</sup>. Both go to ∞, so L'Hôpital applies. The derivative of ln n is 1/n and of n<sup>ε</sup> is ε·n<sup>ε−1</sup>. Their ratio is 1/(ε·n<sup>ε</sup>), which goes to 0. The base of the log changes the ratio only by a constant, so the same holds for log<sub>2</sub> n. For powers: apply the result with ε/k to get log n = o(n<sup>ε/k</sup>), then raise both sides to the power k, which gives (log n)<sup>k</sup> = o(n<sup>ε</sup>).</p></details>
+<details><summary><b>P5.</b> 2<sup>n+1</sup> = O(2<sup>n</sup>), but 2<sup>2n</sup> is not O(2<sup>n</sup>)</summary>
+<p>2<sup>n+1</sup> = 2·2<sup>n</sup>, so c = 2 and any n<sub>0</sub> work (in fact it is Θ(2<sup>n</sup>)). Now 2<sup>2n</sup> = 4<sup>n</sup>, and 4<sup>n</sup>/2<sup>n</sup> = 2<sup>n</sup> → ∞. No constant c can keep 4<sup>n</sup> below c·2<sup>n</sup> for all large n. So 4<sup>n</sup> = ω(2<sup>n</sup>). This is why "the base of an exponential matters, the base of a log does not".</p></details>
+<details><summary><b>P6.</b> log(n!) = Θ(n log n)</summary>
+<p><b>Upper bound.</b> n! = 1·2·…·n ≤ n<sup>n</sup>, so log(n!) ≤ n log n. Take c = 1, n<sub>0</sub> = 1.</p>
+<p><b>Lower bound.</b> At least the top half of the factors are at least n/2: there are n/2 of them (rounded), so n! ≥ (n/2)<sup>n/2</sup>, and log(n!) ≥ (n/2)·log(n/2) = (n/2)(log n − 1). For n ≥ 4 we have log n ≥ 2, so log n − 1 ≥ (log n)/2, and the bound is at least (n/4)·log n. Take c = 1/4 and n<sub>0</sub> = 4.</p>
+<p>This fact gives the lower bound for sorting in section 5.5. (The sharper statement is Stirling's formula, section 2.8.)</p></details>
+<details><summary><b>P7.</b> The harmonic number H<sub>n</sub> = 1 + 1/2 + … + 1/n is Θ(log n)</summary>
+<p>Compare the sum with the area under 1/x. Each term 1/k is at least the area under 1/x between k and k+1, so H<sub>n</sub> ≥ ∫<sub>1</sub><sup>n+1</sup> dx/x = ln(n+1). Each term 1/k (for k ≥ 2) is at most the area under 1/x between k−1 and k, so H<sub>n</sub> ≤ 1 + ∫<sub>1</sub><sup>n</sup> dx/x = 1 + ln n. Hence ln(n+1) ≤ H<sub>n</sub> ≤ 1 + ln n, and H<sub>n</sub> = Θ(log n). (In fact H<sub>n</sub> = ln n + γ + o(1), where γ ≈ 0.5772.)</p></details>
+<details><summary><b>P8.</b> 1<sup>k</sup> + 2<sup>k</sup> + … + n<sup>k</sup> = Θ(n<sup>k+1</sup>)</summary>
+<p>Upper: every term is at most n<sup>k</sup> and there are n terms, so the sum is at most n<sup>k+1</sup>. Lower: the terms from n/2 to n (about n/2 of them) are each at least (n/2)<sup>k</sup>, so the sum is at least (n/2)·(n/2)<sup>k</sup> = n<sup>k+1</sup>/2<sup>k+1</sup>. Constants 1 and 2<sup>−(k+1)</sup>. This "cut the sum in half and look at the big half" is a trick that you will use over and over.</p></details>
+<details><summary><b>P9.</b> n<sup>log n</sup> = o(2<sup>n</sup>), and n<sup>log n</sup> = ω(n<sup>k</sup>) for every constant k</summary>
+<p>Take ln of both. ln(n<sup>log n</sup>) = (ln n)(log n) = (ln n)²/ln 2. ln(2<sup>n</sup>) = n ln 2. The ratio (ln n)²/n tends to 0 (by P4 with ε = 1/2, squared), so the ratio of the originals tends to e<sup>−∞</sup> = 0. For the second claim: ln(n<sup>log n</sup>) = (ln n)²/ln 2 and ln(n<sup>k</sup>) = k ln n; the ratio (ln n)/(k ln 2) → ∞. So n<sup>log n</sup> grows faster than every polynomial and slower than every exponential. Functions of this kind are called quasi-polynomial.</p></details>
+<details><summary><b>P10.</b> (n + a)<sup>b</sup> = Θ(n<sup>b</sup>) for constants a and b &gt; 0</summary>
+<p>For n ≥ |a| we have n + a ≤ 2n, so (n + a)<sup>b</sup> ≤ 2<sup>b</sup>·n<sup>b</sup>. For n ≥ 2|a| we have n + a ≥ n/2, so (n + a)<sup>b</sup> ≥ 2<sup>−b</sup>·n<sup>b</sup>. Take n<sub>0</sub> = 2|a| and the two constants above.</p></details>
+
+<h3>2.8 Little o and little ω in depth</h3>
+<p>Big O says "no worse than". It has a weakness: it is also true of things that are much better. A running time of 5n is O(n²), and it is true, and it is not worth saying. People use O(g) casually to mean "about g", and then they read O(n²) as "quadratic". It is not. <b>Little o repairs this.</b> It says the gap is real and keeps growing.</p>
+<h4>What little o is used for</h4>
+<ol>
+<li><b>Saying "strictly faster", precisely.</b> "Radix sort runs in <code>o(n log n)</code> for keys of fixed length" is a statement that rules out n log n, which "O(n)" alone would not make plain to a reader who does not know the constants. "There is a <i>truly subquadratic</i> algorithm" means one running in <code>O(n<sup>2−ε</sup>)</code> for some ε &gt; 0, which is stronger than o(n²). (It is a known source of confusion: <code>n²/log n</code> is o(n²) but is not truly subquadratic.)</li>
+<li><b>Error terms.</b> A statement such as <code>f(n) = g(n) + o(g(n))</code> says that g is the main part and everything else vanishes in comparison. It is the same as <code>f ~ g</code>, written "f is asymptotically equal to g": <code>lim f/g = 1</code>. A famous example is Stirling's formula:
+<br><code>n! ~ √(2πn) · (n/e)<sup>n</sup></code>, or <code>n! = √(2πn) (n/e)<sup>n</sup> (1 + o(1))</code>. The two sides differ by a factor that tends to 1. (The numbers: at n = 10 the ratio is 1.0084, at n = 100 it is 1.00083. It behaves like 1 + 1/(12n).)</li>
+<li><b>Sharp constants.</b> Θ hides the constant; ~ keeps it. Quicksort makes about <code>2n ln n ≈ 1.39 n log n</code> comparisons on average, so "~ 2n ln n" is a more informative statement than Θ(n log n). Merge sort makes <code>n log n − O(n)</code>. Saying the leading term and then <code>+ o(·)</code> is how analysts compare algorithms that have the same Θ.</li>
+<li><b>Negligible quantities.</b> <code>o(1)</code> means "a quantity that tends to 0". An algorithm whose failure probability is o(1) fails less and less often as n grows. Likewise <code>1 + o(1)</code> is a number that tends to 1, and <code>ω(1)</code> is a quantity that grows without bound.</li>
+<li><b>Analysis near a point.</b> In calculus the same symbols describe behaviour as x → 0 instead of n → ∞. For example <code>e<sup>x</sup> = 1 + x + o(x)</code> says the error after the linear term is smaller than x. The definitions are the same, with "for all large n" replaced by "for all x close enough to 0". Check which limit is meant: the symbol alone does not say.</li>
+</ol>
+<h4>The same function, said four ways</h4>
+<p>Take the number of comparisons that merge sort makes in the worst case, W(n) ≈ n log n − n + 1 (for n a power of 2). All of these are true:</p>
+<ul>
+<li>W(n) = O(n²) (true, loose)</li>
+<li>W(n) = O(n log n) (true, tight from above)</li>
+<li>W(n) = Θ(n log n) (true, tight)</li>
+<li>W(n) = o(n²), and W(n) = ω(n)</li>
+<li>W(n) ~ n log n, and W(n) = n log n − Θ(n)</li>
+</ul>
+<p>Each sentence tells the reader something different. When you write a bound, ask what you want the reader to know.</p>
+<h4>Facts about little o that are easy to forget</h4>
+<ul>
+<li><code>o(g)</code> excludes g itself: <code>g ≠ o(g)</code> (the ratio is 1, not 0). Also <code>f = o(g)</code> gives <code>f = O(g)</code>, but not the other way.</li>
+<li><code>o(f) + o(f) = o(f)</code>, and <code>o(f) · o(g) = o(f·g)</code>, and <code>c · o(f) = o(f)</code> for a constant c.</li>
+<li>If f = o(g) and g = O(h) then f = o(h). If f = O(g) and g = o(h) then f = o(h).</li>
+<li>You cannot subtract. From f = g + o(g) and h = g + o(g) you cannot conclude f − h = o(1). You can only say f − h = o(g).</li>
+<li><code>f ~ g</code> is stronger than <code>f = Θ(g)</code>. It is an equivalence relation. <code>2n ~ n</code> is false and <code>2n = Θ(n)</code> is true. And <code>n² + n ~ n²</code> is true.</li>
+<li>Also true, and surprising: <code>2<sup>n</sup>(1 + o(1))</code> is a bound on a <em>number</em> that is exact up to a vanishing relative error, while <code>2<sup>n + o(n)</sup></code> is a much weaker statement, because it allows a factor like 2<sup>√n</sup>.</li>
+</ul>
+<h4>A second pair of famous examples</h4>
+<ul>
+<li><b>Prime number theorem.</b> The number of primes up to x is <code>π(x) ~ x / ln x</code>. So the n-th prime is about n ln n. That is why searching for a random b-bit prime by trial takes about b tries.</li>
+<li><b>Harmonic numbers.</b> <code>H<sub>n</sub> = ln n + γ + o(1)</code>. Used to analyse hashing, quicksort and the "coupon collector" problem, where you need about n·H<sub>n</sub> ≈ n ln n tries to see all n coupons.</li>
+</ul>
+
+<h3>2.9 When two functions are not comparable</h3>
+<p>For numbers, exactly one of a &lt; b, a = b, a &gt; b holds. For functions it can fail. Let <code>f(n) = n</code> if n is even and <code>f(n) = n²</code> if n is odd, and let <code>g(n) = n<sup>1.5</sup></code>. On even n, f/g = n<sup>−0.5</sup> → 0. On odd n, f/g = n<sup>0.5</sup> → ∞. So f is not O(g) (odd n break it), and f is not Ω(g) (even n break it). Neither of f and g is below the other. Real algorithms rarely do this, but a running time that depends on the parity or the bits of the input can. This is the reason the definitions use "for all n ≥ n<sub>0</sub>" and not "for some n".</p>
+<p>It also explains a common claim: "f = O(g) or g = O(f)". This is false in general. It is true for every pair of functions on the ladder in section 2.6, and for ratios of polynomials and logs, so in practice you will not hit the exception, but a proof must not assume it.</p>
+
+<h3>2.10 Soft-O, several variables, and the fine print</h3>
+<ul>
+<li><b>Soft-O.</b> <code>Õ(g)</code> means <code>O(g · (log g)<sup>k</sup>)</code> for some constant k. It hides logarithmic factors. Papers use it when the polynomial part is the point: "Õ(n²)". Do not use it for something where the log factor matters, such as comparing n log n with n.</li>
+<li><b>poly and exp.</b> <code>poly(n)</code> or <code>n<sup>O(1)</sup></code> means "bounded by some polynomial". <code>2<sup>O(n)</sup></code> means "bounded by c<sup>n</sup> for some constant c". The notation <code>O*(2<sup>n</sup>)</code> hides polynomial factors and is common for exponential algorithms: an O*(1.2<sup>n</sup>) algorithm beats an O*(1.3<sup>n</sup>) one, and a factor of n² does not change that comparison.</li>
+<li><b>Several variables.</b> For a graph, <code>O(V + E)</code> means: there are c and V<sub>0</sub>, E<sub>0</sub> such that the bound holds when <em>both</em> V ≥ V<sub>0</sub> and E ≥ E<sub>0</sub> (definitions differ a little in the books). Be careful: in a connected graph E ≥ V − 1, so V + E = Θ(E), but in a sparse graph E may be much less than V² and "O(V²)" is not the same as "O(E)". Say both variables and keep both.</li>
+<li><b>Hidden constants are real.</b> <code>100n</code> and <code>n²</code> cross at n = 100. An O(n) algorithm with constant 10<sup>6</sup> loses to an O(n²) algorithm with constant 1 until n reaches a million. Asymptotics tells you which algorithm wins <em>eventually</em>, and "eventually" can be far beyond the sizes you have. Fast matrix multiplication algorithms below n<sup>2.81</sup> are in this class: nobody uses the ones with the best exponent.</li>
+<li><b>Functions that are not nice.</b> The definitions need f and g to be non-negative for large n. Running times are, so you are safe. If a formula has a minus sign (like n log n − n), show that it is positive before using the notation.</li>
+</ul>
+
+<h3>2.11 Mistakes that everyone makes once</h3>
+<ol>
+<li><b>"O means worst case."</b> No. O is about the <em>growth of a function</em>. The function may be the best-case time, the worst-case time or the average. "The worst case is O(n²)" and "the best case is O(n)" are both normal sentences.</li>
+<li><b>"Θ is the average and O is the worst."</b> No, for the same reason. Θ is "tight for the function you are talking about".</li>
+<li><b>Using O for a lower bound.</b> "Any sorting algorithm is at least O(n log n)" is meaningless, because O is an upper bound. You mean Ω(n log n).</li>
+<li><b>Dropping a base that matters.</b> log<sub>2</sub> n and log<sub>10</sub> n are Θ of each other. But 2<sup>n</sup> and 10<sup>n</sup> are not, and n<sup>2</sup> and n<sup>3</sup> are not. The rule is that constant <em>factors</em> vanish. Constant <em>exponents</em> and constant <em>bases</em> do not.</li>
+<li><b>The equals sign.</b> "f(n) = O(g(n))" is not an equation. It means f is <em>an element of</em> the set O(g). So you may write n = O(n²) and you must not write O(n²) = n. Read it left to right as "is". <code>O(n) = O(n²)</code> is true and <code>O(n²) = O(n)</code> is false, so "=" is not symmetric here.</li>
+<li><b>Anonymous functions.</b> In <code>f(n) = n² + O(n)</code> the O(n) stands for <em>some</em> function in that set. In <code>n² + O(n) = O(n²)</code> each side has its own. Do not cancel O(n) from both sides as if they were one number.</li>
+<li><b>"O(1) means fast."</b> It means "does not grow with n", which may be a million steps.</li>
+<li><b>The induction trap.</b> "Claim: T(n) = 2T(n/2) + n is O(n). Proof by induction: assume T(n/2) ≤ c·n/2. Then T(n) ≤ cn + n = O(n)." This is wrong. The induction needs T(n) ≤ cn with the <em>same</em> c, and you got (c+1)n. Writing "O(n)" at the end hid the extra n. When you prove a bound by induction, name the constant and prove the exact inequality (exercise 2.6).</li>
+<li><b>"Little o and big O are the same, only stricter."</b> Almost. But note: f = O(g) says nothing about whether f = o(g). The functions 3n and n are Θ of each other, so n = O(3n) is true and n = o(3n) is false.</li>
+<li><b>Using the limit when it does not exist</b> (section 2.4), or dividing by a function that is zero.</li>
+<li><b>Hiding a variable.</b> "Hash table lookup is O(1)" hides the assumptions (the load factor is bounded, the hash function is good) and the case (expected, not worst). Say them.</li>
+<li><b>Believing that asymptotically better means better for you.</b> See "Hidden constants are real" above, and measure.</li>
+<li><b>Mixing size and value.</b> Section 1.2 and exercise 1.3.</li>
+</ol>
+
+<h3>2.12 Measure it</h3>
+<p>A proof says what <em>must</em> happen. A measurement says what <em>does</em>. Do both.</p>
+<ul>
+<li><b>The doubling test.</b> Time the program for n, 2n, 4n, 8n, …. If the running time is about a·n<sup>b</sup>, then T(2n)/T(n) ≈ 2<sup>b</sup>. A ratio near 2 suggests linear (or n log n, which gives a ratio slightly above 2 that creeps toward 2), near 4 quadratic, near 8 cubic. If the ratio keeps growing, the growth is faster than any polynomial.</li>
+<li><b>The log-log plot.</b> Plot log T against log n. A power law is a straight line, and its slope is the exponent b.</li>
+<li><b>Watch for the traps.</b> Small n is dominated by start-up and caches. Large n may fall out of cache or into swap, and the time jumps. Run each size several times and take the minimum or the median. Count operations (comparisons, swaps) as well as seconds, because the counts follow the formula exactly.</li>
+<li><b>Fit, then check the residual.</b> If you believe T = Θ(n log n), divide T by n log n at every size. A flat column is good evidence. A column that keeps drifting up means that you underestimated the growth.</li>
+</ul>
+<div class="explorer" id="explorer">
+<p><b>Ratio explorer.</b> Pick two functions. The table shows f(n)/g(n) as a power of ten, for n from 10 to 10<sup>9</sup>. If the ratio keeps falling, f = o(g). If it keeps rising, f = ω(g). If it settles, f = Θ(g). A table suggests; it does not prove. (Values are computed from logarithms, so even n<sup>n</sup> works.)</p>
+<div class="exrow"><label>f(n) = <select id="fsel"></select></label> <label>g(n) = <select id="gsel"></select></label></div>
+<div class="tbl"><table><thead><tr id="exhead"></tr></thead><tbody><tr id="exrow"></tr></tbody></table></div>
+<p id="exverdict" class="note"></p>
+</div>
+
+<div class="exhead">Exercises</div>
+<div class="ex" data-ex="e2-1"><h4><span class="num">2.1</span>Sort the ladder <span class="tag">beginner</span></h4>
+<p>Put these in order, slowest growth first, and put "=" between functions that are Θ of each other: <code>n log n, n², 2<sup>n</sup>, 100n, log<sub>10</sub> n, log<sub>2</sub> n, √n, n!, n<sup>1.01</sup>, (log n)<sup>3</sup>, n<sup>2</sup>/log n, 3<sup>n</sup></code>.</p>
+<p><b>Done when</b> your order agrees with the ratio explorer for every neighbouring pair, and you can say the reason for each "=".</p>
+<details><summary>Sketch</summary><p>log<sub>10</sub> n = Θ(log<sub>2</sub> n) &lt; (log n)³ &lt; √n &lt; 100n (= Θ(n)) &lt; n log n &lt; n<sup>1.01</sup> &lt; n²/log n &lt; n² &lt; 2<sup>n</sup> &lt; 3<sup>n</sup> &lt; n!. Note that n log n is below n<sup>1.01</sup>, by P4, and n²/log n is below n² but above n<sup>1.99</sup>.</p></details></div>
+<div class="ex" data-ex="e2-2"><h4><span class="num">2.2</span>Prove from the definition <span class="tag">beginner</span></h4>
+<p>Using only the definitions (find c and n<sub>0</sub>), prove: (a) 7n + 12 = O(n); (b) n² − 10n = Ω(n²); (c) n²/2 − 3n = Θ(n²).</p>
+<p><b>Done when</b> each proof names concrete c and n<sub>0</sub> and checks the inequality at n<sub>0</sub> by substitution.</p>
+<details><summary>Hint 1</summary><p>For (b), n² − 10n ≥ n²/2 holds when n² /2 ≥ 10n, that is, when n ≥ 20.</p></details>
+<details><summary>Sketch</summary><p>(a) For n ≥ 12, 12 ≤ n so 7n + 12 ≤ 8n: c = 8, n<sub>0</sub> = 12. (b) c = 1/2, n<sub>0</sub> = 20. (c) Upper: n²/2 − 3n ≤ n²/2, c<sub>2</sub> = 1/2. Lower: n²/2 − 3n ≥ n²/4 when n²/4 ≥ 3n, i.e. n ≥ 12: c<sub>1</sub> = 1/4, n<sub>0</sub> = 12.</p></details></div>
+<div class="ex" data-ex="e2-3"><h4><span class="num">2.3</span>True or false, with a reason <span class="tag">intermediate</span></h4>
+<p>Decide each, and prove or give a counterexample: (a) f = O(g) implies 2<sup>f</sup> = O(2<sup>g</sup>). (b) f = O(g) implies log f = O(log g), if g ≥ 2. (c) f = o(g) implies f = O(g). (d) f = O(g) implies f = o(g). (e) f + g = Θ(max(f, g)). (f) f(n) = O(n) implies f(n)² = O(n²). (g) 2<sup>n+1</sup> = o(2<sup>n</sup>). (h) 2<sup>2n</sup> = O(2<sup>n</sup>).</p>
+<p><b>Done when</b> you have an answer with a reason for all eight.</p>
+<details><summary>Sketch</summary><p>(a) False: f = 2n, g = n. (b) True when f ≥ 1: log f ≤ log c + log g ≤ (1 + log c)·log g. (c) True. (d) False: f = g. (e) True for non-negative f, g: max ≤ sum ≤ 2·max. (f) True: square the inequality. (g) False: the ratio is 2. (h) False: ratio 2<sup>n</sup>.</p></details></div>
+<div class="ex" data-ex="e2-4"><h4><span class="num">2.4</span>Little o proofs <span class="tag">intermediate</span></h4>
+<p>Prove: (a) n² = o(n³). (b) n<sup>100</sup> = o(1.01<sup>n</sup>). (c) log(log n) = o(log n). (d) For every k, (log n)<sup>k</sup> = o(n).</p>
+<p><b>Done when</b> (b) is done with a limit argument (take logs), and you can explain why the n<sub>0</sub> in (b) is huge.</p>
+<details><summary>Hint 1</summary><p>For (b), compare 100·ln n with n·ln 1.01. The second is a constant times n; the first is a constant times ln n.</p></details>
+<details><summary>Sketch</summary><p>(a) ratio 1/n → 0. (b) ln of the ratio is 100 ln n − n ln 1.01 → −∞. The crossing point is where n·0.00995 = 100·ln n, around n = 1 100 or more (try it): the bound is true, and for a long time it is not yet visible. (c) put m = log n, then log m = o(m), by P4. (d) P4 with ε = 1 and the power rule.</p></details></div>
+<div class="ex" data-ex="e2-5"><h4><span class="num">2.5</span>The sum with a sine <span class="tag">intermediate</span></h4>
+<p>Let f(n) = n(2 + sin n). Show that f = Θ(n), that lim f/n does not exist, and that f is neither o(n) nor ω(n).</p>
+<p><b>Done when</b> you explain which of limsup and liminf you used for each claim.</p>
+<details><summary>Sketch</summary><p>1 ≤ 2 + sin n ≤ 3, so n ≤ f ≤ 3n. The ratio takes values arbitrarily near 1 and near 3 infinitely often (the integers are dense modulo 2π), so it has no limit. liminf = 1 &gt; 0 and limsup = 3 &lt; ∞. f = o(n) would need limit 0; f = ω(n) would need limit ∞.</p></details></div>
+<div class="ex" data-ex="e2-6"><h4><span class="num">2.6</span>Find the false proof <span class="tag">intermediate</span></h4>
+<p>Here is a "proof" that <code>T(n) = 2T(n/2) + n</code> has <code>T(n) = O(n)</code>. Guess T(n) ≤ cn. Then T(n) ≤ 2·c(n/2) + n = cn + n = O(n). Where is the error? Then show a correct bound with a correct induction.</p>
+<p><b>Done when</b> you can state why "= O(n)" at the end does not close the induction, and your correct proof of T(n) ≤ cn log n is complete (with the base case).</p>
+<details><summary>Sketch</summary><p>The induction hypothesis was T(m) ≤ cm, so to finish you need T(n) ≤ cn exactly, and you got cn + n, which is bigger. Writing "O(n)" hid the extra +n. Correct: guess T(n) ≤ c·n·log n for n ≥ 2. Then T(n) ≤ 2c(n/2)log(n/2) + n = cn log n − cn + n ≤ cn log n when c ≥ 1. Base case T(2) = 2T(1) + 2 ≤ c·2·1 with a large enough c.</p></details></div>
+<div class="ex" data-ex="e2-7"><h4><span class="num">2.7</span>Stirling and the size of n! <span class="tag">hard</span></h4>
+<p>Using n! ~ √(2πn)(n/e)<sup>n</sup>, show: (a) log(n!) = n log n − n log e + O(log n). (b) n! = o(n<sup>n</sup>), and by how much. (c) n! = ω(2<sup>n</sup>). (d) n<sup>n</sup> = 2<sup>Θ(n log n)</sup>.</p>
+<p><b>Done when</b> you can say what the ratio n!/n<sup>n</sup> is in words (it goes to 0 exponentially: about e<sup>−n</sup> times √n).</p>
+<details><summary>Sketch</summary><p>(a) take log of both sides: log(n!) = ½log(2πn) + n log n − n log e + o(1). (b) n!/n<sup>n</sup> ~ √(2πn)·e<sup>−n</sup> → 0. (c) n!/2<sup>n</sup> ~ √(2πn)(n/(2e))<sup>n</sup> → ∞ once n &gt; 2e. (d) log(n<sup>n</sup>) = n log n.</p></details></div>
+<div class="ex" data-ex="e2-8"><h4><span class="num">2.8</span>Measure a growth rate <span class="tag">intermediate</span></h4>
+<p>Write two programs that you can time: one that sorts with an O(n²) method and one that sorts with an O(n log n) method. Run the doubling test on both for n from 1 000 up to the point where the slower takes about ten seconds.</p>
+<p><b>Done when</b> you have a table of T(2n)/T(n), the table is close to 4 for one and slightly above 2 for the other, and you have written down one thing that the measurement did <em>not</em> match (noise, caches, small n).</p></div>
+<div class="ex" data-ex="e2-9"><h4><span class="num">2.9</span>Truly subquadratic <span class="tag">hard</span></h4>
+<p>Give a function that is o(n²) but is not O(n<sup>2−ε</sup>) for any ε &gt; 0, and a function that is O(n<sup>1.99</sup>). Then say which of them an algorithm designer would call "truly subquadratic".</p>
+<p><b>Done when</b> you have proved both claims with limits.</p>
+<details><summary>Sketch</summary><p>n²/log n: the ratio to n² is 1/log n → 0, so it is o(n²). But n²/log n divided by n<sup>2−ε</sup> is n<sup>ε</sup>/log n → ∞ for every ε &gt; 0, so it is not O(n<sup>2−ε</sup>). n<sup>1.99</sup> is truly subquadratic.</p></details></div>
+</section>
+
+<section id="recur"><h2>3. Recurrences and the master theorem</h2>
+<p class="lede">A recursive algorithm has a recursive running time. To get a bound you solve the recurrence.</p>
+<h3>3.1 Where recurrences come from</h3>
+<pre class="pseudo"><code>function merge_sort(A[1..n]):
+    if n &lt;= 1: return A
+    L := merge_sort(A[1..⌊n/2⌋]);  R := merge_sort(A[⌊n/2⌋+1..n])
+    return merge(L, R)                // takes about n steps</code></pre>
+<p>Two calls on half the size, plus linear work: <code>T(n) = 2T(n/2) + n</code>, with T(1) = 1. Floors and ceilings almost never change the answer, so people drop them. A recurrence needs its base case; without it the formula says nothing.</p>
+<div class="tbl"><table>
+<thead><tr><th>Recurrence</th><th>Solution</th><th>Where</th></tr></thead>
+<tbody>
+<tr><td>T(n) = T(n−1) + 1</td><td>Θ(n)</td><td>loop written as recursion</td></tr>
+<tr><td>T(n) = T(n−1) + n</td><td>Θ(n²)</td><td>insertion sort, worst case</td></tr>
+<tr><td>T(n) = T(n/2) + 1</td><td>Θ(log n)</td><td>binary search</td></tr>
+<tr><td>T(n) = T(n/2) + n</td><td>Θ(n)</td><td>the work halves each time: a shrinking geometric sum</td></tr>
+<tr><td>T(n) = 2T(n/2) + n</td><td>Θ(n log n)</td><td>merge sort</td></tr>
+<tr><td>T(n) = 2T(n/2) + 1</td><td>Θ(n)</td><td>tree traversal</td></tr>
+<tr><td>T(n) = 2T(n−1) + 1</td><td>Θ(2<sup>n</sup>)</td><td>Towers of Hanoi</td></tr>
+<tr><td>T(n) = T(n−1) + T(n−2) + 1</td><td>Θ(φ<sup>n</sup>), φ ≈ 1.618</td><td>naive Fibonacci</td></tr>
+<tr><td>T(n) = 3T(n/2) + n</td><td>Θ(n<sup>log₂3</sup>) ≈ n<sup>1.585</sup></td><td>Karatsuba</td></tr>
+<tr><td>T(n) = 7T(n/2) + n²</td><td>Θ(n<sup>log₂7</sup>) ≈ n<sup>2.807</sup></td><td>Strassen</td></tr>
+</tbody></table></div>
+<h3>3.2 Method 1: unroll, or draw the recursion tree</h3>
+<p>Draw one node per call, write the work done <em>in that call alone</em> inside it, and add up level by level. For T(n) = 2T(n/2) + n: level 0 has one node with work n; level 1 has two nodes of n/2, total n; level k has 2<sup>k</sup> nodes of n/2<sup>k</sup>, total n. There are log n + 1 levels, so the total is n(log n + 1) = Θ(n log n). Each level costs the same, so the answer is "cost per level × number of levels".</p>
+<p>For T(n) = 3T(n/2) + n the level totals are n, 3n/2, 9n/4, …, a growing geometric sum, so the <em>last</em> level (the leaves) dominates: 3<sup>log n</sup> = n<sup>log 3</sup> leaves.</p>
+<h3>3.3 Method 2: guess and prove by induction (substitution)</h3>
+<p>Guess the form from the tree, then prove it with explicit constants. Prove T(n) ≤ c·n·log n for T(n) = 2T(n/2) + n:</p>
+<ol>
+<li>Assume the bound for all smaller values, in particular for n/2: T(n/2) ≤ c(n/2)log(n/2).</li>
+<li>Then T(n) ≤ 2c(n/2)log(n/2) + n = cn(log n − 1) + n = cn log n − cn + n ≤ cn log n, when c ≥ 1.</li>
+<li>Check the base cases (n = 2 and n = 3 if T(1) = 1, because log 1 = 0 makes n = 1 fail): choose c large enough.</li>
+</ol>
+<p>When the induction will not close, strengthen the hypothesis by <em>subtracting</em> a lower-order term: to prove T(n) = 2T(n/2) + 1 is O(n), the guess T ≤ cn fails (you get cn + 1) but T ≤ cn − 1 works.</p>
+<h3>3.4 Method 3: the master theorem</h3>
+<p>For <code>T(n) = a·T(n/b) + f(n)</code> with constants a ≥ 1 and b &gt; 1, compare f(n) with the "leaf cost" <code>n<sup>log<sub>b</sub> a</sup></code> (the number of leaves in the recursion tree). Let <code>p = log<sub>b</sub> a</code>.</p>
+<div class="tbl"><table class="cmp">
+<thead><tr><th>Case</th><th>Condition</th><th>Result</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>f(n) = O(n<sup>p−ε</sup>) for some ε &gt; 0 (that is, f is polynomially <b>smaller</b>)</td><td>T = Θ(n<sup>p</sup>)</td><td>leaves dominate</td></tr>
+<tr><td>2</td><td>f(n) = Θ(n<sup>p</sup> · log<sup>k</sup> n), k ≥ 0</td><td>T = Θ(n<sup>p</sup> · log<sup>k+1</sup> n)</td><td>all levels cost about the same</td></tr>
+<tr><td>3</td><td>f(n) = Ω(n<sup>p+ε</sup>) for some ε &gt; 0, <b>and</b> a·f(n/b) ≤ c·f(n) for some c &lt; 1 (regularity)</td><td>T = Θ(f(n))</td><td>root dominates</td></tr>
+</tbody></table></div>
+<p>The word "polynomially" is the point. The theorem compares f with n<sup>p</sup> using <em>little-o and little-ω by a polynomial gap</em>. When f is smaller or larger than n<sup>p</sup> only by a log factor (not by n<sup>ε</sup>), cases 1 and 3 do not apply. Examples:</p>
+<ul>
+<li><code>T = 2T(n/2) + n</code>: p = 1, f = n = Θ(n<sup>1</sup>). Case 2 with k = 0: Θ(n log n).</li>
+<li><code>T = 8T(n/2) + n²</code>: p = 3, f = n² = O(n<sup>3−1</sup>). Case 1: Θ(n³).</li>
+<li><code>T = 3T(n/2) + n</code>: p = log 3 ≈ 1.585, f = n = O(n<sup>1.58−ε</sup>). Case 1: Θ(n<sup>1.585</sup>).</li>
+<li><code>T = 2T(n/2) + n²</code>: p = 1, f = n² = Ω(n<sup>1+1</sup>); regularity: 2(n/2)² = n²/2 ≤ ½·n². Case 3: Θ(n²).</li>
+<li><code>T = 2T(n/2) + n log n</code>: p = 1, f = n log<sup>1</sup> n. Case 2 with k = 1: Θ(n log² n).</li>
+<li><code>T = 2T(n/2) + n / log n</code>: f is smaller than n by only a log factor. <b>No case applies.</b> The recursion tree gives n/log n·(1 + 1 + …) summed over levels with cost n/(log n − k) at level k: that is n·H<sub>log n</sub> = Θ(n log log n). (I checked this numerically: T/(n·log log n) stays near 0.7.)</li>
+</ul>
+<p><b>Akra–Bazzi</b> is a stronger theorem that handles unequal splits, such as T(n) = T(n/3) + T(2n/3) + n (answer Θ(n log n)). Know that it exists; use the recursion tree for those cases.</p>
+<p><b>Recurrences that do not shrink by a factor</b> (T(n−1), T(n−2)) are not covered by the master theorem. Unroll them, or use the characteristic equation: T(n) = T(n−1) + T(n−2) has roots of x² = x + 1, namely φ and −1/φ, which gives the φ<sup>n</sup> growth.</p>
+<div class="exhead">Exercises</div>
+<div class="ex" data-ex="e3-1"><h4><span class="num">3.1</span>Master theorem drill <span class="tag">beginner</span></h4>
+<p>Solve with the master theorem, naming the case: (a) T = 4T(n/2) + n (b) T = 4T(n/2) + n² (c) T = 4T(n/2) + n³ (d) T = T(n/2) + n (e) T = 9T(n/3) + n log n (f) T = 2T(n/4) + √n.</p>
+<p><b>Done when</b> each answer states p = log<sub>b</sub> a and compares f to n<sup>p</sup>.</p>
+<details><summary>Sketch</summary><p>(a) p = 2, f = n smaller: Θ(n²). (b) p = 2, case 2: Θ(n² log n). (c) case 3 (regularity 4(n/2)³ = n³/2): Θ(n³). (d) p = 0, f = n bigger, regularity ½: Θ(n). (e) p = 2, f = n log n = O(n<sup>2−ε</sup>): Θ(n²). (f) p = ½, f = n<sup>1/2</sup>, case 2: Θ(√n log n).</p></details></div>
+<div class="ex" data-ex="e3-2"><h4><span class="num">3.2</span>When the master theorem fails <span class="tag">intermediate</span></h4>
+<p>Solve (a) T = 2T(n/2) + n/log n, (b) T = T(n/3) + T(2n/3) + n, (c) T = 2T(n/2) + n² / log n, (d) T = T(n−1) + 1/n.</p>
+<p><b>Done when</b> you drew the tree for each, and checked one answer numerically for n = 2<sup>10</sup>, 2<sup>16</sup>, 2<sup>20</sup>.</p>
+<details><summary>Sketch</summary><p>(a) Θ(n log log n). (b) every level costs at most n, and there are log<sub>3/2</sub> n levels: Θ(n log n). (c) the root dominates, since level costs are n²/(2<sup>k</sup>·(log n − k)): Θ(n²/log n). (d) T = Σ 1/k = H<sub>n</sub> = Θ(log n).</p></details></div>
+<div class="ex" data-ex="e3-3"><h4><span class="num">3.3</span>Substitution with a subtraction <span class="tag">hard</span></h4>
+<p>Prove T(n) = 2T(⌊n/2⌋) + 1 gives T(n) = O(n) by induction. Show that the guess T ≤ cn fails, and that T ≤ cn − 1 works.</p>
+<p><b>Done when</b> the base case is explicit.</p>
+<details><summary>Sketch</summary><p>With T ≤ cn: T(n) ≤ 2c⌊n/2⌋ + 1 ≤ cn + 1, which is not ≤ cn. With T ≤ cn − 1: T(n) ≤ 2(c⌊n/2⌋ − 1) + 1 = 2c⌊n/2⌋ − 1 ≤ cn − 1. Base case T(1) = 1 ≤ c − 1 when c ≥ 2.</p></details></div>
+<div class="ex" data-ex="e3-4"><h4><span class="num">3.4</span>Count the calls of Fibonacci <span class="tag">intermediate</span></h4>
+<p>Count the calls that naive recursive fib(n) makes, as a function of n, by running it for n up to 35. Compare the ratio of consecutive counts with φ. Then show that fib with a memo table makes only O(n) calls.</p>
+<p><b>Done when</b> the ratio converges to 1.618… and you can explain the O(n) bound by "each value is computed once".</p></div>
+</section>
+
+<section id="ds"><h2>4. Data structures</h2>
+<p class="lede">An algorithm is mostly a choice of data structure. Know what each one costs.</p>
+<div class="tbl"><table class="cmp">
+<thead><tr><th>Structure</th><th>Access</th><th>Search</th><th>Insert</th><th>Delete</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Array</td><td>O(1)</td><td>O(n)</td><td>O(n)</td><td>O(n)</td><td>append at the end: amortised O(1)</td></tr>
+<tr><td>Sorted array</td><td>O(1)</td><td>O(log n)</td><td>O(n)</td><td>O(n)</td><td>binary search</td></tr>
+<tr><td>Linked list</td><td>O(n)</td><td>O(n)</td><td>O(1) at a known spot</td><td>O(1) at a known spot</td><td>poor cache use</td></tr>
+<tr><td>Stack, queue, deque</td><td>—</td><td>—</td><td>O(1)</td><td>O(1)</td><td>at the ends only</td></tr>
+<tr><td>Hash table</td><td>—</td><td>O(1) expected</td><td>O(1) expected</td><td>O(1) expected</td><td>worst case O(n); no order</td></tr>
+<tr><td>Balanced search tree</td><td>—</td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td><td>keeps order: min, max, range, successor</td></tr>
+<tr><td>Binary heap</td><td>min: O(1)</td><td>O(n)</td><td>O(log n)</td><td>extract-min O(log n)</td><td>build from n items: O(n)</td></tr>
+<tr><td>Union–find</td><td>—</td><td>α(n) amortised</td><td>—</td><td>—</td><td>union and find, with two tricks</td></tr>
+<tr><td>Trie</td><td>—</td><td>O(L) for a key of length L</td><td>O(L)</td><td>O(L)</td><td>cost does not depend on n</td></tr>
+</tbody></table></div>
+<h3>4.1 Dynamic arrays and amortised analysis</h3>
+<p>A dynamic array doubles its capacity when full. One append can cost n (copy everything), yet n appends cost less than 3n in total. <b>Aggregate argument:</b> the copies cost 1 + 2 + 4 + … + n/2 + … ≤ 2n (a growing geometric sum, see section 1.4), plus n for the appends: at most 3n, so the <b>amortised cost per append is O(1)</b>. This is not an average over inputs. It is a guarantee about <em>every</em> sequence of operations.</p>
+<p><b>Potential method.</b> Define a potential Φ ≥ 0 that stores "prepaid work" (here, Φ = 2·size − capacity). The amortised cost of an operation is its real cost plus the change in Φ. If every amortised cost is at most c and Φ never goes negative, the total real cost is at most c times the number of operations. This method handles structures where the aggregate argument gets awkward (splay trees, union–find, Fibonacci heaps).</p>
+<p>A caution: growing by a constant (add 100 slots) instead of doubling makes n appends cost Θ(n²). The factor matters.</p>
+<h3>4.2 Hash tables</h3>
+<pre class="pseudo"><code>function lookup(table, key):
+    i := hash(key) mod m          // m slots
+    for each (k, v) in table[i]:   // a short list: chaining
+        if k == key: return v
+    return not found</code></pre>
+<p>If the hash function spreads keys evenly and the load factor α = n/m stays bounded by a constant (the table is resized as it fills, as with a dynamic array), then a lookup costs 1 + α = O(1) <em>expected</em> steps. The worst case is O(n), when all keys collide. To make "expected" mean something even against a bad input, pick the hash function at random from a <b>universal family</b> (section 9). Alternatives: open addressing (probe the next slots), cuckoo hashing (worst-case O(1) lookup).</p>
+<h3>4.3 Binary heap</h3>
+<p>A complete binary tree stored in an array, where each parent is no larger than its children. Parent of i is ⌊i/2⌋, children are 2i and 2i+1 (1-indexed). <code>insert</code> puts the item at the end and swaps it up; <code>extract_min</code> moves the last item to the root and swaps it down. Both take O(log n), the height of the tree.</p>
+<details><summary><b>Building a heap from n items takes O(n), not O(n log n)</b></summary>
+<p>Call "sift down" on each non-leaf node, from the last to the first. A node at height h costs at most h. There are at most n/2<sup>h+1</sup> nodes of height h. Total: Σ<sub>h≥0</sub> (n/2<sup>h+1</sup>)·h = (n/2)·Σ h/2<sup>h</sup> = (n/2)·2 = n. The sum Σ h/2<sup>h</sup> converges to 2. The naive bound n·log n is correct as an upper bound and is loose: it is O(n log n) but also O(n), and the second is the one to state.</p></details>
+<h3>4.4 Balanced search trees</h3>
+<p>A plain binary search tree has height n in the worst case (insert 1, 2, 3, … in order). AVL trees, red–black trees, B-trees and treaps keep the height at O(log n) by small local repairs (rotations). You will rarely write one; know that the standard library's ordered map is one, and what it costs. B-trees (many keys per node) are the variant used in databases and file systems, because one node fits one disk block.</p>
+<h3>4.5 Union–find (disjoint sets)</h3>
+<p>Operations: <code>find(x)</code> returns the representative of x's set, <code>union(x, y)</code> merges two sets. Keep a parent pointer per element. <b>Union by rank</b> (hang the shorter tree under the taller) keeps trees of height O(log n). <b>Path compression</b> (after find, point every visited node straight at the root) flattens them. Together, m operations on n elements cost O(m·α(n)), where α is the inverse Ackermann function, below 5 for every n that fits in the universe. It is not O(1), and a proof that it is not is in Tarjan's analysis.</p>
+<div class="exhead">Exercises</div>
+<div class="ex" data-ex="e4-1"><h4><span class="num">4.1</span>Build a dynamic array <span class="tag">beginner</span></h4>
+<p>Implement an array that grows by doubling, using only a fixed-size block. Count element copies. Then change it to grow by +10 and compare the copy counts for 10<sup>5</sup> appends.</p>
+<p><b>Done when</b> the doubling total is under 3n and the +10 total is quadratic, from the measurements.</p></div>
+<div class="ex" data-ex="e4-2"><h4><span class="num">4.2</span>Implement a hash table with chaining <span class="tag">intermediate</span></h4>
+<p>Write insert, lookup and delete, and resize when the load factor passes 0.75. Measure the longest chain for 10<sup>6</sup> random keys, and then for keys that all end in the same bits with a poor hash function.</p>
+<p><b>Done when</b> you can show the two chain-length distributions and say which assumption the bad one breaks.</p></div>
+<div class="ex" data-ex="e4-3"><h4><span class="num">4.3</span>Heap, then heapsort <span class="tag">intermediate</span></h4>
+<p>Write a binary min-heap with insert, extract-min and build-heap. Use it to sort. Count comparisons for build-heap on n = 10<sup>3</sup> to 10<sup>6</sup> and check that the count is under 2n.</p>
+<p><b>Done when</b> the counts follow the O(n) line, not n log n.</p>
+<details><summary>Sketch</summary><p>Sift-down uses at most 2 comparisons per level, so the bound with the sum above is about 2n.</p></details></div>
+<div class="ex" data-ex="e4-4"><h4><span class="num">4.4</span>Amortised proof <span class="tag">hard</span></h4>
+<p>A stack supports push, pop, and multipop(k) (pops up to k items). Show that any sequence of m operations costs O(m) in total, and then do the same with the potential method (Φ = size of the stack).</p>
+<p><b>Done when</b> both proofs are written and you can say which operation's real cost is large and why that does not hurt.</p>
+<details><summary>Sketch</summary><p>Each item is popped at most once after it is pushed, so total pops ≤ total pushes ≤ m. Potential: push has amortised cost 1 + 1 = 2; pop and multipop have amortised cost ≤ 0.</p></details></div>
+<div class="ex" data-ex="e4-5"><h4><span class="num">4.5</span>Union–find <span class="tag">hard</span></h4>
+<p>Implement union–find with and without union by rank, and with and without path compression. Run 10<sup>6</sup> random unions and finds. Report the average path length for all four versions.</p>
+<p><b>Done when</b> you have four numbers and you can say which trick matters more.</p></div>
+</section>
+
+<section id="sort"><h2>5. Sorting and searching</h2>
+<p class="lede">The best-studied problem in the subject. Everything in section 2 is used here.</p>
+<h3>5.1 Binary search</h3>
+<pre class="pseudo"><code>function binary_search(A[1..n], x):          // A is sorted
+    lo := 1;  hi := n
+    while lo &lt;= hi:
+        mid := lo + ⌊(hi − lo) / 2⌋           // not (lo + hi)/2: that can overflow in fixed-width integers
+        if A[mid] == x: return mid
+        if A[mid] &lt; x: lo := mid + 1  else: hi := mid − 1
+    return not found</code></pre>
+<p>The interval halves each round, so at most ⌊log n⌋ + 1 rounds: Θ(log n) worst case. The idea is wider than arrays: you can binary search on <em>any monotone yes/no question</em> ("what is the smallest speed that finishes in time?"). Write down an invariant ("if x is present, it is in A[lo..hi]") and check it. Almost every binary search bug is an off-by-one that the invariant would catch.</p>
+<h3>5.2 The simple sorts: O(n²)</h3>
+<p><b>Insertion sort:</b> for each item, slide it left into place in the sorted prefix. Worst case n²/2 shifts (reverse-sorted), best case n−1 (sorted). It runs in Θ(n + I) where I is the number of inversions (pairs out of order), so it is the right choice for small or nearly sorted arrays. <b>Selection sort:</b> find the minimum, swap, repeat: always Θ(n²) comparisons but only n swaps. <b>Bubble sort:</b> no advantage over the other two; know it so you can ignore it.</p>
+<h3>5.3 Merge sort, quicksort, heapsort</h3>
+<div class="tbl"><table class="cmp">
+<thead><tr><th>Sort</th><th>Worst</th><th>Average / expected</th><th>Extra space</th><th>Stable</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Merge sort</td><td>Θ(n log n)</td><td>Θ(n log n)</td><td>Θ(n) for arrays</td><td>yes</td><td>n log n − O(n) comparisons; good for linked lists and disks</td></tr>
+<tr><td>Quicksort</td><td>Θ(n²)</td><td>~ 2n ln n ≈ 1.39 n log n comparisons (random pivot)</td><td>O(log n) stack</td><td>no</td><td>fast in practice: cache friendly</td></tr>
+<tr><td>Heapsort</td><td>Θ(n log n)</td><td>Θ(n log n)</td><td>O(1)</td><td>no</td><td>poor cache behaviour</td></tr>
+<tr><td>Insertion sort</td><td>Θ(n²)</td><td>Θ(n²)</td><td>O(1)</td><td>yes</td><td>best for n below about 20</td></tr>
+</tbody></table></div>
+<pre class="pseudo"><code>function quicksort(A[lo..hi]):
+    if lo &gt;= hi: return
+    p := a pivot chosen uniformly at random from A[lo..hi]
+    partition A so that items &lt; p are left, items &gt; p are right, and p sits at index m
+    quicksort(A[lo..m−1]);  quicksort(A[m+1..hi])</code></pre>
+<p><b>Why a random pivot.</b> A fixed rule ("take the first item") makes sorted input the worst case: T(n) = T(n−1) + n = Θ(n²). With a random pivot, no input is bad: the expected number of comparisons is 2(n+1)H<sub>n</sub> − 4n ≈ 2n ln n. A proof is in section 9.</p>
+<p><b>Stable</b> means that items with equal keys keep their input order. It matters when you sort by one key, then by another.</p>
+<h3>5.4 What does "optimal" mean? The lower bound</h3>
+<p>Every algorithm that sorts only by <em>comparing pairs</em> needs Ω(n log n) comparisons in the worst case. <b>Proof.</b> Draw the algorithm as a binary decision tree: each internal node is a comparison, each leaf is an output order. To be correct for all inputs, the tree needs a leaf for each of the n! orderings. A binary tree of height h has at most 2<sup>h</sup> leaves, so 2<sup>h</sup> ≥ n!, and h ≥ log(n!) = Θ(n log n) by P6 in section 2.7. So merge sort and heapsort are optimal in the comparison model. This is a statement about a <em>model</em>. It says nothing about algorithms that look inside the keys.</p>
+<h3>5.5 Beating the bound: counting, radix and bucket sort</h3>
+<ul>
+<li><b>Counting sort:</b> keys are integers in 0..k. Count how many of each, then place. Θ(n + k). It is o(n log n) when k = o(n log n), and not a comparison sort, so there is no contradiction.</li>
+<li><b>Radix sort:</b> sort by one digit at a time, least significant first, using a stable sort for each pass. Keys of d digits in base k: Θ(d(n + k)). For 64-bit integers with 16-bit digits, d = 4: four passes. Be careful in claims: "O(n)" holds only when d and k are constants, and keys that have to be distinct need d ≥ log<sub>k</sub> n digits, which brings the log back.</li>
+<li><b>Bucket sort:</b> spread keys over n buckets by value, sort each bucket. Expected Θ(n) when the keys are uniformly random, which is an assumption about the input.</li>
+</ul>
+<h3>5.6 Selection: finding the k-th smallest</h3>
+<p>Sorting solves it in O(n log n), and you can do better. <b>Quickselect</b> is quicksort that recurses only into the side that holds the k-th item: expected Θ(n) (the sizes follow a geometric series, as in T(n) = T(n/2) + n). Worst case Θ(n²). <b>Median of medians</b> (Blum, Floyd, Pratt, Rivest, Tarjan 1973) picks the pivot in a way that guarantees a 30/70 split: T(n) ≤ T(n/5) + T(7n/10) + O(n). Since 1/5 + 7/10 &lt; 1, the work shrinks geometrically, and T(n) = O(n) worst case. That is a nice use of a recurrence the master theorem does not cover (two different sizes). In practice, people use the randomised version because of the constants.</p>
+<div class="exhead">Exercises</div>
+<div class="ex" data-ex="e5-1"><h4><span class="num">5.1</span>Write binary search with an invariant <span class="tag">beginner</span></h4>
+<p>Write binary search, then the "first index where A[i] ≥ x" and the "last index where A[i] ≤ x" variants. State the loop invariant in a comment for each.</p>
+<p><b>Done when</b> all three pass tests on empty arrays, one item, duplicates, x below all, x above all.</p></div>
+<div class="ex" data-ex="e5-2"><h4><span class="num">5.2</span>Implement four sorts and count <span class="tag">beginner</span></h4>
+<p>Implement insertion sort, merge sort, quicksort (random pivot) and heapsort. Count comparisons for random input of size 10<sup>3</sup> to 10<sup>6</sup>. Compare with n log n, 1.39 n log n and n²/4.</p>
+<p><b>Done when</b> the counts match the formulas (within a few percent for merge sort and quicksort), and you can explain where the n²/4 comes from.</p>
+<details><summary>Sketch</summary><p>Insertion sort on random input makes n²/4 comparisons on average, because half of all pairs are inversions: the inversion count is n(n−1)/4.</p></details></div>
+<div class="ex" data-ex="e5-3"><h4><span class="num">5.3</span>Break quicksort <span class="tag">intermediate</span></h4>
+<p>Implement quicksort with "first item is the pivot". Give it sorted input. Then try the "median of three" rule and construct an input that still takes quadratic time.</p>
+<p><b>Done when</b> you have a measurement for each, and one sentence on why random pivots avoid the problem.</p></div>
+<div class="ex" data-ex="e5-4"><h4><span class="num">5.4</span>The decision tree <span class="tag">hard</span></h4>
+<p>Prove that a comparison sort of 4 items needs at least 5 comparisons in the worst case, and write an algorithm that does it with 5. Then give the general lower bound.</p>
+<p><b>Done when</b> the tree argument uses ⌈log₂ 24⌉ = 5 and the algorithm is written.</p>
+<details><summary>Sketch</summary><p>4! = 24 and 2<sup>4</sup> = 16 &lt; 24 ≤ 32 = 2<sup>5</sup>. Sort 3 items in at most 3 comparisons, then insert the fourth by binary search in at most 2: total 5. In general ⌈log(n!)⌉ comparisons are a lower bound.</p></details></div>
+<div class="ex" data-ex="e5-5"><h4><span class="num">5.5</span>Radix sort <span class="tag">intermediate</span></h4>
+<p>Sort 10<sup>7</sup> random 32-bit integers with a radix sort of four 8-bit passes and compare it with the library sort. Then sort 10<sup>7</sup> strings of length 20.</p>
+<p><b>Done when</b> you can say when the radix sort wins, with numbers, and what the hidden constant is.</p></div>
+<div class="ex" data-ex="e5-6"><h4><span class="num">5.6</span>Quickselect <span class="tag">intermediate</span></h4>
+<p>Implement quickselect with a random pivot. Count the comparisons for the median of n = 10<sup>3</sup> to 10<sup>7</sup> items. Divide by n.</p>
+<p><b>Done when</b> the ratio levels off (it should be about 3.4) and you can explain why a geometric series gives O(n).</p></div>
+</section>
+
+<section id="graph"><h2>6. Graph algorithms</h2>
+<p class="lede">Two numbers describe the input: V vertices and E edges. A graph with E near V is sparse, with E near V² dense. Keep both in every bound (section 2.10).</p>
+<h3>6.1 Representation</h3>
+<div class="tbl"><table>
+<thead><tr><th></th><th>Adjacency list</th><th>Adjacency matrix</th></tr></thead>
+<tbody>
+<tr><td>Space</td><td>Θ(V + E)</td><td>Θ(V²)</td></tr>
+<tr><td>Is there an edge u–v?</td><td>O(degree of u)</td><td>O(1)</td></tr>
+<tr><td>List all neighbours of u</td><td>O(degree of u)</td><td>Θ(V)</td></tr>
+<tr><td>Best for</td><td>sparse graphs, traversals</td><td>dense graphs, Floyd–Warshall</td></tr>
+</tbody></table></div>
+<h3>6.2 BFS and DFS</h3>
+<pre class="pseudo"><code>function bfs(G, s):
+    dist[v] := infinity for all v;  dist[s] := 0;  queue := [s]
+    while queue is not empty:
+        u := pop front of queue
+        for each neighbour v of u:
+            if dist[v] is infinity:
+                dist[v] := dist[u] + 1;  push v at the back
+    return dist</code></pre>
+<p>Each vertex enters the queue once and each edge is looked at once (twice if undirected): Θ(V + E). BFS finds shortest paths <em>by number of edges</em>. DFS (go as deep as possible, then back up, using recursion or a stack) is also Θ(V + E), and it gives you the tools for: topological order of a DAG (list vertices by decreasing finish time), cycle detection, connected and strongly connected components (Tarjan, Kosaraju), bridges and articulation points.</p>
+<h3>6.3 Shortest paths</h3>
+<div class="tbl"><table class="cmp">
+<thead><tr><th>Algorithm</th><th>Problem</th><th>Time</th><th>Fails when</th></tr></thead>
+<tbody>
+<tr><td>BFS</td><td>single source, unit weights</td><td>Θ(V + E)</td><td>weights differ</td></tr>
+<tr><td>Dijkstra, binary heap</td><td>single source, weights ≥ 0</td><td>O((V + E) log V)</td><td>a negative edge</td></tr>
+<tr><td>Dijkstra, Fibonacci heap</td><td>same</td><td>O(E + V log V)</td><td>negative edge; rarely worth it</td></tr>
+<tr><td>Bellman–Ford</td><td>single source, negative edges allowed</td><td>O(VE)</td><td>never; it <em>reports</em> a negative cycle</td></tr>
+<tr><td>DAG relaxation</td><td>single source on a DAG</td><td>Θ(V + E)</td><td>not a DAG</td></tr>
+<tr><td>Floyd–Warshall</td><td>all pairs</td><td>Θ(V³)</td><td>negative cycle</td></tr>
+</tbody></table></div>
+<pre class="pseudo"><code>function dijkstra(G, s):
+    dist[v] := infinity for all v;  dist[s] := 0
+    heap := {(0, s)}
+    while heap is not empty:
+        (d, u) := extract_min(heap)
+        if d &gt; dist[u]: continue                // a stale entry: skip it
+        for each edge (u, v, w):
+            if dist[u] + w &lt; dist[v]:
+                dist[v] := dist[u] + w;  insert (dist[v], v) into heap
+    return dist</code></pre>
+<p><b>Why it is correct.</b> When u is taken out of the heap, dist[u] is final: any other path to u must leave the set of finished vertices through an edge to a vertex with a distance at least as large, and weights are not negative, so it cannot be shorter. With a negative edge this argument breaks, and so does the algorithm. <b>Cost.</b> Each edge causes at most one insert, so at most E inserts and E extractions, each O(log E) = O(log V): O((V + E) log V).</p>
+<h3>6.4 Minimum spanning trees</h3>
+<p>Connect all vertices with the cheapest set of edges. <b>Kruskal:</b> sort the edges, add each edge that does not close a cycle (check with union–find): O(E log E) = O(E log V). <b>Prim:</b> grow one tree, always adding the cheapest edge leaving it, with a heap: O(E log V). Both are <b>greedy</b>, and both rest on the <em>cut property</em>: the cheapest edge across any cut belongs to some MST.</p>
+<h3>6.5 Flows and matching</h3>
+<p>A network has edge capacities, a source and a sink. <b>Max-flow = min-cut</b>: the largest flow equals the capacity of the cheapest set of edges whose removal separates source from sink. <b>Ford–Fulkerson</b>: keep finding a path with spare capacity in the residual graph and push flow along it. With breadth-first paths (<b>Edmonds–Karp</b>) it takes O(VE²) time; there are faster ones (Dinic: O(V²E)). Bipartite matching reduces to max-flow, and many problems (project selection, image segmentation, scheduling) reduce to it as well. Learn to <em>recognise</em> a flow problem.</p>
+<div class="exhead">Exercises</div>
+<div class="ex" data-ex="e6-1"><h4><span class="num">6.1</span>BFS on a grid <span class="tag">beginner</span></h4>
+<p>Find the shortest path through a maze on a grid, printing the path. Then count how many cells are visited as the maze grows.</p>
+<p><b>Done when</b> visited ≤ V and you can say what V and E are for an r × c grid (E ≈ 2rc).</p></div>
+<div class="ex" data-ex="e6-2"><h4><span class="num">6.2</span>Dijkstra, then break it <span class="tag">intermediate</span></h4>
+<p>Implement Dijkstra with a binary heap. Give it a graph with one negative edge where it gives the wrong answer. Fix the case with Bellman–Ford.</p>
+<p><b>Done when</b> the counterexample has three vertices, and you can point at the line of the proof that fails.</p>
+<details><summary>Sketch</summary><p>s→a weight 2, s→b weight 3, b→a weight −2. Dijkstra finalises a with distance 2; the true distance is 1.</p></details></div>
+<div class="ex" data-ex="e6-3"><h4><span class="num">6.3</span>Topological order and longest path <span class="tag">intermediate</span></h4>
+<p>Given a DAG of tasks with durations, compute the earliest finish time for the whole project (the longest path). Use a topological order and one pass.</p>
+<p><b>Done when</b> the running time is Θ(V + E) and you checked it against a brute-force search on small graphs.</p></div>
+<div class="ex" data-ex="e6-4"><h4><span class="num">6.4</span>Minimum spanning tree two ways <span class="tag">intermediate</span></h4>
+<p>Implement Kruskal and Prim. On 10<sup>4</sup> to 10<sup>6</sup> random edges, check that both give the same total weight, and time them on a sparse and on a dense graph.</p>
+<p><b>Done when</b> you have found which one wins on which graph and can explain it with the bounds.</p></div>
+<div class="ex" data-ex="e6-5"><h4><span class="num">6.5</span>Bipartite matching by flow <span class="tag">hard</span></h4>
+<p>Match workers to jobs when each worker can do some jobs. Build the flow network, run Edmonds–Karp, and read the matching from the flow. Then find a minimum cut and use it to explain why no larger matching exists.</p>
+<p><b>Done when</b> you can state the König theorem in one sentence (max matching = min vertex cover in a bipartite graph).</p></div>
+</section>
+
+<section id="design"><h2>7. Design: greedy, dynamic programming, number theory</h2>
+<p class="lede">How do you find an algorithm at all? Learn the standard patterns, and learn which one fits.</p>
+<h3>7.1 Greedy</h3>
+<p>Always take the choice that looks best now, and never undo it. This works only when you can <em>prove</em> it, and the proof has a standard shape: the <b>exchange argument</b> ("take any optimal answer; if it differs from the greedy choice, swap one piece for the greedy piece, and show it is no worse"). Examples: interval scheduling (take the job that ends first), Huffman coding (merge the two rarest symbols), Kruskal, Dijkstra, fractional knapsack. A greedy rule that looks right and fails: coin change with coins {1, 3, 4} for 6 (greedy gives 4 + 1 + 1, the best is 3 + 3).</p>
+<h3>7.2 Dynamic programming</h3>
+<p>Use it when (1) the problem breaks into <b>overlapping subproblems</b> (the same sub-question arises many times) and (2) it has <b>optimal substructure</b> (the best answer is built from best answers to subproblems). The recipe:</p>
+<ol>
+<li>Say what the subproblem is, in words, with its parameters: "<code>best[i][j]</code> = the length of the longest common subsequence of the first i letters of X and the first j letters of Y".</li>
+<li>Write the recurrence that links it to smaller subproblems, and the base cases.</li>
+<li>Find an order in which to fill the table (or use recursion with a memo).</li>
+<li>Count: the running time is (number of subproblems) × (cost to combine them). Space may be reducible if only the last row matters.</li>
+</ol>
+<pre class="pseudo"><code>LCS(X[1..m], Y[1..n]):
+    L[i][0] := 0 and L[0][j] := 0
+    for i := 1 to m: for j := 1 to n:
+        if X[i] == Y[j]: L[i][j] := L[i−1][j−1] + 1
+        else:            L[i][j] := max(L[i−1][j], L[i][j−1])
+    return L[m][n]                              // Θ(mn) time</code></pre>
+<div class="tbl"><table class="cmp">
+<thead><tr><th>Problem</th><th>Subproblem</th><th>Time</th></tr></thead>
+<tbody>
+<tr><td>Fibonacci</td><td>F(i)</td><td>Θ(n)</td></tr>
+<tr><td>Longest common subsequence</td><td>prefixes of both strings</td><td>Θ(mn)</td></tr>
+<tr><td>Edit distance</td><td>prefixes of both strings; insert, delete, replace</td><td>Θ(mn)</td></tr>
+<tr><td>0/1 knapsack</td><td>first i items, capacity w</td><td>Θ(nW)</td></tr>
+<tr><td>Coin change (fewest coins)</td><td>amount a</td><td>Θ(n·amount)</td></tr>
+<tr><td>Longest increasing subsequence</td><td>best ending at i</td><td>Θ(n²), or Θ(n log n) with a binary search trick</td></tr>
+<tr><td>Matrix chain order</td><td>interval i..j</td><td>Θ(n³)</td></tr>
+<tr><td>Shortest paths (Bellman–Ford, Floyd–Warshall)</td><td>using at most k edges, or only the first k vertices</td><td>O(VE), Θ(V³)</td></tr>
+<tr><td>Travelling salesman (Held–Karp)</td><td>set of visited cities, last city</td><td>Θ(n²2<sup>n</sup>) — exponential, but far below n!</td></tr>
+</tbody></table></div>
+<p><b>The pseudo-polynomial trap.</b> Knapsack runs in Θ(nW). It looks polynomial, but W is a <em>number</em>, and the input size is the number of bits in W, which is log W (section 1.2). So Θ(nW) is exponential in the input size when W is written in binary. Such an algorithm is called pseudo-polynomial. It is fine when W is small, and it is the reason knapsack is still NP-hard (section 10).</p>
+<h3>7.3 Backtracking and branch and bound</h3>
+<p>When there is no structure to use, search all choices but <em>cut off</em> every branch that cannot lead to a solution (N-queens, sudoku, constraint problems). The worst case stays exponential, and good pruning makes it usable. Add an <b>order</b> for the choices (try the most constrained first) and a cheap test for "this branch is already dead". Branch and bound adds a bound on the best value reachable from a branch, and drops it if the bound is worse than the best answer found so far.</p>
+<h3>7.4 Number-theoretic algorithms</h3>
+<ul>
+<li><b>Euclid's gcd</b>: <code>gcd(a, b) = gcd(b, a mod b)</code>. After every two steps the numbers at least halve, so it takes O(log min(a, b)) steps. The worst case is consecutive Fibonacci numbers (Lamé's theorem).</li>
+<li><b>Fast exponentiation</b>: compute a<sup>b</sup> mod m by squaring: a<sup>b</sup> = (a<sup>b/2</sup>)² (times a if b is odd). O(log b) multiplications. It is the basis of RSA.</li>
+<li><b>Sieve of Eratosthenes</b>: all primes up to n in Θ(n log log n) (the sum of n/p over primes p ≤ n; this is where the double logarithm comes from).</li>
+<li><b>Primality</b>: trial division is Θ(√m) steps, and exponential in the number of digits (exercise 1.3). Miller–Rabin is randomised and takes polynomial time in the number of digits (section 9). The AKS test (2002) is deterministic and polynomial.</li>
+</ul>
+<div class="exhead">Exercises</div>
+<div class="ex" data-ex="e7-1"><h4><span class="num">7.1</span>Greedy or not? <span class="tag">intermediate</span></h4>
+<p>For each, say whether the greedy rule is correct and prove it with an exchange argument or give a counterexample: (a) interval scheduling by earliest finish; (b) interval scheduling by shortest job; (c) interval scheduling by earliest start; (d) coin change with coins 1, 5, 10, 25; (e) coin change with 1, 3, 4.</p>
+<p><b>Done when</b> (a) has a full exchange proof and (b), (c), (e) have small counterexamples.</p>
+<details><summary>Sketch</summary><p>(b) jobs [0,5], [4,6], [5,10]: the shortest, [4,6], overlaps both others, but [0,5] and [5,10] fit together. (c) one long job starting first covers many short ones. (e) amount 6.</p></details></div>
+<div class="ex" data-ex="e7-2"><h4><span class="num">7.2</span>Edit distance <span class="tag">intermediate</span></h4>
+<p>Compute the edit distance between two strings, and print one sequence of edits. Reduce the space from Θ(mn) to Θ(min(m, n)) for the distance alone.</p>
+<p><b>Done when</b> the recurrence is written with its base cases and you know why the sequence of edits needs the whole table.</p></div>
+<div class="ex" data-ex="e7-3"><h4><span class="num">7.3</span>Knapsack and its input size <span class="tag">hard</span></h4>
+<p>Implement 0/1 knapsack in Θ(nW). Run it with W = 10<sup>3</sup>, 10<sup>6</sup>, 10<sup>9</sup>. Explain the time as a function of the number of bits of W.</p>
+<p><b>Done when</b> you have a table of times, and one sentence on why this is not a polynomial-time algorithm in the formal sense.</p></div>
+<div class="ex" data-ex="e7-4"><h4><span class="num">7.4</span>Longest increasing subsequence in n log n <span class="tag">hard</span></h4>
+<p>Write the Θ(n²) dynamic program, then the Θ(n log n) one that keeps, for each length k, the smallest possible last value of an increasing subsequence of that length, and updates it with a binary search.</p>
+<p><b>Done when</b> both agree on 1 000 random arrays and you can say why the list of "smallest last values" stays sorted.</p></div>
+<div class="ex" data-ex="e7-5"><h4><span class="num">7.5</span>Sieve and trial division, measured <span class="tag">beginner</span></h4>
+<p>List all primes below 10<sup>7</sup> with the sieve, and by trial division of each number. Time both for n = 10<sup>5</sup>, 10<sup>6</sup>, 10<sup>7</sup>.</p>
+<p><b>Done when</b> the sieve's ratio T(10n)/T(n) is a little above 10 and the trial division's ratio is clearly larger.</p></div>
+<div class="ex" data-ex="e7-6"><h4><span class="num">7.6</span>Matrix chain order <span class="tag">hard</span></h4>
+<p>Given matrix sizes p<sub>0</sub>×p<sub>1</sub>, p<sub>1</sub>×p<sub>2</sub>, …, find the cheapest order to multiply them. Print the bracketing.</p>
+<p><b>Done when</b> you can show that the number of subproblems is Θ(n²) and each costs O(n), so the total is Θ(n³).</p></div>
+</section>
+
+<section id="dc"><h2>8. Divide and conquer, beyond sorting</h2>
+<p class="lede">Split, solve the parts, combine. Most of the cleverness is in the combine step, and the recurrence tells you whether it pays.</p>
+<ul>
+<li><b>Karatsuba multiplication.</b> Multiplying two n-digit numbers the school way takes n² digit steps. Write x = x<sub>1</sub>·B + x<sub>0</sub> and y = y<sub>1</sub>·B + y<sub>0</sub>. The product needs x<sub>1</sub>y<sub>1</sub>, x<sub>0</sub>y<sub>0</sub> and x<sub>1</sub>y<sub>0</sub> + x<sub>0</sub>y<sub>1</sub>, which looks like four multiplications of half-size numbers. The trick: (x<sub>1</sub> + x<sub>0</sub>)(y<sub>1</sub> + y<sub>0</sub>) − x<sub>1</sub>y<sub>1</sub> − x<sub>0</sub>y<sub>0</sub> gives the middle term, so <em>three</em> multiplications suffice: T(n) = 3T(n/2) + O(n) = Θ(n<sup>log₂3</sup>) ≈ n<sup>1.585</sup>. Going from four to three is exactly the gap between case 1 with p = 2 and p = 1.585.</li>
+<li><b>Strassen's matrix multiplication.</b> Seven multiplications of half-size blocks instead of eight: T(n) = 7T(n/2) + Θ(n²) = Θ(n<sup>2.807</sup>). Nobody knows the true exponent. It is at least 2 (you must read the input) and below 2.372 according to recent research algorithms that are not practical. Constants and memory behaviour keep libraries on blocked cubic or Strassen-like methods for large sizes.</li>
+<li><b>Closest pair of points.</b> Split by x, solve both halves, then look at the strip around the dividing line: each point needs to be compared with only a constant number of neighbours in y order. T(n) = 2T(n/2) + O(n) = Θ(n log n), against Θ(n²) by brute force.</li>
+<li><b>Fast Fourier transform.</b> Evaluate a polynomial of degree n at n special points in Θ(n log n) by splitting it into even and odd coefficients. It multiplies two polynomials (and so two big integers, and does convolution) in Θ(n log n).</li>
+<li><b>Counting inversions</b> in Θ(n log n): merge sort that counts, while merging, how many items jump over each other.</li>
+<li><b>Maximum subarray</b>: divide and conquer gives Θ(n log n); a single pass (Kadane) gives Θ(n). Divide and conquer is not always the best design. A lower recurrence can be beaten by a better idea.</li>
+</ul>
+<div class="exhead">Exercises</div>
+<div class="ex" data-ex="e8-1"><h4><span class="num">8.1</span>Karatsuba <span class="tag">intermediate</span></h4>
+<p>Implement it for big integers stored as arrays of digits. Compare with the school method for sizes 10<sup>2</sup> to 10<sup>5</sup> digits. Find the crossover.</p>
+<p><b>Done when</b> you report the crossover size, and note that for small sizes the "worse" algorithm wins (hidden constants, section 2.10).</p></div>
+<div class="ex" data-ex="e8-2"><h4><span class="num">8.2</span>Closest pair <span class="tag">hard</span></h4>
+<p>Implement the Θ(n log n) algorithm and the Θ(n²) one. Test them against each other on random points, and on points all in a line.</p>
+<p><b>Done when</b> the strip step is explained with a picture that shows why at most 7 (or so) neighbours matter.</p></div>
+<div class="ex" data-ex="e8-3"><h4><span class="num">8.3</span>Count inversions <span class="tag">intermediate</span></h4>
+<p>Count inversions in an array in Θ(n log n). Test with a Θ(n²) counter.</p>
+<p><b>Done when</b> you can say why, during a merge, the count is added up when an item from the right half is taken before an item from the left half.</p></div>
+</section>
+
+<section id="rand"><h2>9. Randomised algorithms and probability</h2>
+<p class="lede">A coin flip can replace a hard case analysis. And the analysis uses one tool above all: linearity of expectation.</p>
+<h3>9.1 The tools</h3>
+<ul>
+<li><b>Expected value</b> E[X] is the average of X, weighted by probability. <b>Linearity of expectation:</b> E[X + Y] = E[X] + E[Y], <em>even if X and Y depend on each other</em>. That is what makes the analyses short.</li>
+<li><b>Indicator variables.</b> To count how many things happen, write the count as a sum of 0/1 variables, one per thing, and add their probabilities.</li>
+<li><b>Markov's inequality:</b> for X ≥ 0, P(X ≥ k·E[X]) ≤ 1/k. <b>Chernoff bounds:</b> for sums of independent 0/1 variables, the sum is within a small factor of its mean with probability close to 1: the failure probability falls exponentially. These turn "expected" into "almost surely".</li>
+<li><b>Two kinds of randomised algorithm.</b> <b>Las Vegas</b>: always correct, running time is random (quicksort). <b>Monte Carlo</b>: running time fixed, answer is wrong with a small probability, which you can drive down by repeating (Miller–Rabin).</li>
+</ul>
+<h3>9.2 Quicksort, expected comparisons</h3>
+<p>Let z<sub>1</sub> &lt; z<sub>2</sub> &lt; … &lt; z<sub>n</sub> be the items in sorted order. Items z<sub>i</sub> and z<sub>j</sub> are compared if and only if one of them is the first pivot chosen from {z<sub>i</sub>, …, z<sub>j</sub>} (otherwise some pivot between them separates them first, and they are never compared; and any two items are compared at most once). That set has j − i + 1 items and the pivot is uniform, so P(compared) = 2/(j − i + 1). Sum over all pairs: <code>E[comparisons] = Σ<sub>i&lt;j</sub> 2/(j−i+1) ≤ 2n·Σ<sub>k=2..n</sub> 1/k ≤ 2n·ln n</code>. This used H<sub>n</sub> = Θ(log n) from P7 in section 2.7.</p>
+<h3>9.3 Other standard examples</h3>
+<ul>
+<li><b>Universal hashing.</b> Pick the hash function at random from a family where any two different keys collide with probability at most 1/m. Then for <em>any</em> set of n keys the expected chain length is 1 + n/m. The adversary cannot choose a bad input, because it does not know your function.</li>
+<li><b>Karger's min cut.</b> Pick a random edge, merge its ends, repeat until two vertices are left. This finds a given min cut with probability at least 2/(n(n−1)) in one run; repeat O(n² log n) times for a high chance of success.</li>
+<li><b>Miller–Rabin primality.</b> A Monte Carlo test with one-sided error: "composite" is always right, and "probably prime" is wrong with probability at most 1/4 per round. With k rounds the error is below 4<sup>−k</sup>.</li>
+<li><b>Skip lists, treaps, randomised BSTs</b>: the balance is by chance, with O(log n) expected time for every operation.</li>
+<li><b>Reservoir sampling</b>: keep k items chosen uniformly from a stream of unknown length, in one pass and O(k) space. Item i replaces a random slot with probability k/i.</li>
+<li><b>Bloom filters</b>: a bit array and k hash functions. "Not present" is certain; "present" may be a false positive, with a probability that you can compute from m, n and k.</li>
+</ul>
+<div class="exhead">Exercises</div>
+<div class="ex" data-ex="e9-1"><h4><span class="num">9.1</span>Birthday and coupons <span class="tag">intermediate</span></h4>
+<p>Use indicator variables to find (a) the expected number of pairs in a group of n people who share a birthday (365 days); (b) the expected number of draws to see all n coupons. Check both by simulation.</p>
+<p><b>Done when</b> (a) is C(n,2)/365 and (b) is n·H<sub>n</sub>, and the simulations agree to two digits.</p></div>
+<div class="ex" data-ex="e9-2"><h4><span class="num">9.2</span>Reservoir sampling <span class="tag">intermediate</span></h4>
+<p>Implement it for k = 1 and k = 10. Run it a million times on a stream of 100 items and plot how often each item is chosen.</p>
+<p><b>Done when</b> the counts are flat within noise, and you have proved by induction that item i is kept with probability k/n at the end.</p></div>
+<div class="ex" data-ex="e9-3"><h4><span class="num">9.3</span>Miller–Rabin <span class="tag">hard</span></h4>
+<p>Implement the test with fast modular exponentiation. Test it on the Carmichael numbers 561, 1105, 1729, where the simple Fermat test is fooled.</p>
+<p><b>Done when</b> you can say how many rounds you need for an error of 10<sup>−20</sup>.</p>
+<details><summary>Sketch</summary><p>4<sup>−k</sup> ≤ 10<sup>−20</sup> needs k ≥ 34 rounds. In practice the bound is much better for random inputs.</p></details></div>
+<div class="ex" data-ex="e9-4"><h4><span class="num">9.4</span>Karger <span class="tag">hard</span></h4>
+<p>Implement random contraction. For a graph with a known min cut, estimate the success probability of one run from many runs and compare it with 2/(n(n−1)).</p>
+<p><b>Done when</b> the measured frequency is at least the bound, and you can say how many repeats make the failure probability below 1%.</p></div>
+</section>
+
+<section id="np"><h2>10. Hard problems: P, NP and what to do</h2>
+<p class="lede">Some problems have no known efficient algorithm. Learn to recognise them, so that you stop searching for one, and learn what to do instead.</p>
+<h3>10.1 The classes</h3>
+<ul>
+<li><b>P</b>: decision problems (yes/no) solvable in time polynomial in the input size.</li>
+<li><b>NP</b>: yes/no problems where a "yes" answer has a <em>certificate</em> that can be checked in polynomial time. Is there a route of length at most L? The route itself is the certificate. (NP means "nondeterministic polynomial", not "not polynomial".) P is inside NP.</li>
+<li><b>Reduction.</b> A ≤<sub>p</sub> B: a polynomial-time conversion of A-instances into B-instances with the same answer. If B is easy, A is easy; equivalently, if A is hard, B is hard. Reductions are the main proof technique here.</li>
+<li><b>NP-hard</b>: at least as hard as every problem in NP. <b>NP-complete</b>: NP-hard and inside NP. The first one, SAT, was proved by Cook (1971) and Levin; Karp (1972) then reduced it to 21 others.</li>
+<li><b>P vs NP:</b> unknown whether they are equal. The common belief is P ≠ NP, which nobody has proved.</li>
+</ul>
+<h3>10.2 Problems to know</h3>
+<div class="tbl"><table class="cmp">
+<thead><tr><th>Easy (in P)</th><th>Hard (NP-complete)</th></tr></thead>
+<tbody>
+<tr><td>Shortest path</td><td>Longest simple path</td></tr>
+<tr><td>Minimum spanning tree</td><td>Travelling salesman (decision form)</td></tr>
+<tr><td>2-SAT</td><td>3-SAT</td></tr>
+<tr><td>Bipartite matching</td><td>3-dimensional matching</td></tr>
+<tr><td>Edge cover; Euler path (each edge once)</td><td>Hamiltonian path (each vertex once)</td></tr>
+<tr><td>2-colouring a graph</td><td>3-colouring</td></tr>
+<tr><td>Max-flow, min-cut</td><td>Clique, independent set, vertex cover</td></tr>
+<tr><td>Linear programming</td><td>Integer programming, subset sum, knapsack (decision), partition</td></tr>
+</tbody></table></div>
+<p>The pairs in each row look alike and are on different sides. A small change to a problem can move it across the line.</p>
+<h3>10.3 What to do with an NP-hard problem</h3>
+<ol>
+<li><b>Check the size.</b> If n ≤ 20, 2<sup>n</sup> is fine. Held–Karp solves TSP in Θ(n²2<sup>n</sup>) for n up to about 25.</li>
+<li><b>Exploit the instance.</b> Special cases are often easy: a vertex cover on a tree, a clique in a planar graph.</li>
+<li><b>Fixed-parameter algorithms.</b> If the answer k is small, Θ(2<sup>k</sup>·n) can be fine for vertex cover even when n is large.</li>
+<li><b>Approximate.</b> A ρ-approximation is guaranteed to be within a factor ρ of the best. Vertex cover has a 2-approximation: take both ends of every edge of a maximal matching. TSP with the triangle inequality has a 1.5-approximation (Christofides). Some problems cannot be approximated well unless P = NP (general TSP, clique).</li>
+<li><b>Heuristics and solvers.</b> SAT solvers, integer programming solvers, local search and simulated annealing solve huge real instances with no guarantee.</li>
+<li><b>Randomise or relax</b> (a linear program that rounds to something close).</li>
+</ol>
+<p><b>Beyond P.</b> Undecidable problems (the halting problem) have no algorithm at all. Between P and undecidable sit many classes: PSPACE, EXPTIME and others. Know that the line between "feasible" and "infeasible" is the first thing to check in a new problem.</p>
+<div class="exhead">Exercises</div>
+<div class="ex" data-ex="e10-1"><h4><span class="num">10.1</span>Certificate or not? <span class="tag">intermediate</span></h4>
+<p>For each of subset sum, Hamiltonian path, graph non-colourability, state the certificate for a "yes" answer, how long the check takes, and whether a short certificate is known for "no".</p>
+<p><b>Done when</b> you can state why "no" certificates are not known for the first two (the class co-NP).</p></div>
+<div class="ex" data-ex="e10-2"><h4><span class="num">10.2</span>A reduction <span class="tag">hard</span></h4>
+<p>Show that independent set reduces to clique (use the complement graph), and that vertex cover and independent set are the same problem seen differently (S is independent if and only if V∖S is a cover).</p>
+<p><b>Done when</b> both reductions are written with the direction clear: which problem you assume hard, and which one you conclude is hard.</p></div>
+<div class="ex" data-ex="e10-3"><h4><span class="num">10.3</span>2-approximation for vertex cover <span class="tag">hard</span></h4>
+<p>Implement the maximal matching method and compare its result with the exact minimum on random graphs of 20 vertices (by brute force). Prove the factor 2.</p>
+<p><b>Done when</b> the proof says: the matching edges share no vertex, so any cover needs one vertex per matching edge, and ours takes two.</p></div>
+<div class="ex" data-ex="e10-4"><h4><span class="num">10.4</span>Solve small TSP exactly <span class="tag">hard</span></h4>
+<p>Write the Held–Karp dynamic program. Compare its time with brute-force permutations for n = 8 to 20.</p>
+<p><b>Done when</b> you can quote how many subproblems there are (n·2<sup>n</sup>) and what the factor n² in the time comes from.</p></div>
+</section>
+
+<section id="adv"><h2>11. Advanced topics</h2>
+<p class="lede">A short map of where the subject goes next. Pick whatever you need.</p>
+<ul>
+<li><b>Lower bounds beyond sorting.</b> Adversary arguments ("the adversary answers each query so that the algorithm learns as little as possible") show that finding the maximum of n items needs n − 1 comparisons, and the second largest needs n + ⌈log n⌉ − 2. Information-theoretic bounds count the possible outputs, as in section 5.4.</li>
+<li><b>Fine-grained complexity.</b> Which polynomial-time problems are stuck at a particular exponent? <b>3SUM</b> (three numbers that sum to 0) has Θ(n²) algorithms; the 3SUM conjecture says no truly subquadratic one exists. Under the Strong Exponential Time Hypothesis (SETH), edit distance and LCS cannot be solved in O(n<sup>2−ε</sup>) either. So the Θ(mn) dynamic program is probably optimal, and that is where the "truly subquadratic" language of section 2.8 is used.</li>
+<li><b>Amortised data structures.</b> Splay trees, Fibonacci heaps, and the persistent and functional structures that keep old versions.</li>
+<li><b>Online algorithms.</b> Decisions without knowing the future. Measured by the <b>competitive ratio</b>: the worst ratio of your cost to the best cost in hindsight. Ski rental (buy or rent each day?): rent until the rent paid equals the price, then buy. That is 2-competitive, and no deterministic rule does better. Paging: LRU is k-competitive for a cache of k pages.</li>
+<li><b>Streaming and sketches.</b> One pass, very little memory. Count-Min sketch (frequency estimates), HyperLogLog (number of distinct items), Misra–Gries (heavy hitters). All use randomness and give approximate answers with a proven error.</li>
+<li><b>Memory hierarchy.</b> <b>External memory</b>: cost is block transfers, and a sort costs Θ((n/B) log<sub>M/B</sub>(n/B)) transfers. <b>Cache-oblivious</b> algorithms are efficient for every block size without knowing it. This is why a B-tree beats a binary tree, and why a Θ(n log n) algorithm with good locality beats one with a better exponent and poor locality.</li>
+<li><b>Parallel algorithms.</b> Describe a computation by its <b>work</b> T<sub>1</sub> (total steps) and <b>span</b> T<sub>∞</sub> (the longest chain of dependent steps). With p processors the time is about T<sub>1</sub>/p + T<sub>∞</sub>. Parallel prefix sum has work Θ(n) and span Θ(log n).</li>
+<li><b>String algorithms.</b> Knuth–Morris–Pratt and Z-algorithm find a pattern in Θ(n + m); suffix arrays and suffix trees index a text for fast queries; Aho–Corasick matches many patterns at once.</li>
+<li><b>Geometry.</b> Convex hull in Θ(n log n), sweep-line algorithms, Voronoi diagrams.</li>
+<li><b>Linear and convex optimisation.</b> Simplex (fast in practice, exponential in the worst case), interior point (polynomial), duality.</li>
+<li><b>Algebraic and approximation techniques.</b> Matrix methods for graph problems, randomised rounding, the multiplicative-weights method.</li>
+</ul>
+<div class="exhead">Exercises</div>
+<div class="ex" data-ex="e11-1"><h4><span class="num">11.1</span>Ski rental <span class="tag">intermediate</span></h4>
+<p>Renting costs 1 per day, buying costs B. Prove that "rent for B−1 days, then buy" costs at most 2 − 1/B times the best cost in hindsight, and that no deterministic rule has a better worst-case ratio.</p>
+<p><b>Done when</b> both directions are proved and you can state the worst-case season length.</p></div>
+<div class="ex" data-ex="e11-2"><h4><span class="num">11.2</span>Pattern matching <span class="tag">hard</span></h4>
+<p>Implement the naive search and Knuth–Morris–Pratt. Time them on the text "aaaa…a" with the pattern "aaa…ab".</p>
+<p><b>Done when</b> the naive search takes Θ(nm) and KMP takes Θ(n + m) in your measurements, and you can state what the failure table stores.</p></div>
+<div class="ex" data-ex="e11-3"><h4><span class="num">11.3</span>3SUM in n² <span class="tag">intermediate</span></h4>
+<p>Write the Θ(n³) brute force and the Θ(n²) two-pointer solution (sort, then for each first item walk two pointers inwards). Verify against each other.</p>
+<p><b>Done when</b> both agree, and you can say what the 3SUM conjecture claims (no truly subquadratic algorithm) and why that matters for problems that reduce from 3SUM.</p></div>
+<div class="ex" data-ex="e11-4"><h4><span class="num">11.4</span>Count distinct items in a stream <span class="tag">hard</span></h4>
+<p>Write a small HyperLogLog, or a simpler k-minimum-values sketch. Compare the estimate with the exact count for streams of 10<sup>3</sup> to 10<sup>7</sup>.</p>
+<p><b>Done when</b> your relative error matches the theory (about 1/√k for k registers) and the memory is fixed.</p></div>
+</section>
+
+<section id="next"><h2>12. Where to go next</h2>
+<p class="lede">The page ends; the subject does not. Books and courses that fit this one:</p>
+<ul>
+<li><b>Introduction to Algorithms</b> (Cormen, Leiserson, Rivest, Stein, "CLRS"). The reference. Chapter 3 is asymptotic notation, chapter 4 recurrences.</li>
+<li><b>Algorithm Design</b> (Kleinberg and Tardos). Best for the design patterns (greedy, DP, flow, NP).</li>
+<li><b>Algorithms</b> (Dasgupta, Papadimitriou and Vazirani). Short and clear. A draft is free to read from the authors' page.</li>
+<li><b>Algorithms</b> (Jeff Erickson). Free to read <a href="https://jeffe.cs.illinois.edu/teaching/algorithms/">online</a>.</li>
+<li><b>The Algorithm Design Manual</b> (Skiena). Good for choosing an algorithm for a real problem.</li>
+<li><b>Algorithms</b> (Sedgewick and Wayne). Implementations and measurements.</li>
+<li>Donald Knuth, <em>"Big Omicron and big Omega and big Theta"</em> (1976), the short paper that made Θ and Ω standard. Read it to see how carefully the notation was chosen.</li>
+<li>Course: <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/">MIT 6.006 Introduction to Algorithms</a> (free lectures and problem sets). Pictures of algorithms running: <a href="https://visualgo.net/en">VisuAlgo</a>. Short, tested write-ups: <a href="https://cp-algorithms.com/">cp-algorithms</a>.</li>
+<li>Practice problems with tests: Codeforces, AtCoder, Project Euler, Advent of Code. Practice in contests teaches you to see which pattern fits.</li>
+</ul>
+<p class="note">The notation sections follow CLRS chapter 3 and the Wikipedia article on <a href="https://en.wikipedia.org/wiki/Big_O_notation">Big O notation</a>, which includes the Knuth definitions and the limit forms. If a statement on this page looks wrong to you, check it there, and tell me.</p>
+</section>
+</main>
+</div>
+<script>
+(function(){
+  // Ratio explorer: each function is ln f(n); the table shows log10(f/g) for n = 10^1 .. 10^9.
+  var L=Math.log, F={'1':function(n){return 0}};
+  F['log n']=function(n){return L(L(n)/L(2))};
+  F['log log n']=function(n){return L(L(L(n)/L(2))/L(2))};
+  F['(log n)^2']=function(n){return 2*L(L(n)/L(2))};
+  F['sqrt n']=function(n){return 0.5*L(n)};
+  F['n']=function(n){return L(n)};
+  F['n log n']=function(n){return L(n)+L(L(n)/L(2))};
+  F['n^2 / log n']=function(n){return 2*L(n)-L(L(n)/L(2))};
+  F['n^2']=function(n){return 2*L(n)};
+  F['n^3']=function(n){return 3*L(n)};
+  F['n^(log n)']=function(n){return L(n)*L(n)/L(2)};
+  F['2^n']=function(n){return n*L(2)};
+  F['3^n']=function(n){return n*L(3)};
+  F['n!']=function(n){return n*L(n)-n+0.5*L(2*Math.PI*n)};
+  F['n^n']=function(n){return n*L(n)};
+  var names=Object.keys(F), fs=document.getElementById('fsel'), gs=document.getElementById('gsel');
+  if(!fs) return;
+  names.forEach(function(k){fs.add(new Option(k,k));gs.add(new Option(k,k));});
+  fs.value='n log n'; gs.value='n^2';
+  var head=document.getElementById('exhead'), row=document.getElementById('exrow');
+  function lnN(k){return k*L(10)}
+  function val(fn,k){ // ln f at n = 10^k; for n^n, 2^n, n!, n^log n the argument is n itself, which is huge: use exact n = 10^k
+    return fn(Math.pow(10,k));
+  }
+  function show(){
+    var f=F[fs.value], g=F[gs.value], r=[], i;
+    head.innerHTML=''; row.innerHTML='';
+    for(i=1;i<=9;i++){
+      var d=(val(f,i)-val(g,i))/L(10); r.push(d);
+      head.insertAdjacentHTML('beforeend','<th>n = 10<sup>'+i+'</sup></th>');
+      row.insertAdjacentHTML('beforeend','<td>'+(Math.abs(d)>=1e5?d.toExponential(1):d.toFixed(2))+'</td>');
+    }
+    var drift=r[8]-r[4], v;
+    if(Math.abs(drift)<0.05) v='The ratio is about 10^'+r[8].toFixed(2)+' and has settled: f looks Θ(g).';
+    else if(drift<0) v='The ratio keeps falling: f looks like o(g). Here f/g goes to 0.';
+    else v='The ratio keeps rising: f looks like ω(g). Here f/g goes to infinity.';
+    if(fs.value===gs.value) v='Same function: the ratio is 1, so f = Θ(g), and neither o nor ω.';
+    document.getElementById('exverdict').textContent=v+' (A table suggests; only a proof settles it.)';
+  }
+  fs.onchange=gs.onchange=show; show();
+})();
+</script>
+<script>
+(function(){
+  var KEY='algorithm-study-progress';
+  var state={};
+  try{state=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){state={};}
+  function save(){ try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){} }
+  var toc=document.getElementById('toc'), progs=[];
+  document.querySelectorAll('main > section').forEach(function(sec){
+    var a=document.createElement('a'), span=document.createElement('span'), li=document.createElement('li');
+    a.href='#'+sec.id; a.textContent=sec.querySelector('h2').textContent;
+    span.className='prog'; a.appendChild(span); li.appendChild(a); toc.appendChild(li);
+    sec.querySelectorAll('.ex[data-ex]').forEach(function(ex){
+      var box=document.createElement('input'), id=ex.getAttribute('data-ex');
+      box.type='checkbox'; box.dataset.id=id; box.checked=!!state[id];
+      box.setAttribute('aria-label','Done');
+      ex.classList.toggle('done',box.checked);
+      ex.querySelector('h4').prepend(box);
+      box.addEventListener('change',function(){ state[id]=box.checked; ex.classList.toggle('done',box.checked); save(); update(); });
+    });
+    progs.push([sec,span]);
+  });
+  function update(){
+    progs.forEach(function(p){
+      var all=p[0].querySelectorAll('input[data-id]'), done=p[0].querySelectorAll('input[data-id]:checked');
+      p[1].textContent=all.length?done.length+'/'+all.length:'';
+      p[1].classList.toggle('done',all.length>0&&done.length===all.length);
+    });
+    var all=document.querySelectorAll('input[data-id]').length, done=document.querySelectorAll('input[data-id]:checked').length;
+    document.getElementById('doneCount').textContent=done;
+    document.getElementById('totalCount').textContent=all;
+    document.getElementById('overallBar').style.width=(all?100*done/all:0)+'%';
+  }
+  var resetBtn=document.getElementById('resetBtn'), armed=null;
+  resetBtn.addEventListener('click',function(){
+    if(!armed){ resetBtn.textContent='Click again to clear'; armed=setTimeout(function(){ armed=null; resetBtn.textContent='Reset progress'; },3000); return; }
+    clearTimeout(armed); armed=null; resetBtn.textContent='Reset progress';
+    state={}; save();
+    document.querySelectorAll('input[data-id]').forEach(function(b){b.checked=false;});
+    document.querySelectorAll('.ex.done').forEach(function(e){e.classList.remove('done');});
+    update(); });
+  document.getElementById('themeBtn').addEventListener('click',function(){
+    var r=document.documentElement, cur=r.getAttribute('data-theme');
+    var dark=cur?cur==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    r.setAttribute('data-theme',dark?'light':'dark'); });
+  update();
+})();
+</script>
+</body>
+</html>
