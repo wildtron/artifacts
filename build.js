@@ -9,6 +9,13 @@ const BACK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7
 
 const css = await readFile('theme/md3.css', 'utf8');
 const style = `<style id="md3">\n${css}</style>`;
+const game = await readFile('theme/game.js', 'utf8');
+// Last thing in <body>, so each page's own script has already drawn its checkboxes.
+const withGame = (s, page) => {
+    s = s.replace(/<script id="md3-game"[\s\S]*?<\/script>\n?/, '');
+    const at = s.lastIndexOf('</body>');
+    return `${s.slice(0, at)}<script id="md3-game" data-page="${page}">\n${game}</script>\n${s.slice(at)}`;
+};
 const meta = (s, name) => (s.match(new RegExp(`<meta name="${name}" content="([^"]*)"`)) || [])[1] || '';
 
 const pages = [];
@@ -20,7 +27,7 @@ for (const file of (await readdir('.')).filter((f) => f.endsWith('.html') && f !
     s = s.replace(/<style id="md3">[\s\S]*?<\/style>\n?/, '').replace(/<!--md3-bar-->[\s\S]*?<!--\/md3-bar-->/, '');
     if (!s.includes('</head>') || !/<body[^>]*>/.test(s)) throw new Error(`${file}: no </head> or <body>`);
     s = s.replace('</head>', `${style}\n</head>`).replace(/<body[^>]*>/, (m) => m + bar);
-    await writeFile(file, s);
+    await writeFile(file, withGame(s, file));
     pages.push({ file, title, desc: meta(s, 'description'), cat: meta(s, 'category') || 'Other' });
 }
 
@@ -32,7 +39,7 @@ const cards = (c) => pages.filter((p) => p.cat === c).map((p) => `
       <span class="open">Open</span>
     </a>`).join('');
 
-await writeFile('index.html', `<!doctype html>
+await writeFile('index.html', withGame(`<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -70,5 +77,5 @@ ${cats.map((c) => `  <section>\n    <h2>${c}</h2>\n    <div class="grid">${cards
 </main>
 </body>
 </html>
-`);
+`, 'index.html'));
 console.log(`themed ${pages.length} pages, wrote index.html`);

@@ -263,6 +263,24 @@ details.hint pre{margin:4px 0}
 .explorer{border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-shape-m);padding:12px 16px;margin:14px 0}
 .explorer select{font:inherit;padding:4px 8px;border-radius:8px;background:var(--md-sys-color-surface);color:inherit;border:1px solid var(--md-sys-color-outline)}
 .exrow label{margin-right:12px}
+
+/* XP, level and badges (theme/game.js) */
+.md3-bar .xp,.hero .xp,.xp{margin:0 0 0 auto;padding:0;border:0;background:none;box-shadow:none;position:relative;font:500 14px/20px var(--md-font)}
+.xp summary{cursor:pointer;list-style:none;white-space:nowrap;padding:6px 14px;border-radius:16px;background:var(--md-sys-color-secondary-container,var(--md-sys-color-surface-container-high));color:var(--md-sys-color-on-surface)}
+.xp summary::-webkit-details-marker{display:none}
+.xp-panel{position:absolute;right:0;top:calc(100% + 8px);width:min(320px,90vw);z-index:40;padding:12px 16px;border-radius:var(--md-shape-m);background:var(--md-sys-color-surface-container-high);color:var(--md-sys-color-on-surface);box-shadow:var(--md-elev-2);font-weight:400}
+.xp-panel ul{list-style:none;margin:8px 0 0;padding:0}
+.xp-panel li{margin:4px 0;opacity:.6}.xp-panel li.got{opacity:1}
+.xp-panel p{margin:6px 0;font-size:12px}
+.xp-bar{height:8px;border-radius:4px;overflow:hidden;background:var(--md-sys-color-outline-variant)}
+.xp-bar span{display:block;height:100%;background:var(--md-sys-color-primary);transition:width .4s}
+.hero .xp{display:inline-block;margin:0 0 0 16px}
+.hero .xp-panel{left:0;right:auto}
+.card .xp-card{font:500 12px/16px var(--md-font);color:var(--md-sys-color-primary)}
+.xp-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:50;padding:12px 20px;border-radius:12px;background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary);font:500 14px/20px var(--md-font);transition:opacity .3s,transform .3s}
+.xp-toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.xp-toast,.xp-bar span{transition:none}}
+.xp summary{margin:0}
 </style>
 </head>
 <body><!--md3-bar--><header class="md3-bar"><a class="md3-home" href="https://artifacts.sjf.gdn/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg>All pages</a><span class="md3-title">ML &amp; AI Engineering Curriculum (Single Track)</span></header><!--/md3-bar-->
@@ -4957,6 +4975,135 @@ Reviewer 3: The paper is clearly written, but Figure 3 is hard to read in graysc
     r.setAttribute('data-theme',dark?'light':'dark'); });
   update();
 })();
+</script>
+<script id="md3-game" data-page="self-paced-ml-llm-engineering-curriculum.html">
+// XP, levels, streak and badges for every page. It only reads the checkboxes each page already has
+// and keeps its own tally in localStorage 'game'; the pages keep saving their ticks as before.
+(function (root) {
+    'use strict';
+    const PTS = { beginner: 10, intermediate: 20, hard: 30 };
+
+    // Page tally: done = ticked id -> points, seen = every id ever shown. Ids not on screen (a filtered list) are kept.
+    function merge(page, boxes, sections = (page && page.sections) || 0) {
+        const done = { ...(page && page.done) }, seen = { ...(page && page.seen) };
+        for (const b of boxes) {
+            seen[b.id] = 1;
+            if (b.on) done[b.id] = b.pts; else delete done[b.id];
+        }
+        return { done, seen, sections };
+    }
+    const level = (xp) => Math.floor((1 + Math.sqrt(1 + xp / 12.5)) / 2);
+    const floorXp = (l) => 50 * l * (l - 1);
+    const dayBefore = (d) => new Date(Date.parse(d + 'T00:00:00Z') - 864e5).toISOString().slice(0, 10);
+    function streak(days, today) {
+        const has = new Set(days);
+        let d = has.has(today) ? today : dayBefore(today), n = 0;
+        while (has.has(d)) { n++; d = dayBefore(d); }
+        return n;
+    }
+    function stats(store, today) {
+        const pages = Object.values(store.pages || {});
+        let xp = 0, ticks = 0, sections = 0, started = 0, cleared = 0;
+        for (const p of pages) {
+            const got = Object.values(p.done);
+            xp += got.reduce((a, b) => a + b, 0);
+            ticks += got.length;
+            sections += p.sections || 0;
+            if (got.length) started++;
+            if (got.length && got.length >= Object.keys(p.seen).length) cleared++;
+        }
+        const run = streak(store.days || [], today);
+        const badges = [
+            ['First step', 'Tick your first item', ticks >= 1],
+            ['Ten down', '10 items', ticks >= 10],
+            ['Fifty', '50 items', ticks >= 50],
+            ['Century', '100 items', ticks >= 100],
+            ['On a roll', '3 days in a row', run >= 3],
+            ['Full week', '7 days in a row', run >= 7],
+            ['Explorer', 'Ticks on 3 different guides', started >= 3],
+            ['Chapter closed', 'Every item in one section', sections >= 1],
+            ['Page cleared', 'Every item on one page', cleared >= 1],
+        ].map(([name, how, got]) => ({ name, how, got }));
+        const l = level(xp);
+        return { xp, ticks, level: l, into: xp - floorXp(l), span: floorXp(l + 1) - floorXp(l), streak: run, badges };
+    }
+    root.Game = { merge, stats, streak, level };
+    if (typeof document === 'undefined') return;
+
+    // --- page side ---
+    const KEY = 'game';
+    const me = document.getElementById('md3-game').dataset.page;   // set by build.js
+    const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+    const save = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* private mode: XP lasts until reload */ } };
+    const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+    const boxes = () => [...document.querySelectorAll('input[type=checkbox]')];
+    let last = null;
+
+    const hud = document.createElement('details');
+    hud.className = 'xp';
+    hud.innerHTML = '<summary></summary><div class="xp-panel"><div class="xp-bar"><span></span></div><p class="xp-next"></p><ul></ul></div>';
+    const toast = document.createElement('div');
+    toast.className = 'xp-toast';
+    toast.setAttribute('role', 'status');
+
+    function paint(store) {
+        const s = stats(store, today());
+        hud.querySelector('summary').textContent = `Lv ${s.level} · ${s.xp} XP` + (s.streak ? ` · 🔥 ${s.streak}` : '');
+        hud.querySelector('.xp-bar span').style.width = (100 * s.into / s.span) + '%';
+        hud.querySelector('.xp-next').textContent = `${s.span - s.into} XP to level ${s.level + 1}`;
+        hud.querySelector('ul').innerHTML = s.badges.map((b) => `<li class="${b.got ? 'got' : ''}">${b.got ? '★' : '☆'} <b>${b.name}</b> — ${b.how}</li>`).join('');
+        document.querySelectorAll('.card[href]').forEach((card) => {
+            const p = (store.pages || {})[card.getAttribute('href')];
+            let tag = card.querySelector('.xp-card');
+            if (!p || !Object.keys(p.done).length) { if (tag) tag.remove(); return; }
+            if (!tag) { tag = document.createElement('span'); tag.className = 'xp-card'; card.querySelector('.open').before(tag); }
+            tag.textContent = `★ ${Object.keys(p.done).length} of ${Object.keys(p.seen).length} done`;
+        });
+        if (last) {
+            const news = s.badges.filter((b, i) => b.got && !last.badges[i].got).map((b) => `Badge: ${b.name}`);
+            if (s.level > last.level) news.unshift(`Level ${s.level}!`);
+            if (news.length) { toast.textContent = news.join(' · '); toast.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => toast.classList.remove('on'), 3500); }
+        }
+        last = s;
+    }
+
+    function sync(ticked) {
+        const store = load();
+        store.pages = store.pages || {};
+        const all = boxes();
+        if (all.length) {
+            const list = all.map((el, i) => {
+                const tag = el.closest('.ex') && el.closest('.ex').querySelector('.tag');
+                return { id: el.dataset.id || el.id || 'n' + i, on: el.checked, pts: PTS[tag && tag.textContent.trim()] || 10 };
+            });
+            const sections = [...document.querySelectorAll('main section')].filter((sec) => {
+                const own = sec.querySelectorAll('input[type=checkbox]');
+                return own.length > 1 && [...own].every((b) => b.checked);
+            }).length;
+            store.pages[me] = merge(store.pages[me], list, sections);
+        }
+        if (ticked) store.days = [...new Set([...(store.days || []), today()])].slice(-60);
+        save(store);
+        paint(store);
+    }
+
+    const bar = document.querySelector('.md3-bar') || document.querySelector('.hero') || document.body;
+    bar.append(hud);
+    document.body.append(toast);
+    sync(false);
+    // After the page's own handlers have run (they may redraw the list).
+    document.addEventListener('change', (e) => { if (e.target.type === 'checkbox') setTimeout(sync, 0, e.target.checked); });
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest || !e.target.closest('button')) return;
+        const reset = /^reset/i.test(e.target.closest('button').id);
+        setTimeout(() => {
+            // Reset leaves nothing ticked: forget the whole page, including items a filter is hiding.
+            if (reset && boxes().length && !boxes().some((b) => b.checked)) { const s = load(); if (s.pages) delete s.pages[me]; save(s); }
+            sync(false);
+        }, 0);
+    });
+    root.addEventListener('pageshow', () => sync(false));    // back button: the index shows fresh numbers
+})(this);
 </script>
 </body>
 </html>
