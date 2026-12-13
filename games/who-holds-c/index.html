@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" data-ga-flow="off">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who Holds c?</title>
+<meta name="description" content="A duel over big O and little o: who gets to choose the constant c?">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Who Holds <i>c</i>?</h1>
+  <a href="../../algorithm-study.html#asym">Algorithm guide</a>
+  <p id="meta"><span id="case"></span> <span id="lives" role="img"></span></p>
+</header>
+<main>
+  <p id="claim"></p>
+  <p id="who"></p>
+  <svg id="plot" role="img" aria-label="Plot of f(n) divided by g(n) with a ceiling c and a flag n0"></svg>
+  <p id="said" role="status"></p>
+  <div id="bar"></div>
+</main>
+<div id="cover">
+  <div class="box">
+    <h2 id="cover-title">Who Holds <i>c</i>?</h2>
+    <div id="cover-text">
+      <p>The line on the board is the ratio <b>f(n) / g(n)</b>. You get ten claims. Call each one true or false, then back it up.</p>
+      <p><b>Big O:</b> <i>there exists</i> a c. <b>You</b> hold the ceiling. Set it once, plant your flag n₀, run.</p>
+      <p><b>Little o:</b> <i>for every</i> c. The <b>Skeptic</b> holds the ceiling and keeps lowering it. Answer every time.</p>
+      <p>The fog hides everything past n = 10⁶, where no computer run would help you. Think about the formula.</p>
+      <p class="keys">Drag the ceiling and the flag. Keys: T / F to call, arrows to move, Enter to run.</p>
+    </div>
+    <button id="start" class="main" type="button" data-ga-ui="start">Start</button>
+  </div>
+</div>
+<script src="ga-kernel.js"></script>
+<script src="rules.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
