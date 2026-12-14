@@ -17,6 +17,8 @@ ul.tests{columns:2;column-gap:28px;margin:8px 0;padding-left:20px;font-size:.88r
 table.cmp td:first-child,table.cmp th:first-child{white-space:nowrap}
 .ok{color:var(--track-b);font-weight:600}
 .warn{background:var(--accent-soft);border-radius:8px;padding:10px 14px}
+ol.steps > li{margin:0 0 14px}
+ol.steps p{margin:2px 0}
 </style>
 <style id="md3">
 /* Material Design 3 theme for every page on artifacts.sjf.gdn.
@@ -321,9 +323,10 @@ details.hint pre{margin:4px 0}
 </tbody></table></div>
 <p class="note"><b>How the six were picked.</b> "Most used" is hard to measure. This page used two counts, both read on 9 December 2026: <a href="https://popcon.debian.org/main/by_inst">Debian popularity-contest</a> (how many Debian machines have the package, and how many use it regularly) and the star counts of the <a href="https://github.com/htop-dev/htop">htop</a>, <a href="https://github.com/vim/vim">vim</a>, <a href="https://github.com/neovim/neovim">neovim</a>, <a href="https://github.com/tmux/tmux">tmux</a>, <a href="https://github.com/junegunn/fzf">fzf</a> and <a href="https://github.com/jesseduffield/lazygit">lazygit</a> repositories. They disagree: htop has only 8.5k stars but 110k installs, while lazygit has 84k stars but 1.3k installs, because Debian packaged it late and servers rarely have it. <code>nano</code> (295k installs, 53k regular users) and Midnight Commander (52k, 13k) beat fzf and lazygit on Debian. The six were chosen because each teaches something the others do not, and because they run on every kind of machine you will meet. <code>nano</code> and <code>mc</code> are stretch exercises in section 8.</p>
 <h3>How each language section works</h3>
+<p class="warn"><b>What you write, in every language:</b> two things. First a small <b>library</b> that controls the terminal: go raw, read keys, draw, put everything back. It knows nothing about any tool. Then the <b>tool</b> (myless, mytop, myvi...) on top of it, which only calls your library and never writes an escape code itself. Start with one language, not all six; C is the smallest.</p>
 <ol>
 <li><b>Read these first.</b> The manual pages and documentation you need, in the order to read them. This is where you learn the calls.</li>
-<li><b>Your library.</b> A table of what to build, and pseudocode for the hard parts. The pseudocode shows the order of the steps, not the syntax.</li>
+<li><b>Your library, one step at a time.</b> Four or five small steps. Each says what to write, the idea behind it, what to read, and how to check it works. The pseudocode for the hard parts is folded under each list.</li>
 <li><b>The tool.</b> The data you keep, and a pseudocode outline of its main loop and keys.</li>
 <li><b>Traps.</b> The mistakes that cost the most time. Read them before you start, and again when something does not work.</li>
 <li><b>Acceptance checklist.</b> What must be true. Section 1.9 shows how to test each line with a program instead of by eye.</li>
@@ -479,17 +482,32 @@ stty raw -echo; head -c 12 | cat -v; stty sane</code></pre>
 <li><a href="https://man7.org/linux/man-pages/man3/atexit.3.html">atexit(3)</a> and <a href="https://man7.org/linux/man-pages/man7/utf-8.7.html">utf-8(7)</a>.</li>
 <li><a href="https://gcc.gnu.org/projects/c-status.html#c23">GCC's C23 status</a>: which new features your compiler has.</li>
 </ul>
-<h3>2.2 Your library: what to build</h3>
-<div class="tbl"><table>
-<thead><tr><th>Function</th><th>Job</th></tr></thead>
-<tbody>
-<tr><td><code>tui_init</code></td><td>Raw mode, alternate screen, hidden cursor, signal handlers, allocate the two grids</td></tr>
-<tr><td><code>tui_restore</code></td><td>Undo all of that. Safe to call twice, and safe to call from a signal handler</td></tr>
-<tr><td><code>tui_size</code></td><td>Rows and columns now</td></tr>
-<tr><td><code>tui_clear</code>, <code>tui_put</code></td><td>Write into the <em>back</em> grid: a character, a colour, a style at a row and column</td></tr>
-<tr><td><code>tui_flush</code></td><td>Compare back with front, build one string of changes, one <code>write</code></td></tr>
-<tr><td><code>tui_key</code></td><td>Wait up to a timeout. Return a key, a resize, or "timed out"</td></tr>
-</tbody></table></div>
+<h3>2.2 Your library, one step at a time</h3>
+<p>You write two files, <code>tui.h</code> and <code>tui.c</code>: seven functions, a few hundred lines. They know nothing about <code>less</code>. Your <code>myless.c</code> includes <code>tui.h</code> and never writes an escape code itself.</p>
+<p>Build it in this order. Each step is a small program you can run and check before you move on. Do not start the tool until the last step works.</p>
+<ol class="steps">
+<li><b>Step 1: <code>tui_size</code>, ask the window its size</b>
+<p><b>The idea.</b> The kernel knows how big the window is. You ask it with one call, <code>ioctl(fd, TIOCGWINSZ, &amp;ws)</code>, and read <code>ws.ws_row</code> and <code>ws.ws_col</code>.</p>
+<p><b>Read.</b> ioctl_tty(2), the part about <code>TIOCGWINSZ</code>. It is a few lines.</p>
+<p><b>Check it.</b> A program that prints <code>24 x 80</code> (or whatever your size is). Resize the window, run it again, and the numbers change.</p></li>
+<li><b>Step 2: <code>tui_init</code> and <code>tui_restore</code>, go raw and come back</b>
+<p><b>The idea.</b> The terminal's settings live in a <code>struct termios</code>. Read it with <code>tcgetattr</code>, keep a copy, clear the flags from section 1.2 (or call <code>cfmakeraw</code>), and write it with <code>tcsetattr</code>. To undo, write the copy back. The alternate screen and the hidden cursor are just strings you write: <code>"\x1b[?1049h\x1b[?25l"</code> to go in, <code>"\x1b[?25h\x1b[?1049l"</code> to come out. The hard part is that the undo must run however the program ends: <code>atexit</code> covers a normal exit, and a signal handler covers Ctrl-C and <code>kill</code>.</p>
+<p><b>Read.</b> termios(3) for <code>tcgetattr</code>, <code>tcsetattr</code> and <code>cfmakeraw</code>; atexit(3); sigaction(2); signal-safety(7), which says why <code>printf</code> is not allowed in a handler but <code>write</code> and <code>tcsetattr</code> are.</p>
+<p><b>Check it.</b> A program that goes raw, sleeps 10 seconds, and restores. While it sleeps, run <code>kill &lt;pid&gt;</code> from another terminal. Afterwards your shell still shows what you type, and <code>stty -a</code> prints the same as before.</p></li>
+<li><b>Step 3: <code>tui_key</code>, turn bytes into keys</b>
+<p><b>The idea.</b> A key press is one or more bytes (the table in section 1.4). <code>poll</code> waits for a byte with a time limit, and <code>read</code> takes it. A lone byte 27 is the Esc key; 27 followed by more bytes within 25 ms is an arrow or another special key.</p>
+<p><b>Read.</b> poll(2) and read(2); utf-8(7) for characters such as é.</p>
+<p><b>Check it.</b> In raw mode, print the name of each key you press: <code>UP</code>, <code>ESC</code>, <code>CTRL-C</code>, <code>a</code>, <code>é</code>. Press Esc and wait: it prints <code>ESC</code> by itself, never half an arrow key.</p></li>
+<li><b>Step 4: <code>tui_clear</code>, <code>tui_put</code> and <code>tui_flush</code>, your own screen in memory</b>
+<p><b>The idea.</b> Nothing to look up here: this is your own data structure (section 1.5). A cell is a character, a colour and a style. Keep two arrays of cells: <em>back</em> is what you want, <em>front</em> is what is on screen. <code>tui_clear</code> blanks back, and <code>tui_put</code> writes one cell into it; neither touches the terminal. <code>tui_flush</code> finds the cells that differ, builds one string (move, colour, character) and sends it with one <code>write</code>.</p>
+<p><b>Read.</b> The escape-sequence table in section 1.3. That is all.</p>
+<p><b>Check it.</b> Draw a screen and flush. Then draw the same screen again and flush: the second flush must send 0 bytes. Change one cell: it must send only a few bytes.</p></li>
+<li><b>Step 5: redraw on resize</b>
+<p><b>The idea.</b> When the window changes size, the kernel sends SIGWINCH. Keep it blocked, and let <code>ppoll</code> unblock it only while you wait for a key, so it cannot slip by unseen (section 1.6). Then <code>tui_key</code> reads the new size, makes new grids, and returns "resize".</p>
+<p><b>Read.</b> sigprocmask(2), and the <code>ppoll</code> part of poll(2).</p>
+<p><b>Check it.</b> Run your step 3 program and resize the window: it prints <code>RESIZE</code> and the new size.</p></li>
+</ol>
+<details><summary>Pseudocode for the hard parts</summary>
 <pre><code>function init():
     tty := open("/dev/tty")                      // not stdin: pipes must keep working
     saved := get_termios(tty)
@@ -528,6 +546,7 @@ function key(timeout):
             if no byte arrives within 25 ms: return ESC_KEY
             otherwise read the rest of the sequence and look it up in your key table
             // an unknown sequence: swallow it all, return NONE; never leave half of it in the input</code></pre>
+</details>
 <h3>2.3 The tool: myless</h3>
 <pre><code>state: lines[]  (the whole file, tabs already expanded to spaces), top, left_col, search_text, matches
 read the file, or all of stdin when it is a pipe     // then take keys from /dev/tty
@@ -595,8 +614,28 @@ loop:
 <li><a href="https://man7.org/linux/man-pages/man3/sysconf.3.html">sysconf(3)</a> for <code>_SC_CLK_TCK</code> and the page size, and <a href="https://man7.org/linux/man-pages/man2/kill.2.html">kill(2)</a>.</li>
 <li><a href="https://gcc.gnu.org/projects/cxx-status.html#cxx26">GCC's C++26 status</a>, and <a href="https://htop.dev/">htop</a> itself, to see what you are copying.</li>
 </ul>
-<h3>3.2 Your library: what to build</h3>
-<p>The same six jobs as the C library (section 2.2), as a class:</p>
+<h3>3.2 Your library, one step at a time</h3>
+<p>You write one class, <code>Terminal</code>, with the same jobs as the C library. Most of the code can be your C library with a class around it. What is new is how clean-up works: in C you had to remember to call <code>tui_restore</code>; here the compiler calls it for you.</p>
+<p>Build it in this order. Each step is a small program you can run and check before you move on. Do not start the tool until the last step works.</p>
+<ol class="steps">
+<li><b>Step 1: constructor and destructor</b>
+<p><b>The idea.</b> The constructor does what <code>tui_init</code> did; the destructor does what <code>tui_restore</code> did. A destructor runs when the object goes out of scope, by any normal path: the end of a block, a <code>return</code>, an exception. This pattern is called RAII.</p>
+<p><b>Read.</b> RAII and destructors on cppreference.</p>
+<p><b>Check it.</b> Make a <code>Terminal</code> inside a block and throw an exception from inside it; catch it outside. Your shell is normal afterwards.</p></li>
+<li><b>Step 2: signals become a Quit key</b>
+<p><b>The idea.</b> A signal handler cannot call the destructor. So the handler only stores the signal number in a <code>volatile sig_atomic_t</code>. <code>key()</code> sees it and returns <code>Quit</code>, your main loop ends, and the destructor runs on the way out.</p>
+<p><b>Read.</b> sigaction(2) and signal-safety(7), as in C.</p>
+<p><b>Check it.</b> Print "bye" after your main loop. Run it and <code>kill &lt;pid&gt;</code> from another terminal: "bye" appears and the shell is normal.</p></li>
+<li><b>Step 3: catch everything in <code>main</code></b>
+<p><b>The idea.</b> If an exception is never caught, the program may stop without running destructors. Wrap <code>main</code>'s body in <code>try { ... } catch (...) { ... }</code> so it always unwinds.</p>
+<p><b>Read.</b> The "uncaught exception" note in cppreference's page on <code>std::terminate</code>.</p>
+<p><b>Check it.</b> Throw from deep inside your drawing code. The terminal is restored and the error message is readable.</p></li>
+<li><b>Step 4: size, keys and drawing</b>
+<p><b>The idea.</b> Copy steps 1, 3, 4 and 5 of the C library into methods: <code>size()</code>, <code>key()</code>, <code>put()</code>, <code>flush()</code>.</p>
+<p><b>Read.</b> Nothing new.</p>
+<p><b>Check it.</b> The same checks as in C.</p></li>
+</ol>
+<details><summary>Pseudocode for the hard parts</summary>
 <pre><code>class Terminal:
     constructor():                      // acquire
         do what init() did in C
@@ -608,6 +647,7 @@ loop:
 // A signal handler cannot call the destructor. So the handler only records the signal number,
 // key() notices it and returns Quit, your main loop ends normally, and the destructor runs.
 // For an uncaught exception, catch everything in main so that the destructor still runs.</code></pre>
+</details>
 <h3>3.3 The tool: mytop</h3>
 <p>Once a second (or <code>-d ms</code>), read the system, compute, draw. The one idea to get right: CPU use is a <em>difference</em> between two readings.</p>
 <pre><code>sample():
@@ -672,8 +712,32 @@ keys: up/down move the selection        P M N T  sort by cpu, memory, pid, time
 <li><a href="https://vimhelp.org/">The Vim help</a>: <code>:help motion.txt</code>, <code>:help insert.txt</code>, <code>:help undo.txt</code>.</li>
 <li><a href="https://doc.rust-lang.org/edition-guide/rust-2024/index.html">The 2024 edition guide</a>: for example, <code>extern</code> blocks are now written <code>unsafe extern</code>.</li>
 </ul>
-<h3>4.2 Your library: what to build</h3>
-<p>The same jobs as section 2.2, with two Rust-shaped changes. The terminal is a struct, and a signal cannot reach it directly, so a <b>self-pipe</b> turns signals into bytes you can wait for.</p>
+<h3>4.2 Your library, one step at a time</h3>
+<p>You write one module with a <code>Terminal</code> struct. Rust's standard library cannot talk to a terminal, so you declare the few C functions you need yourself. No crates.</p>
+<p>Build it in this order. Each step is a small program you can run and check before you move on. Do not start the tool until the last step works.</p>
+<ol class="steps">
+<li><b>Step 1: call C from Rust</b>
+<p><b>The idea.</b> Write an <code>unsafe extern "C" { ... }</code> block for <code>tcgetattr</code>, <code>tcsetattr</code>, <code>ioctl</code> and <code>poll</code>, and a <code>#[repr(C)] struct termios</code> whose fields match your system's header exactly. If one field is wrong, every flag you set lands in the wrong place.</p>
+<p><b>Read.</b> External blocks in the Rust Reference; the FFI chapter of the Rustonomicon; termios(3) and your system's <code>termios.h</code> for the field layout.</p>
+<p><b>Check it.</b> Call <code>tcgetattr</code> on <code>/dev/tty</code> and print whether the <code>ECHO</code> bit of <code>c_lflag</code> is set. Run <code>stty -echo</code>, run it again: the answer flips. Then get the window size with <code>ioctl</code>.</p></li>
+<li><b>Step 2: <code>Terminal::new</code> and <code>Drop</code></b>
+<p><b>The idea.</b> <code>new()</code> saves the settings, goes raw and enters the alternate screen. <code>Drop</code> restores. Rust calls <code>drop</code> when the value goes out of scope, so clean-up cannot be forgotten.</p>
+<p><b>Read.</b> The <code>Drop</code> trait in the standard library docs.</p>
+<p><b>Check it.</b> Make a <code>Terminal</code> in a block and <code>return</code> early from it. The shell is normal afterwards.</p></li>
+<li><b>Step 3: a panic hook</b>
+<p><b>The idea.</b> When the program panics, Rust prints the message first and unwinds (running <code>Drop</code>) after. The message goes to the alternate screen, which you then leave, so it vanishes. A panic hook that restores the terminal <em>first</em>, then calls the old hook, fixes that.</p>
+<p><b>Read.</b> <code>std::panic::set_hook</code> and <code>take_hook</code>.</p>
+<p><b>Check it.</b> Add a hidden <code>:panic</code> command that calls <code>panic!</code>. Run it: the message is readable on the normal screen.</p></li>
+<li><b>Step 4: signals through a pipe (the self-pipe)</b>
+<p><b>The idea.</b> A signal handler cannot touch your struct. So it writes one byte, the signal number, into a pipe. <code>key()</code> uses <code>poll</code> on the tty and the pipe together: a byte from the pipe means "resize" or "quit".</p>
+<p><b>Read.</b> pipe(2), poll(2), signal-safety(7).</p>
+<p><b>Check it.</b> Resize the window while waiting for a key: <code>key()</code> returns <code>Resize</code>. <code>kill &lt;pid&gt;</code>: it returns <code>Quit</code>, the loop ends, and <code>Drop</code> restores.</p></li>
+<li><b>Step 5: keys and drawing</b>
+<p><b>The idea.</b> Same as steps 3 and 4 of the C library (section 2.2). Keep a line as characters, not bytes, so é counts as one.</p>
+<p><b>Read.</b> Section 1.4 and 1.5.</p>
+<p><b>Check it.</b> The same checks as in C.</p></li>
+</ol>
+<details><summary>Pseudocode for the hard parts</summary>
 <pre><code>struct Terminal: tty file, saved termios, back and front grids, rows, cols, signal pipe (read end)
 
 new():
@@ -691,6 +755,7 @@ key(timeout):
     if the tty is readable: decode a key, with the 25 ms wait after ESC (a second poll with a short timeout)
 
 drop():  restore()            // runs when the value goes out of scope, also during a panic unwind</code></pre>
+</details>
 <h3>4.3 The tool: myvi</h3>
 <pre><code>enum Mode: Normal, Insert, Command
 struct Editor: lines: list of strings, cursor (row, col), top row, mode, yank buffer,
@@ -759,7 +824,33 @@ draw: text rows (scroll so the cursor row is visible), then a status line:
 <li>For the emulator: <a href="https://vt100.net/emu/dec_ansi_parser">the DEC parser state machine</a> and sections 2 and 3 of <a href="terminal-emulator.html">Write Your Own Terminal Emulator</a>. A pane is a very small terminal, and those sections describe the parser and the grid you need.</li>
 <li><a href="https://github.com/tmux/tmux/wiki">The tmux wiki</a> and <code>man tmux</code>, to see what the real one does.</li>
 </ul>
-<h3>5.2 Your library: what to build</h3>
+<h3>5.2 Your library, one step at a time</h3>
+<p>You write a small <code>term</code> package. A Go program is built from goroutines and channels, so the library hands your main loop one channel of events: keys, resizes and "quit".</p>
+<p>Build it in this order. Each step is a small program you can run and check before you move on. Do not start the tool until the last step works.</p>
+<ol class="steps">
+<li><b>Step 1: raw mode with <code>x/sys/unix</code></b>
+<p><b>The idea.</b> Open <code>/dev/tty</code>. <code>unix.IoctlGetTermios(fd, unix.TCGETS)</code> gives the settings; keep a copy, clear the flags from section 1.2, and write them with <code>IoctlSetTermios(fd, unix.TCSETS, ...)</code>. <code>Close()</code> writes the copy back. Call it with <code>defer term.Close()</code> in <code>main</code>.</p>
+<p><b>Read.</b> golang.org/x/sys/unix: <code>IoctlGetTermios</code>, <code>IoctlSetTermios</code>, <code>IoctlGetWinsize</code>.</p>
+<p><b>Check it.</b> Go raw, print the bytes of 5 key presses, return. The shell is normal afterwards.</p></li>
+<li><b>Step 2: a goroutine that reads keys</b>
+<p><b>The idea.</b> One goroutine reads bytes from the tty, decodes keys (with the 25 ms Esc wait), and sends each key on a channel. Only the main loop touches the screen; everyone else sends it messages.</p>
+<p><b>Read.</b> The Go tour on goroutines and channels; section 1.4 for the bytes.</p>
+<p><b>Check it.</b> Main loop: receive from the channel and print each key name.</p></li>
+<li><b>Step 3: signals become events</b>
+<p><b>The idea.</b> <code>signal.Notify</code> delivers signals on a channel. A second goroutine turns SIGWINCH into a <code>Resize</code> event and the others into <code>Quit</code>, on the same events channel.</p>
+<p><b>Read.</b> os/signal.</p>
+<p><b>Check it.</b> Resize: <code>Resize</code> prints. <code>kill &lt;pid&gt;</code>: <code>Quit</code> prints, <code>main</code> returns, and <code>defer</code> restores.</p></li>
+<li><b>Step 4: panics in other goroutines</b>
+<p><b>The idea.</b> A panic in another goroutine ends the program without running <code>main</code>'s defers. Start every goroutine with a <code>defer</code> that calls <code>recover</code>, restores the terminal, then panics again.</p>
+<p><b>Read.</b> The Go blog post "Defer, Panic, and Recover".</p>
+<p><b>Check it.</b> Panic on purpose in the key goroutine. The terminal is restored and the message is readable.</p></li>
+<li><b>Step 5: drawing</b>
+<p><b>The idea.</b> Same as the C library (section 2.2, step 4): two grids of cells, and a flush that writes only the cells that changed.</p>
+<p><b>Read.</b> Section 1.5.</p>
+<p><b>Check it.</b> Flush the same screen twice: the second flush writes nothing.</p></li>
+</ol>
+<p>Sections 5.3 to 5.6 then add what is special to tmux: a pseudo-terminal per pane, a tiny emulator, and a tree of panes.</p>
+<details><summary>Pseudocode for the hard parts</summary>
 <pre><code>Open():
     tty := open /dev/tty; save termios; raw mode; alt screen; hide cursor
     events := channel of Event
@@ -770,6 +861,7 @@ draw: text rows (scroll so the cursor row is visible), then a status line:
 
 Close():  restore everything; safe to call twice; use  defer term.Close()  in main
 // A panic in ANOTHER goroutine does not run main's defers: give every goroutine you start a recover that restores first.</code></pre>
+</details>
 <h3>5.3 A pty for each pane</h3>
 <pre><code>StartPane(argv, rows, cols):
     master := open("/dev/ptmx")
@@ -858,7 +950,32 @@ on key k:
 <li><a href="https://www.gnu.org/software/bash/manual/html_node/Shell-Parameter-Expansion.html">Parameter expansion</a> and <a href="https://www.gnu.org/software/bash/manual/html_node/Arrays.html">arrays</a>: you will slice strings and keep a row array.</li>
 <li>The fzf project, to see the behaviour you copy: <a href="https://github.com/junegunn/fzf">fzf</a>, and its <a href="https://github.com/junegunn/fzf/blob/master/ADVANCED.md">advanced guide</a>.</li>
 </ul>
-<h3>6.2 Your library: what to build</h3>
+<h3>6.2 Your library, one step at a time</h3>
+<p>You write one file, <code>tui.sh</code>, of functions that <code>myfzf</code> loads with <code>source</code>. Bash is slow, so it draws whole rows, not cells, and the only outside program it runs is <code>stty</code>.</p>
+<p>Build it in this order. Each step is a small program you can run and check before you move on. Do not start the tool until the last step works.</p>
+<ol class="steps">
+<li><b>Step 1: open the terminal as fd 3</b>
+<p><b>The idea.</b> <code>exec 3&lt;&gt;/dev/tty</code> gives you the terminal as file descriptor 3. Draw and read keys only on fd 3. Then stdout stays free for the answer, so <code>x=$(myfzf)</code> gets only the line the user picked.</p>
+<p><b>Read.</b> Redirections in the Bash manual; the <code>exec</code> builtin.</p>
+<p><b>Check it.</b> A script that prints "hello" to fd 3 and "answer" to stdout. Run <code>x=$(./test.sh)</code>: you see hello on screen, and <code>echo $x</code> prints answer.</p></li>
+<li><b>Step 2: raw mode and traps</b>
+<p><b>The idea.</b> <code>saved=$(stty -g &lt;&amp;3)</code> saves the settings, <code>stty raw -echo &lt;&amp;3</code> goes raw, and <code>stty "$saved" &lt;&amp;3</code> puts them back. Put that last line in a function and <code>trap</code> it on <code>EXIT</code>. Make INT, TERM and HUP call <code>exit</code>, which runs the EXIT trap.</p>
+<p><b>Read.</b> <code>stty</code>, and <code>trap</code> in the Bash builtins.</p>
+<p><b>Check it.</b> Go raw, <code>sleep 10</code>, and <code>kill &lt;pid&gt;</code> from another terminal. The shell is normal afterwards.</p></li>
+<li><b>Step 3: read keys</b>
+<p><b>The idea.</b> <code>read -rsN1 -t 0.05 c &lt;&amp;3</code> reads one character or gives up after 50 ms. If it is Esc, try to read more with a very short timeout and look the sequence up. Set a UTF-8 locale, or é arrives as two broken halves.</p>
+<p><b>Read.</b> <code>read</code> in the Bash builtins; section 1.4.</p>
+<p><b>Check it.</b> Print the name of each key you press: up, down, enter, esc, a, é.</p></li>
+<li><b>Step 4: notice a resize</b>
+<p><b>The idea.</b> <code>trap 'winch=1' WINCH</code> sets a flag, but a waiting <code>read</code> does not return when the signal comes. So wait in short slices (0.05 s) and check the flag between them.</p>
+<p><b>Read.</b> Signals in the Bash manual.</p>
+<p><b>Check it.</b> Resize while the key loop waits: it prints "resize".</p></li>
+<li><b>Step 5: draw rows</b>
+<p><b>The idea.</b> Keep two arrays: <code>rows</code> is what you want, <code>shown</code> is what is on screen. <code>flush</code> redraws only rows that differ: move there, erase the line, print it.</p>
+<p><b>Read.</b> Arrays and parameter expansion in the Bash manual.</p>
+<p><b>Check it.</b> Flush the same screen twice: the second flush prints nothing.</p></li>
+</ol>
+<details><summary>Pseudocode for the hard parts</summary>
 <pre><code>init():
     exec 3&lt;&gt;/dev/tty                       // fd 3 is the terminal; stdout stays free for the answer
     saved := stty -g (on fd 3)
@@ -882,6 +999,7 @@ key(seconds):
             if c is ESC: try to read more with a very short timeout (25 ms) and look the sequence up
             set KEY to a name: up, down, enter, esc, bs, ctrl-n, or the character; return
     return failure for a timeout</code></pre>
+</details>
 <h3>6.3 The tool: myfzf</h3>
 <pre><code>read all of stdin into items[]                    // BEFORE you touch the terminal; the keyboard is fd 3, not stdin
 query := the -q argument or ""
@@ -947,7 +1065,28 @@ loop:
 <li>Git: <a href="https://git-scm.com/docs/git-status#_porcelain_format_version_1">status --porcelain=v1</a> (use <code>-z</code>), <a href="https://git-scm.com/docs/git-diff">diff</a>, <a href="https://git-scm.com/docs/git-restore">restore</a>, <a href="https://git-scm.com/docs/git-commit">commit</a>, <a href="https://git-scm.com/docs/git-checkout">checkout</a>, <a href="https://git-scm.com/docs/git-branch">branch</a>, <a href="https://git-scm.com/docs/git-log">log</a>, <a href="https://git-scm.com/docs/git-show">show</a>.</li>
 <li><a href="https://github.com/jesseduffield/lazygit">lazygit</a> itself, for the layout and keys you copy.</li>
 </ul>
-<h3>7.2 Your library: what to build</h3>
+<h3>7.2 Your library, one step at a time</h3>
+<p>You write one module, <code>tui.py</code>, with a <code>Terminal</code> class that you use as <code>with Terminal() as t:</code>. Python's standard library has <code>termios</code>, <code>select</code> and <code>signal</code>, so you need no packages.</p>
+<p>Build it in this order. Each step is a small program you can run and check before you move on. Do not start the tool until the last step works.</p>
+<ol class="steps">
+<li><b>Step 1: a context manager that goes raw</b>
+<p><b>The idea.</b> <code>__enter__</code> opens <code>/dev/tty</code>, saves <code>termios.tcgetattr</code>, clears the flags from section 1.2, and enters the alternate screen. <code>__exit__</code> puts everything back. Python runs <code>__exit__</code> however the <code>with</code> block ends: a return, an exception, anything.</p>
+<p><b>Read.</b> termios, and context managers in the Python data model.</p>
+<p><b>Check it.</b> Raise an exception inside the <code>with</code> block. The terminal is restored and the traceback is readable on the normal screen.</p></li>
+<li><b>Step 2: signals through a pipe</b>
+<p><b>The idea.</b> Python runs signal handlers only between its own steps, so a wait in <code>select</code> would not notice them. <code>signal.set_wakeup_fd</code> fixes that: it writes the signal number into a pipe you give it. You must still install a handler (it can be empty) for each signal, or it never reaches Python: SIGWINCH is ignored by default, and SIGTERM just kills the process.</p>
+<p><b>Read.</b> signal.set_wakeup_fd and os.pipe.</p>
+<p><b>Check it.</b> Wait in <code>select</code> on the pipe and resize the window: you get the number for SIGWINCH.</p></li>
+<li><b>Step 3: <code>key()</code></b>
+<p><b>The idea.</b> <code>select</code> on the tty and the pipe together. The pipe gives <code>Resize</code> or <code>Quit</code>; the tty gives bytes you decode into a key, with the 25 ms Esc wait.</p>
+<p><b>Read.</b> select; section 1.4.</p>
+<p><b>Check it.</b> Print each key name. <code>kill &lt;pid&gt;</code>: you get <code>Quit</code>, leave the loop, and <code>__exit__</code> restores.</p></li>
+<li><b>Step 4: drawing, plus text and boxes</b>
+<p><b>The idea.</b> Same as the C library (section 2.2, step 4): two grids of cells, and a flush that writes only the cells that changed. lazygit is made of panels, so add two helpers: <code>text()</code> writes a string cut to a width, and <code>box()</code> draws a frame with a title.</p>
+<p><b>Read.</b> Section 1.5.</p>
+<p><b>Check it.</b> Draw two boxes side by side that fill the window. Resize: they redraw to the new size.</p></li>
+</ol>
+<details><summary>Pseudocode for the hard parts</summary>
 <pre><code>class Terminal (a context manager):
     __enter__():
         tty := open /dev/tty; saved := tcgetattr(tty)
@@ -965,6 +1104,7 @@ loop:
     text(row, col, string, style, max_width), box(row, col, h, w, title, style), put(row, col, cell), flush(), set_cursor(row, col)
 
 Key := a small value: (kind, text), such as ("char", "a"), ("ctrl", "c"), ("up", ""), ("esc", ""), ("pgdn", "")</code></pre>
+</details>
 <h3>7.3 The tool: mylazygit</h3>
 <pre><code>panels: Files, Branches, Commits  (each: items, selected index, first visible item)
 focus: which panel;  main: the lines shown on the right;  main_scroll;  message;  prompt: none, or (question, typed text, what to do)
