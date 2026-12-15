@@ -327,7 +327,7 @@ details.hint pre{margin:4px 0}
 <ol>
 <li><b>Read these first.</b> The manual pages and documentation you need, in the order to read them. This is where you learn the calls.</li>
 <li><b>Your library, one step at a time.</b> Four or five small steps. Each says what to write, the idea behind it, what to read, and how to check it works. The pseudocode for the hard parts is folded under each list.</li>
-<li><b>The tool.</b> The data you keep, and a pseudocode outline of its main loop and keys.</li>
+<li><b>The tool, one step at a time.</b> The same kind of steps, from "it opens and quits" to the whole tool. The pseudocode for the whole tool is folded under the list.</li>
 <li><b>Traps.</b> The mistakes that cost the most time. Read them before you start, and again when something does not work.</li>
 <li><b>Acceptance checklist.</b> What must be true. Section 1.9 shows how to test each line with a program instead of by eye.</li>
 </ol>
@@ -547,7 +547,36 @@ function key(timeout):
             otherwise read the rest of the sequence and look it up in your key table
             // an unknown sequence: swallow it all, return NONE; never leave half of it in the input</code></pre>
 </details>
-<h3>2.3 The tool: myless</h3>
+<h3>2.3 The tool: myless, one step at a time</h3>
+<p><code>myless.c</code> includes your <code>tui.h</code>. It keeps the file as a list of lines and one number, <code>top</code>: the line at the top of the screen. Almost every key just changes <code>top</code>.</p>
+<p>Build it in this order. After each step the tool runs and does a little more, so you can check it before you go on.</p>
+<ol class="steps">
+<li><b>Step 1: load the file and show the first page</b>
+<p><b>The idea.</b> Read the whole file into a list of lines, and turn each tab into spaces as you load it. If no file is named, read all of stdin; <code>isatty(0)</code> tells you whether stdin is a pipe. Keys still come from <code>/dev/tty</code>, which your library already opens. Draw one line per screen row, except the last row, and <code>~</code> after the end of the file. <code>q</code> quits.</p>
+<p><b>Read.</b> isatty(3), and the first trap in 2.4.</p>
+<p><b>Check it.</b> <code>./myless myless.c</code> shows the start of the file. <code>seq 1 1000 | ./myless</code> shows 1, 2, 3... and <code>q</code> leaves your shell as it was.</p></li>
+<li><b>Step 2: the status line</b>
+<p><b>The idea.</b> The last row, in reverse video: the file name, <code>lines a-b/N</code> and a percent, or <code>(END)</code> when the last line is on screen.</p>
+<p><b>Read.</b> Nothing new.</p>
+<p><b>Check it.</b> On a file shorter than the window it says <code>(END)</code> at once.</p></li>
+<li><b>Step 3: scrolling</b>
+<p><b>The idea.</b> Each scrolling key changes <code>top</code>, then you clamp it: never below 0, and never so far down that the last page is emptier than it must be.</p>
+<p><b>Read.</b> The key list in <a href="https://man7.org/linux/man-pages/man1/less.1.html">less(1)</a>.</p>
+<p><b>Check it.</b> In <code>seq 1 1000</code>: <code>G</code> shows 1000 on the last text row, and <code>j</code> then does nothing. <code>g</code> goes back to 1. <code>d</code> moves half a page.</p></li>
+<li><b>Step 4: sideways</b>
+<p><b>The idea.</b> A second number, <code>left_col</code>: draw each line from that column. <code>h</code> and <code>l</code> move it by 8, never below 0.</p>
+<p><b>Read.</b> Nothing new.</p>
+<p><b>Check it.</b> Open a file with long lines and scroll right and back. Lines that held tabs still line up.</p></li>
+<li><b>Step 5: search</b>
+<p><b>The idea.</b> <code>/</code> turns the last row into a small text prompt. On Enter, find every match (line and column), jump to the first one at or after <code>top</code>, and remember the list for <code>n</code> and <code>N</code>. Highlight by giving those cells a style when you put them; never add escape codes to the text.</p>
+<p><b>Read.</b> The search part of less(1).</p>
+<p><b>Check it.</b> Search for a word that appears three times. <code>n</code> visits each one, <code>N</code> goes back, and the highlighted text does not move.</p></li>
+<li><b>Step 6: resize and clean exit</b>
+<p><b>The idea.</b> Nothing new to write: <code>draw()</code> reads the size every time, and your library restores the terminal.</p>
+<p><b>Read.</b> Your acceptance checklist.</p>
+<p><b>Check it.</b> Resize the window: the status line stays on the last row. <code>kill</code> it: the shell is normal.</p></li>
+</ol>
+<details><summary>Pseudocode for the whole tool</summary>
 <pre><code>state: lines[]  (the whole file, tabs already expanded to spaces), top, left_col, search_text, matches
 read the file, or all of stdin when it is a pipe     // then take keys from /dev/tty
 
@@ -570,6 +599,7 @@ loop:
         n / N: next / previous match        q: leave
         RESIZE: nothing (draw() uses the new size)
     clamp top so the last page is never emptier than it must be</code></pre>
+</details>
 <h3>2.4 Traps</h3>
 <ul>
 <li>Reading keys from <code>stdin</code> breaks <code>cat file | ./myless</code>. Read the file from stdin, keys from <code>/dev/tty</code>.</li>
@@ -648,7 +678,36 @@ loop:
 // key() notices it and returns Quit, your main loop ends normally, and the destructor runs.
 // For an uncaught exception, catch everything in main so that the destructor still runs.</code></pre>
 </details>
-<h3>3.3 The tool: mytop</h3>
+<h3>3.3 The tool: mytop, one step at a time</h3>
+<p><code>mytop</code> reads the files in <code>/proc</code>, works out numbers, and draws them, once a second. Write the reading part first as a plain program that prints, with no screen at all: it is easier to check that way.</p>
+<p>Build it in this order. After each step the tool runs and does a little more, so you can check it before you go on.</p>
+<ol class="steps">
+<li><b>Step 1: CPU use per core</b>
+<p><b>The idea.</b> Each <code>cpuN</code> line in <code>/proc/stat</code> holds counters that only grow. A percent needs two readings: busy ticks between them, divided by all ticks between them.</p>
+<p><b>Read.</b> The <code>/proc/stat</code> part of proc(5).</p>
+<p><b>Check it.</b> Print the numbers once a second. Start <code>yes &gt; /dev/null</code> in another terminal: one core goes near 100 within two readings, and falls when you stop it.</p></li>
+<li><b>Step 2: memory, load, uptime</b>
+<p><b>The idea.</b> Used memory is <code>MemTotal</code> minus <code>MemAvailable</code> from <code>/proc/meminfo</code>. Load is the first three numbers in <code>/proc/loadavg</code>; uptime is the first number in <code>/proc/uptime</code>.</p>
+<p><b>Read.</b> Those three files in proc(5).</p>
+<p><b>Check it.</b> Your numbers match <code>free</code> and <code>uptime</code>.</p></li>
+<li><b>Step 3: the process list</b>
+<p><b>The idea.</b> Each directory in <code>/proc</code> whose name is a number is a process. In <code>/proc/PID/stat</code> the name sits in brackets and can hold spaces, so split the text after the <em>last</em> <code>)</code>. Field 14 + 15 is CPU time in ticks, field 24 is memory in pages. A process can end while you read it: skip it, it is not an error.</p>
+<p><b>Read.</b> The <code>/proc/PID/stat</code> field list in proc(5) (with a pencil), sysconf(3) for ticks per second and page size, getpwuid(3) for the user name.</p>
+<p><b>Check it.</b> Print a few rows and compare with <code>ps -o pid,user,rss,time,comm</code>.</p></li>
+<li><b>Step 4: draw it, once a second</b>
+<p><b>The idea.</b> Now use your <code>Terminal</code>: header bars, then the table. Wait for keys with <code>key(time left until the next reading)</code>, so pressing keys does not delay the refresh.</p>
+<p><b>Read.</b> Nothing new.</p>
+<p><b>Check it.</b> The numbers change each second. Hold down a key: they still change.</p></li>
+<li><b>Step 5: sort, select, filter</b>
+<p><b>The idea.</b> Keep the selection as a PID, not a row number, so it stays on the same process when the order changes. The filter hides rows whose command does not contain the typed text.</p>
+<p><b>Read.</b> The htop keys you are copying, from <code>htop</code> itself.</p>
+<p><b>Check it.</b> Select a busy process and wait: the highlight follows it as it moves. Type a filter, then Esc: all rows come back.</p></li>
+<li><b>Step 6: kill</b>
+<p><b>The idea.</b> <code>k</code> asks "kill PID? (y/n)" on the footer row. On <code>y</code>, call <code>kill(pid, SIGTERM)</code>.</p>
+<p><b>Read.</b> kill(2).</p>
+<p><b>Check it.</b> Run <code>sleep 1000 &amp;</code>, find it, <code>k</code> then <code>n</code>: it lives. <code>k</code> then <code>y</code>: it is gone.</p></li>
+</ol>
+<details><summary>Pseudocode for the whole tool</summary>
 <p>Once a second (or <code>-d ms</code>), read the system, compute, draw. The one idea to get right: CPU use is a <em>difference</em> between two readings.</p>
 <pre><code>sample():
     cpu_now := for each "cpuN" line in /proc/stat: user, nice, system, idle, iowait, irq, softirq, steal
@@ -674,6 +733,7 @@ draw(): header with one bar per cpu and a memory bar, "Tasks:", "Load average:",
 keys: up/down move the selection        P M N T  sort by cpu, memory, pid, time
       "/" type a filter, Enter keeps it, Esc clears it
       "k" ask "kill PID? (y/n)"; on y send SIGTERM to that pid; anything else cancels        q quit</code></pre>
+</details>
 <h3>3.4 Traps</h3>
 <ul>
 <li>The first frame has no previous sample. Show zeros, do not divide by zero.</li>
@@ -756,7 +816,36 @@ key(timeout):
 
 drop():  restore()            // runs when the value goes out of scope, also during a panic unwind</code></pre>
 </details>
-<h3>4.3 The tool: myvi</h3>
+<h3>4.3 The tool: myvi, one step at a time</h3>
+<p><code>myvi</code> keeps the file as a list of lines, a cursor (row, column), and a mode. The <code>enum Mode</code> and a <code>match</code> on it are the heart of it: the compiler tells you if you forget a case.</p>
+<p>Build it in this order. After each step the tool runs and does a little more, so you can check it before you go on.</p>
+<ol class="steps">
+<li><b>Step 1: open a file and move the real cursor</b>
+<p><b>The idea.</b> Show the lines, and scroll so the cursor row is always on screen. Your library hides the cursor, so add one call that moves the real cursor to a cell and shows it, after each flush.</p>
+<p><b>Read.</b> Nothing new; the cursor sequences are in section 1.3.</p>
+<p><b>Check it.</b> Open a long file and hold <code>j</code>: the view scrolls and the cursor stays visible.</p></li>
+<li><b>Step 2: Normal mode motions</b>
+<p><b>The idea.</b> <code>h j k l</code>, <code>0 $</code>, <code>gg G</code>, <code>w b</code>. After every move, keep the column inside the line. Columns count characters, not bytes. Decide what a word is before you write <code>w</code>: letters, digits and <code>_</code> are one kind, other punctuation is another.</p>
+<p><b>Read.</b> <code>:help motion.txt</code> in Vim.</p>
+<p><b>Check it.</b> On <code>foo.bar baz</code>, <code>w</code> stops at <code>.</code>, then <code>bar</code>, then <code>baz</code>, as real Vim does. On a line with é, <code>l</code> moves one character.</p></li>
+<li><b>Step 3: Insert mode</b>
+<p><b>The idea.</b> <code>i a o O</code> switch to Insert at the right place. Typing inserts, Enter splits the line, Backspace at column 0 joins it to the line above, Esc goes back to Normal one column left. Change the cursor shape: a bar in Insert, a block in Normal.</p>
+<p><b>Read.</b> <code>:help insert.txt</code>.</p>
+<p><b>Check it.</b> Type a line, split it with Enter, join it back with Backspace.</p></li>
+<li><b>Step 4: delete, copy, put</b>
+<p><b>The idea.</b> <code>x</code> deletes a character, <code>dd</code> a line, <code>yy</code> copies a line, <code>p</code> puts it below. Two-key commands like <code>dd</code> need a "pending key" in your state.</p>
+<p><b>Read.</b> <code>:help change.txt</code>, the parts on these keys.</p>
+<p><b>Check it.</b> <code>dd</code> then <code>p</code> moves a line down by one.</p></li>
+<li><b>Step 5: undo</b>
+<p><b>The idea.</b> Before each change, push a copy of all the lines onto a stack; <code>u</code> pops it. Push once when you enter Insert, so one <code>u</code> undoes everything you typed there, as Vim does.</p>
+<p><b>Read.</b> <code>:help undo.txt</code>.</p>
+<p><b>Check it.</b> Type a word, Esc, <code>u</code>: the word is gone. Press <code>u</code> again on the original file: nothing changes and nothing crashes.</p></li>
+<li><b>Step 6: the command line and saving</b>
+<p><b>The idea.</b> <code>:</code> opens a prompt on the last row: <code>w</code>, <code>q</code>, <code>q!</code>, <code>wq</code>. "Changed" means the lines differ from the saved copy; compare, do not keep a flag.</p>
+<p><b>Read.</b> <code>:help :w</code> and <code>:help :q</code>.</p>
+<p><b>Check it.</b> Change a line, then <code>u</code>: <code>:q</code> quits without <code>!</code>. Change it again, <code>:w</code>, and <code>cat</code> the file.</p></li>
+</ol>
+<details><summary>Pseudocode for the whole tool</summary>
 <pre><code>enum Mode: Normal, Insert, Command
 struct Editor: lines: list of strings, cursor (row, col), top row, mode, yank buffer,
                undo stack: list of whole-buffer copies, saved copy (to know if it changed), message, command text
@@ -783,6 +872,7 @@ modified := (lines != saved copy)            // compare, do not keep a flag: und
 draw: text rows (scroll so the cursor row is visible), then a status line:
       mode, file name, "[+]" if modified, "row,col"; then the message or the command being typed
       cursor shape: block in Normal, bar in Insert (the sequences for this are in the xterm list)</code></pre>
+</details>
 <h3>4.4 Traps</h3>
 <ul>
 <li>Words: decide what a "word" is (letters and digits and underscore; punctuation is its own kind) before you write <code>w</code> and <code>b</code>, and test them on a line that ends in the middle of a word.</li>
@@ -849,7 +939,6 @@ draw: text rows (scroll so the cursor row is visible), then a status line:
 <p><b>Read.</b> Section 1.5.</p>
 <p><b>Check it.</b> Flush the same screen twice: the second flush writes nothing.</p></li>
 </ol>
-<p>Sections 5.3 to 5.6 then add what is special to tmux: a pseudo-terminal per pane, a tiny emulator, and a tree of panes.</p>
 <details><summary>Pseudocode for the hard parts</summary>
 <pre><code>Open():
     tty := open /dev/tty; save termios; raw mode; alt screen; hide cursor
@@ -862,6 +951,35 @@ draw: text rows (scroll so the cursor row is visible), then a status line:
 Close():  restore everything; safe to call twice; use  defer term.Close()  in main
 // A panic in ANOTHER goroutine does not run main's defers: give every goroutine you start a recover that restores first.</code></pre>
 </details>
+<h3>Building mytmux, one step at a time</h3>
+<p><code>mytmux</code> is the biggest tool on this page. Sections 5.3 to 5.6 below give the pseudocode for each part; this list says which order to build them in.</p>
+<p>Build it in this order. After each step the tool runs and does a little more, so you can check it before you go on.</p>
+<ol class="steps">
+<li><b>Step 1: one shell, passed straight through</b>
+<p><b>The idea.</b> Start <code>$SHELL</code> on a new pseudo-terminal (5.3). Put your own terminal in raw mode, copy your keys to the pane, and copy the pane's output straight to your screen. With no emulator yet, this is already a one-pane tmux.</p>
+<p><b>Read.</b> pty(7) and section 5.3.</p>
+<p><b>Check it.</b> Run <code>ls --color</code> and <code>vim</code> inside it. <code>exit</code> the shell: mytmux ends and your terminal is normal.</p></li>
+<li><b>Step 2: the emulator</b>
+<p><b>The idea.</b> Now feed the pane's output into its own grid (5.4) and draw that grid with your library, instead of passing the bytes through.</p>
+<p><b>Read.</b> Section 5.4, and the DEC parser page.</p>
+<p><b>Check it.</b> <code>ls --color</code> keeps its colours, <code>clear</code> clears, and <code>top</code> draws without garbage.</p></li>
+<li><b>Step 3: status bar and the pane's size</b>
+<p><b>The idea.</b> The pane gets every row but the last, and you tell its pty that size. The last row is your status bar.</p>
+<p><b>Read.</b> TIOCSWINSZ in ioctl_tty(2).</p>
+<p><b>Check it.</b> <code>stty size</code> inside the pane prints one row less than your window.</p></li>
+<li><b>Step 4: prefix keys</b>
+<p><b>The idea.</b> Ctrl-B then a key is a command for mytmux; anything else goes to the pane as the bytes you read (5.6).</p>
+<p><b>Read.</b> Section 5.6.</p>
+<p><b>Check it.</b> Ctrl-B <code>d</code> leaves. Ctrl-B Ctrl-B sends one Ctrl-B to the shell, which moves its cursor one character left.</p></li>
+<li><b>Step 5: splits</b>
+<p><b>The idea.</b> Replace the single pane with a tree (5.5). Split, lay out, move focus with <code>o</code>, close with <code>x</code>. Each pane draws only inside its rectangle.</p>
+<p><b>Read.</b> Section 5.5.</p>
+<p><b>Check it.</b> Split twice. <code>stty size</code> in each pane matches its box. Run <code>top</code> in one and <code>vim</code> in another: neither disturbs the other.</p></li>
+<li><b>Step 6: resize the outer window</b>
+<p><b>The idea.</b> On a resize event, lay out the tree again and tell every pane's pty its new size.</p>
+<p><b>Read.</b> Nothing new.</p>
+<p><b>Check it.</b> Resize the window: every pane redraws, and <code>stty size</code> in each shows its new size.</p></li>
+</ol>
 <h3>5.3 A pty for each pane</h3>
 <pre><code>StartPane(argv, rows, cols):
     master := open("/dev/ptmx")
@@ -1000,7 +1118,36 @@ key(seconds):
             set KEY to a name: up, down, enter, esc, bs, ctrl-n, or the character; return
     return failure for a timeout</code></pre>
 </details>
-<h3>6.3 The tool: myfzf</h3>
+<h3>6.3 The tool: myfzf, one step at a time</h3>
+<p><code>myfzf</code> reads a list on stdin, lets you type to narrow it, and prints the line you pick on stdout. It loads your <code>tui.sh</code> with <code>source</code>.</p>
+<p>Build it in this order. After each step the tool runs and does a little more, so you can check it before you go on.</p>
+<ol class="steps">
+<li><b>Step 1: read the list, show it</b>
+<p><b>The idea.</b> Read all of stdin with <code>mapfile</code> <em>before</em> you touch the terminal. Then go raw on fd 3 and draw the list, with a <code>&gt; </code> prompt row.</p>
+<p><b>Read.</b> <code>mapfile</code> in the Bash builtins.</p>
+<p><b>Check it.</b> <code>seq 100 | ./myfzf</code> shows the numbers. Esc quits, and <code>echo $?</code> prints 130.</p></li>
+<li><b>Step 2: typing narrows the list</b>
+<p><b>The idea.</b> Typed characters go into <code>query</code>; Backspace removes one; Ctrl-U clears it. Start with plain "contains" matching, so you can test the loop before the hard part.</p>
+<p><b>Read.</b> <code>[[ $item == *"$query"* ]]</code> in the Bash manual's conditional expressions.</p>
+<p><b>Check it.</b> In <code>seq 100</code>, type <code>42</code>: only 42 is left. Backspace twice: all 100 come back.</p></li>
+<li><b>Step 3: fuzzy matching</b>
+<p><b>The idea.</b> The query's letters must appear in the item in order, but not next to each other. Ignore case unless the query has a capital letter. Remember where each letter matched.</p>
+<p><b>Read.</b> The fzf README, the part on its search syntax.</p>
+<p><b>Check it.</b> <code>printf 'foobar\nfbr\nbarfoo\n' | ./myfzf</code>, type <code>fbr</code>: foobar and fbr stay, barfoo goes.</p></li>
+<li><b>Step 4: score and colour</b>
+<p><b>The idea.</b> Give each match a score: lower when it starts early and its letters sit close together. Sort by it, best nearest the prompt. Colour the letters that matched.</p>
+<p><b>Read.</b> Nothing new.</p>
+<p><b>Check it.</b> With <code>fbr</code> typed, <code>fbr</code> is above <code>foobar</code>, and its letters are coloured.</p></li>
+<li><b>Step 5: pick one</b>
+<p><b>The idea.</b> Up and Down (or Ctrl-P, Ctrl-N) move the selection. Enter restores the terminal <em>first</em>, then prints the item to stdout and exits 0.</p>
+<p><b>Read.</b> Nothing new.</p>
+<p><b>Check it.</b> <code>x=$(seq 100 | ./myfzf)</code>, pick a line, then <code>echo "$x"</code> prints exactly that line.</p></li>
+<li><b>Step 6: keep it fast</b>
+<p><b>The idea.</b> No subshells, pipes or <code>grep</code> in the key loop, and draw only the rows that fit on screen.</p>
+<p><b>Read.</b> Traps in 6.4.</p>
+<p><b>Check it.</b> <code>seq 10000 | ./myfzf</code>: each key still feels instant.</p></li>
+</ol>
+<details><summary>Pseudocode for the whole tool</summary>
 <pre><code>read all of stdin into items[]                    // BEFORE you touch the terminal; the keyboard is fd 3, not stdin
 query := the -q argument or ""
 selected := 0
@@ -1024,6 +1171,7 @@ loop:
     up / ctrl-p, down / ctrl-n: move              ctrl-u: clear the query
     enter: restore the terminal FIRST, then print the selected item to stdout, exit 0     (no results: exit 1)
     esc / ctrl-c: exit 130</code></pre>
+</details>
 <h3>6.4 Traps</h3>
 <ul>
 <li>Print the answer <em>after</em> leaving the alternate screen, or it vanishes with the screen.</li>
@@ -1105,7 +1253,36 @@ loop:
 
 Key := a small value: (kind, text), such as ("char", "a"), ("ctrl", "c"), ("up", ""), ("esc", ""), ("pgdn", "")</code></pre>
 </details>
-<h3>7.3 The tool: mylazygit</h3>
+<h3>7.3 The tool: mylazygit, one step at a time</h3>
+<p><code>mylazygit</code> runs <code>git</code> for every question and every change, and shows the answers in panels. It keeps no copy of the repository: after each action it asks git again. Make a small test repository to try it in.</p>
+<p>Build it in this order. After each step the tool runs and does a little more, so you can check it before you go on.</p>
+<ol class="steps">
+<li><b>Step 1: talk to git, no screen yet</b>
+<p><b>The idea.</b> Write <code>git(args)</code> with <code>subprocess.run</code>, and <code>refresh()</code> that parses <code>git status --porcelain=v1 -z -uall</code>, <code>git branch</code> and <code>git log --oneline</code>. Print the result.</p>
+<p><b>Read.</b> The porcelain format in git-status(1), and subprocess.</p>
+<p><b>Check it.</b> In the test repo, make one modified, one staged, one new and one renamed file. Your program prints all four, with the right letters.</p></li>
+<li><b>Step 2: panels</b>
+<p><b>The idea.</b> Three boxes on the left (Files, Branches, Commits), one on the right. Tab or 1 2 3 picks the focused panel; <code>j k</code> move inside it.</p>
+<p><b>Read.</b> Nothing new: your <code>box()</code> and <code>text()</code>.</p>
+<p><b>Check it.</b> Move around; the focused panel's title is highlighted. Resize: the boxes fit the new size.</p></li>
+<li><b>Step 3: the right side follows the selection</b>
+<p><b>The idea.</b> For a file show its diff, for a branch its log, for a commit <code>git show</code>. For a new file, <code>git diff --no-index /dev/null file</code> exits with 1, which here means "differs", not an error. Colour <code>+</code>, <code>-</code> and <code>@@</code> lines.</p>
+<p><b>Read.</b> git-diff(1), the <code>--cached</code> and <code>--no-index</code> parts.</p>
+<p><b>Check it.</b> Select the new file: its whole text shows in green.</p></li>
+<li><b>Step 4: stage and unstage</b>
+<p><b>The idea.</b> Space adds a file, or unstages it if it is only staged; <code>a</code> adds everything. Then <code>refresh()</code>.</p>
+<p><b>Read.</b> git-add(1) and git-restore(1).</p>
+<p><b>Check it.</b> Run <code>git status</code> in another terminal after each key: it agrees with your panel.</p></li>
+<li><b>Step 5: prompts</b>
+<p><b>The idea.</b> A pop-up box with a question and the text being typed: commit message on <code>c</code>, "Discard? (y/n)" on <code>d</code>, a branch name on <code>n</code>. Enter runs it, Esc cancels.</p>
+<p><b>Read.</b> git-commit(1), git-checkout(1).</p>
+<p><b>Check it.</b> Commit with a message; <code>git log -1</code> shows it. <code>d</code> then <code>n</code> keeps the change.</p></li>
+<li><b>Step 6: show git's errors</b>
+<p><b>The idea.</b> When git fails, show its last error line in the message row and carry on.</p>
+<p><b>Read.</b> Nothing new.</p>
+<p><b>Check it.</b> Change a file, then check out a branch where that file differs: git refuses, your message row says why, and mylazygit keeps running.</p></li>
+</ol>
+<details><summary>Pseudocode for the whole tool</summary>
 <pre><code>panels: Files, Branches, Commits  (each: items, selected index, first visible item)
 focus: which panel;  main: the lines shown on the right;  main_scroll;  message;  prompt: none, or (question, typed text, what to do)
 
@@ -1136,6 +1313,7 @@ on key:
 draw():  three boxes on the left (the focused one's title highlighted), one on the right, a message row, a row of key hints for the focused panel
          diff colouring: lines starting "+" green, "-" red, "@@" cyan
          a popup for the prompt, with the cursor inside the box</code></pre>
+</details>
 <h3>7.4 Traps</h3>
 <ul>
 <li>Use <code>-z</code> and split on NUL. File names can contain spaces and even newlines, and without <code>-z</code> git quotes them.</li>
