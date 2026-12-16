@@ -64,6 +64,15 @@ def main():
     blocks = re.findall(r'<div class="ex" data-ex="(\w+)">([\s\S]*?)\n</div>', page)
     note(len(blocks) == page.count('class="ex"') > 0 and all('href="http' in b for _, b in blocks), f'all {len(blocks)} exercises have reference links', str([i for i, b in blocks if 'href="http' not in b] or ''))
 
+    prose = re.sub(r'<(script|style|pre|code)\b[\s\S]*?</\1>', '', page)
+    raw = re.findall(r'@[\w:.-]+\(\w+\)|\*\*|\]\(', re.sub(r'<[^>]+>', '', prose))
+    note(not raw, 'no half-made links or marks in the text', str(raw or ''))
+    local = {h.split('#')[0] for h in re.findall(r'href="(?!https?:|#)([^"]+)"', page)}
+    gone = [h for h in local if not (HERE.parent / h).is_file()]
+    note(not gone, f'all {len(local)} links to files on this site exist', str(gone or ''))
+    wrong = [c for c, n in re.findall(r'href="#claim-([\w-]+)"[^>]*>\[(\d+)\]', page) if c not in ids or ids.index(c) + 1 != int(n)]
+    note(not wrong, 'every mark shows the number of its row', str(wrong or ''))
+
     print('== probes')
     with tempfile.TemporaryDirectory() as o:
         for name, cmd in BUILD.items():
