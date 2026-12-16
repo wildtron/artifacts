@@ -1,0 +1,1360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Systems Programming from Scratch: Assembly, C, C++, Rust and Go</title>
+<meta name="description" content="Build one project, a process supervisor that grows into a small container runtime, in assembly, C, C++, Rust and Go. From beginner to expert, with networking at every level, level checks, references, and a proof you can run.">
+<meta name="category" content="Programming">
+<style>
+.uses{color:var(--ink)}
+.warn{background:var(--accent-soft);border-radius:8px;padding:10px 14px}
+ol.steps > li{margin:0 0 14px}
+ol.steps p{margin:2px 0}
+sup{line-height:0} sup a{text-decoration:none}
+.claims tr{scroll-margin-top:80px} .claims tr:target{background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container)}
+.claims td:nth-child(2){min-width:260px}
+.score select{font:inherit;min-height:40px;min-width:64px;padding:4px 8px;border-radius:8px;background:var(--md-sys-color-surface);color:inherit;border:1px solid var(--md-sys-color-outline)}
+</style>
+<style id="md3">
+/* Material Design 3 theme for every page on artifacts.sjf.gdn.
+   build.js copies this file into each page (as a style element with id md3), so edit it here, then
+   run `node build.js`. Colours are the M3 baseline scheme; each page's own variable names are
+   mapped onto the M3 colour roles at the bottom, so the pages keep their layouts. */
+@import url("https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..700&family=Roboto+Mono:wght@400;500&display=swap");
+
+:root{
+  --md-font:"Roboto Flex",Roboto,system-ui,sans-serif;
+  --md-mono:"Roboto Mono",ui-monospace,monospace;
+  --md-shape-xs:4px; --md-shape-s:8px; --md-shape-m:12px; --md-shape-l:16px; --md-shape-xl:28px;
+  --md-elev-1:0 1px 2px rgb(0 0 0/.3),0 1px 3px 1px rgb(0 0 0/.15);
+  --md-elev-2:0 1px 2px rgb(0 0 0/.3),0 2px 6px 2px rgb(0 0 0/.15);
+  color-scheme:light;
+  --md-sys-color-primary:#6750a4; --md-sys-color-on-primary:#fff;
+  --md-sys-color-primary-container:#eaddff; --md-sys-color-on-primary-container:#21005d;
+  --md-sys-color-secondary:#625b71; --md-sys-color-secondary-container:#e8def8; --md-sys-color-on-secondary-container:#1d192b;
+  --md-sys-color-tertiary:#7d5260; --md-sys-color-tertiary-container:#ffd8e4; --md-sys-color-on-tertiary-container:#31111d;
+  --md-sys-color-error:#b3261e; --md-sys-color-error-container:#f9dedc;
+  --md-sys-color-success:#386a20; --md-sys-color-success-container:#b8f397;
+  --md-sys-color-warning:#7c5800;
+  --md-sys-color-surface:#fef7ff; --md-sys-color-on-surface:#1d1b20; --md-sys-color-on-surface-variant:#49454f;
+  --md-sys-color-surface-container-lowest:#fff; --md-sys-color-surface-container-low:#f7f2fa;
+  --md-sys-color-surface-container:#f3edf7; --md-sys-color-surface-container-high:#ece6f0;
+  --md-sys-color-surface-container-highest:#e6e0e9;
+  --md-sys-color-outline:#79747e; --md-sys-color-outline-variant:#cac4d0;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --md-sys-color-primary:#d0bcff; --md-sys-color-on-primary:#381e72;
+    --md-sys-color-primary-container:#4f378b; --md-sys-color-on-primary-container:#eaddff;
+    --md-sys-color-secondary:#ccc2dc; --md-sys-color-secondary-container:#4a4458; --md-sys-color-on-secondary-container:#e8def8;
+    --md-sys-color-tertiary:#efb8c8; --md-sys-color-tertiary-container:#633b48; --md-sys-color-on-tertiary-container:#ffd8e4;
+    --md-sys-color-error:#f2b8b5; --md-sys-color-error-container:#8c1d18;
+    --md-sys-color-success:#9dd67d; --md-sys-color-success-container:#205107;
+    --md-sys-color-warning:#f6be48;
+    --md-sys-color-surface:#141218; --md-sys-color-on-surface:#e6e0e9; --md-sys-color-on-surface-variant:#cac4d0;
+    --md-sys-color-surface-container-lowest:#0f0d13; --md-sys-color-surface-container-low:#1d1b20;
+    --md-sys-color-surface-container:#211f26; --md-sys-color-surface-container-high:#2b2930;
+    --md-sys-color-surface-container-highest:#36343b;
+    --md-sys-color-outline:#938f99; --md-sys-color-outline-variant:#49454f;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --md-sys-color-primary:#d0bcff; --md-sys-color-on-primary:#381e72;
+  --md-sys-color-primary-container:#4f378b; --md-sys-color-on-primary-container:#eaddff;
+  --md-sys-color-secondary:#ccc2dc; --md-sys-color-secondary-container:#4a4458; --md-sys-color-on-secondary-container:#e8def8;
+  --md-sys-color-tertiary:#efb8c8; --md-sys-color-tertiary-container:#633b48; --md-sys-color-on-tertiary-container:#ffd8e4;
+  --md-sys-color-error:#f2b8b5; --md-sys-color-error-container:#8c1d18;
+  --md-sys-color-success:#9dd67d; --md-sys-color-success-container:#205107;
+  --md-sys-color-warning:#f6be48;
+  --md-sys-color-surface:#141218; --md-sys-color-on-surface:#e6e0e9; --md-sys-color-on-surface-variant:#cac4d0;
+  --md-sys-color-surface-container-lowest:#0f0d13; --md-sys-color-surface-container-low:#1d1b20;
+  --md-sys-color-surface-container:#211f26; --md-sys-color-surface-container-high:#2b2930;
+  --md-sys-color-surface-container-highest:#36343b;
+  --md-sys-color-outline:#938f99; --md-sys-color-outline-variant:#49454f;
+}
+
+/* Each page family's own variables -> M3 roles. Triple :root beats the pages' own
+   light and dark rules, whatever order they come in. */
+:root:root:root{
+  --bg:var(--md-sys-color-surface);
+  --surface:var(--md-sys-color-surface-container-low);
+  --card:var(--md-sys-color-surface-container-low);
+  --side:var(--md-sys-color-surface-container-low);
+  --node:var(--md-sys-color-surface-container-lowest);
+  --row:var(--md-sys-color-surface-container);
+  --ink:var(--md-sys-color-on-surface);
+  --fg:var(--md-sys-color-on-surface);
+  --muted:var(--md-sys-color-on-surface-variant);
+  --line:var(--md-sys-color-outline-variant);
+  --accent:var(--md-sys-color-primary);
+  --accent-soft:var(--md-sys-color-primary-container);
+  --chip:var(--md-sys-color-secondary-container);
+  --code-bg:var(--md-sys-color-surface-container-highest);
+  --code:var(--md-sys-color-surface-container-highest);
+  --track-a:var(--md-sys-color-secondary);
+  --track-b:var(--md-sys-color-success);
+  --ok:var(--md-sys-color-success);
+  --ok-soft:var(--md-sys-color-success-container);
+  --danger:var(--md-sys-color-error);
+  --danger-soft:var(--md-sys-color-error-container);
+  --warn:var(--md-sys-color-warning);
+  --font:var(--md-font);
+  --mono:var(--md-mono);
+}
+
+/* Colours that only some pages use, as M3 roles or extended colours. */
+:root:root:root{
+  --pg:var(--md-sys-color-primary); --my:var(--md-sys-color-warning); --ora:var(--md-sys-color-error);
+  --blue:#0b57d0; --blue-bg:#d3e3fd; --red:var(--md-sys-color-error); --red-bg:var(--md-sys-color-error-container);
+  --purple:var(--md-sys-color-primary); --purple-bg:var(--md-sys-color-primary-container); --on-team:#fff;
+}
+@media (prefers-color-scheme:dark){:root:root:root:not([data-theme="light"]){--blue:#a8c7fa;--blue-bg:#0842a0;--on-team:#1d1b20}}
+:root:root:root[data-theme="dark"]{--blue:#a8c7fa;--blue-bg:#0842a0;--on-team:#1d1b20}
+
+/* ---------- The shared shell: every page gets this layout, type scale and set of components. ---------- */
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--md-bar-h)}
+body{margin:0;background:var(--md-sys-color-surface);color:var(--md-sys-color-on-surface);font:400 16px/1.6 var(--md-font)}
+a{color:var(--md-sys-color-primary);text-underline-offset:2px;overflow-wrap:anywhere}
+code{font:400 .88em var(--md-mono);background:var(--md-sys-color-surface-container-highest);padding:1px 6px;border-radius:var(--md-shape-xs)}
+h1,h2,h3,h4{font-family:var(--md-font);letter-spacing:0;text-wrap:balance}
+h1{font:400 36px/44px var(--md-font);margin:0 0 8px}
+h2{font:400 28px/36px var(--md-font);margin:0 0 12px;scroll-margin-top:16px}
+h3{font:500 20px/28px var(--md-font);margin:28px 0 10px;scroll-margin-top:16px}
+h4{font:500 16px/24px var(--md-font);margin:20px 0 6px}
+button{font:500 14px/20px var(--md-font);letter-spacing:.1px;height:32px;padding:0 14px;border-radius:var(--md-shape-s);cursor:pointer;
+  background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);border:0}
+button:hover{box-shadow:var(--md-elev-1)}
+
+/* page frame: navigation drawer + content column */
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr);max-width:1320px;margin:0 auto}
+nav{position:sticky;top:var(--md-bar-h);height:calc(100vh - var(--md-bar-h));overflow-y:auto;padding:20px 12px 24px;
+  background:none;border:0;border-right:1px solid var(--md-sys-color-outline-variant)}
+nav .brand{font:500 22px/28px var(--md-font);padding:0 12px;margin-bottom:4px}
+nav .overall{font:400 12px/16px var(--md-font);color:var(--md-sys-color-on-surface-variant);padding:0 12px;margin-bottom:8px}
+nav .bar,.pbar{height:4px;margin:0 12px 16px;border-radius:2px;overflow:hidden;background:var(--md-sys-color-secondary-container)}
+nav .bar span,.pbar i{display:block;height:100%;width:0;background:var(--md-sys-color-primary);transition:width .3s}
+nav ul{list-style:none;margin:0;padding:0}
+nav li a,nav .links a{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border-radius:20px;
+  color:var(--md-sys-color-on-surface-variant);text-decoration:none;font:500 14px/20px var(--md-font);letter-spacing:.1px}
+nav li a:hover,nav .links a:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent);color:var(--md-sys-color-on-surface)}
+nav li a:focus-visible{background:var(--md-sys-color-secondary-container)}
+nav li.part{font:500 12px/16px var(--md-font);letter-spacing:.5px;text-transform:uppercase;color:var(--md-sys-color-on-surface-variant);padding:16px 12px 4px}
+.prog{font-size:12px;color:var(--md-sys-color-on-surface-variant);font-variant-numeric:tabular-nums;white-space:nowrap}
+.prog.done{color:var(--md-sys-color-success);font-weight:500}
+nav .tools{margin:16px 12px 0;display:flex;gap:8px;flex-wrap:wrap}
+main{padding:32px 48px 80px;min-width:0}
+header.hero{margin-bottom:24px}
+header.hero h1{font:400 36px/44px var(--md-font);margin:0 0 8px}
+header.hero p{color:var(--md-sys-color-on-surface-variant);margin:0 0 6px}
+.uses{color:var(--md-sys-color-on-surface)}
+.lede{font-size:18px;line-height:28px;color:var(--md-sys-color-on-surface-variant);margin-top:0}
+
+/* content cards */
+main > section,section.module,section.block{background:var(--md-sys-color-surface-container-low);border:0;border-radius:var(--md-shape-l);
+  padding:24px 28px;margin:16px 0;scroll-margin-top:12px}
+main > section > h2:first-child,section.module > h2:first-child,section.block > h2:first-child{margin-top:0}
+pre{background:var(--md-sys-color-surface-container-highest);padding:12px 16px;border-radius:var(--md-shape-m);overflow-x:auto;font-size:13px;line-height:1.5;margin:8px 0}
+pre code{background:none;padding:0;word-break:normal}
+main p code,main li code,main td code{overflow-wrap:anywhere;word-break:break-word}
+code,pre{font-variant-ligatures:none}
+.tbl{overflow-x:auto;margin:10px 0 16px;border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-shape-m)}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:20px}
+th,td{text-align:left;padding:10px 14px;vertical-align:top;border-bottom:1px solid var(--md-sys-color-outline-variant)}
+th{background:var(--md-sys-color-surface-container-high);font-weight:500;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:first-child code,table.cmp td:first-child,table.cmp th:first-child{white-space:nowrap}
+.note{background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container);border-radius:var(--md-shape-m);padding:12px 16px}
+.note a,.note code{color:inherit}
+details{border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-shape-m);padding:8px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:500}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0}
+.flow span{position:relative;border:1px solid var(--md-sys-color-outline);border-radius:var(--md-shape-s);padding:4px 12px;font:500 14px/24px var(--md-font)}
+.flow span:not(:last-child)::after{content:"→";position:absolute;left:100%;margin-left:5px;color:var(--md-sys-color-primary)}
+.flow span:not(:last-child){margin-right:22px}
+.src{margin:14px 0 -4px;font:500 12px/16px var(--md-mono);color:var(--md-sys-color-on-surface-variant)}
+main li{margin:3px 0}
+dl div{padding:8px 0;border-bottom:1px solid var(--md-sys-color-outline-variant)}
+dt{font-weight:500}dd{margin:0;color:var(--md-sys-color-on-surface-variant)}
+ul.checklist{list-style:none;padding:0;margin:8px 0 16px}
+li.task label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:var(--md-shape-s);cursor:pointer}
+li.task label:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent)}
+li.task input{margin-top:4px;width:18px;height:18px;flex:none}
+li.task input:checked + span{color:var(--md-sys-color-on-surface-variant);text-decoration:line-through}
+
+/* exercises */
+.exhead{margin-top:28px;padding-top:12px;border-top:1px solid var(--md-sys-color-outline-variant);font:500 20px/28px var(--md-font)}
+.ex{border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-shape-m);padding:16px 20px;margin:14px 0;background:var(--md-sys-color-surface)}
+.ex.done{opacity:.65}
+.ex h4{display:flex;align-items:center;gap:10px;margin:0 0 6px;font:500 16px/24px var(--md-font)}
+.ex h4 input{width:18px;height:18px;flex:none;margin:0}
+.ex .num{font:500 12px/20px var(--md-mono);background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container);border-radius:var(--md-shape-xs);padding:0 8px}
+.ex .tag{font:500 12px/20px var(--md-font);color:var(--md-sys-color-on-surface-variant);border:1px solid var(--md-sys-color-outline);border-radius:var(--md-shape-s);padding:0 8px}
+.ex > p{margin:4px 0 8px}
+.ex details{background:var(--md-sys-color-surface-container-low)}
+.expect .lbl{font:500 12px/16px var(--md-font);text-transform:uppercase;letter-spacing:.5px;color:var(--md-sys-color-on-surface-variant);margin-top:10px}
+.out td{font:400 13px var(--md-mono);white-space:pre}
+.out th{font:500 12px var(--md-mono)}
+.rows,.more{font-size:12px;color:var(--md-sys-color-on-surface-variant);margin:-8px 0 6px}
+.lang{font:500 12px/16px var(--md-font);color:var(--md-sys-color-on-surface-variant);margin-top:8px}
+pre.err{color:var(--md-sys-color-error);white-space:pre-wrap}
+.why{font-size:14px;color:var(--md-sys-color-on-surface-variant);margin:8px 0 0}
+details .why{margin:0}
+.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.vs > div > b{display:block;font-size:13px;margin-top:6px}
+
+/* filters and project cards used by the roadmap and curriculum pages */
+nav .barrow{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:0 12px 12px;font-size:14px}
+nav .links{display:flex;flex-direction:column;margin-top:8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:32px;padding:0 12px;border:1px solid var(--md-sys-color-outline);background:none;color:var(--md-sys-color-on-surface-variant);border-radius:var(--md-shape-s);font:500 14px/30px var(--md-font);box-shadow:none}
+.chip:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent);box-shadow:none}
+.chip.on{background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);border-color:transparent}
+button.link{background:none;color:var(--md-sys-color-primary);padding:0 10px;border-radius:20px}
+button.link:hover{background:color-mix(in srgb,var(--md-sys-color-primary) 8%,transparent);box-shadow:none}
+.phase{background:var(--md-sys-color-surface-container-low);border-radius:var(--md-shape-l);padding:24px 28px;margin:16px 0}
+main > #pre:not(:empty),main > #post:not(:empty){background:var(--md-sys-color-surface-container-low);border-radius:var(--md-shape-l);padding:24px 28px;margin:16px 0}
+.phase > h2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:0}
+.phase details.proj{background:var(--md-sys-color-surface)}
+footer{color:var(--md-sys-color-on-surface-variant);font-size:14px;margin-top:24px}
+
+/* "Plan in pseudocode", with the real code behind a hint that opens one line at a time */
+.plan{margin:8px 0 0}
+.plan-t{font:500 12px/16px var(--md-font);text-transform:uppercase;letter-spacing:.5px;color:var(--md-sys-color-on-surface-variant);margin:8px 0 2px}
+pre.pseudo{background:var(--md-sys-color-surface-container-high);border-left:4px solid var(--md-sys-color-primary);border-radius:0 var(--md-shape-m) var(--md-shape-m) 0}
+details.hint{border-style:dashed;margin:6px 0 12px}
+details.hint pre{margin:4px 0}
+.hintbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 2px}
+.hintbar button:disabled{opacity:.45;cursor:default;box-shadow:none}
+.h-count{font-size:12px;color:var(--md-sys-color-on-surface-variant)}
+.hint .ln.off{display:none}
+
+@media (max-width:860px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--md-sys-color-outline-variant);padding:16px 12px}
+  main{padding:20px 12px 60px}
+  main > section,section.module,section.block{padding:18px 16px}
+  .ex{padding:12px 14px}
+  h1,header.hero h1{font-size:30px;line-height:38px}
+}
+@media print{
+  nav{display:none}.layout{display:block}main{padding:0}
+  details{border:0;padding:0}details > *{display:block}
+  main > section,section.module,section.block{break-inside:auto}
+  a{color:inherit}
+}
+
+/* Top app bar with the way back to the index (added by build.js). */
+.md3-bar{position:sticky;top:0;z-index:50;box-sizing:border-box;height:64px;display:flex;align-items:center;gap:8px;padding:8px max(16px,env(safe-area-inset-left));
+  background:var(--md-sys-color-surface-container);color:var(--md-sys-color-on-surface);font-family:var(--md-font)}
+/* The bar stays put, so everything else that sticks or jumps must start below it. */
+:root{--md-bar-h:64px}
+.md3-home{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 12px;border-radius:20px;
+  color:var(--md-sys-color-on-secondary-container);background:var(--md-sys-color-secondary-container);
+  font:500 14px/20px var(--md-font);letter-spacing:.1px;text-decoration:none}
+.md3-home:hover{box-shadow:var(--md-elev-1)}
+.md3-home svg{width:20px;height:20px;fill:currentColor}
+.md3-bar .md3-title{font:400 22px/28px var(--md-font);margin-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:600px){.md3-bar .md3-title{display:none}}
+@media print{.md3-bar{display:none}}
+
+/* algorithm study: definition boxes and the ratio explorer */
+.def{background:var(--md-sys-color-surface-container-high);border-left:4px solid var(--md-sys-color-primary);border-radius:0 var(--md-shape-m) var(--md-shape-m) 0;padding:12px 16px;margin:10px 0}
+.explorer{border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-shape-m);padding:12px 16px;margin:14px 0}
+.explorer select{font:inherit;padding:4px 8px;border-radius:8px;background:var(--md-sys-color-surface);color:inherit;border:1px solid var(--md-sys-color-outline)}
+.exrow label{margin-right:12px}
+
+/* XP, level and badges (theme/game.js) */
+.md3-bar .xp,.hero .xp,.xp{margin:0 0 0 auto;padding:0;border:0;background:none;box-shadow:none;position:relative;font:500 14px/20px var(--md-font)}
+.xp summary{cursor:pointer;list-style:none;white-space:nowrap;padding:6px 14px;border-radius:16px;background:var(--md-sys-color-secondary-container,var(--md-sys-color-surface-container-high));color:var(--md-sys-color-on-surface)}
+.xp summary::-webkit-details-marker{display:none}
+.xp-panel{position:absolute;right:0;top:calc(100% + 8px);width:min(320px,90vw);z-index:40;padding:12px 16px;border-radius:var(--md-shape-m);background:var(--md-sys-color-surface-container-high);color:var(--md-sys-color-on-surface);box-shadow:var(--md-elev-2);font-weight:400}
+.xp-panel ul{list-style:none;margin:8px 0 0;padding:0}
+.xp-panel li{margin:4px 0;opacity:.6}.xp-panel li.got{opacity:1}
+.xp-panel p{margin:6px 0;font-size:12px}
+.xp-bar{height:8px;border-radius:4px;overflow:hidden;background:var(--md-sys-color-outline-variant)}
+.xp-bar span{display:block;height:100%;background:var(--md-sys-color-primary);transition:width .4s}
+.hero .xp{display:inline-block;margin:0 0 0 16px}
+.hero .xp-panel{left:0;right:auto}
+.card .xp-card{font:500 12px/16px var(--md-font);color:var(--md-sys-color-primary)}
+.xp-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:50;padding:12px 20px;border-radius:12px;background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary);font:500 14px/20px var(--md-font);transition:opacity .3s,transform .3s}
+.xp-toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.xp-toast,.xp-bar span{transition:none}}
+.xp summary{margin:0}
+</style>
+</head>
+<body><!--md3-bar--><header class="md3-bar"><a class="md3-home" href="https://artifacts.sjf.gdn/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg>All pages</a><span class="md3-title">Systems Programming from Scratch: Assembly, C, C++, Rust and Go</span></header><!--/md3-bar-->
+<div class="layout">
+<nav aria-label="Contents">
+  <div class="brand">Systems Programming from Scratch</div>
+  <div class="overall"><span id="doneCount">0</span> of <span id="totalCount">0</span> exercises done</div>
+  <div class="bar"><span id="overallBar"></span></div>
+  <ul id="toc"></ul>
+  <div class="tools"><button id="themeBtn" type="button">Light / dark</button><button id="resetBtn" type="button">Reset progress</button></div>
+</nav>
+<main>
+<header class="hero">
+<h1>Systems Programming from Scratch</h1>
+<p>One project, five languages, from your first system call to your own container runtime. You build <code>tend</code>, a program that keeps other programs running, and networking is part of it at every level. Each level ends with a check that shows whether you are ready for the next one.</p>
+<p class="uses"><b>Languages used:</b> x86-64 assembly (NASM 3.02), C23 and C++26 (GCC 16.2), Rust 1.100 (edition 2024) and Go 1.27, on Linux.</p>
+</header>
+
+<section id="start"><h2>0. How to use this</h2>
+<p class="lede">You build one program, <code>tend</code>, in five languages. It starts other programs, keeps them alive, connects them to the network, stores their logs and locks them in a box. It begins as a program that runs one command. It ends as a small container runtime that works across machines.</p>
+<p>A process supervisor is a good project for this because almost every systems topic is needed for it to work: processes, signals, files, memory, threads, sockets, security. Real ones you can compare with are <a href="https://skarnet.org/software/s6/overview.html">s6</a>, <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html">systemd</a> and <a href="https://github.com/opencontainers/runc">runc</a>.</p>
+<p class="warn"><b>What you write:</b> all of it. This page gives you the plan, small steps in build order, what to read, how to check each step, and folded pseudocode for the hard parts. There is no finished code to copy.</p>
+<h3>The parts, and why each language</h3>
+<div class="tbl"><table class="cmp">
+<thead><tr><th>Level</th><th>You build</th><th>Language</th><th>Networking in it</th></tr></thead>
+<tbody>
+<tr><td>Beginner</td><td><code>probes</code>: tiny test programs</td><td>Assembly</td><td>A TCP server in raw system calls</td></tr>
+<tr><td>Beginner</td><td><code>tend run</code>: start, watch and restart one program</td><td>C</td><td>A port check: connect, time out, report</td></tr>
+<tr><td>Intermediate</td><td><code>tendd</code>: a daemon that looks after many programs</td><td>C</td><td>A Unix control socket with its own protocol</td></tr>
+<tr><td>Intermediate</td><td>Service sockets and health checks</td><td>C</td><td>TCP servers, non-blocking connect, HTTP checks, socket hand-over</td></tr>
+<tr><td>Advanced</td><td><code>tendlog</code>: a crash-safe log store</td><td>C++</td><td>Log streaming to slow readers</td></tr>
+<tr><td>Advanced</td><td><code>tendctl</code> and <code>tendnet</code>: command line, proxy, cluster</td><td>Go</td><td>Load balancer, HTTP API, UDP heartbeats, mutual TLS</td></tr>
+<tr><td>Expert</td><td><code>tendbox</code>: a sandbox</td><td>Rust</td><td>A private network, a virtual cable, address translation</td></tr>
+<tr><td>Expert</td><td><code>tinit</code> and <code>tendtrace</code>: PID 1 and a system call tracer</td><td>Assembly, C</td><td>Watching the network calls of a program</td></tr>
+<tr><td>Expert</td><td><code>tendfast</code>: a proxy on io_uring with your own fibers</td><td>Assembly, C++</td><td>Many connections on one thread, measured against the Go proxy</td></tr>
+</tbody></table></div>
+<p>Each language does the job it suits. C talks to the kernel. C++ manages memory and file layout with care. Go handles many slow connections. Rust parses untrusted input and sets up security. Assembly does the few things that nothing else can.</p>
+<div class="flow"><span><code>tendctl</code> (Go)</span><span>control socket</span><span><code>tendd</code> (C)</span><span><code>tendbox</code> (Rust)</span><span><code>tinit</code> (asm)</span><span>your service</span></div>
+<h3>How each part works</h3>
+<ol>
+<li><b>Small steps in build order.</b> Each says what to write, the idea, what to read, and how to check it.</li>
+<li><b>Traps.</b> The mistakes that cost the most time.</li>
+<li><b>Exercises.</b> Work that goes past the steps. Each has a clear finish and its own reading.</li>
+<li><b>A level check</b> at the end of each level. Pass it before you go on.</li>
+</ol>
+<h3>How the level checks measure you</h3>
+<div class="tbl"><table class="cmp">
+<thead><tr><th>Level</th><th>You can, without help</th></tr></thead>
+<tbody>
+<tr><td>Beginner</td><td>Explain what the kernel does when a program starts, fails and exits, and write a correct program that uses one child, one pipe and one socket.</td></tr>
+<tr><td>Intermediate</td><td>Write one loop that handles many children, timers and connections, and never blocks or loses an event.</td></tr>
+<tr><td>Advanced</td><td>Keep promises when things break: a power cut, a slow client, a dead machine, two threads.</td></tr>
+<tr><td>Expert</td><td>Build isolation, look inside other programs, and prove a speed claim with numbers.</td></tr>
+</tbody></table></div>
+<p>Each check has three parts: answer from memory, build from an empty file, and find a bug. They test three different things: knowing, doing and diagnosing. The pass mark is 80%, and no build item may be at zero. That mark is my choice, not a tested standard. You score yourself, so the score is as honest as you are.</p>
+<h3>What to believe</h3>
+<p>Small numbers like this<sup><a href="#claim-stream" title="See the proof">[11]</a></sup> lead to the <a href="#proof">proof table</a>. It lists every claim marked that way, the page that backs it up, and the test that shows it on a real kernel. The same section says what is <b>not</b> proven.</p>
+<h3>What you need</h3>
+<ul>
+<li>Linux on x86-64. Most of it runs as a normal user. Use a virtual machine for the expert level.</li>
+<li>GCC 16, NASM, Rust, Go, <code>gdb</code>, <code>strace</code>, <code>perf</code>, <code>ss</code>, <code>ip</code>, <code>nc</code>, <code>curl</code>.</li>
+<li>To be able to read simple code in any language. To learn a language as you go: <a href="https://en.cppreference.com/w/c.html">cppreference for C</a>, <a href="https://www.learncpp.com/">learncpp</a>, <a href="https://go.dev/tour/">A Tour of Go</a>, <a href="https://doc.rust-lang.org/book/">The Rust Book</a>, and this site's own <a href="assembly.html">assembly course</a>.</li>
+</ul>
+<p>Suggested layout: one repository with <code>probes/</code>, <code>core/</code> (C), <code>log/</code> (C++), <code>net/</code> (Go), <code>box/</code> (Rust), <code>fast/</code> (C++ and assembly), <code>proto/</code> (the wire format, written once) and <code>test/</code>.</p>
+</section>
+
+<section id="basics"><h2>1. The ideas everything rests on</h2>
+<p class="lede">Read this once. Every later part uses it.</p>
+<h3>1.1 A system call is a request to the kernel</h3>
+<p>Your program cannot open a file or send a packet. It asks the kernel to. On x86-64 you put the call number in <code>rax</code> and the arguments in <code>rdi</code>, <code>rsi</code>, <code>rdx</code>, <code>r10</code>, <code>r8</code>, <code>r9</code><sup><a href="#claim-syscall-regs" title="See the proof">[2]</a></sup>, then run <code>syscall</code>. The answer comes back in <code>rax</code>, and a failure is a negative error number<sup><a href="#claim-neg-errno" title="See the proof">[4]</a></sup>. The instruction overwrites <code>rcx</code> and <code>r11</code><sup><a href="#claim-syscall-clobber" title="See the proof">[3]</a></sup>. C wraps this: it returns -1 and puts the number in <code>errno</code>.</p>
+<p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/syscall.2.html">syscall(2)</a>, <a href="https://man7.org/linux/man-pages/man2/intro.2.html">intro(2)</a>, <a href="https://man7.org/linux/man-pages/man3/errno.3.html">errno(3)</a></p>
+<h3>1.2 A descriptor is a small number for an open thing</h3>
+<p>Files, pipes, sockets, timers and even signals can all be a file descriptor. That is why one loop can wait for all of them. Descriptors survive <code>fork</code> and <code>exec</code> unless marked close-on-exec<sup><a href="#claim-cloexec" title="See the proof">[10]</a></sup>. Mark every one you open (<code>O_CLOEXEC</code>, <code>SOCK_CLOEXEC</code>), then pass on only the ones you mean to.</p>
+<p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/open.2.html">open(2)</a>, <a href="https://man7.org/linux/man-pages/man2/fcntl.2.html">fcntl(2)</a>, <a href="https://man7.org/linux/man-pages/man2/dup.2.html">dup(2)</a></p>
+<h3>1.3 Starting a program takes three calls</h3>
+<p><code>fork</code> copies your process. <code>execve</code> replaces the copy with a new program. <code>waitpid</code> collects the result. Between fork and exec you set up the child: its descriptors, group, signals and limits. Until you wait for a dead child, it stays as a zombie<sup><a href="#claim-zombie" title="See the proof">[7]</a></sup>.</p>
+<p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/fork.2.html">fork(2)</a>, <a href="https://man7.org/linux/man-pages/man2/execve.2.html">execve(2)</a>, <a href="https://man7.org/linux/man-pages/man2/waitpid.2.html">waitpid(2)</a></p>
+<h3>1.4 Every call can fail, stop half way or be interrupted</h3>
+<ul>
+<li><b>Fail:</b> check every result. Save <code>errno</code> before you call anything else.</li>
+<li><b>Half way:</b> <code>write</code> can take fewer bytes than you gave it<sup><a href="#claim-short-write" title="See the proof">[14]</a></sup>, and <code>read</code> can return fewer than you asked for. Loop.</li>
+<li><b>Interrupted:</b> a signal can end a call early with <code>EINTR</code>. Decide whether to try again.</li>
+</ul>
+<p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/read.2.html">read(2)</a>, <a href="https://man7.org/linux/man-pages/man2/write.2.html">write(2)</a>, <a href="https://man7.org/linux/man-pages/man7/signal.7.html">signal(7)</a> (the part about interrupted calls)</p>
+<h3>1.5 The network is bytes, and bytes have an order</h3>
+<p>TCP gives you a stream, not messages<sup><a href="#claim-stream" title="See the proof">[11]</a></sup>. If you send messages, you must mark where each one ends. Numbers go over the wire with the big end first, and your CPU stores them the other way round<sup><a href="#claim-byte-order" title="See the proof">[12]</a></sup>. UDP keeps messages whole but may lose, repeat or reorder them<sup><a href="#claim-udp" title="See the proof">[40]</a></sup>.</p>
+<p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man7/tcp.7.html">tcp(7)</a>, <a href="https://man7.org/linux/man-pages/man7/udp.7.html">udp(7)</a>, <a href="https://man7.org/linux/man-pages/man7/ip.7.html">ip(7)</a>, and <a href="https://beej.us/guide/bgnet/html/">Beej's Guide to Network Programming</a> from the start up to its client-server chapter</p>
+<h3>1.6 Look before you guess</h3>
+<div class="tbl"><table class="cmp">
+<thead><tr><th>Question</th><th>Tool</th></tr></thead>
+<tbody>
+<tr><td>Which system calls does it make, and which fail?</td><td><a href="https://man7.org/linux/man-pages/man1/strace.1.html">strace(1)</a></td></tr>
+<tr><td>Where did it crash, and what was in memory?</td><td><a href="https://man7.org/linux/man-pages/man1/gdb.1.html">gdb(1)</a>, <a href="https://man7.org/linux/man-pages/man5/core.5.html">core(5)</a></td></tr>
+<tr><td>Which sockets are open, and in what state?</td><td><a href="https://man7.org/linux/man-pages/man8/ss.8.html">ss(8)</a></td></tr>
+<tr><td>What really went over the network?</td><td><a href="https://man7.org/linux/man-pages/man1/tcpdump.1.html">tcpdump(1)</a></td></tr>
+<tr><td>Where does the time go?</td><td>@perf-stat(1), <a href="https://www.brendangregg.com/flamegraphs.html">flame graphs</a></td></tr>
+<tr><td>Which descriptors, groups and signals does it have?</td><td><code>/proc/PID/fd</code>, <code>/proc/PID/status</code>, <a href="https://man7.org/linux/man-pages/man5/proc.5.html">proc(5)</a></td></tr>
+</tbody></table></div>
+<h3>Exercises</h3>
+<div class="ex" data-ex="b1"><h4><span class="num">1.1</span>Watch a program start <span class="tag">beginner</span></h4>
+<p>Run <code>strace -f sh -c "ls | wc -l"</code>. Find every <code>fork</code> or <code>clone</code>, every <code>execve</code>, the pipe, and each <code>close</code> of a pipe end. Draw which process holds which end at each moment.</p>
+<p><b>Done when</b> you can point at the exact <code>close</code> without which <code>wc</code> would wait for ever, and say why.</p>
+<p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man1/strace.1.html">strace(1)</a>, <a href="https://man7.org/linux/man-pages/man7/pipe.7.html">pipe(7)</a></p>
+</div>
+<div class="ex" data-ex="b2"><h4><span class="num">1.2</span>A read that never lies <span class="tag">beginner</span></h4>
+<p>In C, write <code>read_full</code> and <code>write_full</code>: they move exactly n bytes, or say how far they got. Handle short results, <code>EINTR</code> and end-of-file.</p>
+<p><b>Done when</b> a test that feeds the bytes one at a time through a pipe passes, and end-of-file half way is reported as different from a clean end.</p>
+<p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/read.2.html">read(2)</a>, <a href="https://man7.org/linux/man-pages/man2/write.2.html">write(2)</a>, <a href="https://man7.org/linux/man-pages/man7/pipe.7.html">pipe(7)</a></p>
+</div>
+</section>
+
+<section id="asm"><h2>2. Assembly: probes</h2>
+<p class="lede"><b>Beginner.</b> Before you write a supervisor, you need programs that misbehave on command. They must be tiny and do exactly one thing, so when a test fails you know the fault is yours. Five small programs, no C library.</p>
+<p class="warn"><b>What you write:</b> five static programs of a few dozen lines each. You use them as test subjects for the rest of the guide.</p>
+<h3>Read these first</h3>
+<ul>
+<li>This site's <a href="assembly.html">assembly course</a>, up to system calls and the stack.</li>
+<li><a href="https://man7.org/linux/man-pages/man2/syscall.2.html">syscall(2)</a> for the registers, and <a href="https://www.felixcloutier.com/x86/syscall">the SYSCALL instruction</a>.</li>
+<li>The <a href="https://www.nasm.us/docs/">NASM manual</a> for the syntax.</li>
+<li>Call numbers: look in <code>/usr/include/asm/unistd_64.h</code> on your own machine.</li>
+</ul>
+<h3>Step by step</h3>
+<ol class="steps"><li><b>Step 1: <code>exit-with</code>: end with a code you choose</b><p>Read the first argument, turn its digits into a number, and exit with it.</p><p><b>The idea.</b> At the start there is no <code>main</code>. The stack pointer is aligned to 16 bytes and points at <code>argc</code>, with the argument pointers after it<sup><a href="#claim-entry" title="See the proof">[1]</a></sup>. There is nothing to return to, so you must call <code>exit</code> yourself.</p><p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/_exit.2.html">_exit(2)</a>, <a href="https://man7.org/linux/man-pages/man2/execve.2.html">execve(2)</a>, <a href="https://refspecs.linuxbase.org/elf/x86_64-abi-0.99.pdf">the x86-64 ABI</a> (the section on process start)</p><p><b>Check it.</b> <code>./exit-with 7; echo $?</code> prints 7. <code>./exit-with 259; echo $?</code> prints 3, because only the low 8 bits survive<sup><a href="#claim-exit-byte" title="See the proof">[5]</a></sup>. No argument at all gives a clear error, not a crash.</p></li>
+<li><b>Step 2: <code>ticker</code>: print a line every second</b><p>Write a line, sleep, repeat. Write straight to descriptor 1.</p><p><b>The idea.</b> You use <code>write</code>, so nothing is buffered. A C program using <code>printf</code> would look silent through a pipe, because the C library holds the text back<sup><a href="#claim-stdio" title="See the proof">[9]</a></sup>. Now you have one of each to test with.</p><p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/write.2.html">write(2)</a>, <a href="https://man7.org/linux/man-pages/man2/nanosleep.2.html">nanosleep(2)</a></p><p><b>Check it.</b> <code>./ticker | cat</code> shows a line every second. Write the same thing in C with <code>printf</code> and watch <code>| cat</code> show nothing for a long time.</p></li>
+<li><b>Step 3: <code>stubborn</code>: ignore the polite signal</b><p>Ignore SIGTERM, print a line to say so, and keep running.</p><p><b>The idea.</b> Supervisors ask first and force later. You need something that refuses to listen. Set the action to "ignore"; that needs no handler code. The kernel's structure is not the same as the one in the C manual page, so read the notes.</p><p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/sigaction.2.html">sigaction(2)</a> (the part on C library and kernel differences), <a href="https://man7.org/linux/man-pages/man7/signal.7.html">signal(7)</a>, <a href="https://man7.org/linux/man-pages/man2/pause.2.html">pause(2)</a></p><p><b>Check it.</b> <code>kill PID</code> does nothing. <code>kill -9 PID</code> ends it. <code>SigIgn</code> in <code>/proc/PID/status</code> has bit 14 set.</p></li>
+<li><b>Step 4: <code>orphan</code>: leave a grandchild behind</b><p>Fork. The parent exits at once. The child keeps running.</p><p><b>The idea.</b> This is how a service escapes a careless supervisor. <code>fork</code> returns twice: 0 in the child, the child's pid in the parent.</p><p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/fork.2.html">fork(2)</a>, <a href="https://man7.org/linux/man-pages/man2/getppid.2.html">getppid(2)</a></p><p><b>Check it.</b> <code>ps -o pid,ppid,pgid,cmd</code> shows the child alive with a new parent.</p></li>
+<li><b>Step 5: <code>answer</code>: a TCP server in raw calls</b><p>Make a socket, bind it to <code>127.0.0.1:7000</code>, listen, then loop: accept, send one line, close.</p><p><b>The idea.</b> A server is five calls. The address is a 16-byte structure you lay out by hand, and the port must be big-endian<sup><a href="#claim-byte-order" title="See the proof">[12]</a></sup>. Closing the accepted socket must not close the listening one.</p><p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/socket.2.html">socket(2)</a>, <a href="https://man7.org/linux/man-pages/man2/bind.2.html">bind(2)</a>, <a href="https://man7.org/linux/man-pages/man2/listen.2.html">listen(2)</a>, <a href="https://man7.org/linux/man-pages/man2/accept.2.html">accept(2)</a>, <a href="https://man7.org/linux/man-pages/man7/ip.7.html">ip(7)</a></p><p><b>Check it.</b> <code>nc 127.0.0.1 7000</code> prints your line, twice in a row. If the port in <code>ss -ltn</code> is 22555, you forgot to swap the bytes: 7000 is 0x1B58, and 0x581B is 22555.</p></li></ol>
+<details><summary>Pseudocode for <code>answer</code></summary><pre><code>s = socket(IPv4, stream)            if s &lt; 0: exit 1
+address = { family: IPv4 (2 bytes, normal order), port: 7000 (2 bytes, big end first),
+            ip: 127 0 0 1, then 8 zero bytes }
+bind(s, address, 16)                if &lt; 0: exit 2     // a different code for each failure
+listen(s, 16)                       if &lt; 0: exit 3
+forever:
+    c = accept(s, none, none)       if c &lt; 0: try again
+    write(c, line, length)
+    close(c)</code></pre></details>
+<h3>Traps</h3>
+<ul>
+<li>Keeping a value in <code>rcx</code> or <code>r11</code> across a system call. It is gone<sup><a href="#claim-syscall-clobber" title="See the proof">[3]</a></sup>.</li>
+<li>Testing for failure with "equals -1". In raw calls any value from -4095 to -1 is an error.</li>
+<li>Forgetting <code>SIGPIPE</code>: if the client leaves before you write, the signal ends <code>answer</code><sup><a href="#claim-sigpipe" title="See the proof">[21]</a></sup>.</li>
+<li>Writing the 2-byte family as if it were big-endian. Only the port and address are.</li>
+</ul>
+<h3>Exercises</h3>
+<div class="ex" data-ex="a1"><h4><span class="num">2.1</span><code>crasher</code> <span class="tag">beginner</span></h4>
+<p>Write a probe that dies from a signal chosen by its argument: a bad memory access, an illegal instruction, or a divide by zero.</p>
+<p><b>Done when</b> <code>echo $?</code> gives 139, 132 and 136. Explain where the 128 comes from<sup><a href="#claim-shell-128" title="See the proof">[6]</a></sup>, and who adds it.</p>
+<p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man7/signal.7.html">signal(7)</a>, <a href="https://man7.org/linux/man-pages/man1/bash.1.html">bash(1)</a> (exit status)</p>
+</div>
+<div class="ex" data-ex="a2"><h4><span class="num">2.2</span><code>answer</code> that cannot be killed by its clients <span class="tag">intermediate</span></h4>
+<p>Make <code>answer</code> survive a client that disconnects before it reads, and one that connects and says nothing. Do not add a C library.</p>
+<p><b>Done when</b> a script opens and slams shut 10 000 connections and the server still answers the next one.</p>
+<p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/send.2.html">send(2)</a>, <a href="https://man7.org/linux/man-pages/man2/accept.2.html">accept(2)</a></p>
+</div>
+<div class="ex" data-ex="a3"><h4><span class="num">2.3</span>Count the cost <span class="tag">intermediate</span></h4>
+<p>Write the smallest C program that does the same as <code>exit-with</code>, built both static and dynamic. Compare the number of system calls and the file sizes with your assembly version.</p>
+<p><b>Done when</b> you have a table of calls and bytes for all three, and can say what each extra call in the dynamic one is for.</p>
+<p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man1/strace.1.html">strace(1)</a>, @ld.so(8), <a href="https://man7.org/linux/man-pages/man5/elf.5.html">elf(5)</a></p>
+</div>
+</section>
+
+<section id="run"><h2>3. C: tend run</h2>
+<p class="lede"><b>Beginner.</b> <code>tend run -- program args</code> starts one program, passes its output through with a time stamp, reports exactly how it ended, and starts it again if you ask.</p>
+<p class="warn"><b>What you write:</b> one C program with four small modules: spawn, output, status and backoff. Keep them apart, because the daemon in the next part uses all four.</p>
+<h3>Read these first</h3>
+<ul>
+<li><a href="https://man7.org/linux/man-pages/man2/fork.2.html">fork(2)</a>, <a href="https://man7.org/linux/man-pages/man2/execve.2.html">execve(2)</a> and <a href="https://man7.org/linux/man-pages/man2/waitpid.2.html">waitpid(2)</a>, in full. They are the heart of this part.</li>
+<li><a href="https://man7.org/linux/man-pages/man7/pipe.7.html">pipe(7)</a> for what end-of-file on a pipe means.</li>
+<li><a href="https://en.cppreference.com/w/c.html">cppreference: C</a> for the language.</li>
+</ul>
+<h3>Step by step</h3>
+<ol class="steps"><li><b>Step 1: Start a program and wait for it</b><p><code>fork</code>, then <code>execvp</code> in the child, then <code>waitpid</code> in the parent.</p><p><b>The idea.</b> If exec works, it never returns. Any line after it is the failure path, and it must end with <code>_exit</code>, not <code>exit</code>, so the child does not flush the parent's buffered output a second time.</p><p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/execve.2.html">execve(2)</a>, <a href="https://man7.org/linux/man-pages/man3/exec.3.html">exec(3)</a>, <a href="https://man7.org/linux/man-pages/man2/_exit.2.html">_exit(2)</a></p><p><b>Check it.</b> <code>tend run -- ./exit-with 7</code> ends with 7. No zombie is left in <code>ps</code>.</p></li>
+<li><b>Step 2: Report how it ended</b><p>Turn the wait status into words: "exited with 3", "killed by SIGSEGV, core dumped".</p><p><b>The idea.</b> "Exited with 139" and "killed by signal 11" are different facts. The shell blurs them into one number<sup><a href="#claim-shell-128" title="See the proof">[6]</a></sup>. Use the macros; do not take the number apart yourself.</p><p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/waitpid.2.html">waitpid(2)</a>, <a href="https://man7.org/linux/man-pages/man3/sigabbrev_np.3.html">sigabbrev_np(3)</a></p><p><b>Check it.</b> Run it on <code>exit-with</code>, <code>crasher</code> and <code>stubborn</code>. Each report is right.</p></li>
+<li><b>Step 3: Tell "could not start" from "started and failed"</b><p>Send the exec error back to the parent through a pipe marked close-on-exec.</p><p><b>The idea.</b> If exec works, the kernel closes the pipe and the parent reads end-of-file. If it fails, the child writes <code>errno</code> into it<sup><a href="#claim-cloexec" title="See the proof">[10]</a></sup>. Now "no such file" can never be confused with a program that returned 127.</p><p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/pipe.2.html">pipe(2)</a> (look for <code>O_CLOEXEC</code>), <a href="https://man7.org/linux/man-pages/man2/execve.2.html">execve(2)</a></p><p><b>Check it.</b> <code>tend run -- nothere</code> says "cannot start: No such file or directory". <code>tend run -- ./exit-with 127</code> says "exited with 127".</p></li>
+<li><b>Step 4: Capture the output</b><p>Two pipes, one for stdout and one for stderr. Put a time stamp on each line and wait on both with <code>poll</code>.</p><p><b>The idea.</b> Close your copy of each write end right after the fork, or you will never see end-of-file<sup><a href="#claim-pipe-eof" title="See the proof">[8]</a></sup>. Read both at once: if you read one to the end first, the child can block on the other when it is full.</p><p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man7/pipe.7.html">pipe(7)</a>, <a href="https://man7.org/linux/man-pages/man2/poll.2.html">poll(2)</a>, <a href="https://man7.org/linux/man-pages/man2/dup.2.html">dup(2)</a></p><p><b>Check it.</b> A program that writes 1 MB to stderr and then 1 MB to stdout finishes. A last line without a newline is still printed.</p></li>
+<li><b>Step 5: Start it again, but not too fast</b><p>On failure wait 1 second, then 2, then 4, up to a limit. Reset after it has stayed up for a while.</p><p><b>The idea.</b> Without a delay, a broken program that dies at once will eat a whole CPU core. Measure time with the monotonic clock: the wall clock can jump.</p><p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/clock_gettime.2.html">clock_gettime(2)</a>, <a href="https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/">Exponential backoff and jitter</a></p><p><b>Check it.</b> <code>tend run --restart -- ./exit-with 1</code> prints starts at 0, 1, 3, 7 and 15 seconds.</p></li>
+<li><b>Step 6: <code>tend port</code>: your first network client</b><p><code>tend port HOST PORT</code> connects, with a time limit, and says open, refused or timed out.</p><p><b>The idea.</b> <code>getaddrinfo</code> turns a name into a list of addresses. Try each one until one works<sup><a href="#claim-addrinfo" title="See the proof">[13]</a></sup>. "Refused" means a machine answered that nobody is listening. "Timed out" means nothing answered at all. They need different fixes.</p><p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man3/getaddrinfo.3.html">getaddrinfo(3)</a>, <a href="https://man7.org/linux/man-pages/man2/connect.2.html">connect(2)</a>, <a href="https://beej.us/guide/bgnet/html/">Beej's Guide</a></p><p><b>Check it.</b> Against <code>answer</code> it says open. After you stop <code>answer</code> it says refused. <code>tend port localhost 7000</code> works even if <code>localhost</code> gives an IPv6 address first.</p></li></ol>
+<details><summary>Pseudocode for starting a program</summary><pre><code>out = pipe(close-on-exec); err = pipe(close-on-exec); report = pipe(close-on-exec)
+pid = fork()                                   if it fails: return the error
+in the child:
+    put out.write on 1 and err.write on 2      // dup2 gives copies without close-on-exec
+                                               // trap: if the two numbers are already equal, dup2 changes nothing
+    exec(program)
+    write errno to report.write; _exit(127)    // only reached if exec failed
+in the parent:
+    close out.write, err.write, report.write   // or you never see end-of-file
+    e = read from report.read
+    if e holds an errno: waitpid(pid); return "cannot start", e
+    return pid, out.read, err.read</code></pre></details>
+<h3>Traps</h3>
+<ul>
+<li>Calling <code>exit</code> in a failed child. Buffered text gets printed twice.</li>
+<li>Calling <code>printf</code> in the child between fork and exec. It works today, and can lock up once your program has threads<sup><a href="#claim-fork-threads" title="See the proof">[45]</a></sup>.</li>
+<li>Reading a pipe to the end and only then calling <code>waitpid</code>. A grandchild that kept the pipe open makes you wait for it.</li>
+<li>Treating every output read as one line. A read can end in the middle of a line, or of a character.</li>
+</ul>
+<h3>Exercises</h3>
+<div class="ex" data-ex="r1"><h4><span class="num">3.1</span>Pass the signal on <span class="tag">beginner</span></h4>
+<p>When <code>tend run</code> gets SIGINT or SIGTERM, pass it to the child, wait for it, then exit the same way the child did.</p>
+<p><b>Done when</b> <code>tend run -- ./ticker</code> stops on one Ctrl-C with no process left, and the shell sees 130. Find out why the child may get the signal twice, and fix it.</p>
+<p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man7/signal.7.html">signal(7)</a>, <a href="https://man7.org/linux/man-pages/man2/setpgid.2.html">setpgid(2)</a>, <a href="https://man7.org/linux/man-pages/man7/credentials.7.html">credentials(7)</a></p>
+</div>
+<div class="ex" data-ex="r2"><h4><span class="num">3.2</span>A pipeline <span class="tag">intermediate</span></h4>
+<p>Add <code>tend pipe a -- b -- c</code>, which runs several programs joined by pipes, like a shell.</p>
+<p><b>Done when</b> <code>yes</code>, <code>head -1</code> and <code>wc -l</code> joined this way finish at once, and you can say which program was killed by which signal.</p>
+<p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/pipe.2.html">pipe(2)</a>, <a href="https://man7.org/linux/man-pages/man2/dup.2.html">dup(2)</a>, <a href="https://man7.org/linux/man-pages/man7/signal.7.html">signal(7)</a></p>
+</div>
+<div class="ex" data-ex="r3"><h4><span class="num">3.3</span><code>tend get</code> <span class="tag">intermediate</span></h4>
+<p>Extend the port check into a tiny HTTP client: send a GET for HTTP/1.1 with a Host line and <code>Connection: close</code>, then print the status and the body.</p>
+<p><b>Done when</b> it agrees with <code>curl -i</code> on five sites that speak plain HTTP, including when the reply arrives in pieces.</p>
+<p><b>Read.</b> <a href="https://www.rfc-editor.org/rfc/rfc9112.html">RFC 9112</a> sections 2 to 6, <a href="https://man7.org/linux/man-pages/man2/recv.2.html">recv(2)</a></p>
+</div>
+</section>
+
+<section id="gate1"><h2>Level check 1: Beginner</h2>
+<p class="lede">This check is about one child, one pipe and one socket. If you can do it from an empty file, the kernel is no longer a mystery to you.</p>
+<h3>Part A: answer without notes</h3>
+<p>Write your answer down before you open the folded one. One point each.</p>
+<details><summary>A1. A program calls <code>exit(259)</code>. What does its parent see?</summary><p>3. Only the low 8 bits are kept<sup><a href="#claim-exit-byte" title="See the proof">[5]</a></sup>.</p></details>
+<details><summary>A2. You run a program that prints one line with <code>printf</code> and then sleeps. On the terminal you see the line. Through <code>| cat</code> you see nothing. Why?</summary><p>On a terminal the C library flushes at each newline. Into a pipe it waits until its buffer is full<sup><a href="#claim-stdio" title="See the proof">[9]</a></sup>.</p></details>
+<details><summary>A3. Your child has exited, but <code>read</code> on its output pipe still waits. Name the likely cause.</summary><p>Some process still holds the write end. Most often it is you, the parent<sup><a href="#claim-pipe-eof" title="See the proof">[8]</a></sup>. It could also be a grandchild.</p></details>
+<details><summary>A4. You send "one" and then "two" over TCP. What can the first <code>read</code> on the other side return?</summary><p>Anything from one byte to all six<sup><a href="#claim-stream" title="See the proof">[11]</a></sup>. TCP does not keep the two apart.</p></details>
+<details><summary>A5. <code>connect</code> says "connection refused". Is the other machine up?</summary><p>Yes, something answered, usually the machine itself, to say that nothing listens on that port. Silence would give you a time-out. A firewall can also send the refusal.</p></details>
+<h3>Part B: build it from an empty file</h3>
+<p>Manual pages are allowed. Your earlier code, this page and AI tools are not.</p>
+<p>Write <code>once</code>, in C: <code>once [-t seconds] -- program args</code>. It runs the program, copies its output to your stdout with a line number in front of each line, kills it if it runs too long, and prints one final line saying how it ended. Then add <code>-p port</code>: the output also goes to the first client that connects to that port on 127.0.0.1.</p>
+<h3>Part C: find the bug</h3>
+<p>Each one is a real mistake. Name the cause, then say how you would prove it. Two points each: one for the cause, one for the proof.</p>
+<p><b>C1.</b> My parent forks and reads until end-of-file, then waits. It hangs although the child is long dead.</p><pre><code>pipe(p)
+if fork() == 0:
+    dup2(p[1], 1); close(p[0]); close(p[1])
+    exec("ls")
+while read(p[0], buf) &gt; 0: print(buf)
+waitpid(child)</code></pre><details><summary>Answer to C1</summary><p>The parent never closes <code>p[1]</code>, so one write end stays open and end-of-file never comes<sup><a href="#claim-pipe-eof" title="See the proof">[8]</a></sup>. Proof: <code>ls -l /proc/PID/fd</code> of the parent shows both ends of the same pipe.</p></details>
+<p><b>C2.</b> My client prints replies from my server. On my machine it always works. Over the real network, long replies are sometimes cut short.</p><pre><code>n = read(sock, buf, 4096)
+print(buf up to n)</code></pre><details><summary>Answer to C2</summary><p>One <code>read</code> is not one message<sup><a href="#claim-stream" title="See the proof">[11]</a></sup>. It returns what has arrived so far. Loop until the length you were promised, or until end-of-file. Proof: make the server send the reply in two parts with a pause, and it fails every time.</p></details>
+<h3>Score yourself</h3>
+<div class="score" data-need="14" data-gate="1"><div class="tbl"><table class="cmp"><thead><tr><th>What</th><th>Points</th></tr></thead><tbody><tr><td>Part A: correct answers</td><td><select aria-label="Points for Part A: correct answers"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select> / 5</td></tr>
+<tr><td>Part B: exit, signal and "could not start" are three different reports (try a program that does not exist)</td><td><select aria-label="Points for Part B: exit, signal and &quot;could not start&quot; are three different reports (try a program that does not exist)"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: output is complete (try a last line with no newline, and 1 MB on stdout)</td><td><select aria-label="Points for Part B: output is complete (try a last line with no newline, and 1 MB on stdout)"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: the time limit works and leaves nothing behind (try <code>stubborn</code>)</td><td><select aria-label="Points for Part B: the time limit works and leaves nothing behind (try stubborn)"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: the socket part survives a client that leaves early</td><td><select aria-label="Points for Part B: the socket part survives a client that leaves early"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part C: causes and proofs</td><td><select aria-label="Points for Part C: causes and proofs"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select> / 4</td></tr></tbody></table></div><p class="note" aria-live="polite"><b>Score: <span class="got">0</span> of 17.</b> <span class="verdict"></span></p></div>
+<p>For each Part B row: 0 means missing or wrong, 1 means it works when nothing goes wrong, 2 means it also passes the failure case named in the row.</p>
+<div class="ex" data-ex="g1"><h4><span class="num">Check 1</span>Pass the beginner check <span class="tag">beginner</span></h4>
+<p>Do parts A, B and C, and score them honestly. The pass mark is 14 of 17, with no Part B row at 0. If you fall short, redo the step that matches your lowest row, then take the check again with a new empty file.</p>
+<p><b>Done when</b> you have at least 14 points and no Part B row scored 0.</p>
+<p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/waitpid.2.html">waitpid(2)</a>, <a href="https://man7.org/linux/man-pages/man7/pipe.7.html">pipe(7)</a>, <a href="https://man7.org/linux/man-pages/man2/execve.2.html">execve(2)</a>, <a href="https://man7.org/linux/man-pages/man2/poll.2.html">poll(2)</a>, <a href="https://man7.org/linux/man-pages/man2/socket.2.html">socket(2)</a>, <a href="https://man7.org/linux/man-pages/man3/setbuf.3.html">setbuf(3)</a></p>
+</div>
+</section>
+
+<section id="daemon"><h2>4. C: tendd, the daemon</h2>
+<p class="lede"><b>Intermediate.</b> Now look after many programs at once, in one thread, without ever blocking. <code>tendd</code> reads a list of services, starts them, restarts them, stops them cleanly and takes orders over a socket.</p>
+<p class="warn"><b>What you write:</b> an event loop, a small state machine for each service, and a control protocol. Nothing in the loop may wait for one service while the others need attention.</p>
+<h3>Read these first</h3>
+<ul>
+<li><a href="https://man7.org/linux/man-pages/man7/epoll.7.html">epoll(7)</a>, in full, with its questions and answers.</li>
+<li><a href="https://man7.org/linux/man-pages/man2/signalfd.2.html">signalfd(2)</a>, <a href="https://man7.org/linux/man-pages/man2/timerfd_create.2.html">timerfd_create(2)</a> and <a href="https://man7.org/linux/man-pages/man7/signal.7.html">signal(7)</a>.</li>
+<li><a href="https://man7.org/linux/man-pages/man7/unix.7.html">unix(7)</a> for the control socket.</li>
+<li><a href="https://skarnet.org/software/s6/overview.html">The s6 overview</a>: how a careful supervisor is put together.</li>
+</ul>
+<h3>Step by step</h3>
+<ol class="steps"><li><b>Step 1: One loop for everything</b><p>Set up <code>epoll</code>. Block SIGCHLD, SIGTERM, SIGINT and SIGHUP, and read them from a <code>signalfd</code>. Add a <code>timerfd</code> for delays.</p><p><b>The idea.</b> Signals that interrupt your code at any moment are hard to reason about. Turn them into something you read when you are ready. Start with level-triggered mode: it tells you again if you left data unread. Edge-triggered does not<sup><a href="#claim-epoll" title="See the proof">[19]</a></sup>.</p><p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/signalfd.2.html">signalfd(2)</a>, <a href="https://man7.org/linux/man-pages/man2/epoll_ctl.2.html">epoll_ctl(2)</a>, <a href="https://man7.org/linux/man-pages/man2/epoll_wait.2.html">epoll_wait(2)</a>, <a href="https://man7.org/linux/man-pages/man2/timerfd_create.2.html">timerfd_create(2)</a></p><p><b>Check it.</b> An idle daemon uses no CPU: <code>strace -p</code> shows one <code>epoll_wait</code> and nothing else.</p></li>
+<li><b>Step 2: Collect every dead child</b><p>When SIGCHLD arrives, call <code>waitpid(-1, WNOHANG)</code> until it says there are no more.</p><p><b>The idea.</b> Signals merge. Ten deaths can give you one SIGCHLD<sup><a href="#claim-sig-merge" title="See the proof">[15]</a></sup>. Treat it as "go and look", never as "one child died".</p><p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/waitpid.2.html">waitpid(2)</a>, <a href="https://man7.org/linux/man-pages/man7/signal.7.html">signal(7)</a></p><p><b>Check it.</b> Start 200 copies of <code>exit-with 0</code> at once. All 200 are reported and no zombies remain.</p></li>
+<li><b>Step 3: Give each child a clean start</b><p>In the child, before exec: empty the signal mask, set changed signal actions back to default, make a new process group, set the folder and the environment.</p><p><b>The idea.</b> You blocked signals in step 1, and a blocked signal stays blocked through exec<sup><a href="#claim-mask" title="See the proof">[16]</a></sup>. Forget this, and every service you start will ignore SIGTERM for a reason nobody can see.</p><p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/sigprocmask.2.html">sigprocmask(2)</a>, <a href="https://man7.org/linux/man-pages/man2/setpgid.2.html">setpgid(2)</a>, <a href="https://man7.org/linux/man-pages/man2/execve.2.html">execve(2)</a></p><p><b>Check it.</b> <code>SigBlk</code> in <code>/proc/PID/status</code> of a service is all zeros. <code>kill PID</code> ends <code>ticker</code>.</p></li>
+<li><b>Step 4: Stop a whole family</b><p>Send SIGTERM to the process group, start a timer, and send SIGKILL to the group when it runs out. Become a subreaper so that orphans come back to you.</p><p><b>The idea.</b> A signal to one pid leaves its children running<sup><a href="#claim-group-kill" title="See the proof">[17]</a></sup>. A child can still leave the group on purpose. The subreaper setting means its orphans become your children<sup><a href="#claim-subreaper" title="See the proof">[18]</a></sup>, so you can at least see them. The full answer is a cgroup, in part 8.</p><p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/kill.2.html">kill(2)</a>, <a href="https://man7.org/linux/man-pages/man3/killpg.3.html">killpg(3)</a>, <a href="https://man7.org/linux/man-pages/man2/PR_SET_CHILD_SUBREAPER.2const.html">PR_SET_CHILD_SUBREAPER(2)</a></p><p><b>Check it.</b> Stopping a service made of <code>orphan</code> and <code>stubborn</code> leaves nothing in <code>ps</code> after the time limit.</p></li>
+<li><b>Step 5: Write the states down</b><p>Each service is in one state: stopped, starting, running, backing off, stopping or failed. Write a table with an answer for every pair of state and event, then write the code from the table.</p><p><b>The idea.</b> Most supervisor bugs are a pair that nobody thought about: "asked to stop while waiting to restart", "died while stopping". In a table you can see the empty squares.</p><p><b>Read.</b> <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html">systemd.service</a> (look at <code>Restart=</code> and the time limits)</p><p><b>Check it.</b> A test feeds every event to every state. None is unhandled.</p></li>
+<li><b>Step 6: Take orders on a Unix socket</b><p>Listen on a Unix socket. A message is a 4-byte length (big end first), a 1-byte type, then the payload. Support status, start, stop, restart and follow.</p><p><b>The idea.</b> You need a length because the socket is a stream. Refuse any length over a limit <b>before</b> you reserve memory for it. Ask the kernel who is calling with <code>SO_PEERCRED</code><sup><a href="#claim-peercred" title="See the proof">[20]</a></sup>; never trust a name the caller sends.</p><p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man7/unix.7.html">unix(7)</a>, <a href="https://man7.org/linux/man-pages/man2/listen.2.html">listen(2)</a>, <a href="https://man7.org/linux/man-pages/man2/accept.2.html">accept(2)</a></p><p><b>Check it.</b> A client that sends one byte per second does not slow down anyone else. A length of 4 GB closes that connection and costs no memory. Another user is refused.</p></li>
+<li><b>Step 7: Read the settings again</b><p>On SIGHUP, read the file again and change only what is different.</p><p><b>The idea.</b> Read and check the whole new file first. If it has an error, keep the old settings and say so. When you write state to disk, write a new file and rename it over the old one, so no reader ever sees half a file<sup><a href="#claim-rename" title="See the proof">[26]</a></sup>.</p><p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/rename.2.html">rename(2)</a>, <a href="https://man7.org/linux/man-pages/man2/fsync.2.html">fsync(2)</a></p><p><b>Check it.</b> Changing one service restarts only that one. A broken file changes nothing.</p></li></ol>
+<details><summary>Pseudocode for the loop and the stop sequence</summary><pre><code>block CHLD TERM INT HUP; sig = signalfd(them); ep = epoll(sig, timer, control socket)
+forever:
+    for each ready thing in epoll_wait(ep, time until the next deadline):
+        sig:      read all of it
+                  if CHLD: loop: pid, status = waitpid(any, do not wait); stop when none; child_died(pid, status)
+                  if TERM: stop every service, and leave the loop when all are stopped
+        control:  accept until there are no more; each client has its own input and output buffer
+        client:   read what is there; while the buffer holds a whole message: handle it
+        output:   read what is there; pass on whole lines; on end-of-file close it
+    run every deadline that has passed
+
+stop(service):    state = stopping; kill(group, TERM); deadline = now + limit
+deadline passed:  kill(group, KILL)          // safe: until we wait for it, its pid cannot be given to someone else
+child_died:       look the pid up; unknown pid = an orphan that came to us, just note it
+                  next state = table[state][event]</code></pre></details>
+<h3>Traps</h3>
+<ul>
+<li>Doing one <code>waitpid</code> for each SIGCHLD.</li>
+<li>Using a pid after you have waited for it. The number may already belong to a stranger. <a href="https://man7.org/linux/man-pages/man2/pidfd_open.2.html">pidfd_open(2)</a> avoids the whole problem.</li>
+<li>One client with a full socket blocking the loop. Make every socket non-blocking and keep an output buffer with a limit for each client.</li>
+<li>Calling <code>setpgid</code> only in the child. The parent may signal the group before it exists. Call it in both.</li>
+<li>Dying from SIGPIPE when a control client leaves<sup><a href="#claim-sigpipe" title="See the proof">[21]</a></sup>.</li>
+</ul>
+<h3>Exercises</h3>
+<div class="ex" data-ex="d1"><h4><span class="num">4.1</span>Order of starting <span class="tag">intermediate</span></h4>
+<p>Add <code>after = name</code>. Start services in the right order and stop them in reverse. Refuse a circle and name its members.</p>
+<p><b>Done when</b> a three-service circle gives an error that lists all three names, and stopping 20 linked services happens in the exact reverse order.</p>
+<p><b>Read.</b> <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html">systemd.unit</a> (<code>After=</code> and <code>Requires=</code>)</p>
+</div>
+<div class="ex" data-ex="d2"><h4><span class="num">4.2</span>"Running" is not "ready" <span class="tag">intermediate</span></h4>
+<p>Let a service say it is ready by writing a newline to a descriptor you give it. Services that depend on it wait for that.</p>
+<p><b>Done when</b> a service that takes 3 seconds to get ready holds back the next one for 3 seconds, and one that dies first is reported as failed, not as running.</p>
+<p><b>Read.</b> <a href="https://www.freedesktop.org/software/systemd/man/latest/sd_notify.html">sd_notify</a>, <a href="https://man7.org/linux/man-pages/man7/pipe.7.html">pipe(7)</a></p>
+</div>
+<div class="ex" data-ex="d3"><h4><span class="num">4.3</span>Restart the daemon, keep the services <span class="tag">hard</span></h4>
+<p>Let <code>tendd</code> replace itself with a new version without stopping anything it looks after.</p>
+<p><b>Done when</b> after the upgrade every service has the same pid, its output still arrives, and its death is still noticed.</p>
+<p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/execve.2.html">execve(2)</a> (what survives), <a href="https://man7.org/linux/man-pages/man2/fcntl.2.html">fcntl(2)</a>, <a href="https://man7.org/linux/man-pages/man2/memfd_create.2.html">memfd_create(2)</a></p>
+</div>
+</section>
+
+<section id="net1"><h2>5. C: sockets and health checks</h2>
+<p class="lede"><b>Intermediate.</b> A running process is not the same as a working service. Give <code>tendd</code> eyes on the network: it checks that services answer, and it holds their sockets so that a restart loses no new connections.</p>
+<p class="warn"><b>What you write:</b> non-blocking TCP connect, TCP and HTTP health checks, and socket activation, all inside the loop you already have.</p>
+<h3>Read these first</h3>
+<ul>
+<li><a href="https://man7.org/linux/man-pages/man7/tcp.7.html">tcp(7)</a>, <a href="https://man7.org/linux/man-pages/man7/socket.7.html">socket(7)</a> and <a href="https://man7.org/linux/man-pages/man2/connect.2.html">connect(2)</a>.</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9293.html">RFC 9293</a> sections 3.3 to 3.6: the states of a connection, and how it opens and closes.</li>
+<li><a href="https://www.freedesktop.org/software/systemd/man/latest/sd_listen_fds.html">sd_listen_fds</a>: the rule for handing over sockets.</li>
+</ul>
+<h3>Step by step</h3>
+<ol class="steps"><li><b>Step 1: Listen so that a restart works</b><p>Open the service's TCP socket in <code>tendd</code>, with <code>SO_REUSEADDR</code> set before <code>bind</code>.</p><p><b>The idea.</b> The side that closes first keeps the old connection in TIME_WAIT for a while. Without the option, your restarted server may be told "address already in use"<sup><a href="#claim-reuseaddr" title="See the proof">[22]</a></sup>.</p><p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man7/socket.7.html">socket(7)</a>, <a href="https://man7.org/linux/man-pages/man2/bind.2.html">bind(2)</a>, <a href="https://man7.org/linux/man-pages/man7/tcp.7.html">tcp(7)</a></p><p><b>Check it.</b> Connect, stop the server first, start it again at once. It works. Remove the option and watch it fail. See the old connection with <code>ss -tan</code>.</p></li>
+<li><b>Step 2: Connect without waiting</b><p>Open a non-blocking socket, call <code>connect</code>, add the socket to epoll for writing, and set a deadline.</p><p><b>The idea.</b> <code>EINPROGRESS</code> is not a failure. "Writable" only means that it is over. Ask <code>SO_ERROR</code> whether it worked<sup><a href="#claim-connect-nb" title="See the proof">[23]</a></sup>.</p><p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/connect.2.html">connect(2)</a> (<code>EINPROGRESS</code>), <a href="https://man7.org/linux/man-pages/man2/getsockopt.2.html">getsockopt(2)</a></p><p><b>Check it.</b> Checks against an open port, a closed port and an address that never answers (try 192.0.2.1) give three different results, and the loop never stops for any of them.</p></li>
+<li><b>Step 3: An HTTP check</b><p>Send a small GET and read until you have the status line. 200 to 399 is healthy. Limit the whole check in time and in bytes.</p><p><b>The idea.</b> A port can be open while the program behind it is stuck. The kernel accepts connections without the program's help. So a connect check only proves that the socket exists.</p><p><b>Read.</b> <a href="https://www.rfc-editor.org/rfc/rfc9112.html">RFC 9112</a> sections 3 and 4</p><p><b>Check it.</b> Pause a service with <code>kill -STOP</code>. The connect check still passes. The HTTP check fails. That is the point.</p></li>
+<li><b>Step 4: Decide slowly</b><p>Mark a service unhealthy after 3 failures in a row, healthy after 2 good ones. Spread the checks over time.</p><p><b>The idea.</b> One lost packet should not restart a database. One good answer does not mean it has recovered. And if 100 services are checked at the same instant, you make your own traffic jam.</p><p><b>Read.</b> <a href="https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/health_checking">Envoy: health checking</a></p><p><b>Check it.</b> A service that fails every other check is never restarted. One that fails 3 times in a row is.</p></li>
+<li><b>Step 5: Hand over the socket</b><p>Pass the listening socket to the service as descriptor 3 and set <code>LISTEN_FDS</code> and <code>LISTEN_PID</code><sup><a href="#claim-listen-fds" title="See the proof">[25]</a></sup>. Keep your own copy open.</p><p><b>The idea.</b> While your copy is open, the kernel keeps accepting connections into a queue, even with no service running. The next one picks them up<sup><a href="#claim-backlog" title="See the proof">[24]</a></sup>. Requests that were already being handled when the service died are still lost. Only a clean stop saves those.</p><p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/listen.2.html">listen(2)</a>, <a href="https://www.freedesktop.org/software/systemd/man/latest/sd_listen_fds.html">sd_listen_fds</a></p><p><b>Check it.</b> Run <code>curl</code> in a loop while you restart the service 20 times. No connection is refused.</p></li></ol>
+<details><summary>Pseudocode for a health check</summary><pre><code>start_check(service):
+    s = socket(non-blocking, close-on-exec); r = connect(s, address)
+    if r failed and the error is not EINPROGRESS: result(bad)
+    watch s for writing; deadline = now + 2 s; state = connecting
+on event(s):
+    connecting:  if SO_ERROR(s) is not 0: result(bad)
+                 else send what is left of the request; when all is sent: state = reading, watch for reading
+    reading:     append up to the limit; if there is a full status line: result(status is 200 to 399)
+                 end-of-file before that, or over the limit: result(bad)
+deadline:        result(bad)
+result(r):       close s; count r; change the service's health only after enough in a row; plan the next check</code></pre></details>
+<h3>Traps</h3>
+<ul>
+<li>Setting <code>LISTEN_PID</code> before the fork. It must be the child's pid.</li>
+<li>Putting the socket on descriptor 3 when it is already 3. <code>dup2</code> then does nothing and close-on-exec stays on.</li>
+<li>Checking health and restarting in the same breath. If the cause is a slow database, restarting every service makes it worse.</li>
+<li>Binding to all addresses by default. Use 127.0.0.1 unless someone asks for more.</li>
+</ul>
+<h3>Exercises</h3>
+<div class="ex" data-ex="n1"><h4><span class="num">5.1</span>A chat for the terminal <span class="tag">intermediate</span></h4>
+<p>Write a small TCP chat server on one epoll loop, as a service for <code>tendd</code>. Use the length-type-payload format.</p>
+<p><b>Done when</b> 100 clients can talk while one client stops reading, and that client is dropped when its buffer is full, not before.</p>
+<p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man7/epoll.7.html">epoll(7)</a>, <a href="https://man7.org/linux/man-pages/man2/send.2.html">send(2)</a></p>
+</div>
+<div class="ex" data-ex="n2"><h4><span class="num">5.2</span>See the three-way handshake <span class="tag">intermediate</span></h4>
+<p>Capture one health check with <code>tcpdump</code>. Label every packet: who sent it, which flags, which connection state each side is in after it.</p>
+<p><b>Done when</b> your drawing shows opening, request, reply and both closes, and agrees with the state picture in the RFC.</p>
+<p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man1/tcpdump.1.html">tcpdump(1)</a>, <a href="https://www.rfc-editor.org/rfc/rfc9293.html">RFC 9293</a> section 3.3.2</p>
+</div>
+<div class="ex" data-ex="n3"><h4><span class="num">5.3</span>Pass a live connection <span class="tag">hard</span></h4>
+<p>Send an open, accepted TCP connection from one process to another over a Unix socket, without the client noticing.</p>
+<p><b>Done when</b> a client downloading a slow reply gets every byte, although the process that began the reply has exited half way.</p>
+<p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man7/unix.7.html">unix(7)</a> (<code>SCM_RIGHTS</code>), <a href="https://man7.org/linux/man-pages/man3/cmsg.3.html">cmsg(3)</a></p>
+</div>
+</section>
+
+<section id="gate2"><h2>Level check 2: Intermediate</h2>
+<p class="lede">This check is about one loop that juggles many things. The hard part is what happens when two of them go wrong at once.</p>
+<h3>Part A: answer without notes</h3>
+<p>Write your answer down before you open the folded one. One point each.</p>
+<details><summary>A1. Ten children die while SIGCHLD is blocked. How many signals do you get, and what do you do?</summary><p>One<sup><a href="#claim-sig-merge" title="See the proof">[15]</a></sup>. Call <code>waitpid</code> with <code>WNOHANG</code> until there is nothing left.</p></details>
+<details><summary>A2. A non-blocking connect is reported as writable. Is the connection open?</summary><p>You do not know yet. Read <code>SO_ERROR</code>: 0 means yes<sup><a href="#claim-connect-nb" title="See the proof">[23]</a></sup>.</p></details>
+<details><summary>A3. You read 1 of 2 waiting bytes and call <code>epoll_wait</code> again. What happens in level-triggered mode, and in edge-triggered mode?</summary><p>Level-triggered returns at once. Edge-triggered stays silent until something new arrives<sup><a href="#claim-epoll" title="See the proof">[19]</a></sup>.</p></details>
+<details><summary>A4. No service is running, but <code>tendd</code> still holds the listening socket. A client connects. What happens?</summary><p>It connects and waits in the queue. The next service to accept will answer it<sup><a href="#claim-backlog" title="See the proof">[24]</a></sup>, if the client is patient enough.</p></details>
+<details><summary>A5. How does <code>tendd</code> know which user sent a command?</summary><p>It asks the kernel with <code>SO_PEERCRED</code><sup><a href="#claim-peercred" title="See the proof">[20]</a></sup>. Anything inside the message could be a lie.</p></details>
+<h3>Part B: build it from an empty file</h3>
+<p>Manual pages are allowed. Your earlier code, this page and AI tools are not.</p>
+<p>Write <code>pool</code>, in C, with one thread: <code>pool N port program</code>. It keeps N copies of the program running and shares one listening socket between them. It restarts copies that die, with backoff. A line <code>status</code> on a Unix socket lists pids, restarts and uptime. <code>SIGHUP</code> replaces the copies one at a time. <code>SIGTERM</code> stops everything within 5 seconds.</p>
+<h3>Part C: find the bug</h3>
+<p>Each one is a real mistake. Name the cause, then say how you would prove it. Two points each: one for the cause, one for the proof.</p>
+<p><b>C1.</b> Services started by my daemon ignore SIGTERM. The same programs stop normally when I start them by hand.</p><pre><code>block(CHLD, TERM, INT); fd = signalfd(CHLD, TERM, INT)
+...
+if fork() == 0:
+    setpgid(0, 0)
+    exec(service)</code></pre><details><summary>Answer to C1</summary><p>The blocked set is inherited through fork and exec<sup><a href="#claim-mask" title="See the proof">[16]</a></sup>. Clear it in the child before exec. Proof: <code>SigBlk</code> in <code>/proc/PID/status</code> of the service is not zero.</p></details>
+<p><b>C2.</b> Now and then a service shows as running for ever, although it is dead.</p><pre><code>on SIGCHLD:
+    pid = waitpid(-1, &amp;status, WNOHANG)
+    if pid &gt; 0: mark_dead(pid, status)</code></pre><details><summary>Answer to C2</summary><p>Two deaths, one signal, one <code>waitpid</code><sup><a href="#claim-sig-merge" title="See the proof">[15]</a></sup>. The second stays a zombie. Proof: kill two services in the same command, and <code>ps</code> shows one in state Z.</p></details>
+<p><b>C3.</b> The control socket works, but once a day the whole daemon disappears. No error, no core dump.</p><details><summary>Answer to C3</summary><p>A client left before the reply was written, and SIGPIPE ended the daemon<sup><a href="#claim-sigpipe" title="See the proof">[21]</a></sup>. Use <code>MSG_NOSIGNAL</code>, or ignore the signal and reset it in children. Proof: send a request and close at once, in a loop. The parent's wait status says "killed by signal 13".</p></details>
+<h3>Score yourself</h3>
+<div class="score" data-need="17" data-gate="2"><div class="tbl"><table class="cmp"><thead><tr><th>What</th><th>Points</th></tr></thead><tbody><tr><td>Part A: correct answers</td><td><select aria-label="Points for Part A: correct answers"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select> / 5</td></tr>
+<tr><td>Part B: never blocks (connect to the control socket, send half a line, and check that restarts still work)</td><td><select aria-label="Points for Part B: never blocks (connect to the control socket, send half a line, and check that restarts still work)"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: no death is missed (kill all N at the same moment)</td><td><select aria-label="Points for Part B: no death is missed (kill all N at the same moment)"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: rolling replace drops no new connection (<code>curl</code> in a loop during SIGHUP)</td><td><select aria-label="Points for Part B: rolling replace drops no new connection (curl in a loop during SIGHUP)"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: a clean stop leaves nothing behind (use <code>stubborn</code> and <code>orphan</code> as the program)</td><td><select aria-label="Points for Part B: a clean stop leaves nothing behind (use stubborn and orphan as the program)"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: a program that dies at once does not eat the CPU</td><td><select aria-label="Points for Part B: a program that dies at once does not eat the CPU"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part C: causes and proofs</td><td><select aria-label="Points for Part C: causes and proofs"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select> / 6</td></tr></tbody></table></div><p class="note" aria-live="polite"><b>Score: <span class="got">0</span> of 21.</b> <span class="verdict"></span></p></div>
+<p>For each Part B row: 0 means missing or wrong, 1 means it works when nothing goes wrong, 2 means it also passes the failure case named in the row.</p>
+<div class="ex" data-ex="g2"><h4><span class="num">Check 2</span>Pass the intermediate check <span class="tag">intermediate</span></h4>
+<p>Do parts A, B and C, and score them honestly. The pass mark is 17 of 21, with no Part B row at 0. The failure case in each row is the real test. Most first attempts lose points on the first two rows.</p>
+<p><b>Done when</b> you have at least 17 points and no Part B row scored 0.</p>
+<p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man7/epoll.7.html">epoll(7)</a>, <a href="https://man7.org/linux/man-pages/man2/signalfd.2.html">signalfd(2)</a>, <a href="https://man7.org/linux/man-pages/man2/waitpid.2.html">waitpid(2)</a>, <a href="https://man7.org/linux/man-pages/man7/unix.7.html">unix(7)</a>, <a href="https://man7.org/linux/man-pages/man2/listen.2.html">listen(2)</a>, <a href="https://man7.org/linux/man-pages/man2/connect.2.html">connect(2)</a></p>
+</div>
+</section>
+
+<section id="log"><h2>6. C++: tendlog, the log store</h2>
+<p class="lede"><b>Advanced.</b> Services write logs all day, and the most important lines come just before a crash. <code>tendlog</code> stores them so that whatever it called "saved" is still there after the power goes out.</p>
+<p class="warn"><b>What you write:</b> a library and a small server: an append-only file format with checksums, recovery after a crash, safe hand-over between two threads, and fast search.</p>
+<h3>Read these first</h3>
+<ul>
+<li><a href="https://man7.org/linux/man-pages/man2/fsync.2.html">fsync(2)</a> and <a href="https://man7.org/linux/man-pages/man2/write.2.html">write(2)</a>. Read the notes, not just the top.</li>
+<li><a href="https://www.evanjones.ca/durability-filesystem.html">Durability: Linux file APIs</a>: a clear, tested summary.</li>
+<li><a href="https://en.cppreference.com/w/cpp/language/raii.html">RAII</a> and <a href="https://en.cppreference.com/w/cpp/atomic/memory_order.html">memory order</a>.</li>
+</ul>
+<h3>Step by step</h3>
+<ol class="steps"><li><b>Step 1: Own every descriptor</b><p>Write a small class that owns a descriptor: it closes it at the end, can be moved, and cannot be copied. Do the same for a memory map.</p><p><b>The idea.</b> C++ cleans up when an object's life ends, also when an error is thrown<sup><a href="#claim-raii" title="See the proof">[27]</a></sup>. Once the owner is right, no other code needs to think about closing.</p><p><b>Read.</b> <a href="https://en.cppreference.com/w/cpp/language/raii.html">RAII</a>, <a href="https://en.cppreference.com/w/cpp/language/move_constructor.html">move constructors</a></p><p><b>Check it.</b> A test opens and moves 10 000 descriptors, one after another, and throws half way. <code>/proc/self/fd</code> looks the same before and after.</p></li>
+<li><b>Step 2: A record you can check</b><p>Each record is: length, CRC-32C, sequence number, time, then the data. The checksum covers everything except itself.</p><p><b>The idea.</b> A crash can leave half a record at the end. The checksum tells "half written" from "good". CRC-32C is made for accidents, not for attackers. Test yours with "123456789", which must give E3069283<sup><a href="#claim-crc" title="See the proof">[29]</a></sup>.</p><p><b>Read.</b> <a href="https://reveng.sourceforge.io/crc-catalogue/17plus.htm">CRC catalogue</a>, <a href="https://www.felixcloutier.com/x86/crc32">CRC32 instruction</a></p><p><b>Check it.</b> Flip each bit of a record, one at a time. Every flip is caught.</p></li>
+<li><b>Step 3: Recover after a crash</b><p>At start, read forward and check each record. Cut the file after the last good one.</p><p><b>The idea.</b> Only the <b>end</b> may be torn. If a bad record has good ones after it, that is damage, not a torn end. Stop and say so. Cutting there would throw away good data.</p><p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/ftruncate.2.html">ftruncate(2)</a>, <a href="https://man7.org/linux/man-pages/man2/lseek.2.html">lseek(2)</a></p><p><b>Check it.</b> Cut a file of 100 records at every possible byte. Recovery always gives exactly the whole records before the cut.</p></li>
+<li><b>Step 4: Say "saved" only when it is</b><p>Write, then <code>fdatasync</code>, then reply. When you make a new file, <code>fsync</code> the folder too<sup><a href="#claim-dir-sync" title="See the proof">[31]</a></sup>. Let many waiting writers share one sync.</p><p><b>The idea.</b> A finished <code>write</code> is in the kernel's memory. It survives if your program dies, but not if the power does<sup><a href="#claim-page-cache" title="See the proof">[30]</a></sup>. Syncing is slow, so collect the records that arrive during one sync and cover them all with the next.</p><p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/fsync.2.html">fsync(2)</a>, <a href="https://man7.org/linux/man-pages/man2/write.2.html">write(2)</a></p><p><b>Check it.</b> Kill the server with <code>kill -9</code> at random moments while a client counts replies. After each restart, every confirmed record is there.</p></li>
+<li><b>Step 5: When sync fails, stop</b><p>If <code>fdatasync</code> returns an error, confirm nothing more, and treat the file as suspect.</p><p><b>The idea.</b> Calling it again may say "fine" although the data is gone<sup><a href="#claim-fsync-fail" title="See the proof">[32]</a></sup>. PostgreSQL learned this the hard way.</p><p><b>Read.</b> <a href="https://wiki.postgresql.org/wiki/Fsync_Errors">PostgreSQL: fsync errors</a>, <a href="https://man7.org/linux/man-pages/man2/fsync.2.html">fsync(2)</a></p><p><b>Check it.</b> Make the call fail with <code>strace -e inject=fdatasync:error=EIO</code>. The server stops confirming and says why.</p></li>
+<li><b>Step 6: Hand over between two threads</b><p>One thread takes lines from the network, another writes to disk. Join them with a fixed ring buffer for one writer and one reader, with no lock.</p><p><b>The idea.</b> The writer fills a slot, then publishes the new position with a <b>release</b> store. The reader loads it with <b>acquire</b>. That pair makes the slot's content visible. With a relaxed store it is a data race<sup><a href="#claim-acq-rel" title="See the proof">[34]</a></sup>, even if it happens to work on your machine.</p><p><b>Read.</b> <a href="https://en.cppreference.com/w/cpp/atomic/memory_order.html">memory order</a>, <a href="https://clang.llvm.org/docs/ThreadSanitizer.html">ThreadSanitizer</a></p><p><b>Check it.</b> ThreadSanitizer is silent after 100 million items. Change release to relaxed and it complains. If it does not, your test is too weak.</p></li>
+<li><b>Step 7: Find lines by time</b><p>Close a file when it is big enough and start a new one. Write a small index for each closed file, map it into memory and search it by halves.</p><p><b>The idea.</b> Mapped memory looks like an array, but a read can fail. If someone cuts the file shorter, you get SIGBUS instead of an error<sup><a href="#claim-sigbus" title="See the proof">[33]</a></sup>. So map only closed files that nobody changes.</p><p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/mmap.2.html">mmap(2)</a>, <a href="https://en.cppreference.com/w/cpp/container/span.html">span</a></p><p><b>Check it.</b> Finding one minute in a 1 GB store reads a few pages, not the whole file. <code>perf stat</code> or <code>/proc/PID/io</code> proves it.</p></li></ol>
+<details><summary>Pseudocode for recovery and shared sync</summary><pre><code>recover(file):
+    at = 0
+    while a header fits at `at`:
+        length = header.length
+        if length &gt; MAX or the record does not fit or the checksum is wrong: break
+        at = at + size of record; last = sequence
+    if any good record with a higher sequence exists after `at`: stop, report damage
+    cut the file to `at`; sync it
+    // a length that is itself damaged can point anywhere: check it against MAX and the file size first
+
+writer thread, forever:
+    batch = wait for at least one record, then take all that are there (up to a limit)
+    write them all; if fdatasync fails: mark the store broken, tell every waiting client, stop
+    confirm every record in the batch        // one sync, many replies</code></pre></details>
+<h3>Traps</h3>
+<ul>
+<li>Keeping a pointer or reference into a vector that then grows<sup><a href="#claim-vector" title="See the proof">[28]</a></sup>. AddressSanitizer finds this in seconds.</li>
+<li>Two counters of the ring buffer in the same cache line. It is correct but slow. Keep them 64 bytes apart and measure.</li>
+<li>Trusting the length field before the checksum is checked.</li>
+<li>Writing a C++ structure straight to disk. The gaps between its fields are part of the file then, and another compiler may lay them out differently.</li>
+</ul>
+<h3>Exercises</h3>
+<div class="ex" data-ex="l1"><h4><span class="num">6.1</span>Follow the log, over TCP <span class="tag">intermediate</span></h4>
+<p>Let a client ask for "everything from record N, then keep going". A slow reader must not slow down the writer.</p>
+<p><b>Done when</b> one client reads at 1 KB per second while another writes at full speed, and memory stays flat. The slow one can reconnect and go on from its last number.</p>
+<p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/sendfile.2.html">sendfile(2)</a>, <a href="https://man7.org/linux/man-pages/man7/epoll.7.html">epoll(7)</a>, <a href="https://man7.org/linux/man-pages/man7/tcp.7.html">tcp(7)</a></p>
+</div>
+<div class="ex" data-ex="l2"><h4><span class="num">6.2</span>An arena <span class="tag">hard</span></h4>
+<p>Parse each batch into memory from one block that you free in one go, using <code>std::pmr</code>. Compare with normal allocation.</p>
+<p><b>Done when</b> <code>perf stat</code> shows both versions with numbers from at least 10 runs, and you state the difference with its spread.</p>
+<p><b>Read.</b> <a href="https://en.cppreference.com/w/cpp/memory/monotonic_buffer_resource.html">monotonic_buffer_resource</a>, @perf-stat(1)</p>
+</div>
+<div class="ex" data-ex="l3"><h4><span class="num">6.3</span>Pull the plug <span class="tag">hard</span></h4>
+<p><code>kill -9</code> does not test power loss. Run the store in a virtual machine and stop the machine hard, 100 times, during writes.</p>
+<p><b>Done when</b> no confirmed record is lost in 100 runs. Then remove the folder sync or the <code>fdatasync</code>, and show that your test can catch it.</p>
+<p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/fsync.2.html">fsync(2)</a>, <a href="https://docs.kernel.org/admin-guide/device-mapper/dm-flakey.html">dm-flakey</a>, <a href="https://www.evanjones.ca/durability-filesystem.html">durability</a></p>
+</div>
+</section>
+
+<section id="gonet"><h2>7. Go: tendctl and tendnet</h2>
+<p class="lede"><b>Advanced.</b> Now leave the single machine. <code>tendctl</code> gives people a good command line. <code>tendnet</code> puts a load balancer in front of your services and joins several machines into a cluster.</p>
+<p class="warn"><b>What you write:</b> a client for your control protocol, an HTTP API, a TCP proxy, a heartbeat over UDP and encrypted links between machines. Use only the Go standard library.</p>
+<h3>Read these first</h3>
+<ul>
+<li><a href="https://pkg.go.dev/net">Package net</a>, <a href="https://pkg.go.dev/io">io</a> and <a href="https://pkg.go.dev/net/http">net/http</a>.</li>
+<li><a href="https://pkg.go.dev/context">Package context</a>: how to stop work that is no longer wanted.</li>
+<li><a href="https://go.dev/doc/articles/race_detector">The race detector</a>. Run every test with it.</li>
+</ul>
+<h3>Step by step</h3>
+<ol class="steps"><li><b>Step 1: Speak your own protocol</b><p>Write the client for the control socket from your notes in <code>proto/</code>, not from the C code.</p><p><b>The idea.</b> If two languages can talk using only the written rules, the rules are complete. Use <code>io.ReadFull</code> for the header and for the payload. One <code>Read</code> can return half of either<sup><a href="#claim-readfull" title="See the proof">[35]</a></sup>.</p><p><b>Read.</b> <a href="https://pkg.go.dev/io#ReadFull">io.ReadFull</a>, <a href="https://pkg.go.dev/encoding/binary">encoding/binary</a></p><p><b>Check it.</b> <code>tendctl status</code> works. A fake server that sends one byte at a time works too. A length over the limit is refused.</p></li>
+<li><b>Step 2: An HTTP API</b><p>Offer status, start, stop and a live log stream over HTTP, on 127.0.0.1.</p><p><b>The idea.</b> A Go server has no time limits unless you set them<sup><a href="#claim-header-timeout" title="See the proof">[37]</a></sup>. One client that sends its headers very slowly can hold a connection for ever. Stop the log stream when the client goes away: the request's context tells you.</p><p><b>Read.</b> <a href="https://pkg.go.dev/net/http#Server">http.Server</a>, <a href="https://pkg.go.dev/net/http#ResponseController">ResponseController</a></p><p><b>Check it.</b> After 1000 clients open a stream and leave, the number of goroutines is back where it began.</p></li>
+<li><b>Step 3: A TCP proxy</b><p>Accept a connection, connect to a service, and copy bytes both ways with two goroutines.</p><p><b>The idea.</b> A connection has two directions that end separately. When one side says "I am done sending", pass on exactly that with <code>CloseWrite</code>, and keep the other direction open<sup><a href="#claim-half-close" title="See the proof">[38]</a></sup>. Close everything there, and you cut off the reply.</p><p><b>Read.</b> <a href="https://pkg.go.dev/net#TCPConn.CloseWrite">TCPConn.CloseWrite</a>, <a href="https://man7.org/linux/man-pages/man2/shutdown.2.html">shutdown(2)</a></p><p><b>Check it.</b> <code>printf hello | nc -N proxy port</code> (the OpenBSD <code>nc</code>), with a server that answers only after end-of-file, returns the answer.</p></li>
+<li><b>Step 4: Choose a service, and know when to retry</b><p>Send each connection to the healthy service with the fewest open ones. If connecting fails, try another.</p><p><b>The idea.</b> You may retry as long as you have sent <b>nothing</b>. After that, the service may have done the work, and a second try could do it twice. Wait longer before each retry and add some randomness<sup><a href="#claim-backoff" title="See the proof">[39]</a></sup>.</p><p><b>Read.</b> <a href="https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/">Exponential backoff and jitter</a>, <a href="https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/load_balancers">Envoy: load balancing</a></p><p><b>Check it.</b> Kill one of three services under load. New connections move over, and a server that counts requests never sees one twice.</p></li>
+<li><b>Step 5: Put a time limit on everything</b><p>Every dial, read and write gets a deadline. Idle connections are closed.</p><p><b>The idea.</b> Without one, a read from a silent peer waits for ever<sup><a href="#claim-deadline" title="See the proof">[36]</a></sup>. A machine that loses power sends no goodbye. Your side just hears nothing.</p><p><b>Read.</b> <a href="https://pkg.go.dev/net#Conn">net.Conn</a>, <a href="https://man7.org/linux/man-pages/man7/tcp.7.html">tcp(7)</a> (keepalive)</p><p><b>Check it.</b> Drop all packets from one machine with a firewall rule. Its connections are gone within the limit.</p></li>
+<li><b>Step 6: Who is alive?</b><p>Each machine sends a small UDP packet to a few others every second. Nobody is declared dead at once: first "suspect", then "dead".</p><p><b>The idea.</b> UDP loses, repeats and reorders<sup><a href="#claim-udp" title="See the proof">[40]</a></sup>, so number the packets and ignore old ones. Keep them small enough for one network packet. From the outside, a dead machine and a cut cable look the same. So this list is a good guess, not the truth.</p><p><b>Read.</b> <a href="https://www.cs.cornell.edu/projects/Quicksilver/public_pdfs/SWIM.pdf">SWIM</a>, <a href="https://man7.org/linux/man-pages/man7/udp.7.html">udp(7)</a>, <a href="https://www.rfc-editor.org/rfc/rfc8085.html">RFC 8085</a> section 3.2</p><p><b>Check it.</b> With 20% packet loss (@tc-netem(8)), five machines stay "alive" for ten minutes. Stop one, and all the others agree within your time limit.</p></li>
+<li><b>Step 7: Prove who you are</b><p>Use TLS between machines, where both sides show a certificate from your own authority.</p><p><b>The idea.</b> Encryption hides the traffic. Only the certificate check tells you <b>who</b> you are talking to. The server must require one<sup><a href="#claim-mtls" title="See the proof">[42]</a></sup>, and the client must check the server's name.</p><p><b>Read.</b> <a href="https://pkg.go.dev/crypto/tls">crypto/tls</a>, <a href="https://pkg.go.dev/crypto/x509">crypto/x509</a>, <a href="https://www.rfc-editor.org/rfc/rfc8446.html">RFC 8446</a> section 2</p><p><b>Check it.</b> No certificate: refused. A certificate from another authority: refused. One that ran out yesterday: refused. Write all three tests.</p></li></ol>
+<details><summary>Pseudocode for the proxy</summary><pre><code>handle(client):
+    tried = {}
+    loop:
+        b = healthy service with the fewest connections, not in tried; if none: close client, return
+        server = dial(b, 2 s); if ok: break
+        add b to tried                           // nothing was sent yet, so another try is safe
+    run both at once:  copy(client to server);  copy(server to client)
+    wait for both, then close both sockets
+copy(from, to):
+    move bytes until end-of-file or error; push the idle deadline forward on every read
+    end-of-file: to.CloseWrite()                 // pass on "done sending", keep the other direction
+    error:       close both                      // wakes the other copy</code></pre></details>
+<h3>Traps</h3>
+<ul>
+<li>Starting a goroutine without knowing what will end it.</li>
+<li>Using UDP packet content as truth. Anyone can send one. Sign it, or accept it only over a private network.</li>
+<li>A UDP buffer that is too small. The rest of the packet is silently thrown away<sup><a href="#claim-udp-cut" title="See the proof">[41]</a></sup>.</li>
+<li>Reading HTTP by your own loose rules in a proxy. If you and the service disagree about where a request ends, an attacker can hide one<sup><a href="#claim-smuggling" title="See the proof">[43]</a></sup>. Pass raw TCP, or use a strict parser.</li>
+</ul>
+<h3>Exercises</h3>
+<div class="ex" data-ex="o1"><h4><span class="num">7.1</span>Drain <span class="tag">intermediate</span></h4>
+<p>Add <code>tendctl drain service</code>: no new connections, let the open ones finish, then stop it.</p>
+<p><b>Done when</b> a 10-second download survives a drain, and the service stops right after the last connection ends.</p>
+<p><b>Read.</b> <a href="https://pkg.go.dev/net/http#Server.Shutdown">http.Server.Shutdown</a>, <a href="https://man7.org/linux/man-pages/man2/shutdown.2.html">shutdown(2)</a></p>
+</div>
+<div class="ex" data-ex="o2"><h4><span class="num">7.2</span>A small name server <span class="tag">hard</span></h4>
+<p>Answer DNS questions such as <code>web.tend</code> with the addresses of healthy services, over UDP and TCP.</p>
+<p><b>Done when</b> <code>dig @127.0.0.1 -p 5353 web.tend</code> works, the answer changes when a service fails, and broken packets never crash it. Fuzz the parser.</p>
+<p><b>Read.</b> <a href="https://www.rfc-editor.org/rfc/rfc1035">RFC 1035</a> section 4, <a href="https://go.dev/doc/security/fuzz/">Go fuzzing</a></p>
+</div>
+<div class="ex" data-ex="o3"><h4><span class="num">7.3</span>Split the network <span class="tag">hard</span></h4>
+<p>Cut a five-machine cluster into two and three with firewall rules, then join it again. Write down what each side believes at each moment.</p>
+<p><b>Done when</b> your notes show when both sides run the same service at once, and explain why heartbeats alone can never prevent that.</p>
+<p><b>Read.</b> <a href="https://raft.github.io/">Raft</a>, <a href="https://www.cs.cornell.edu/projects/Quicksilver/public_pdfs/SWIM.pdf">SWIM</a></p>
+</div>
+</section>
+
+<section id="gate3"><h2>Level check 3: Advanced</h2>
+<p class="lede">This check is about promises. Anyone can save data and forward bytes when all goes well. Here you are tested on what is still true afterwards.</p>
+<h3>Part A: answer without notes</h3>
+<p>Write your answer down before you open the folded one. One point each.</p>
+<details><summary>A1. Your program is killed right after <code>write</code> returned. Is the data lost? And if the power fails?</summary><p>Killed: no, the kernel has it. Power: maybe. Only a successful <code>fsync</code> or <code>fdatasync</code> covers that<sup><a href="#claim-page-cache" title="See the proof">[30]</a></sup>.</p></details>
+<details><summary>A2. You created a file, wrote it and synced it. After a power cut the file is not there. Why?</summary><p>The folder entry was never synced<sup><a href="#claim-dir-sync" title="See the proof">[31]</a></sup>. Sync the directory too.</p></details>
+<details><summary>A3. A relaxed flag says that data is ready. The test passes a million times on your machine. Is it correct?</summary><p>No. It is a data race<sup><a href="#claim-acq-rel" title="See the proof">[34]</a></sup>. x86 hides many of these, and the compiler may still reorder. ThreadSanitizer reports it.</p></details>
+<details><summary>A4. A client sends its request, then closes its sending side. What must your proxy do?</summary><p>Pass on the end-of-sending with <code>shutdown</code> or <code>CloseWrite</code>, and keep copying the reply<sup><a href="#claim-half-close" title="See the proof">[38]</a></sup>.</p></details>
+<details><summary>A5. A heartbeat from machine B is missing. Is B dead?</summary><p>You cannot know. B, the cable, or just that one packet may be gone<sup><a href="#claim-udp" title="See the proof">[40]</a></sup>. Suspect first, ask others, and design so that a wrong guess does no harm.</p></details>
+<h3>Part B: build it from an empty file</h3>
+<p>Manual pages are allowed. Your earlier code, this page and AI tools are not.</p>
+<p>Write <code>kv</code>, a small key-value store, with two programs. The server (C++) keeps data in an append-only log and answers GET, SET and DEL over TCP with a length-prefixed protocol. It confirms a SET only when it is safe on disk. The proxy (Go) spreads GETs over two servers, sends every SET to both, and reports clearly when only one of them confirmed.</p>
+<h3>Part C: find the bug</h3>
+<p>Each one is a real mistake. Name the cause, then say how you would prove it. Two points each: one for the cause, one for the proof.</p>
+<p><b>C1.</b> After a crash, recovery sometimes takes very long and then fails for lack of memory.</p><pre><code>read header
+data = allocate(header.length)
+read data
+if crc(data) != header.crc: stop</code></pre><details><summary>Answer to C1</summary><p>The length is used before it is checked. A torn header can hold any number. Check it against the largest allowed size and the bytes left in the file first. Proof: write random bytes into the last header and start the server with a memory limit.</p></details>
+<p><b>C2.</b> Through my proxy, uploads work, but some clients get an empty answer.</p><pre><code>go func() { io.Copy(server, client); server.Close() }()
+io.Copy(client, server)</code></pre><details><summary>Answer to C2</summary><p>When the client stops sending, the proxy closes the whole server connection, so the answer has no way back<sup><a href="#claim-half-close" title="See the proof">[38]</a></sup>. Use <code>CloseWrite</code>. Proof: a server that answers only after end-of-file fails every time.</p></details>
+<p><b>C3.</b> The log server once reported "disk error", then went on. A week later we found a hole in the log.</p><pre><code>while fdatasync(fd) != 0:
+    log("disk error, trying again")
+confirm(batch)</code></pre><details><summary>Answer to C3</summary><p>The second sync can succeed although the first one lost the data<sup><a href="#claim-fsync-fail" title="See the proof">[32]</a></sup>. Stop confirming after the first error. Proof: make one call fail with <code>strace</code> fault injection, and compare what was confirmed with what is on disk.</p></details>
+<h3>Score yourself</h3>
+<div class="score" data-need="17" data-gate="3"><div class="tbl"><table class="cmp"><thead><tr><th>What</th><th>Points</th></tr></thead><tbody><tr><td>Part A: correct answers</td><td><select aria-label="Points for Part A: correct answers"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select> / 5</td></tr>
+<tr><td>Part B: no confirmed SET is lost (100 runs of <code>kill -9</code> under load)</td><td><select aria-label="Points for Part B: no confirmed SET is lost (100 runs of kill -9 under load)"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: a torn end is repaired and damage in the middle is reported, not hidden</td><td><select aria-label="Points for Part B: a torn end is repaired and damage in the middle is reported, not hidden"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: sanitizers and the race detector are silent under load</td><td><select aria-label="Points for Part B: sanitizers and the race detector are silent under load"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: one server stops answering (<code>kill -STOP</code>), and the proxy still answers GETs within its time limit</td><td><select aria-label="Points for Part B: one server stops answering (kill -STOP), and the proxy still answers GETs within its time limit"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: a 4 GB length, a half message and a slow client harm nobody else</td><td><select aria-label="Points for Part B: a 4 GB length, a half message and a slow client harm nobody else"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part C: causes and proofs</td><td><select aria-label="Points for Part C: causes and proofs"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select> / 6</td></tr></tbody></table></div><p class="note" aria-live="polite"><b>Score: <span class="got">0</span> of 21.</b> <span class="verdict"></span></p></div>
+<p>For each Part B row: 0 means missing or wrong, 1 means it works when nothing goes wrong, 2 means it also passes the failure case named in the row.</p>
+<div class="ex" data-ex="g3"><h4><span class="num">Check 3</span>Pass the advanced check <span class="tag">hard</span></h4>
+<p>Do parts A, B and C, and score them honestly. The pass mark is 17 of 21, with no Part B row at 0. Write the failure tests first. If you cannot make a test fail by breaking the code, it does not count.</p>
+<p><b>Done when</b> you have at least 17 points and no Part B row scored 0.</p>
+<p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/fsync.2.html">fsync(2)</a>, <a href="https://en.cppreference.com/w/cpp/atomic/memory_order.html">memory order</a>, <a href="https://pkg.go.dev/net#Conn">net.Conn</a>, <a href="https://man7.org/linux/man-pages/man2/shutdown.2.html">shutdown(2)</a>, <a href="https://clang.llvm.org/docs/ThreadSanitizer.html">ThreadSanitizer</a></p>
+</div>
+</section>
+
+<section id="box"><h2>8. Rust: tendbox, the sandbox</h2>
+<p class="lede"><b>Expert.</b> Run a service so that it cannot see, reach or harm the rest of the machine. This is what a container runtime does, and you build it from the kernel calls up.</p>
+<p class="warn"><b>What you write:</b> a launcher that reads a settings file, builds the box, gives up every right it does not need, and starts the program. Use the standard library and the <code>libc</code> crate, nothing else.</p>
+<p class="note"><b>Use a virtual machine.</b> Steps 4 to 6 change mounts, network rules and limits. A mistake on your own machine can cut you off.</p>
+<h3>Read these first</h3>
+<ul>
+<li><a href="https://lwn.net/Articles/531114/">Namespaces in operation</a>: a series with small examples. Then <a href="https://man7.org/linux/man-pages/man7/namespaces.7.html">namespaces(7)</a> and <a href="https://man7.org/linux/man-pages/man7/user_namespaces.7.html">user_namespaces(7)</a>.</li>
+<li><a href="https://man7.org/linux/man-pages/man7/capabilities.7.html">capabilities(7)</a> and <a href="https://man7.org/linux/man-pages/man2/seccomp.2.html">seccomp(2)</a>.</li>
+<li><a href="https://docs.kernel.org/admin-guide/cgroup-v2.html">Control group v2</a>, the first half.</li>
+<li><a href="https://doc.rust-lang.org/nomicon/">The Rustonomicon</a> for writing <code>unsafe</code> code with care.</li>
+</ul>
+<h3>Step by step</h3>
+<ol class="steps"><li><b>Step 1: Read the settings, trust nothing</b><p>Write a parser by hand for a small format: sections, <code>key = value</code>, quoted text, lists. Every error gives the line and column.</p><p><b>The idea.</b> The settings decide what the box may do, so a wrong guess is a security hole. Refuse unknown keys. Then let a fuzzer throw millions of inputs at it. It needs the nightly compiler<sup><a href="#claim-fuzz" title="See the proof">[44]</a></sup>.</p><p><b>Read.</b> <a href="https://rust-fuzz.github.io/book/cargo-fuzz.html">cargo-fuzz</a>, <a href="https://doc.rust-lang.org/book/ch09-00-error-handling.html">The Rust Book, chapter 9</a></p><p><b>Check it.</b> The fuzzer runs for an hour without a crash. A spelling mistake in a key is an error, not a silent default.</p></li>
+<li><b>Step 2: Wrap the kernel calls</b><p>Put each <code>unsafe</code> call in a small safe function that returns a <code>Result</code>. Keep the launcher to one thread.</p><p><b>The idea.</b> After fork in a program with threads, only one thread exists in the child, and any lock held by another stays locked for ever<sup><a href="#claim-fork-threads" title="See the proof">[45]</a></sup>. A user namespace also refuses a process with threads. And Rust ignores SIGPIPE at start, which your own exec hands on to the service<sup><a href="#claim-rust-sigpipe" title="See the proof">[46]</a></sup>. Put it back.</p><p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/unshare.2.html">unshare(2)</a>, <a href="https://man7.org/linux/man-pages/man2/fork.2.html">fork(2)</a>, <a href="https://doc.rust-lang.org/std/os/unix/process/trait.CommandExt.html">CommandExt::pre_exec</a>, <a href="https://docs.rs/libc/latest/libc/">libc crate</a></p><p><b>Check it.</b> <code>SigIgn</code> in <code>/proc/PID/status</code> of the boxed program is zero. Each <code>unsafe</code> block has a comment that says why it is sound.</p></li>
+<li><b>Step 3: A new identity and a new process tree</b><p>Enter new user, PID, mount, host name, IPC and network namespaces. Write the id maps. Then fork.</p><p><b>The idea.</b> In the user namespace you are root, but only over what belongs to it. Write "deny" to <code>setgroups</code> first, or the group map is refused<sup><a href="#claim-gid-map" title="See the proof">[51]</a></sup>. <code>unshare</code> does not move you into the new PID namespace. Your <b>next child</b> is PID 1 there<sup><a href="#claim-ns-pid" title="See the proof">[47]</a></sup>.</p><p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man7/user_namespaces.7.html">user_namespaces(7)</a>, <a href="https://man7.org/linux/man-pages/man7/pid_namespaces.7.html">pid_namespaces(7)</a></p><p><b>Check it.</b> Inside, <code>id -u</code> prints 0 and <code>echo $$</code> in the first shell prints 1. Outside, <code>ps</code> shows your normal user.</p></li>
+<li><b>Step 4: A new root folder</b><p>Make all mounts private, bind-mount the new root, mount a fresh <code>/proc</code>, add a tiny <code>/dev</code>, call <code>pivot_root</code> and detach the old root.</p><p><b>The idea.</b> <code>pivot_root</code> insists on a mount point<sup><a href="#claim-pivot" title="See the proof">[54]</a></sup>, and that is why you bind the folder onto itself. Do not use <code>chroot</code>: the old root stays mounted, and a root process can climb back out.</p><p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/pivot_root.2.html">pivot_root(2)</a>, <a href="https://man7.org/linux/man-pages/man7/mount_namespaces.7.html">mount_namespaces(7)</a>, <a href="https://man7.org/linux/man-pages/man2/mount.2.html">mount(2)</a></p><p><b>Check it.</b> <code>ls /</code> shows only your files. <code>cat /proc/self/mountinfo</code> inside shows no path from the host. Nothing changed in <code>findmnt</code> on the host.</p></li>
+<li><b>Step 5: Limits</b><p>Make a cgroup for the box, set <code>memory.max</code>, <code>pids.max</code> and <code>cpu.max</code>, and put the child in it <b>before</b> exec.</p><p><b>The idea.</b> Process groups can be left, cgroups cannot without permission. So here <code>tendd</code> finally gets a stop that always works: write 1 to <code>cgroup.kill</code><sup><a href="#claim-cg-kill" title="See the proof">[55]</a></sup>. <code>memory.max</code> is a hard limit: go over it, and the kernel kills something in the box<sup><a href="#claim-cg-mem" title="See the proof">[56]</a></sup>.</p><p><b>Read.</b> <a href="https://docs.kernel.org/admin-guide/cgroup-v2.html">Control group v2</a> (memory, pids, delegation)</p><p><b>Check it.</b> A fork bomb in the box stops at the limit and the host stays quick. A program that takes too much memory dies, and <code>memory.events</code> counts it.</p></li>
+<li><b>Step 6: A private network</b><p>Create a veth pair, move one end into the box, give both ends addresses, bring up loopback, add a default route, then translate addresses on the way out.</p><p><b>The idea.</b> A new network namespace has nothing, and even loopback is down<sup><a href="#claim-netns" title="See the proof">[52]</a></sup>. A veth pair is a cable between the two, and both ends must be up<sup><a href="#claim-veth" title="See the proof">[53]</a></sup>. First do it all by hand with <code>ip</code>. Then replace <code>ip</code> with your own netlink messages. The host's end of the cable and its firewall rules need root, so keep that part small and separate.</p><p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man4/veth.4.html">veth(4)</a>, <a href="https://man7.org/linux/man-pages/man7/network_namespaces.7.html">network_namespaces(7)</a>, <a href="https://man7.org/linux/man-pages/man7/rtnetlink.7.html">rtnetlink(7)</a>, <a href="https://man7.org/linux/man-pages/man7/netlink.7.html">netlink(7)</a>, <a href="https://wiki.nftables.org/wiki-nftables/index.php/Performing_Network_Address_Translation_(NAT)">nftables: NAT</a>, <a href="https://docs.kernel.org/networking/ip-sysctl.html">ip_forward</a></p><p><b>Check it.</b> From the box: first ping loopback, then the other end of the cable, then 1.1.1.1. Each needs one more piece, so a failure tells you which is missing.</p></li>
+<li><b>Step 7: Give up your rights, in the right order</b><p>Drop capabilities, set <code>no_new_privs</code>, and install the seccomp filter last, just before exec.</p><p><b>The idea.</b> The filter applies to you as well, so anything you still need must come before it. Without root, the kernel refuses a filter until <code>no_new_privs</code> is set<sup><a href="#claim-nnp" title="See the proof">[57]</a></sup>. The filter must check the architecture first, because the same number is a different call in 32-bit mode<sup><a href="#claim-seccomp-arch" title="See the proof">[58]</a></sup>. List what is allowed, not what is forbidden.</p><p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/seccomp.2.html">seccomp(2)</a>, <a href="https://docs.kernel.org/userspace-api/seccomp_filter.html">Seccomp BPF</a>, <a href="https://docs.kernel.org/userspace-api/no_new_privs.html">no_new_privs</a>, <a href="https://man7.org/linux/man-pages/man7/capabilities.7.html">capabilities(7)</a></p><p><b>Check it.</b> In <code>/proc/PID/status</code>: <code>NoNewPrivs: 1</code>, <code>Seccomp: 2</code>, and the capability lines are zero. <code>mount</code> and <code>ptrace</code> fail inside.</p></li></ol>
+<details><summary>Pseudocode for the launch order</summary><pre><code>parent:  read and check the settings; make the cgroup; make two pipes: "ready" and "error" (close-on-exec)
+         fork the builder                                  // one thread only
+builder: unshare(user + pid + mount + uts + ipc + net)
+         write deny to setgroups; write uid_map and gid_map
+         tell the parent "ready"; wait for "go"
+parent:  put the builder in the cgroup; create the veth pair and move one end in; send "go"
+builder: fork; wait for the child and pass its result on   // the child is PID 1
+child:   make mounts private; bind the root; mount proc, dev, tmp; pivot_root; detach the old root
+         bring up loopback and the cable
+         drop the capability bounding set, then the capabilities
+         set no_new_privs; reset signals; close what must not leak
+         install the filter                                // from here on, only allowed calls work
+         exec tinit program                                // on failure, send the error back through the pipe</code></pre></details>
+<h3>Traps</h3>
+<ul>
+<li>Trying to create device files. A user namespace does not let you, so bind-mount <code>null</code>, <code>zero</code> and <code>urandom</code> from the host.</li>
+<li>Leaving a descriptor to a host folder open. With <code>openat</code> the box can walk out through it. Check <code>/proc/PID/fd</code>.</li>
+<li>Shared mounts. If <code>/</code> is shared, some of your changes show up on the host. Make it private first.</li>
+<li>A firewall that drops forwarded packets. Docker sets this up. Your rules look right and nothing gets through.</li>
+<li>Blocking calls and then finding that <code>printf</code> needs one of them. Log refused calls first (<code>SECCOMP_RET_LOG</code>), then refuse them.</li>
+<li>Calling this safe against hostile code. Every box shares the host's kernel, so one kernel bug is enough to get out.</li>
+</ul>
+<h3>Exercises</h3>
+<div class="ex" data-ex="x1"><h4><span class="num">8.1</span>Break out of your own box <span class="tag">hard</span></h4>
+<p>Try to escape in five ways: a leaked descriptor, <code>/proc</code>, a kept capability, a device file and a shared mount. Remove one protection at a time.</p>
+<p><b>Done when</b> you have a table of five attacks, each shown to work with its protection removed and to fail with it in place.</p>
+<p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man7/capabilities.7.html">capabilities(7)</a>, <a href="https://man7.org/linux/man-pages/man7/mount_namespaces.7.html">mount_namespaces(7)</a>, <a href="https://man7.org/linux/man-pages/man7/pid_namespaces.7.html">pid_namespaces(7)</a></p>
+</div>
+<div class="ex" data-ex="x2"><h4><span class="num">8.2</span>Layers <span class="tag">hard</span></h4>
+<p>Start 50 boxes from one read-only base folder, each with its own changes on top, using overlayfs.</p>
+<p><b>Done when</b> 50 boxes take little more disk space than one, and a file changed in one is unchanged in the others.</p>
+<p><b>Read.</b> <a href="https://www.kernel.org/doc/html/latest/filesystems/overlayfs.html">overlayfs</a>, <a href="https://man7.org/linux/man-pages/man2/mount.2.html">mount(2)</a></p>
+</div>
+<div class="ex" data-ex="x3"><h4><span class="num">8.3</span>A filter from evidence <span class="tag">hard</span></h4>
+<p>Record which system calls a service really makes in its test run, and make the allow list from that. Compare with Docker's default list.</p>
+<p><b>Done when</b> the service passes all its tests under your filter, and you can explain every call that Docker allows and you do not.</p>
+<p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man1/strace.1.html">strace(1)</a>, <a href="https://docs.docker.com/engine/security/seccomp/">Docker: seccomp</a>, <a href="https://man7.org/linux/man-pages/man2/seccomp.2.html">seccomp(2)</a></p>
+</div>
+</section>
+
+<section id="init"><h2>9. Assembly and C: tinit and tendtrace</h2>
+<p class="lede"><b>Expert.</b> Two small programs with sharp edges. <code>tinit</code> is the first process in every box. <code>tendtrace</code> watches another program from outside, like <code>strace</code> and the core of a debugger.</p>
+<p class="warn"><b>What you write:</b> a PID 1 in assembly without a C library, and a tracer in C that decodes system calls and sets breakpoints.</p>
+<h3>Read these first</h3>
+<ul>
+<li><a href="https://man7.org/linux/man-pages/man7/pid_namespaces.7.html">pid_namespaces(7)</a>, the part on the init process.</li>
+<li><a href="https://man7.org/linux/man-pages/man2/ptrace.2.html">ptrace(2)</a>. It is long. Read "Stopped states", "Syscall-stops" and "Attaching" twice.</li>
+<li><a href="https://www.felixcloutier.com/x86/intn:into:int3:int1">INT3</a>, and the threads and signals chapters of this site's <a href="assembly.html">assembly course</a>.</li>
+</ul>
+<h3>Part 1: tinit</h3>
+<ol class="steps"><li><b>Step 1: Start the service and get out of the way</b><p>Block all signals, fork, unblock them in the child, then exec the program given in the arguments.</p><p><b>The idea.</b> PID 1 is special: the kernel ignores signals sent to it unless it is ready for them<sup><a href="#claim-pid1-signals" title="See the proof">[48]</a></sup>. Most programs do not know that, so <code>sleep</code> as PID 1 cannot be stopped politely. A tiny init fixes this for everyone.</p><p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man7/pid_namespaces.7.html">pid_namespaces(7)</a>, <a href="https://man7.org/linux/man-pages/man2/sigprocmask.2.html">sigprocmask(2)</a></p><p><b>Check it.</b> Without <code>tinit</code>, <code>sleep 1000</code> as PID 1 survives SIGTERM. With <code>tinit</code>, it stops at once.</p></li>
+<li><b>Step 2: Wait for signals, one at a time</b><p>Loop on <code>rt_sigtimedwait</code>. For SIGCHLD, collect all dead children. For the others, pass the signal on to the service.</p><p><b>The idea.</b> You do not need a handler. A blocked signal that you wait for counts as "ready"<sup><a href="#claim-pid1-wait" title="See the proof">[49]</a></sup>. That spares you the hardest part of signals in assembly: the handler's return path.</p><p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/sigtimedwait.2.html">sigtimedwait(2)</a>, <a href="https://man7.org/linux/man-pages/man2/waitpid.2.html">waitpid(2)</a>, <a href="https://man7.org/linux/man-pages/man2/kill.2.html">kill(2)</a></p><p><b>Check it.</b> Run <code>orphan</code> in the box 1000 times. No zombies are left.</p></li>
+<li><b>Step 3: End the right way</b><p>When the service itself ends, exit with its code, or with 128 + n if a signal killed it.</p><p><b>The idea.</b> When PID 1 exits, the kernel kills everything else in the box<sup><a href="#claim-pid1-death" title="See the proof">[50]</a></sup>. So this exit is also the clean-up.</p><p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/_exit.2.html">_exit(2)</a>, <a href="https://man7.org/linux/man-pages/man2/waitpid.2.html">waitpid(2)</a></p><p><b>Check it.</b> The box reports 7 for <code>exit-with 7</code> and 143 after SIGTERM. Stopping takes milliseconds, not the whole time limit. The file is under 10 KB.</p></li></ol>
+<h3>Part 2: tendtrace</h3>
+<ol class="steps"><li><b>Step 1: Stop at every system call</b><p>Fork, ask to be traced, exec, and then go on with <code>PTRACE_SYSCALL</code>. Set <code>PTRACE_O_TRACESYSGOOD</code> and <code>PTRACE_O_EXITKILL</code>.</p><p><b>The idea.</b> The program stops twice per call: going in and coming out. Without the first option, a system call stop looks just like a SIGTRAP<sup><a href="#claim-sysgood" title="See the proof">[59]</a></sup>.</p><p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/ptrace.2.html">ptrace(2)</a></p><p><b>Check it.</b> The list of calls for <code>exit-with 0</code> agrees with <code>strace</code>, apart from the first <code>execve</code>, which happens before you start looking.</p></li>
+<li><b>Step 2: Say what the call was</b><p>Use <code>PTRACE_GET_SYSCALL_INFO</code> for the number, arguments and result. Read text with <code>process_vm_readv</code>. Print socket addresses as <code>127.0.0.1:7000</code>.</p><p><b>The idea.</b> The arguments are only numbers. A pointer is an address in the <b>other</b> program's memory, so copy the bytes over first. They may be bad, or change while you look.</p><p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/ptrace.2.html">ptrace(2)</a>, <a href="https://man7.org/linux/man-pages/man2/process_vm_readv.2.html">process_vm_readv(2)</a>, <a href="https://man7.org/linux/man-pages/man7/ip.7.html">ip(7)</a></p><p><b>Check it.</b> Tracing <code>tend port localhost 7000</code> shows the socket, the connect with address and port, and the result.</p></li>
+<li><b>Step 3: Set a breakpoint</b><p>Find a function's address, keep the byte there, and write <code>0xCC</code> over it. When it stops, put the byte back, step once, and set the breakpoint again.</p><p><b>The idea.</b> After the breakpoint the instruction pointer is one byte too far, so move it back<sup><a href="#claim-int3" title="See the proof">[60]</a></sup>. Most programs are loaded at a random address. Add the base from <code>/proc/PID/maps</code> to the address in the file.</p><p><b>Read.</b> <a href="https://www.felixcloutier.com/x86/intn:into:int3:int1">INT3</a>, <a href="https://man7.org/linux/man-pages/man5/elf.5.html">elf(5)</a>, <a href="https://man7.org/linux/man-pages/man5/proc_pid_maps.5.html">proc_pid_maps(5)</a></p><p><b>Check it.</b> Break on a function that is called 1000 times. You count exactly 1000, and the program's output is unchanged.</p></li></ol>
+<details><summary>Pseudocode for going past a breakpoint</summary><pre><code>stopped with SIGTRAP, and ip - 1 is one of my breakpoints:
+    ip = ip - 1; write it back to the registers
+    restore the saved byte
+    step one instruction; wait for the stop       // the stop may be for another signal: keep it for later
+    write 0xCC again
+    continue, passing on any signal you kept
+// with several threads, the others can run past while the byte is restored: stop them all first</code></pre></details>
+<h3>Traps</h3>
+<ul>
+<li>Swallowing signals in the tracer. When the program stops for a signal, hand it over in the next continue, or the program never sees it.</li>
+<li>Counting "in" and "out" yourself. One missed event swaps them for good. Ask <code>PTRACE_GET_SYSCALL_INFO</code>.</li>
+<li>Forgetting that ptrace is off limits for another user's processes, and often for your own other ones (<code>ptrace_scope</code>).</li>
+</ul>
+<h3>Exercises</h3>
+<div class="ex" data-ex="t1"><h4><span class="num">9.1</span>A <code>strace</code> that injects faults <span class="tag">hard</span></h4>
+<p>Add an option that makes the n-th <code>fdatasync</code> fail with EIO, without running it.</p>
+<p><b>Done when</b> you can repeat the fsync test from part 6 with your own tool.</p>
+<p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/ptrace.2.html">ptrace(2)</a> (syscall-stops), <a href="https://man7.org/linux/man-pages/man1/strace.1.html">strace(1)</a> (<code>inject=</code>)</p>
+</div>
+<div class="ex" data-ex="t2"><h4><span class="num">9.2</span>Follow every child <span class="tag">hard</span></h4>
+<p>Trace a whole process tree, including threads, and print which process made each call.</p>
+<p><b>Done when</b> tracing <code>sh -c "ls | wc -l"</code> gives the same calls per process as <code>strace -f</code>.</p>
+<p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/ptrace.2.html">ptrace(2)</a> (<code>PTRACE_O_TRACEFORK</code>, <code>PTRACE_O_TRACECLONE</code>)</p>
+</div>
+<div class="ex" data-ex="t3"><h4><span class="num">9.3</span>The same view, almost free <span class="tag">hard</span></h4>
+<p>Count system calls per service with eBPF instead of ptrace. Measure how much each one slows down a busy program.</p>
+<p><b>Done when</b> you have one table with three rows (no tracing, ptrace, eBPF), the same load, and at least 10 runs each.</p>
+<p><b>Read.</b> <a href="https://ebpf.io/what-is-ebpf/">What is eBPF?</a>, <a href="https://man7.org/linux/man-pages/man2/bpf.2.html">bpf(2)</a>, <a href="https://docs.kernel.org/bpf/verifier.html">the verifier</a></p>
+</div>
+</section>
+
+<section id="fast"><h2>10. Assembly and C++: tendfast</h2>
+<p class="lede"><b>Expert.</b> Your Go proxy is easy to read and good enough for most uses. Now find out how much is left on the table. Build the same proxy on io_uring, with your own lightweight threads, and measure it fairly.</p>
+<p class="warn"><b>What you write:</b> a context switch in assembly, a small scheduler, a thin layer over io_uring without <code>liburing</code>, and a benchmark you would dare to defend.</p>
+<h3>Read these first</h3>
+<ul>
+<li><a href="https://man7.org/linux/man-pages/man7/io_uring.7.html">io_uring(7)</a>, then <a href="https://kernel.dk/io_uring.pdf">Efficient IO with io_uring</a>, the design paper.</li>
+<li><a href="https://man7.org/linux/man-pages/man2/io_uring_setup.2.html">io_uring_setup(2)</a> and <a href="https://man7.org/linux/man-pages/man2/io_uring_enter.2.html">io_uring_enter(2)</a>.</li>
+<li><a href="https://refspecs.linuxbase.org/elf/x86_64-abi-0.99.pdf">The x86-64 ABI</a>, the section on registers.</li>
+</ul>
+<h3>Step by step</h3>
+<ol class="steps"><li><b>Step 1: Switch between two stacks</b><p>Write <code>switch(from, to)</code> in assembly: push the registers a function must keep, save the stack pointer, load the other one, pop, return.</p><p><b>The idea.</b> To the compiler this is a normal call, so you only save what any function must keep: <code>rbx</code>, <code>rbp</code>, <code>rsp</code> and <code>r12</code> to <code>r15</code><sup><a href="#claim-callee-saved" title="See the proof">[61]</a></sup>. The "return" lands in the other fiber. Use <code>mmap</code> for the stacks, with an unreadable page below each one.</p><p><b>Read.</b> <a href="https://en.wikipedia.org/wiki/X86_calling_conventions">calling conventions</a>, <a href="https://man7.org/linux/man-pages/man2/mmap.2.html">mmap(2)</a>, <a href="https://man7.org/linux/man-pages/man2/mprotect.2.html">mprotect(2)</a></p><p><b>Check it.</b> Two fibers take turns a million times and their sums are right. A fiber that recurses for ever hits the guard page and crashes there, instead of damaging its neighbour.</p></li>
+<li><b>Step 2: Start a fiber correctly</b><p>Lay out a new stack so that the first switch "returns" into your start function, with the right alignment.</p><p><b>The idea.</b> The compiler expects <code>rsp + 8</code> to be a multiple of 16 when a function begins. Get it wrong and most code works, until the first aligned SSE instruction crashes<sup><a href="#claim-align" title="See the proof">[62]</a></sup>.</p><p><b>Read.</b> <a href="https://www.felixcloutier.com/x86/movaps">MOVAPS</a>, <a href="https://refspecs.linuxbase.org/elf/x86_64-abi-0.99.pdf">the x86-64 ABI</a></p><p><b>Check it.</b> Print a <code>double</code> from inside a fiber with <code>printf</code>. Then break the alignment by 8 and look at the crash, so that you know it when you meet it.</p></li>
+<li><b>Step 3: Talk to the ring</b><p>Set up the ring with raw system calls, map it, and submit one <code>NOP</code>, then a read.</p><p><b>The idea.</b> These are two ring buffers shared with the kernel: the same idea, with the same release and acquire, as in part 6<sup><a href="#claim-acq-rel" title="See the proof">[34]</a></sup>. <code>user_data</code> comes back unchanged<sup><a href="#claim-uring" title="See the proof">[63]</a></sup>. Put the fiber's address in it.</p><p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/io_uring_setup.2.html">io_uring_setup(2)</a>, <a href="https://man7.org/linux/man-pages/man2/io_uring_enter.2.html">io_uring_enter(2)</a></p><p><b>Check it.</b> 64 NOPs go out and come back with one system call. <code>strace -c</code> shows it.</p></li>
+<li><b>Step 4: Make it look like simple code</b><p><code>read(fd, buffer)</code> on a fiber fills in a request, switches to the scheduler, and comes back when the answer is there.</p><p><b>The idea.</b> Now the code reads from top to bottom like the Go version, with no callbacks. But the buffer belongs to the kernel until the answer comes. If a fiber ends early, the kernel writes into a stack that is gone.</p><p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/io_uring_enter.2.html">io_uring_enter(2)</a>, <a href="https://man7.org/linux/man-pages/man7/io_uring_cancelation.7.html">io_uring_cancelation(7)</a></p><p><b>Check it.</b> AddressSanitizer is silent in the tests, including one that cancels 1000 connections half way. Tell it about your stacks first, or it complains for no reason.</p></li>
+<li><b>Step 5: The proxy</b><p>Write the same proxy as in Go: accept, choose, copy both ways, pass on half-close, time limits. Run it on the same tests.</p><p><b>The idea.</b> Same behaviour first, speed second. Reuse the Go proxy's tests without changes. If io_uring is turned off<sup><a href="#claim-uring-off" title="See the proof">[64]</a></sup>, as some hosts and containers do, use epoll or say so clearly.</p><p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man7/io_uring_multishot.7.html">io_uring_multishot(7)</a>, <a href="https://man7.org/linux/man-pages/man2/shutdown.2.html">shutdown(2)</a>, <a href="https://docs.kernel.org/admin-guide/sysctl/kernel.html">io_uring_disabled</a></p><p><b>Check it.</b> Every test of the Go proxy passes.</p></li>
+<li><b>Step 6: A fair race</b><p>Compare: the Go proxy, yours on epoll, yours on io_uring. Same machine, same cores, same load.</p><p><b>The idea.</b> Report the middle and the slow end (50%, 99%, 99.9%), not the average. Send at a fixed rate: a load tool that waits for slow answers hides exactly the delays you want to see. Repeat, and show the spread.</p><p><b>Read.</b> <a href="https://github.com/giltene/wrk2">wrk2</a>, @perf-stat(1), <a href="https://www.brendangregg.com/flamegraphs.html">flame graphs</a></p><p><b>Check it.</b> A stranger can run one command and get your table. You can explain the gap with a profile, not a guess. If yours is slower, that is a good result too. Say so.</p></li></ol>
+<details><summary>Pseudocode for the scheduler</summary><pre><code>fiber_read(fd, buffer):
+    request = { op: read, fd, buffer, user_data: address of me }     // me lives on this fiber's stack
+    put the request in the submission ring
+    switch(me, scheduler)                  // sleeps here
+    return me.result                       // negative error number on failure
+
+scheduler:
+    forever:
+        run every fiber that is ready
+        publish the new tail (release); enter(submit all, wait for at least 1)
+        for each answer up to the tail (acquire): fiber = user_data; fiber.result = result; make it ready
+        publish the new head (release)     // only after you have read the answers</code></pre></details>
+<h3>Traps</h3>
+<ul>
+<li>Letting an exception leave a fiber's first function. There is nothing above it.</li>
+<li>Reusing a request's memory while the kernel still has it.</li>
+<li>Testing speed with a debug build, or with the load tool on the same cores as the proxy.</li>
+<li>Forgetting that a send can be partial here too.</li>
+</ul>
+<h3>Exercises</h3>
+<div class="ex" data-ex="u1"><h4><span class="num">10.1</span>Two cores, one port <span class="tag">hard</span></h4>
+<p>Run one ring per core and share the port with <code>SO_REUSEPORT</code>.</p>
+<p><b>Done when</b> you show how throughput grows from 1 to 2 to 4 cores, and name what stops it from growing further.</p>
+<p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man7/socket.7.html">socket(7)</a> (<code>SO_REUSEPORT</code>), <a href="https://man7.org/linux/man-pages/man2/sched_setaffinity.2.html">sched_setaffinity(2)</a>, @perf-stat(1)</p>
+</div>
+<div class="ex" data-ex="u2"><h4><span class="num">10.2</span>Without copying <span class="tag">hard</span></h4>
+<p>Move the bytes from socket to socket without copying them through your program, using <code>splice</code> with a pipe.</p>
+<p><b>Done when</b> you show at which message size it begins to pay off, with a graph of at least 6 sizes.</p>
+<p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/splice.2.html">splice(2)</a>, <a href="https://man7.org/linux/man-pages/man2/io_uring_enter.2.html">io_uring_enter(2)</a> (<code>IORING_OP_SPLICE</code>)</p>
+</div>
+</section>
+
+<section id="gate4"><h2>Level check 4: Expert</h2>
+<p class="lede">This check has no single right answer. It tests whether you can build something dangerous safely, and whether your evidence would convince a sceptical colleague.</p>
+<h3>Part A: answer without notes</h3>
+<p>Write your answer down before you open the folded one. One point each.</p>
+<details><summary>A1. You call <code>unshare(CLONE_NEWPID)</code> and print your pid. Is it 1?</summary><p>No, it is unchanged. Your next child will be PID 1<sup><a href="#claim-ns-pid" title="See the proof">[47]</a></sup>.</p></details>
+<details><summary>A2. <code>docker stop</code> takes 10 seconds for one image and no time for another. Give a likely cause.</summary><p>The slow one runs the service as PID 1 with no arrangement for SIGTERM, so the signal is ignored<sup><a href="#claim-pid1-signals" title="See the proof">[48]</a></sup>, and Docker kills it when the time is up.</p></details>
+<details><summary>A3. Why must <code>no_new_privs</code> come before the seccomp filter, and the filter come last?</summary><p>Without root, the kernel refuses the filter otherwise<sup><a href="#claim-nnp" title="See the proof">[57]</a></sup>. And the filter binds you too, so the set-up calls must already be done.</p></details>
+<details><summary>A4. A debugger's breakpoint was hit and the program crashes right after it goes on. What was forgotten?</summary><p>To move the instruction pointer back by one and restore the original byte<sup><a href="#claim-int3" title="See the proof">[60]</a></sup>. The program continued in the middle of an instruction.</p></details>
+<details><summary>A5. A fiber library works until someone prints a floating-point number. Where do you look?</summary><p>At the stack alignment when a fiber starts<sup><a href="#claim-align" title="See the proof">[62]</a></sup>.</p></details>
+<h3>Part B: build it from an empty file</h3>
+<p>Manual pages are allowed. Your earlier code, this page and AI tools are not.</p>
+<p>Build <code>cell</code>, in any mix of the five languages: <code>cell run settings</code> starts a service in its own user, PID, mount and network namespaces, with memory and process limits, a seccomp allow list, your own PID 1, and one published TCP port that a small proxy forwards into the box. Then write two pages that defend it: what an attacker inside could still try, and how fast the proxy is, with method and numbers.</p>
+<h3>Part C: find the bug</h3>
+<p>Each one is a real mistake. Name the cause, then say how you would prove it. Two points each: one for the cause, one for the proof.</p>
+<p><b>C1.</b> In the box the program works. But after I add the seccomp filter, it dies before its first line, even with an empty program.</p><pre><code>install_filter(allow: read, write, exit_group)
+set_no_new_privs()
+exec(program)</code></pre><details><summary>Answer to C1</summary><p>The filter blocks <code>execve</code>, and after that everything the loader needs (<code>mmap</code>, <code>openat</code>, <code>brk</code>). There is a second fault, still hidden: the filter is installed before <code>no_new_privs</code>. That works only while you hold CAP_SYS_ADMIN in your namespace. Drop your capabilities first, as you should, and it is refused with EACCES<sup><a href="#claim-nnp" title="See the proof">[57]</a></sup>. Proof: log refused calls instead of blocking them, and check the result of the install call.</p></details>
+<p><b>C2.</b> The box cannot reach the internet. Pinging the other end of the cable works.</p><details><summary>Answer to C2</summary><p>So the cable and the addresses are fine<sup><a href="#claim-veth" title="See the proof">[53]</a></sup>. What is missing is further out: the default route in the box, <code>ip_forward</code> on the host, address translation, or a firewall that drops forwarded packets. Proof: run <code>tcpdump</code> on the cable and on the outer card at once. See where the packet stops, and whether its source address was changed.</p></details>
+<p><b>C3.</b> My io_uring server returns wrong data under load. With one client it is always right.</p><pre><code>handle(fd):
+    char buf[4096]
+    submit_read(fd, buf, user_data = fd)
+    return</code></pre><details><summary>Answer to C3</summary><p>The buffer is on a stack that is gone when the kernel fills it. With one client, nobody reuses that memory in time. Keep the buffer alive until its answer has arrived. Proof: fill the old stack memory with a pattern after the return, and watch it change.</p></details>
+<h3>Score yourself</h3>
+<div class="score" data-need="19" data-gate="4"><div class="tbl"><table class="cmp"><thead><tr><th>What</th><th>Points</th></tr></thead><tbody><tr><td>Part A: correct answers</td><td><select aria-label="Points for Part A: correct answers"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select> / 5</td></tr>
+<tr><td>Part B: isolation holds (run your five escape attempts from exercise 8.1)</td><td><select aria-label="Points for Part B: isolation holds (run your five escape attempts from exercise 8.1)"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: limits hold (a fork bomb and a memory hog leave the host usable)</td><td><select aria-label="Points for Part B: limits hold (a fork bomb and a memory hog leave the host usable)"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: it stops cleanly (the service, its orphans, its network and its cgroup are all gone)</td><td><select aria-label="Points for Part B: it stops cleanly (the service, its orphans, its network and its cgroup are all gone)"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: the proxy is correct (half-close, a slow client, a dead service)</td><td><select aria-label="Points for Part B: the proxy is correct (half-close, a slow client, a dead service)"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: the numbers can be repeated (fixed rate, 99% delay, spread over runs)</td><td><select aria-label="Points for Part B: the numbers can be repeated (fixed rate, 99% delay, spread over runs)"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: the security page names real gaps that remain, such as the shared kernel</td><td><select aria-label="Points for Part B: the security page names real gaps that remain, such as the shared kernel"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part C: causes and proofs</td><td><select aria-label="Points for Part C: causes and proofs"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select> / 6</td></tr></tbody></table></div><p class="note" aria-live="polite"><b>Score: <span class="got">0</span> of 23.</b> <span class="verdict"></span></p></div>
+<p>For each Part B row: 0 means missing or wrong, 1 means it works when nothing goes wrong, 2 means it also passes the failure case named in the row.</p>
+<div class="ex" data-ex="g4"><h4><span class="num">Check 4</span>Pass the expert check <span class="tag">hard</span></h4>
+<p>Do parts A, B and C, and score them honestly. The pass mark is 19 of 23, with no Part B row at 0. If you can, ask someone else to run Part B against your program. They will try things that you did not.</p>
+<p><b>Done when</b> you have at least 19 points and no Part B row scored 0.</p>
+<p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man7/namespaces.7.html">namespaces(7)</a>, <a href="https://man7.org/linux/man-pages/man2/seccomp.2.html">seccomp(2)</a>, <a href="https://docs.kernel.org/admin-guide/cgroup-v2.html">Control group v2</a>, <a href="https://man7.org/linux/man-pages/man2/ptrace.2.html">ptrace(2)</a>, <a href="https://man7.org/linux/man-pages/man7/io_uring.7.html">io_uring(7)</a>, <a href="https://man7.org/linux/man-pages/man7/capabilities.7.html">capabilities(7)</a></p>
+</div>
+</section>
+
+<section id="harden"><h2>11. Prove your own work</h2>
+<p class="lede">Every level check asked for failure tests. Here is how to make them a habit. The rule is simple: a test that has never failed has proved nothing. Break the code on purpose and watch the test catch it.</p>
+<div class="tbl"><table class="cmp">
+<thead><tr><th>What you fear</th><th>How to look for it</th><th>Where</th></tr></thead>
+<tbody>
+<tr><td>Wrong memory use</td><td><a href="https://clang.llvm.org/docs/AddressSanitizer.html">AddressSanitizer</a> and <a href="https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html">UBSan</a> in every test run</td><td>C, C++</td></tr>
+<tr><td>Two threads, one value</td><td><a href="https://clang.llvm.org/docs/ThreadSanitizer.html">ThreadSanitizer</a>, <a href="https://go.dev/doc/articles/race_detector">Go race detector</a></td><td>C++, Go</td></tr>
+<tr><td>Strange input</td><td><a href="https://rust-fuzz.github.io/book/cargo-fuzz.html">cargo-fuzz</a>, <a href="https://go.dev/doc/security/fuzz/">Go fuzzing</a>, <a href="https://llvm.org/docs/LibFuzzer.html">libFuzzer</a></td><td>Every parser</td></tr>
+<tr><td>A call that fails</td><td>Fault injection: <a href="https://man7.org/linux/man-pages/man1/strace.1.html">strace(1)</a> <code>-e inject=</code></td><td>Everything</td></tr>
+<tr><td>A bad network</td><td>@tc-netem(8): delay, loss, duplicates, reordering</td><td>Every socket</td></tr>
+<tr><td>A slow leak</td><td>Run for a day under light load and watch memory, descriptors, zombies and goroutines</td><td>Every daemon</td></tr>
+</tbody></table></div>
+<h3>Exercises</h3>
+<div class="ex" data-ex="h1"><h4><span class="num">11.1</span>Break every call once <span class="tag">hard</span></h4>
+<p>Write a script that runs your test suite again and again, and each time makes a different single system call fail.</p>
+<p><b>Done when</b> <code>tendd</code> never hangs, never leaks a descriptor, and always says what went wrong, for at least 100 injected faults.</p>
+<p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man1/strace.1.html">strace(1)</a> (<code>inject=</code>, <code>when=</code>)</p>
+</div>
+<div class="ex" data-ex="h2"><h4><span class="num">11.2</span>A bad day <span class="tag">hard</span></h4>
+<p>Run the whole of <code>tend</code> for 24 hours. Every minute, a script kills something, fills something or cuts something at random. Write down what it did.</p>
+<p><b>Done when</b> at the end all services run, no confirmed log line is missing, and memory is where it was after the first hour. Or you found a bug, and now it has a test.</p>
+<p><b>Read.</b> @tc-netem(8), <a href="https://man7.org/linux/man-pages/man5/proc.5.html">proc(5)</a>, <a href="https://docs.kernel.org/admin-guide/cgroup-v2.html">Control group v2</a></p>
+</div>
+</section>
+
+<section id="proof"><h2>12. Proof: is this page right?</h2>
+<p class="lede">A guide can sound sure and be wrong. So each claim that carries a number on this page is listed here, with the words that back it up and, where a machine can show it, a small program that does.</p>
+<h3>How it was checked</h3>
+<ol>
+<li><b>Probes.</b> Small programs in C, C++, assembly, Rust and Go do the thing on a real kernel and look at the result. Each one also runs a <b>control</b>: the matching mistake, which must behave differently. For example, the SO_REUSEADDR probe must fail without the option and work with it.</li>
+<li><b>Words.</b> For each claim, the script downloads the cited page and checks that the quoted sentence is really there.</li>
+<li><b>Links.</b> Every outside link on this page must answer.</li>
+<li><b>The checker is checked.</b> It is given a probe that is wrong and a quote that does not exist, and it must report both as failures.</li>
+</ol>
+<p>Run it yourself with <code>python3 systems-proof/prove.py</code> from <a href="https://github.com/wildtron/artifacts">the repository</a>. It needs no root. The files: <a href="systems-proof/prove.py">prove.py</a>, <a href="systems-proof/claims.py">claims.py</a>, <a href="systems-proof/probes.c">probes.c</a>, <a href="systems-proof/entry.asm">entry.asm</a>, <a href="systems-proof/race.cpp">race.cpp</a>, <a href="systems-proof/lifetime.cpp">lifetime.cpp</a>, <a href="systems-proof/sigpipe.rs">sigpipe.rs</a>, <a href="systems-proof/net.go">net.go</a> and <a href="systems-proof/box.sh">box.sh</a>.</p>
+<p class="note">Last run: 17 December 2026, on Linux 6.18.67 with GCC 16.2.1, NASM 3.02, Rust 1.99.0 (one version behind the one named at the top) and Go 1.27.5. All 64 claims passed: 40 probes, every quote and every link.</p>
+<h3>What is not proven</h3>
+<ul>
+<li><b>The whole project was not built for this page.</b> The kernel behaviour behind the steps was tested. The steps as a whole were not carried out from start to finish.</li>
+<li><b>The pseudocode is not compiled.</b> It was written from the manual pages. If the two disagree, trust the manual page.</li>
+<li><b>Claims marked only "cited words checked" were not run.</b> Losing power, for example, cannot be shown by a small script.</li>
+<li><b>Sentences without a number</b> are advice or plain explanation. They are not in the table.</li>
+<li><b>A probe shows what one kernel does</b>, on x86-64. The cited page is what says it holds in general.</li>
+<li><b>The level checks</b> are my own design. Nobody has tested them on a large group of learners.</li>
+</ul>
+<h3>The claims</h3>
+<div class="tbl"><table class="cmp claims"><thead><tr><th>No.</th><th>Claim</th><th>How it was checked</th><th>Source</th></tr></thead><tbody>
+<!--claims-->
+<tr id="claim-entry"><td>1</td><td>At program start on x86-64 Linux, the top of the stack holds argc and the stack pointer is 16-byte aligned.</td><td>Run: <code>entry</code>, and link checked</td><td><a href="https://refspecs.linuxbase.org/elf/x86_64-abi-0.99.pdf">refspecs.linuxbase.org</a></td></tr>
+<tr id="claim-syscall-regs"><td>2</td><td>System call arguments go in rdi, rsi, rdx, r10, r8 and r9.</td><td>Run: <code>entry</code>, and cited words checked</td><td><a href="https://man7.org/linux/man-pages/man2/syscall.2.html">syscall.2</a></td></tr>
+<tr id="claim-syscall-clobber"><td>3</td><td>The <code>syscall</code> instruction overwrites rcx and r11.</td><td>Run: <code>entry</code>, and cited words checked</td><td><a href="https://www.felixcloutier.com/x86/syscall">www.felixcloutier.com</a></td></tr>
+<tr id="claim-neg-errno"><td>4</td><td>A raw system call reports an error as a negative error number in rax.</td><td>Run: <code>entry</code>, and cited words checked</td><td><a href="https://man7.org/linux/man-pages/man2/intro.2.html">intro.2</a></td></tr>
+<tr id="claim-exit-byte"><td>5</td><td>Only the low 8 bits of an exit code reach the parent.</td><td>Run: <code>status</code>, and cited words checked</td><td><a href="https://man7.org/linux/man-pages/man3/exit.3.html">exit.3</a></td></tr>
+<tr id="claim-shell-128"><td>6</td><td>The shell reports death by signal n as 128+n. The kernel itself does not: you must ask WIFSIGNALED.</td><td>Run: <code>status</code>, and cited words checked</td><td><a href="https://man7.org/linux/man-pages/man1/bash.1.html">bash.1</a></td></tr>
+<tr id="claim-zombie"><td>7</td><td>A dead child stays as a zombie until its parent waits for it.</td><td>Run: <code>zombie</code>, and cited words checked</td><td><a href="https://man7.org/linux/man-pages/man2/waitpid.2.html">waitpid.2</a></td></tr>
+<tr id="claim-pipe-eof"><td>8</td><td>A pipe reader sees end-of-file only when every copy of the write end is closed.</td><td>Run: <code>pipe_eof</code>, and cited words checked</td><td><a href="https://man7.org/linux/man-pages/man7/pipe.7.html">pipe.7</a></td></tr>
+<tr id="claim-stdio"><td>9</td><td>printf to a pipe is block buffered, so a short line may not arrive until the buffer is flushed.</td><td>Run: <code>stdio_buffer</code>, and cited words checked</td><td><a href="https://man7.org/linux/man-pages/man3/setbuf.3.html">setbuf.3</a></td></tr>
+<tr id="claim-cloexec"><td>10</td><td>A close-on-exec pipe tells the parent whether exec worked: it closes on success, and carries errno on failure.</td><td>Run: <code>exec_pipe</code>, and cited words checked</td><td><a href="https://man7.org/linux/man-pages/man2/execve.2.html">execve.2</a></td></tr>
+<tr id="claim-stream"><td>11</td><td>TCP carries a stream of bytes, not messages: two sends can arrive in one read.</td><td>Run: <code>boundaries</code>, and cited words checked</td><td><a href="https://www.rfc-editor.org/rfc/rfc9293.html">www.rfc-editor.org</a></td></tr>
+<tr id="claim-byte-order"><td>12</td><td>Port numbers and lengths on the wire are big-endian; x86-64 is little-endian, so you must convert.</td><td>Run: <code>byte_order</code>, and cited words checked</td><td><a href="https://man7.org/linux/man-pages/man3/htons.3.html">htons.3</a></td></tr>
+<tr id="claim-addrinfo"><td>13</td><td>getaddrinfo can return several addresses, and you should be ready to try each one.</td><td>Cited words checked</td><td><a href="https://man7.org/linux/man-pages/man3/getaddrinfo.3.html">getaddrinfo.3</a></td></tr>
+<tr id="claim-short-write"><td>14</td><td>write can accept fewer bytes than you gave it.</td><td>Cited words checked</td><td><a href="https://man7.org/linux/man-pages/man2/write.2.html">write.2</a></td></tr>
+<tr id="claim-sig-merge"><td>15</td><td>Ordinary signals do not queue: ten dead children can give you one SIGCHLD.</td><td>Run: <code>sigchld</code>, and cited words checked</td><td><a href="https://man7.org/linux/man-pages/man7/signal.7.html">signal.7</a></td></tr>
+<tr id="claim-mask"><td>16</td><td>A blocked signal stays blocked in the program you exec.</td><td>Run: <code>mask</code>, and cited words checked</td><td><a href="https://man7.org/linux/man-pages/man7/signal.7.html">signal.7</a></td></tr>
+<tr id="claim-group-kill"><td>17</td><td>kill with a negative id signals the whole process group; with a plain pid it leaves the grandchildren running.</td><td>Run: <code>groups</code>, and cited words checked</td><td><a href="https://man7.org/linux/man-pages/man2/kill.2.html">kill.2</a></td></tr>
+<tr id="claim-subreaper"><td>18</td><td>With PR_SET_CHILD_SUBREAPER, orphaned descendants become your children instead of going to init.</td><td>Run: <code>subreaper</code>, and cited words checked</td><td><a href="https://man7.org/linux/man-pages/man2/PR_SET_CHILD_SUBREAPER.2const.html">PR_SET_CHILD_SUBREAPER.2const</a></td></tr>
+<tr id="claim-epoll"><td>19</td><td>Level-triggered epoll reports unread data again. Edge-triggered does not.</td><td>Run: <code>epoll</code>, and cited words checked</td><td><a href="https://man7.org/linux/man-pages/man7/epoll.7.html">epoll.7</a></td></tr>
+<tr id="claim-peercred"><td>20</td><td>SO_PEERCRED gives you the pid and uid of the program on the other end of a Unix socket.</td><td>Run: <code>peercred</code>, and cited words checked</td><td><a href="https://man7.org/linux/man-pages/man7/unix.7.html">unix.7</a></td></tr>
+<tr id="claim-sigpipe"><td>21</td><td>Writing to a closed connection kills the process with SIGPIPE, unless you ask for the EPIPE error instead.</td><td>Run: <code>sigpipe</code>, and cited words checked</td><td><a href="https://man7.org/linux/man-pages/man2/send.2.html">send.2</a></td></tr>
+<tr id="claim-reuseaddr"><td>22</td><td>Without SO_REUSEADDR, a restarted server can fail to bind to its own port.</td><td>Run: <code>reuseaddr</code>, and cited words checked</td><td><a href="https://man7.org/linux/man-pages/man7/socket.7.html">socket.7</a></td></tr>
+<tr id="claim-connect-nb"><td>23</td><td>After a non-blocking connect, "writable" means finished, not successful. SO_ERROR says which.</td><td>Run: <code>async_connect</code>, and cited words checked</td><td><a href="https://man7.org/linux/man-pages/man2/connect.2.html">connect.2</a></td></tr>
+<tr id="claim-backlog"><td>24</td><td>While the listening socket stays open, clients can connect even when no service is running; the next one answers them.</td><td>Run: <code>backlog</code>, and cited words checked</td><td><a href="https://man7.org/linux/man-pages/man2/listen.2.html">listen.2</a></td></tr>
+<tr id="claim-listen-fds"><td>25</td><td>Socket activation passes the sockets as descriptors from 3 upward, with LISTEN_FDS and LISTEN_PID set.</td><td>Cited words checked</td><td><a href="https://www.freedesktop.org/software/systemd/man/latest/sd_listen_fds.html">www.freedesktop.org</a></td></tr>
+<tr id="claim-rename"><td>26</td><td>rename replaces a file in one step: no reader ever finds it missing.</td><td>Cited words checked</td><td><a href="https://man7.org/linux/man-pages/man2/rename.2.html">rename.2</a></td></tr>
+<tr id="claim-raii"><td>27</td><td>C++ releases what an object owns when its lifetime ends, in reverse order.</td><td>Cited words checked</td><td><a href="https://en.cppreference.com/w/cpp/language/raii.html">en.cppreference.com</a></td></tr>
+<tr id="claim-vector"><td>28</td><td>Growing a vector past its capacity makes every pointer into it invalid.</td><td>Run: <code>asan</code>, and cited words checked</td><td><a href="https://en.cppreference.com/w/cpp/container/vector.html">en.cppreference.com</a></td></tr>
+<tr id="claim-crc"><td>29</td><td>CRC-32C has the check value E3069283, and it catches every single-bit flip.</td><td>Run: <code>crc</code>, and cited words checked</td><td><a href="https://reveng.sourceforge.io/crc-catalogue/17plus.htm">reveng.sourceforge.io</a></td></tr>
+<tr id="claim-page-cache"><td>30</td><td>Data from a finished write survives the death of your process. Surviving a power cut needs fsync or fdatasync.</td><td>Run: <code>page_cache</code>, and cited words checked</td><td><a href="https://man7.org/linux/man-pages/man2/write.2.html">write.2</a></td></tr>
+<tr id="claim-dir-sync"><td>31</td><td>After you create a file, fsync the directory too, or the name itself may be lost.</td><td>Cited words checked</td><td><a href="https://man7.org/linux/man-pages/man2/fsync.2.html">fsync.2</a></td></tr>
+<tr id="claim-fsync-fail"><td>32</td><td>After fsync fails, calling it again and getting success does not prove the data is on disk.</td><td>Cited words checked</td><td><a href="https://wiki.postgresql.org/wiki/Fsync_Errors">wiki.postgresql.org</a></td></tr>
+<tr id="claim-sigbus"><td>33</td><td>Reading a mapped file past its new end, after someone cut it shorter, raises SIGBUS.</td><td>Run: <code>sigbus</code>, and cited words checked</td><td><a href="https://man7.org/linux/man-pages/man2/mmap.2.html">mmap.2</a></td></tr>
+<tr id="claim-acq-rel"><td>34</td><td>A release store read by an acquire load makes earlier writes visible. A relaxed flag does not, and that is a data race.</td><td>Run: <code>tsan</code>, and cited words checked</td><td><a href="https://en.cppreference.com/w/cpp/atomic/memory_order.html">en.cppreference.com</a></td></tr>
+<tr id="claim-readfull"><td>35</td><td>One Read may return part of a message. io.ReadFull keeps reading until it has all of it.</td><td>Run: <code>go:readfull</code>, and cited words checked</td><td><a href="https://pkg.go.dev/io">pkg.go.dev</a></td></tr>
+<tr id="claim-deadline"><td>36</td><td>A network read with no deadline can wait for ever. A deadline turns that into an error.</td><td>Run: <code>go:deadline</code>, and cited words checked</td><td><a href="https://pkg.go.dev/net">pkg.go.dev</a></td></tr>
+<tr id="claim-header-timeout"><td>37</td><td>A Go HTTP server with no timeouts set waits for slow clients without limit.</td><td>Cited words checked</td><td><a href="https://pkg.go.dev/net/http">pkg.go.dev</a></td></tr>
+<tr id="claim-half-close"><td>38</td><td>shutdown(SHUT_WR) ends your sending and leaves the other direction open. close ends both.</td><td>Run: <code>half_close</code>, and cited words checked</td><td><a href="https://man7.org/linux/man-pages/man2/shutdown.2.html">shutdown.2</a></td></tr>
+<tr id="claim-backoff"><td>39</td><td>Adding random jitter to backoff stops many clients from retrying in step.</td><td>Cited words checked</td><td><a href="https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/">aws.amazon.com</a></td></tr>
+<tr id="claim-udp"><td>40</td><td>UDP promises neither delivery nor protection from duplicates.</td><td>Cited words checked</td><td><a href="https://www.rfc-editor.org/rfc/rfc768">www.rfc-editor.org</a></td></tr>
+<tr id="claim-udp-cut"><td>41</td><td>A UDP read returns one datagram. If your buffer is too small, the rest of that datagram is thrown away.</td><td>Run: <code>boundaries</code>, and cited words checked</td><td><a href="https://man7.org/linux/man-pages/man2/recv.2.html">recv.2</a></td></tr>
+<tr id="claim-mtls"><td>42</td><td>With RequireAndVerifyClientCert, a client with no certificate, or one from another authority, is refused.</td><td>Run: <code>go:mtls</code>, and cited words checked</td><td><a href="https://pkg.go.dev/crypto/tls">pkg.go.dev</a></td></tr>
+<tr id="claim-smuggling"><td>43</td><td>If two servers disagree about where an HTTP request ends, an attacker can hide a second request in the first.</td><td>Cited words checked</td><td><a href="https://www.rfc-editor.org/rfc/rfc9112.html">www.rfc-editor.org</a></td></tr>
+<tr id="claim-fuzz"><td>44</td><td>cargo-fuzz needs the nightly compiler.</td><td>Cited words checked</td><td><a href="https://rust-fuzz.github.io/book/cargo-fuzz/setup.html">rust-fuzz.github.io</a></td></tr>
+<tr id="claim-fork-threads"><td>45</td><td>After fork in a program with threads, the child has only one thread, and may call only async-signal-safe functions until it execs.</td><td>Run: <code>fork_threads</code>, and cited words checked</td><td><a href="https://man7.org/linux/man-pages/man2/fork.2.html">fork.2</a></td></tr>
+<tr id="claim-rust-sigpipe"><td>46</td><td>A Rust program starts with SIGPIPE ignored, and a hand-written execve passes that on.</td><td>Run: <code>rust</code>, and cited words checked</td><td><a href="https://man7.org/linux/man-pages/man7/signal.7.html">signal.7</a></td></tr>
+<tr id="claim-ns-pid"><td>47</td><td>unshare(CLONE_NEWPID) does not move you. Your next child is PID 1.</td><td>Run: <code>pid1</code>, and cited words checked</td><td><a href="https://man7.org/linux/man-pages/man7/pid_namespaces.7.html">pid_namespaces.7</a></td></tr>
+<tr id="claim-pid1-signals"><td>48</td><td>PID 1 in a namespace ignores SIGTERM unless it has arranged to receive it.</td><td>Run: <code>pid1</code>, and cited words checked</td><td><a href="https://man7.org/linux/man-pages/man7/pid_namespaces.7.html">pid_namespaces.7</a></td></tr>
+<tr id="claim-pid1-wait"><td>49</td><td>PID 1 can also receive SIGTERM by blocking it and waiting with sigtimedwait.</td><td>Run: <code>pid1_blocked</code>, and cited words checked</td><td><a href="https://man7.org/linux/man-pages/man2/sigtimedwait.2.html">sigtimedwait.2</a></td></tr>
+<tr id="claim-pid1-death"><td>50</td><td>When PID 1 of a namespace exits, the kernel kills everything else in it.</td><td>Cited words checked</td><td><a href="https://man7.org/linux/man-pages/man7/pid_namespaces.7.html">pid_namespaces.7</a></td></tr>
+<tr id="claim-gid-map"><td>51</td><td>An unprivileged process must write "deny" to setgroups before it can write gid_map.</td><td>Run: <code>gid_map</code>, and cited words checked</td><td><a href="https://man7.org/linux/man-pages/man7/user_namespaces.7.html">user_namespaces.7</a></td></tr>
+<tr id="claim-netns"><td>52</td><td>A new network namespace starts with no working network: even loopback is down.</td><td>Run: <code>netns</code>, and cited words checked</td><td><a href="https://man7.org/linux/man-pages/man7/network_namespaces.7.html">network_namespaces.7</a></td></tr>
+<tr id="claim-veth"><td>53</td><td>A veth pair is a cable between two network namespaces. Both ends must be up.</td><td>Run: <code>sh:veth</code>, and cited words checked</td><td><a href="https://man7.org/linux/man-pages/man4/veth.4.html">veth.4</a></td></tr>
+<tr id="claim-pivot"><td>54</td><td>pivot_root needs the new root to be a mount point.</td><td>Run: <code>sh:pivot</code>, and cited words checked</td><td><a href="https://man7.org/linux/man-pages/man2/pivot_root.2.html">pivot_root.2</a></td></tr>
+<tr id="claim-cg-kill"><td>55</td><td>Writing 1 to cgroup.kill kills every process in the cgroup, including ones that left the process group.</td><td>Cited words checked</td><td><a href="https://docs.kernel.org/admin-guide/cgroup-v2.html">docs.kernel.org</a></td></tr>
+<tr id="claim-cg-mem"><td>56</td><td>memory.max is a hard limit. Going over it can bring in the out-of-memory killer.</td><td>Cited words checked</td><td><a href="https://docs.kernel.org/admin-guide/cgroup-v2.html">docs.kernel.org</a></td></tr>
+<tr id="claim-nnp"><td>57</td><td>An unprivileged process must set no_new_privs before it installs a seccomp filter.</td><td>Run: <code>seccomp</code>, and cited words checked</td><td><a href="https://man7.org/linux/man-pages/man2/seccomp.2.html">seccomp.2</a></td></tr>
+<tr id="claim-seccomp-arch"><td>58</td><td>A seccomp filter must check the architecture before it trusts a system call number.</td><td>Cited words checked</td><td><a href="https://docs.kernel.org/userspace-api/seccomp_filter.html">docs.kernel.org</a></td></tr>
+<tr id="claim-sysgood"><td>59</td><td>PTRACE_O_TRACESYSGOOD is what tells a system call stop apart from an ordinary SIGTRAP.</td><td>Run: <code>tracesysgood</code>, and cited words checked</td><td><a href="https://man7.org/linux/man-pages/man2/ptrace.2.html">ptrace.2</a></td></tr>
+<tr id="claim-int3"><td>60</td><td>After an int3 breakpoint, the instruction pointer is one byte past it, so a debugger must step it back.</td><td>Run: <code>int3</code>, and cited words checked</td><td><a href="https://www.felixcloutier.com/x86/intn:into:int3:int1">www.felixcloutier.com</a></td></tr>
+<tr id="claim-callee-saved"><td>61</td><td>A function must keep rbx, rbp, rsp and r12 to r15. A context switch has to save the same ones.</td><td>Cited words checked</td><td><a href="https://en.wikipedia.org/wiki/X86_calling_conventions">en.wikipedia.org</a></td></tr>
+<tr id="claim-align"><td>62</td><td>Aligned SSE instructions crash on a misaligned stack, so a new fiber stack must be set up with the right alignment.</td><td>Run: <code>alignment</code>, and cited words checked</td><td><a href="https://www.felixcloutier.com/x86/movaps">www.felixcloutier.com</a></td></tr>
+<tr id="claim-uring"><td>63</td><td>io_uring can submit many operations and collect their results in one system call; user_data ties each result to its request.</td><td>Run: <code>uring</code>, and cited words checked</td><td><a href="https://man7.org/linux/man-pages/man7/io_uring.7.html">io_uring.7</a></td></tr>
+<tr id="claim-uring-off"><td>64</td><td>An administrator can turn io_uring off, so a program that uses it needs a fallback.</td><td>Cited words checked</td><td><a href="https://docs.kernel.org/admin-guide/sysctl/kernel.html">docs.kernel.org</a></td></tr>
+<!--/claims-->
+</tbody></table></div>
+</section>
+
+<section id="next"><h2>13. Where to go next</h2>
+<p class="lede">You now have a supervisor, a log store, a load balancer, a sandbox, a tracer and a fast proxy, and you wrote every line.</p>
+<ul>
+<li><a href="systems-roadmap.html">Systems roadmap</a> on this site: more projects, such as consensus, reliable UDP and a load balancer.</li>
+<li><a href="terminal-emulator.html">Write your own terminal emulator</a> and <a href="tui-development.html">terminal UIs from scratch</a>: give <code>tend</code> a screen.</li>
+<li><a href="https://raft.github.io/">Raft</a>: let the cluster agree for real, and fix what exercise 7.3 showed you.</li>
+<li><a href="https://pdos.csail.mit.edu/6.828/">MIT 6.828 / 6.1810</a>: write the kernel under all this.</li>
+<li>Read the real thing: <a href="https://github.com/opencontainers/runc">runc</a>, <a href="https://github.com/skarnet/s6">s6</a>, <a href="https://github.com/envoyproxy/envoy">Envoy</a>, <a href="https://github.com/krallin/tini">tini</a>. You will recognise a lot.</li>
+</ul>
+</section>
+</main>
+</div>
+<script>
+(function(){
+  var KEY='systems-programming-progress';
+  var state={};
+  try{state=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){state={};}
+  function save(){ try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){} }
+  var toc=document.getElementById('toc'), progs=[];
+  document.querySelectorAll('main > section').forEach(function(sec){
+    var a=document.createElement('a'), span=document.createElement('span'), li=document.createElement('li');
+    a.href='#'+sec.id; a.textContent=sec.querySelector('h2').textContent;
+    span.className='prog'; a.appendChild(span); li.appendChild(a); toc.appendChild(li);
+    sec.querySelectorAll('.ex[data-ex]').forEach(function(ex){
+      var box=document.createElement('input'), id=ex.getAttribute('data-ex');
+      box.type='checkbox'; box.dataset.id=id; box.checked=!!state[id];
+      box.setAttribute('aria-label','Done');
+      ex.classList.toggle('done',box.checked);
+      ex.querySelector('h4').prepend(box);
+      box.addEventListener('change',function(){ state[id]=box.checked; ex.classList.toggle('done',box.checked); save(); update(); });
+    });
+    progs.push([sec,span]);
+  });
+  function update(){
+    progs.forEach(function(p){
+      var all=p[0].querySelectorAll('input[data-id]'), done=p[0].querySelectorAll('input[data-id]:checked');
+      p[1].textContent=all.length?done.length+'/'+all.length:'';
+      p[1].classList.toggle('done',all.length>0&&done.length===all.length);
+    });
+    var all=document.querySelectorAll('input[data-id]').length, done=document.querySelectorAll('input[data-id]:checked').length;
+    document.getElementById('doneCount').textContent=done;
+    document.getElementById('totalCount').textContent=all;
+    document.getElementById('overallBar').style.width=(all?100*done/all:0)+'%';
+  }
+  var resetBtn=document.getElementById('resetBtn'), armed=null;
+  resetBtn.addEventListener('click',function(){
+    if(!armed){ resetBtn.textContent='Click again to clear'; armed=setTimeout(function(){ armed=null; resetBtn.textContent='Reset progress'; },3000); return; }
+    clearTimeout(armed); armed=null; resetBtn.textContent='Reset progress';
+    state={}; save();
+    document.querySelectorAll('input[data-id]').forEach(function(b){b.checked=false;});
+    document.querySelectorAll('.ex.done').forEach(function(e){e.classList.remove('done');});
+    update(); });
+  document.getElementById('themeBtn').addEventListener('click',function(){
+    var r=document.documentElement, cur=r.getAttribute('data-theme');
+    var dark=cur?cur==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    r.setAttribute('data-theme',dark?'light':'dark'); });
+  update();
+})();
+</script>
+<script>
+// Level checks: add up the points, remember them, and say whether it is a pass.
+(function(){
+  var KEY='systems-programming-scores', saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  document.querySelectorAll('.score').forEach(function(box){
+    var id=box.dataset.gate, need=+box.dataset.need, sel=[].slice.call(box.querySelectorAll('select'));
+    (saved[id]||[]).forEach(function(v,i){ if(sel[i]) sel[i].value=v; });
+    function show(){
+      var v=sel.map(function(s){return +s.value;}), sum=v.reduce(function(a,b){return a+b;},0);
+      var zero=v.slice(1,-1).some(function(x){return x===0;});
+      box.querySelector('.got').textContent=sum;
+      box.querySelector('.verdict').textContent= sum===0?'Pass mark: '+need+', with no Part B row at 0.'
+        : sum<need?'Not yet: '+(need-sum)+' more to pass. Go back to your lowest row.'
+        : zero?'Enough points, but a Part B row is at 0, so this is not a pass yet.' : 'Pass. Tick the box below and go on.';
+      saved[id]=v;
+    }
+    sel.forEach(function(s){ s.addEventListener('change',function(){ show(); try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){} }); });
+    show();
+    document.getElementById('resetBtn').addEventListener('click',function(){ setTimeout(function(){
+      if(document.querySelector('input[data-id]:checked')||localStorage.getItem('systems-programming-progress')!=='{}') return;
+      sel.forEach(function(s){s.value='0';}); show(); try{localStorage.removeItem(KEY);}catch(e){} },0); });
+  });
+})();
+</script>
+<script id="md3-game" data-page="systems-programming.html">
+// XP, levels, streak and badges for every page. It only reads the checkboxes each page already has
+// and keeps its own tally in localStorage 'game'; the pages keep saving their ticks as before.
+(function (root) {
+    'use strict';
+    const PTS = { beginner: 10, intermediate: 20, hard: 30 };
+
+    // Page tally: done = ticked id -> points, seen = every id ever shown. Ids not on screen (a filtered list) are kept.
+    function merge(page, boxes, sections = (page && page.sections) || 0) {
+        const done = { ...(page && page.done) }, seen = { ...(page && page.seen) };
+        for (const b of boxes) {
+            seen[b.id] = 1;
+            if (b.on) done[b.id] = b.pts; else delete done[b.id];
+        }
+        return { done, seen, sections };
+    }
+    const level = (xp) => Math.floor((1 + Math.sqrt(1 + xp / 12.5)) / 2);
+    const floorXp = (l) => 50 * l * (l - 1);
+    const dayBefore = (d) => new Date(Date.parse(d + 'T00:00:00Z') - 864e5).toISOString().slice(0, 10);
+    function streak(days, today) {
+        const has = new Set(days);
+        let d = has.has(today) ? today : dayBefore(today), n = 0;
+        while (has.has(d)) { n++; d = dayBefore(d); }
+        return n;
+    }
+    function stats(store, today) {
+        const pages = Object.values(store.pages || {});
+        let xp = 0, ticks = 0, sections = 0, started = 0, cleared = 0;
+        for (const p of pages) {
+            const got = Object.values(p.done);
+            xp += got.reduce((a, b) => a + b, 0);
+            ticks += got.length;
+            sections += p.sections || 0;
+            if (got.length) started++;
+            if (got.length && got.length >= Object.keys(p.seen).length) cleared++;
+        }
+        const run = streak(store.days || [], today);
+        const badges = [
+            ['First step', 'Tick your first item', ticks >= 1],
+            ['Ten down', '10 items', ticks >= 10],
+            ['Fifty', '50 items', ticks >= 50],
+            ['Century', '100 items', ticks >= 100],
+            ['On a roll', '3 days in a row', run >= 3],
+            ['Full week', '7 days in a row', run >= 7],
+            ['Explorer', 'Ticks on 3 different guides', started >= 3],
+            ['Chapter closed', 'Every item in one section', sections >= 1],
+            ['Page cleared', 'Every item on one page', cleared >= 1],
+        ].map(([name, how, got]) => ({ name, how, got }));
+        const l = level(xp);
+        return { xp, ticks, level: l, into: xp - floorXp(l), span: floorXp(l + 1) - floorXp(l), streak: run, badges };
+    }
+    root.Game = { merge, stats, streak, level };
+    if (typeof document === 'undefined') return;
+
+    // --- page side ---
+    const KEY = 'game';
+    const me = document.getElementById('md3-game').dataset.page;   // set by build.js
+    const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+    const save = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* private mode: XP lasts until reload */ } };
+    const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+    const boxes = () => [...document.querySelectorAll('input[type=checkbox]')];
+    let last = null;
+
+    const hud = document.createElement('details');
+    hud.className = 'xp';
+    hud.innerHTML = '<summary></summary><div class="xp-panel"><div class="xp-bar"><span></span></div><p class="xp-next"></p><ul></ul></div>';
+    const toast = document.createElement('div');
+    toast.className = 'xp-toast';
+    toast.setAttribute('role', 'status');
+
+    function paint(store) {
+        const s = stats(store, today());
+        hud.querySelector('summary').textContent = `Lv ${s.level} · ${s.xp} XP` + (s.streak ? ` · 🔥 ${s.streak}` : '');
+        hud.querySelector('.xp-bar span').style.width = (100 * s.into / s.span) + '%';
+        hud.querySelector('.xp-next').textContent = `${s.span - s.into} XP to level ${s.level + 1}`;
+        hud.querySelector('ul').innerHTML = s.badges.map((b) => `<li class="${b.got ? 'got' : ''}">${b.got ? '★' : '☆'} <b>${b.name}</b> — ${b.how}</li>`).join('');
+        document.querySelectorAll('.card[href]').forEach((card) => {
+            const p = (store.pages || {})[card.getAttribute('href')];
+            let tag = card.querySelector('.xp-card');
+            if (!p || !Object.keys(p.done).length) { if (tag) tag.remove(); return; }
+            if (!tag) { tag = document.createElement('span'); tag.className = 'xp-card'; card.querySelector('.open').before(tag); }
+            tag.textContent = `★ ${Object.keys(p.done).length} of ${Object.keys(p.seen).length} done`;
+        });
+        if (last) {
+            const news = s.badges.filter((b, i) => b.got && !last.badges[i].got).map((b) => `Badge: ${b.name}`);
+            if (s.level > last.level) news.unshift(`Level ${s.level}!`);
+            if (news.length) { toast.textContent = news.join(' · '); toast.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => toast.classList.remove('on'), 3500); }
+        }
+        last = s;
+    }
+
+    function sync(ticked) {
+        const store = load();
+        store.pages = store.pages || {};
+        const all = boxes();
+        if (all.length) {
+            const list = all.map((el, i) => {
+                const tag = el.closest('.ex') && el.closest('.ex').querySelector('.tag');
+                return { id: el.dataset.id || el.id || 'n' + i, on: el.checked, pts: PTS[tag && tag.textContent.trim()] || 10 };
+            });
+            const sections = [...document.querySelectorAll('main section')].filter((sec) => {
+                const own = sec.querySelectorAll('input[type=checkbox]');
+                return own.length > 1 && [...own].every((b) => b.checked);
+            }).length;
+            store.pages[me] = merge(store.pages[me], list, sections);
+        }
+        if (ticked) store.days = [...new Set([...(store.days || []), today()])].slice(-60);
+        save(store);
+        paint(store);
+    }
+
+    const bar = document.querySelector('.md3-bar') || document.querySelector('.hero') || document.body;
+    bar.append(hud);
+    document.body.append(toast);
+    sync(false);
+    // After the page's own handlers have run (they may redraw the list).
+    document.addEventListener('change', (e) => { if (e.target.type === 'checkbox') setTimeout(sync, 0, e.target.checked); });
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest || !e.target.closest('button')) return;
+        const reset = /^reset/i.test(e.target.closest('button').id);
+        setTimeout(() => {
+            // Reset leaves nothing ticked: forget the whole page, including items a filter is hiding.
+            if (reset && boxes().length && !boxes().some((b) => b.checked)) { const s = load(); if (s.pages) delete s.pages[me]; save(s); }
+            sync(false);
+        }, 0);
+    });
+    root.addEventListener('pageshow', () => sync(false));    // back button: the index shows fresh numbers
+})(this);
+</script>
+</body>
+</html>
