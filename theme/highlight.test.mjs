@@ -25,6 +25,11 @@ const cases = [
     ['go', 'a /* "x */ b', `a ${s('c', '/* "x */')} b`],
     ['cpp', "1'000 'x'", `${s('n', "1'000")} ${s('s', "'x'")}`],
     ['cpp', '#include <vector>\nif (a < b)', `${s('k', '#include &lt;vector&gt;')}\n${s('k', 'if')} (a &lt; b)`],
+    ['luau', 'type Id = number', `${s('k', 'type')} ${s('t', 'Id')} = ${s('t', 'number')}`],
+    ['luau', 'type(x) -- type a', `${s('f', 'type')}(x) ${s('c', '-- type a')}`],
+    ['luau', '--[=[ a ]] b ]=] 1_000', `${s('c', '--[=[ a ]] b ]=]')} ${s('n', '1_000')}`],
+    ['luau', "a[b[1]] = 'it\\'s' .. `n {x}`", `a[b[${s('n', '1')}]] = ${s('s', "'it\\'s'")} .. ${s('s', '`n {x}`')}`],
+    ['luau', '@native local', `${s('t', '@native')} ${s('k', 'local')}`],
     ['cpp', 'R"(a "q" b)" u8', `${s('s', 'R"(a "q" b)"')} u8`],
 ];
 paint(cases).forEach((h, i) => assert.equal(h, cases[i][2]));

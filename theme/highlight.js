@@ -15,7 +15,11 @@
       types:set('any bool byte comparable complex64 complex128 error float32 float64 int int8 int16 int32 int64 rune string uint uint8 uint16 uint32 uint64 uintptr') },
     cpp:{ c:COMMENT, s:[/\b(?:u8|[uUL])?R"([^()\\\s]*)\([\s\S]*?\)\1"/, STRING, CHAR], k:/^[ \t]*#[ \t]*(?:include[ \t]*<[^>\n]+>|\w+)/, t:[],
       words:set('alignas alignof auto break case catch class co_await co_return co_yield concept const consteval constexpr constinit const_cast continue contract_assert decltype default delete do dynamic_cast else enum explicit export extern false final for friend goto if import inline module mutable namespace new noexcept nullptr operator override post pre private protected public reinterpret_cast requires return sizeof static static_assert static_cast struct switch template this thread_local throw true try typedef typename union using virtual volatile while'),
-      types:set('bool char char8_t double float int int32_t int64_t long short signed size_t uint8_t uint32_t uint64_t unsigned void'), capitals:true }
+      types:set('bool char char8_t double float int int32_t int64_t long short signed size_t uint8_t uint32_t uint64_t unsigned void'), capitals:true },
+    luau:{ c:/--\[(=*)\[[\s\S]*?\]\1\]|--[^\n]*/, s:[/\[(=*)\[[\s\S]*?\]\1\]/, /`(?:[^`\\]|\\[\s\S])*`/, STRING, /'(?:[^'\\\n]|\\[\s\S])*'/],
+      k:/\b(?:export[ \t]+)?type(?=[ \t]+[A-Za-z_])/, t:[/@\w+/],   // "type Name = ..." is a keyword, "type(x)" is a call
+      words:set('and break const continue do else elseif end false for function if in local nil not or repeat return self then true until while'),
+      types:set('any boolean buffer never number string thread unknown vector'), capitals:true }
   };
   LANGS.gotest=LANGS.go;
   var esc=function(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
