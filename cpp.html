@@ -1931,6 +1931,8 @@ int main(int argc, char**) { std::println("{}", fits(INT_MAX, argc)); }</code></
       types:set('any boolean buffer never number string thread unknown vector'), capitals:true }
   };
   LANGS.gotest=LANGS.go;
+  LANGS.sh=LANGS.lab={ c:/#[^\n]*/, s:[/\$?'[^']*'/, STRING, /\\[\s\S]/], t:[/\$(?:\w+|[#?@*!$-]|\{[^}\n]*\})/, /\d+#\w+/], w:/[A-Za-z_][\w.#-]*/,   // a # inside a word starts no comment
+    words:set('if then elif else fi for while until do done case esac in function return exit local export declare readonly trap set shift break continue exec eval source'), types:new Set() };
   LANGS.c=Object.assign({},LANGS.cpp,{
     words:set('alignas alignof auto break case const constexpr continue default do else enum extern false for goto if inline nullptr register restrict return sizeof static static_assert struct switch thread_local true typedef typeof typeof_unqual union volatile while _Alignas _Alignof _Atomic _Generic _Noreturn _Static_assert _Thread_local'),
     types:set('bool char double float int int8_t int16_t int32_t int64_t intptr_t long ptrdiff_t short signed size_t ssize_t uint8_t uint16_t uint32_t uint64_t uintptr_t unsigned void FILE _BitInt') });
@@ -1938,7 +1940,7 @@ int main(int argc, char**) { std::println("{}", fits(INT_MAX, argc)); }</code></
   // Each language becomes a list of [class, pattern], tried in order at each place in the text.
   Object.keys(LANGS).forEach(function(name){
     var l=LANGS[name];
-    l.rules=[['c',l.c]].concat(l.k?[['k',l.k]]:[], l.s.map(function(r){return ['s',r];}), l.t.map(function(r){return ['t',r];}), [['n',NUMBER],['',WORD]])
+    l.rules=[['c',l.c]].concat(l.k?[['k',l.k]]:[], l.s.map(function(r){return ['s',r];}), l.t.map(function(r){return ['t',r];}), [['n',NUMBER],['',l.w||WORD]])
       .map(function(r){ return [r[0], new RegExp(r[1].source,'my')]; });
   });
   function wordClass(l,w,rest){

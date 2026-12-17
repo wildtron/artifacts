@@ -1,0 +1,52 @@
+#!/bin/bash
+# lab: a real Linux kernel that runs as a normal program (User Mode Linux), for trying things as root with no risk.
+#   lab build [SOURCE]   build the kernel (about 3 GB on disk). SOURCE is a kernel source folder; default /usr/src/linux
+#   lab                  open a root shell in the lab. Leave it with "exit"
+#   lab run SCRIPT       run a script in the lab, print what it prints, and give back its exit code
+# Your own files are there, but read-only, and your home folder is hidden. /tmp, /etc, /var and /root can be changed:
+# every change is gone when the lab ends. The built kernel is in /lib/modules/$(uname -r)/build.
+# Needs bubblewrap (bwrap) and about 600 MB of memory.
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+dir=${LAB_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/linux-lab}
+
+build() {
+    local src=${1:-/usr/src/linux}
+    [ -f "$src/Makefile" ] || { echo "lab: no kernel source in $src. Get it from https://kernel.org" >&2; return 1; }
+    mkdir -p "$dir/src"
+    echo "copying the source"
+    # errors are normal here: root's signing key cannot be read, and is not needed
+    (cd "$src/" && tar -c --ignore-failed-read --exclude='*.o' --exclude='*.ko' --exclude='*.a' --exclude='./vmlinux*' --exclude='./.git' . 2>/dev/null) | tar -x -C "$dir/src"
+    make -s -C "$dir/src" ARCH=x86 mrproper && make -s -C "$dir/src" ARCH=um mrproper
+    mkdir -p "$dir/src/build"
+    make -s -C "$dir/src" O=build ARCH=um defconfig
+    "$dir/src/scripts/kconfig/merge_config.sh" -m -O "$dir/src/build" "$dir/src/build/.config" "$here/lab.config" > /dev/null
+    make -s -C "$dir/src" O=build ARCH=um olddefconfig
+    echo "building, this takes a few minutes"
+    make -s -C "$dir/src" O=build ARCH=um -j"$(nproc)" linux modules 2> "$dir/build.log" || { tail "$dir/build.log" >&2; return 1; }
+    echo "ready: $dir/src/build/linux"
+}
+
+start() {   # $1: "shell", or the script to run
+    local kernel=$dir/src/build/linux work
+    [ -x "$kernel" ] || { echo "lab: build it first: $0 build" >&2; return 1; }
+    work=$(mktemp -d); trap 'rm -rf "$work"' RETURN
+    mkdir "$work/io"
+    [ "$1" = shell ] || cp "$1" "$work/io/script"
+    cp "$here/lab.init" "$work/io/init"; chmod +x "$work/io/init"
+    local console='con0=null,fd:2' input=/dev/null output=$work/console session=(--new-session)
+    if [ "$1" = shell ]; then console='con0=fd:0,fd:1' input=/dev/stdin output=/dev/stdout session=(); fi
+    bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /dev/shm --tmpfs /tmp --tmpfs /mnt --tmpfs "$HOME" --bind "$work/io" /mnt \
+        --ro-bind "$dir/src" /media --unshare-all --die-with-parent "${session[@]}" --chdir / --setenv TMPDIR /dev/shm --setenv HOME /tmp \
+        /media/build/linux mem=512M rootfstype=hostfs rootflags=/ ro root=/dev/root init=/mnt/init LAB_SOURCE="$dir/src" ${LAB_LOG:-quiet loglevel=1} con=null "$console" < "$input" > "$output" 2>&1 || true
+    [ "$1" = shell ] && return
+    [ -f "$work/io/code" ] || { echo "lab: the lab stopped before the script ended" >&2; tail -${LAB_TAIL:-5} "$work/console" >&2; return 125; }
+    cat "$work/io/out"; return "$(cat "$work/io/code")"
+}
+
+case ${1:-shell} in
+    build) build "${2:-}" ;;
+    run) start "${2:?usage: lab run SCRIPT}" ;;
+    shell) start shell ;;
+    *) sed -n '2,9p' "$0" >&2; exit 2 ;;
+esac

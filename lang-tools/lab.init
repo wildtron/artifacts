@@ -1,0 +1,31 @@
+#!/bin/bash
+# The first process in the lab. It makes the usual folders writable (in memory only), runs the script, and stops the machine.
+umask 022; export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=/root LC_ALL=C.UTF-8 TERM=${TERM:-xterm}
+# Outside, setuid programs belong to a user that the lab does not know, so they would lose root. Turn setuid off first.
+/lib64/ld-linux-x86-64.so.2 "$(type -P mount)" -t proc proc /proc
+/lib64/ld-linux-x86-64.so.2 "$(type -P mount)" -o remount,ro,nosuid /dev/root /
+mount -t sysfs sys /sys
+mount -t hostfs none /mnt -o hostfs=/mnt           # the one folder shared with the outside: the script and its output
+mount -t tmpfs tmpfs /tmp; mount -t tmpfs tmpfs /run
+mkdir -p /run/over /run/work; mount -t overlay overlay -o lowerdir=/etc,upperdir=/run/over,workdir=/run/work /etc   # changes go to memory
+for d in /home /root /var /opt /srv; do mount -t tmpfs tmpfs $d; done; chmod 700 /root; mkdir -p /var/{log,tmp,lib,cache,spool/mail}; ln -s /run /var/run
+# The kernel folder, where it was built, with changes in memory. /lib/modules points to it, as on any machine where you build modules.
+mkdir -p /run/over2 /run/work2 "$LAB_SOURCE"; mount -t overlay overlay -o lowerdir=/media,upperdir=/run/over2,workdir=/run/work2 "$LAB_SOURCE"
+mount -t tmpfs tmpfs /lib/modules; mkdir "/lib/modules/$(uname -r)"; ln -s "$LAB_SOURCE/build" "/lib/modules/$(uname -r)/build"; export ARCH=um
+mount -t devtmpfs dev /dev; mkdir -p /dev/pts /dev/shm; mount -t devpts devpts /dev/pts; mount -t tmpfs tmpfs /dev/shm
+ln -sf /proc/self/fd /dev/fd; ln -sf fd/0 /dev/stdin; ln -sf fd/1 /dev/stdout; ln -sf fd/2 /dev/stderr
+mount -t cgroup2 cgroup2 /sys/fs/cgroup; mount -t debugfs debugfs /sys/kernel/debug 2>/dev/null; mount -t tracefs tracefs /sys/kernel/tracing
+# The password files of this machine cannot be read from here, so the lab gets new ones: root, nobody, and no passwords.
+rm -f /etc/{.pwd.lock,{passwd,group,shadow,gshadow,subuid,subgid,fstab,crypttab,sudoers}{,-}}
+echo 'root:x:0:0:root:/root:/bin/bash
+nobody:x:65534:65534:nobody:/:/sbin/nologin' > /etc/passwd; echo 'root:x:0:
+mail:x:12:
+nogroup:x:65534:' > /etc/group; pwconv; grpconv
+mkdir -p /run/lock; hostname lab; ip link set lo up; cd /root || exit
+if [ -f /mnt/script ]; then
+    setsid bash /mnt/script > /mnt/out 2>&1 < /dev/null; echo $? > /mnt/code
+else
+    echo "This is the lab. Break what you like. Leave with: exit"
+    setsid -c bash -i <> /dev/console >&0 2>&1
+fi
+sync; echo o > /proc/sysrq-trigger; sleep 5

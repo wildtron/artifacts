@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Acceptance tests for the tools. They only use the command line, so they test your version too.
-  python3 accept.py hoard /path/to/hoard     (also: pulse, sift, spot; no path means: build and test the one in this folder)"""
+  python3 accept.py hoard /path/to/hoard     (also: pulse, sift, spot, checkup; no path means: build and test the one in this folder)"""
 import csv, filecmp, http.server, io, json, os, pathlib, random, signal, socket, sqlite3, subprocess, sys, tempfile, threading, time
 HERE = pathlib.Path(__file__).parent
 BUILD = {'hoard': ('cargo build -q --release', 'target/release/hoard'), 'pulse': ('go build', 'pulse'),
-         'sift': ('cmake -B build . >/dev/null && cmake --build build >/dev/null', 'build/sift'), 'spot': ('make -s', 'spot')}
+         'sift': ('cmake -B build . >/dev/null && cmake --build build >/dev/null', 'build/sift'), 'spot': ('make -s', 'spot'), 'checkup': ('true', 'checkup')}
 fails = 0
 def ok(what, cond, detail=''):
     global fails
@@ -147,12 +147,47 @@ def spot(b, t):
     ok(f'{n} damaged indexes: an answer or an error, never a crash', not crash, crash[:5])
     r = run(b, 'find', a, 'abc'); ok('a file that is not an index is refused', r.returncode == 2, r)
 
+def checkup(b, t):
+    """Each test is a made-up machine: its own /proc, /etc and /lib/modules, and its own df, dmesg, ss and so on."""
+    bin_ = t / 'bin'; bin_.mkdir(); root = t / 'root'
+    def command(name, text, code=0): (bin_ / name).write_text(f"#!/bin/sh\ncat <<'EOF'\n{text}\nEOF\nexit {code}\n"); (bin_ / name).chmod(0o755)
+    def put(path, text): (root / path).parent.mkdir(parents=True, exist_ok=True); (root / path).write_text(text)
+    head = 'Filesystem 1024-blocks Used Available Capacity Mounted on\n'
+    def disk(space, inodes='5%', mount='/'): (bin_ / 'df').write_text(f'#!/bin/sh\necho "{head}"\ncase $1 in *i) u={inodes};; *) u={space};; esac\necho "/dev/sda1 100 50 50 $u {mount}"\necho "tmpfs 100 99 1 99% /run"\n'); (bin_ / 'df').chmod(0o755)
+    def healthy():
+        disk('40%'); command('dmesg', 'all fine'); command('uname', '6.9.0'); command('systemctl', '', 1); command('rc-status', '', 1)
+        command('chronyc', 'Leap status     : Normal'); command('ss', 'LISTEN 0 128 0.0.0.0:22 0.0.0.0:*\nLISTEN 0 128 [::]:22 [::]:*\nLISTEN 0 5 127.0.0.1:631 0.0.0.0:*')
+        put('proc/meminfo', 'MemTotal: 1000 kB\nMemFree: 1 kB\nMemAvailable: 500 kB\n'); put('proc/mounts', '/dev/sda1 / ext4 rw,relatime 0 0\n'); put('etc/fstab', '/dev/sda1 / ext4 defaults 0 1\n')
+        for x in ('memory', 'io'): put(f'proc/pressure/{x}', 'some avg10=0.00 avg60=0.00 avg300=50.00 total=0\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n')
+        (root / 'lib/modules/6.9.0').mkdir(parents=True, exist_ok=True); (root / 'lib/modules/5.9.0').mkdir(exist_ok=True)
+        (t / 'conf').write_text('# mine\nports = 22 443\n')
+    env = {**os.environ, 'PATH': f'{bin_}:{os.environ["PATH"]}', 'CHECKUP_ROOT': str(root)}
+    def check(*a): return subprocess.run([b, *(a or ('-c', t / 'conf'))], capture_output=True, text=True, env=env, timeout=60)
+    def finds(what, code, *words): r = check(); bad = [l for l in r.stdout.splitlines() if l[:4] in ('WARN', 'FAIL')]; ok(what, r.returncode == code and len(bad) == 1 and all(w in bad[0] for w in words), (r.returncode, r.stdout, r.stderr)); healthy()
+    healthy(); r = check(); ok('a healthy machine: exit 0, no warning', r.returncode == 0 and 'WARN' not in r.stdout and 'FAIL' not in r.stdout and 'ok' in r.stdout, r)
+    r = check('-q', '-c', t / 'conf'); ok('-q says nothing when all is well', r.returncode == 0 and r.stdout == r.stderr == '', r)
+    disk('90%'); finds('a disk at 90% is a warning', 1, 'WARN', '90%'); disk('97%'); finds('a disk at 97% is a failure', 2, 'FAIL'); disk('5%', '99%', '/my disk'); finds('no inodes left is found too, and a name with a space is right', 2, '/my disk', 'inodes')
+    put('proc/mounts', '/dev/sda1 / ext4 ro,relatime 0 0\n'); finds('a disk that turned read-only', 2, 'read-only')
+    put('proc/mounts', '/dev/sda1 / ext4 ro 0 0\n'); put('etc/fstab', '/dev/sda1 / ext4 noatime,ro 0 1\n'); ok('but not if fstab asks for it', check().returncode == 0); healthy()
+    put('proc/meminfo', 'MemTotal: 1000 kB\nMemFree: 900 kB\nMemAvailable: 80 kB\n'); finds('little memory left, by MemAvailable and not by MemFree', 1, 'memory', '8%')
+    put('proc/pressure/io', 'some avg10=0.00 avg60=0.00 avg300=90.00 total=0\nfull avg10=0.00 avg60=0.00 avg300=35.20 total=0\n'); finds('everything waits for the disk', 1, 'io', '35%')
+    command('systemctl', 'web.service loaded failed failed My web\ndb.service loaded failed failed Data'); finds('a failed service under systemd', 2, 'web.service db.service')
+    command('rc-status', ' nginx      [  crashed  ]'); finds('a crashed service under OpenRC', 2, 'nginx')
+    command('dmesg', '[1.0] Out of memory: Killed process 7 (java)'); finds('a program killed for memory', 1, 'killed 1'); command('dmesg', '[1.0] blk_update_request: I/O error, dev sda'); finds('a disk error', 2, 'disk errors')
+    (root / 'lib/modules/6.10.0').mkdir(); finds('a newer kernel waits for a restart (6.10 is newer than 6.9)', 1, '6.10.0'); (root / 'lib/modules/6.10.0').rmdir()
+    command('uname', '6.0.0'); finds('the modules of the running kernel are gone', 1, '6.0.0'); command('chronyc', 'Leap status     : Not synchronised'); finds('a clock that nobody checks', 1, 'clock')
+    command('ss', 'LISTEN 0 128 *:8080 *:*\nLISTEN 0 128 [::1]:9 [::]:*'); finds('an open port that is not on the list, but loopback is fine', 1, '8080')
+    (t / 'conf').write_text(f'skip=disk\nports=$(touch {t}/ran)\n'); check(); ok('a settings file cannot run anything', not (t / 'ran').exists()); healthy()
+    disk('99%'); (t / 'conf').write_text('skip=disk time\n'); ok('skip leaves a check out', check().returncode == 0); healthy()
+    for bad in ('nonsense', 'disk_wran=5', 'disk_warn=lots'): (t / 'conf').write_text(bad + '\n'); r = check(); ok(f'a clear error for the setting "{bad}"', r.returncode == 3 and 'line 1' in r.stderr, r)
+    ok('a wrong option or a missing settings file: exit 3', [check('-x').returncode, check('-c', t / 'none').returncode, check('extra').returncode] == [3, 3, 3])
+
 if __name__ == '__main__':
     if len(sys.argv) not in (2, 3) or sys.argv[1] not in BUILD: sys.exit(__doc__)
     tool = sys.argv[1]
     if len(sys.argv) == 3: binary = pathlib.Path(sys.argv[2]).resolve()
     else: subprocess.run(BUILD[tool][0], shell=True, cwd=HERE / tool, check=True); binary = (HERE / tool / BUILD[tool][1]).resolve()
     with tempfile.TemporaryDirectory() as d:
-        try: {'hoard': hoard, 'pulse': pulse, 'sift': sift, 'spot': spot}[tool](binary, pathlib.Path(d))
+        try: {'hoard': hoard, 'pulse': pulse, 'sift': sift, 'spot': spot, 'checkup': checkup}[tool](binary, pathlib.Path(d))
         except Exception as e: ok('the rest could not run: a command above is missing or broken', False, repr(e))
     print('ALL OK' if not fails else f'{fails} FAILED'); sys.exit(bool(fails))

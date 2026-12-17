@@ -31,6 +31,8 @@ const cases = [
     ['luau', "a[b[1]] = 'it\\'s' .. `n {x}`", `a[b[${s('n', '1')}]] = ${s('s', "'it\\'s'")} .. ${s('s', '`n {x}`')}`],
     ['luau', '@native local', `${s('t', '@native')} ${s('k', 'local')}`],
     ['cpp', 'R"(a "q" b)" u8', `${s('s', 'R"(a "q" b)"')} u8`],
+    ['sh', 'echo "$x" $# a#b # c', `echo ${s('s', '"$x"')} ${s('t', '$#')} a#b ${s('c', '# c')}`],
+    ['lab', "if [ \\' = ${a#b} ]; then", `${s('k', 'if')} [ ${s('s', "\\'")} = ${s('t', '${a#b}')} ]; ${s('k', 'then')}`],
 ];
 paint(cases).forEach((h, i) => assert.equal(h, cases[i][2]));
 console.log(`ok: ${real.length} samples keep their text, ${cases.length} tricky cases`);

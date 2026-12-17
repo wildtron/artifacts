@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Proof for rust.html, go.html, cpp.html and c.html. Needs Linux, rustc, cargo, go, gcc and g++ 16, cmake, make, curl and the network.
-  python3 prove.py [--local] [rust|go|cpp|c ...]     --local leaves out everything that needs the network
+"""Proof for rust.html, go.html, cpp.html, c.html and linux.html. Needs Linux, rustc, cargo, go, gcc and g++ 16, cmake, make, curl and the network.
+linux.html needs bubblewrap, shellcheck, and the lab (./lab build) instead of the compilers.
+  python3 prove.py [--local] [rust|go|cpp|c|linux ...]     --local leaves out everything that needs the network
 It runs every program on the page and compares what it prints, checks the samples of every exercise against the
 reference answers in answers.py, opens every link, looks up every quoted sentence,
 compares the coverage tables with the official tables of contents, and runs the acceptance tests of the tools."""
 import concurrent.futures as cf, functools, html, pathlib, re, subprocess, sys, tempfile, threading, time
 import answers, samples
 HERE = pathlib.Path(__file__).parent
-TOOL = {'rust': 'hoard', 'go': 'pulse', 'cpp': 'sift', 'c': 'spot'}
+TOOL = {'rust': 'hoard', 'go': 'pulse', 'cpp': 'sift', 'c': 'spot', 'linux': 'checkup'}
 fails = 0
 def note(ok, what, detail=''):
     global fails
@@ -25,9 +26,24 @@ def build(lang, flags, d):
             'cpp': f'g++ -std=c++26 -Wall -Wextra -g {flags} p.cpp -o p -lstdc++exp',
             'c': f'gcc -std=gnu23 -Wall -Wextra -g {flags} p.c -o p -lm'}[lang]
 def still(t): return re.sub(r'finished in [\d.]+s', '', t).strip()   # a test run prints how long it took
+def script(lang, d):
+    """Returns the command for a shell script: "sh" runs as the user ana with an empty home, "lab" as root on a kernel of its own."""
+    if lang == 'lab': return f'"{HERE}/lab" run p'
+    (d / 'passwd').write_text('root:x:0:0:root:/root:/bin/bash\nana:x:1000:1000:Ana:/home/ana:/bin/bash\n'); (d / 'group').write_text('root:x:0:\nana:x:1000:\n')
+    return ('bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --tmpfs /home --dir /home/ana --ro-bind passwd /etc/passwd --ro-bind group /etc/group --ro-bind p /tmp/.script --chdir /home/ana --unshare-all --uid 1000 --gid 1000 '
+            '--hostname box --die-with-parent --new-session --clearenv --setenv PATH "$PATH" --setenv HOME /home/ana --setenv USER ana --setenv LC_ALL C.UTF-8 --setenv TZ UTC bash /tmp/.script')
 def program(job):
     page, n, lang, flags, want, text, code, out = job
     with tempfile.TemporaryDirectory() as d:
+        if lang in ('sh', 'lab'):
+            d = pathlib.Path(d); (d / 'p').write_text(code + '\n'); name = f'{page} program {n} ({lang}): {code.strip().splitlines()[0][:50]}'
+            lint = sh(f'shellcheck -s bash -S warning -e SC2164 {flags} p', d)   # flags: a warning that the example is about
+            if lint.returncode: return False, name, lint.stdout
+            for _ in range(10):
+                try: r = sh(script(lang, d) + ' 2>&1', d, 90)
+                except subprocess.TimeoutExpired: return False, name, 'it hangs'
+                if r.returncode or out is None or still(r.stdout) != still(out): return False, name, f'exit {r.returncode}\n--- printed\n{r.stdout}\n--- page says\n{out}'
+            return True, name, ''
         d = pathlib.Path(d); (d / {'rust': 'p.rs', 'go': 'p.go', 'gotest': 'p_test.go', 'cpp': 'p.cpp', 'c': 'p.c'}[lang]).write_text(code + '\n')
         b = sh(build(lang, flags, d), d); name = f'{page} program {n} ({lang}): {code.strip().splitlines()[0][:50]}'
         if want == 'no-compile': return b.returncode != 0 and text in b.stdout + b.stderr, name, b.stderr or 'it compiled'
@@ -63,6 +79,8 @@ def official(kind):
     mdbook = lambda b: {h[:-5] for h in re.findall(r'href="([^"#:]+\.html)"', fetch(f'https://doc.rust-lang.org/{b}/toc.html'))}
     heads = lambda u: set(re.findall(r'<h[23] id="([^"]+)"', fetch(u)))
     if kind in ('book', 'ref', 'nom'): return mdbook({'book': 'book', 'ref': 'reference', 'nom': 'nomicon'}[kind])
+    if kind in ('lpic1', 'lpic2'): return {html.unescape(i) for i in re.findall(r'<h\d[^>]*\bid="([^"]*\d{3}\.\d_[^"]*)"', fetch(f'https://www.lpi.org/our-certifications/exam-{"1" if kind == "lpic1" else "2"}01-objectives/')) if 'Removed' not in i}
+    if kind == 'kadmin': return {p for p in re.findall(r'<li class="toctree-l1"><a class="reference internal" href="([^"]+)\.html"', fetch('https://docs.kernel.org/admin-guide/index.html')) if not p.startswith('../')}
     if kind == 'spec': return heads('https://go.dev/ref/spec')
     if kind == 'mem': return heads('https://go.dev/ref/mem')
     if kind == 'gostd': return {p for p in re.findall(r'href="/([a-z0-9/]+)@go1', fetch('https://pkg.go.dev/std')) if 'internal' not in p and p != 'std'}
@@ -99,7 +117,7 @@ def main():
         if not local:
             for kind, t in re.findall(r'data-cover="(\w+)"([\s\S]*?)</table>', s):
                 have = re.findall(r'href="([^"#][^"]*)"', t); want = official(kind)
-                cut = {'book': r'book/(.*)\.html', 'ref': r'reference/(.*)\.html', 'nom': r'nomicon/(.*)\.html', 'spec': '#(.*)', 'mem': '#(.*)', 'gostd': r'go\.dev/(.*)', 'cpplang': r'language/(.*)', 'cpplib': r'\.com/cpp/(.*)', 'clang': r'language/(.*)', 'clib': r'\.com/c/(.*)'}[kind]
+                cut = {'book': r'book/(.*)\.html', 'ref': r'reference/(.*)\.html', 'nom': r'nomicon/(.*)\.html', 'spec': '#(.*)', 'mem': '#(.*)', 'gostd': r'go\.dev/(.*)', 'cpplang': r'language/(.*)', 'cpplib': r'\.com/cpp/(.*)', 'clang': r'language/(.*)', 'clib': r'\.com/c/(.*)', 'lpic1': '#(.*)', 'lpic2': '#(.*)', 'kadmin': r'admin-guide/(.*)\.html'}[kind]
                 got = [html.unescape(m[1]) for h in have if (m := re.search(cut, h))]
                 note(len(want) > 10 and want == set(got) and len(got) == len(set(got)), f'{page}: covers {kind}', f'missing {sorted(want - set(got))} extra {sorted(set(got) - want)} twice {sorted({g for g in got if got.count(g) > 1})}')
                 print(f'{page}: {kind} table of contents: {len(want)} parts, all placed' if want == set(got) else f'{page}: {kind} does not match')

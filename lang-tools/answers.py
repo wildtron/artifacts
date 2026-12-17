@@ -1,7 +1,7 @@
 """Reference answers for the exercises in the language guides. Each takes the input text and gives the expected output.
 They are in Python on purpose: they prove the samples on the pages, and do not give your solution away.
 prove.py runs each one on every sample. samples.py runs the same samples against your program."""
-import collections, csv, io, json, re, zlib
+import collections, csv, datetime, fnmatch, io, ipaddress, json, math, posixpath, re, shlex, zlib
 lines = str.splitlines
 out = '\n'.join
 row = lambda items: ' '.join(map(str, items))
@@ -451,6 +451,206 @@ def listing(t):
     cmd, *paths = lines(t); d = cmd[3:].strip('/'); at = d + '/' if d else ''; names = {p[len(at):].partition('/') for p in paths if p.startswith(at)}
     return out(sorted({a + s for a, s, _ in names})) or 'error: no such folder'
 
+# ---- linux.html: the shell, files and people ----
+def glob_names(t):
+    p, *names = lines(t); return out(sorted(n for n in names if fnmatch.fnmatchcase(n, p) and (p[0] == '.' or n[0] != '.'))) or p   # bash leaves a pattern as it is if nothing fits
+def walk_path(t):
+    here, *moves = lines(t); home, old, res = '/home/ana', here, []
+    for m in moves:
+        to = home if m in ('', '~') else old if m == '-' else home + m[1:] if m.startswith('~/') else m
+        old, here = here, posixpath.normpath(posixpath.join(here, to)); res.append(here)
+    return out(res)
+def top_visitors(t): return out(f'{n} {w}' for w, n in sorted(collections.Counter(l.split()[0] for l in lines(t)).items(), key=lambda x: (-x[1], x[0]))[:3])
+def bytes_by_status(t):
+    n = {}
+    for _, code, size in map(str.split, lines(t)): a = n.setdefault(code, [0, 0]); a[0] += 1; a[1] += int(size)
+    return out(f'{k} {a} {b}' for k, (a, b) in sorted(n.items()))
+def mode(t):
+    def show(m):
+        r = ['rwx'[i % 3] if m >> (8 - i) & 1 else '-' for i in range(9)]
+        for bit, at, c in ((0o4000, 2, 's'), (0o2000, 5, 's'), (0o1000, 8, 't')):
+            if m & bit: r[at] = c if r[at] == 'x' else c.upper()
+        return ''.join(r)
+    back = {show(m): f'{m:03o}' if m < 0o1000 else f'{m:o}' for m in range(0o10000)}
+    return out(show(int(l, 8)) if l.isdigit() else back[l] for l in lines(t))
+def may(t):
+    def one(l):
+        owner, group, m, user, groups, what = l.split()
+        shift = 6 if user == owner else 3 if group in groups.split(',') else 0   # only the first class that fits counts
+        return 'yes' if user == 'root' and what != 'x' or (int(m, 8) >> shift) & {'r': 4, 'w': 2, 'x': 1}[what] else 'no'
+    return out(map(one, lines(t)))
+def process_tree(t):
+    kids = collections.defaultdict(list); pids = set()
+    for pid, parent, name in map(str.split, lines(t)): kids[int(parent)].append((int(pid), name)); pids.add(int(pid))
+    def show(p, d): return [x for pid, name in sorted(kids[p]) for x in ('  ' * d + f'{name} {pid}', *show(pid, d + 1))]
+    return out(x for top in sorted(set(kids) - pids) for x in show(top, 0))
+def full_disks(t):
+    limit, _, *ls = lines(t); rows = [l.split(None, 5) for l in ls]; return out(f'{r[5]} {r[4]}' for r in rows if int(r[4][:-1]) >= int(limit)) or 'all fine'
+def people(t):
+    rows = [l.split(':') for l in lines(t)]; res = [f'{r[2]} {r[0]} {r[5]}' for r in sorted(rows, key=lambda r: int(r[2])) if int(r[2]) >= 1000 and not r[6].endswith(('nologin', 'false'))]
+    return out(res + [f'WARNING: {r[0]} is root too' for r in rows if r[2] == '0' and r[0] != 'root'])
+def clean_names(t):
+    seen, res = set(), []
+    for l in lines(t):
+        new = re.sub(r'_+', '_', re.sub(r'\s', '_', l.lower())); stem, dot, end = new.rpartition('.'); stem, end = (stem, dot + end) if stem else (new, ''); n = 1
+        while new in seen: n += 1; new = f'{stem}_{n}{end}'
+        seen.add(new); res.append(f'{l} -> {new}')
+    return out(res)
+def options(t):
+    a, v, n, rest = shlex.split(t), 0, '1', []
+    while a:
+        x = a.pop(0)
+        if x == '--' or not x.startswith('-') or x == '-': rest = a if x == '--' else [x, *a]; break   # like getopts: the first other word ends the options
+        x = x[1:]
+        while x:
+            c, x = x[0], x[1:]
+            if c == 'v': v += 1
+            elif c == 'n':
+                if not x and not a: return 'error: -n needs a value'
+                n, x = x or a.pop(0), ''
+            else: return f'error: unknown option -{c}'
+    return out([f'v={v} n={n}', *(f'[{r}]' for r in rest)])
+def versions(t):
+    def one(l): a, b = ([int(x) for x in re.findall(r'\d+', v)] for v in l.split()); return 'older' if a < b else 'newer' if a > b else 'same'
+    return out(map(one, lines(t)))
+# ---- linux.html: disks, services and networks ----
+def fstab(t):
+    res, seen = [], {}
+    for n, l in enumerate(lines(t), 1):
+        f = l.split()
+        if not f or f[0][0] == '#': continue
+        if len(f) not in (4, 5, 6): res.append(f'line {n}: {len(f)} fields'); continue
+        if f[1] != 'none' and f[1][0] != '/': res.append(f'line {n}: {f[1]} is not a full path')
+        if f[1] in seen and f[1] != 'none': res.append(f'line {n}: {f[1]} is on line {seen[f[1]]} too')
+        seen.setdefault(f[1], n)
+        if len(f) == 6 and f[5] == '1' and f[1] != '/': res.append(f'line {n}: only / may be checked first')
+    return out(res) or 'ok'
+def raid(t):
+    def one(l):
+        k, n, size = l.split(); n, size = int(n), int(size); need = {'raid0': 2, 'raid1': 2, 'raid5': 3, 'raid6': 4, 'raid10': 4}[k]
+        if n < need or k == 'raid10' and n % 2: return f'error: {k} needs {"an even number, " if k == "raid10" else ""}at least {need} disks'
+        use, lose = {'raid0': (n, 0), 'raid1': (1, n - 1), 'raid5': (n - 1, 1), 'raid6': (n - 2, 2), 'raid10': (n // 2, 1)}[k]; return f'{use * size} GB, can always lose {lose}'
+    return out(map(one, lines(t)))
+def cron_next(t):
+    expr, now = lines(t); now = datetime.datetime.strptime(now, '%Y-%m-%d %H:%M')
+    def fits(f, v, low, high):
+        for p in f.split(','):
+            p, _, step = p.partition('/'); a, b = (low, high) if p == '*' else map(int, p.split('-')) if '-' in p else (int(p), high if step else int(p))
+            if a <= v <= b and (v - a) % int(step or 1) == 0: return True
+    m, h, d, mo, w = expr.split()
+    for _ in range(366 * 1440 * 4):
+        now += datetime.timedelta(minutes=1); day, week = fits(d, now.day, 1, 31), fits(w, now.isoweekday() % 7, 0, 7) or now.isoweekday() == 7 and fits(w, 7, 0, 7)
+        right = (day or week) if d[0] != '*' and w[0] != '*' else (day and week)   # the famous rule: if both are set, one is enough
+        if fits(m, now.minute, 0, 59) and fits(h, now.hour, 0, 23) and fits(mo, now.month, 1, 12) and right: return now.strftime('%Y-%m-%d %H:%M')
+    return 'never'
+def start_order(t):
+    need = {l.split(':')[0]: l.split(':')[1].split() for l in lines(t)}; res = []
+    while len(res) < len(need):
+        ready = sorted(s for s in need if s not in res and all(d in res for d in need[s]))
+        if not ready:
+            lost = sorted({d for s in need for d in need[s] if d not in need}); return f'error: {lost[0]} does not exist' if lost else 'error: they wait for each other: ' + row(sorted(set(need) - set(res)))
+        res.append(ready[0])
+    return out(res)
+def network(t):
+    def one(l):
+        i = ipaddress.ip_interface(l); n = i.network; hosts = n.num_addresses - 2 if n.prefixlen < 31 else n.num_addresses; return f'{n} last {n[-1]} hosts {hosts}'
+    return out(map(one, lines(t)))
+def route(t):
+    table, asks = (x.split('\n') for x in t.strip('\n').split('\n\n')); r = [(ipaddress.ip_network('0.0.0.0/0' if l.split()[0] == 'default' else l.split()[0]), l.split()[1]) for l in table]
+    def one(a): fit = [x for x in r if ipaddress.ip_address(a) in x[0]]; return max(fit, key=lambda x: x[0].prefixlen)[1] if fit else 'no route'
+    return out(map(one, asks))
+def report_json(t): return out(json.dumps({'level': l.split()[0].lower(), 'check': l.split()[1].rstrip(':'), 'text': l.split(None, 2)[2]}, separators=(',', ':'), ensure_ascii=False) for l in lines(t))
+def keep_backups(t):
+    today, *days = (datetime.date.fromisoformat(l) for l in lines(t)); age = lambda d: (today - d).days
+    keep = lambda d: age(d) < 7 or d.weekday() == 6 and age(d) < 28 or d.day == 1 and (today.year - d.year) * 12 + today.month - d.month < 6
+    return out(f'{"keep" if keep(d) else "delete"} {d}' for d in sorted(days))
+# ---- linux.html: starting, storage, security and speed ----
+def command_line_of_kernel(t):
+    line, *asks = lines(t); d = {}
+    for w in shlex.split(line): k, eq, v = w.partition('='); d[k.replace('-', '_')] = v if eq else 'set'
+    return out(d.get(a.replace('-', '_'), 'not set') for a in asks)
+def volumes(t):
+    free, lv, res = 0, {}, []
+    for c, *a in map(str.split, lines(t)):
+        if c == 'disk': free += int(a[0]); continue
+        if c == 'free': res.append(f'{free} GB free'); continue
+        name, n = a[0], int(a[1]) if len(a) > 1 else 0
+        if c == 'remove': free += lv.pop(name); res.append(f'{name} removed')
+        elif n > free: res.append(f'error: only {free} GB free')
+        else: free -= n; lv[name] = lv.get(name, 0) + n; res.append(f'{name} {lv[name]} GB')
+    return out(res)
+def changes(t):
+    old, new = ({l.split()[0]: l.split()[1:] for l in x.split('\n') if l} for x in t.strip('\n').split('\n\n'))
+    return out(f'{"new" if p not in old else "gone" if p not in new else "changed"} {p}' for p in sorted({*old, *new}) if old.get(p) != new.get(p)) or 'nothing changed'
+def sshd_audit(t):
+    d = {}
+    for l in lines(t):
+        f = l.split('#')[0].split()
+        if f: d.setdefault(f[0].lower(), ' '.join(f[1:]))   # sshd takes the first value it finds
+    root, pw = d.get('permitrootlogin', 'prohibit-password'), d.get('passwordauthentication', 'yes')
+    return out([*['root may log in with a password'] * (root == 'yes' and pw == 'yes'), *['passwords are allowed'] * (pw == 'yes'), *['empty passwords are allowed'] * (d.get('permitemptypasswords') == 'yes')]) or 'ok'
+CAPS = 'chown dac_override dac_read_search fowner fsetid kill setgid setuid setpcap linux_immutable net_bind_service net_broadcast net_admin net_raw ipc_lock ipc_owner sys_module sys_rawio sys_chroot sys_ptrace sys_pacct sys_admin sys_boot sys_nice sys_resource sys_time sys_tty_config mknod lease audit_write audit_control setfcap mac_override mac_admin syslog wake_alarm block_suspend audit_read perfmon bpf checkpoint_restore'.split()
+def capabilities(t): return out(','.join('cap_' + c for i, c in enumerate(CAPS) if int(l, 16) >> i & 1) or 'none' for l in lines(t))
+def cpu_busy(t):
+    a, b = ([int(x) for x in l.split()[1:9]] for l in lines(t)); d = [y - x for x, y in zip(a, b)]; idle = d[3] + d[4]
+    return f'busy {100 * (sum(d) - idle) // sum(d)}%, waiting for disks {100 * d[4] // sum(d)}%, taken by the host {100 * d[7] // sum(d)}%'
+def percentiles(t): v = sorted(map(int, t.split())); p = lambda q: v[math.ceil(q * len(v) / 100) - 1]; return f'p50 {p(50)}, p90 {p(90)}, p99 {p(99)}, worst {v[-1]}'
+def state_changes(t):
+    was, res = {}, []
+    for at, name, state in map(str.split, lines(t)):
+        if was.get(name, 'ok') != state: res.append(f'{at} {name} is now {state}')
+        was[name] = state
+    return out(res) or 'nothing to tell'
+def ban(t):
+    limit, window = map(int, lines(t)[0].split()); seen, banned, res = collections.defaultdict(list), set(), []
+    for l in lines(t)[1:]:
+        at, ip, what = l.split(); at = int(at)
+        if ip in banned: continue
+        if what == 'ok': seen[ip] = []; continue
+        seen[ip] = [x for x in seen[ip] if at - x < window] + [at]
+        if len(seen[ip]) >= limit: banned.add(ip); res.append(f'{at} ban {ip}')
+    return out(res) or 'no ban'
+# ---- linux.html: the kernel ----
+def config_diff(t):
+    def read(x): return {m[1] or m[3]: m[2] or 'n' for m in re.finditer(r'^(?:CONFIG_(\w+)=(.*)|# CONFIG_(\w+) is not set)$', x, re.M)}
+    a, b = map(read, t.split('\n\n')); return out(f'{k} {a.get(k, "n")} -> {b.get(k, "n")}' for k in sorted({*a, *b}) if a.get(k, 'n') != b.get(k, 'n')) or 'same'
+def real_limit(t):
+    d, asks = (x.split('\n') for x in t.strip('\n').split('\n\n')); d = dict(l.split() for l in d)
+    def one(a):
+        up = ['/'] + ['/'.join(a.split('/')[:i]) for i in range(2, len(a.split('/')) + 1) if a != '/']
+        own = [int(d[g]) for g in up if d.get(g, 'max') != 'max']; return f'{a} {min(own)}' if own else f'{a} max'
+    return out(map(one, asks))
+def upper_device(t):
+    d, res = '', []
+    for c, _, a in (l.partition(' ') for l in lines(t)):
+        if c == 'write': d = a[:16]; res.append(f'{len(d)} bytes taken')
+        else: res.append(d.upper() if d else '(nothing)')
+    return out(res)
+TAINT = 'PFSRMBUDAWCIOELKXTNJ'
+def oops(t):
+    res = []
+    if m := re.search(r'^(BUG: .*|Oops: .*|general protection fault.*)$', t, re.M): res.append(m[1])
+    m = re.search(r'RIP: \w+:(\w+)\+0x([0-9a-f]+)/0x([0-9a-f]+)(?: \[(\w+)\])?', t); res.append(f'in {m[1]}, byte {int(m[2], 16)} of {int(m[3], 16)}' + (f', module {m[4]}' if m[4] else ''))
+    calls = re.findall(r'^ (\w+)\+0x', t.partition('Call Trace:')[2], re.M); return out(res + ([f'called by {calls[0]}'] if calls else []))
+def taint(t): return out(f'{l}: ' + (' '.join(c for i, c in enumerate(TAINT) if int(l) >> i & 1) or 'clean') for l in lines(t))
+def bisect(t):
+    last, bad = map(int, t.split()); good, res = 0, []
+    while last - good > 1:
+        mid = (good + last) // 2; res.append(f'test {mid}: {"bad" if mid >= bad else "good"}'); good, last = (good, mid) if mid >= bad else (mid, last)
+    return out([*res, f'{last} is the first bad one'])
+def fleet(t):
+    rank, worst = {'ok': 0, 'WARN': 1, 'FAIL': 2}, {}
+    for l in lines(t): h, lev, text = l.split(None, 2); b = worst.setdefault(h, ['ok', 0]); b[1] += lev != 'ok'; b[0] = max(b[0], lev, key=rank.get)
+    return out(f'{l} {h}' + (f' ({plural(n, "problem")})' if n else '') for h, (l, n) in sorted(worst.items(), key=lambda x: (-rank[x[1][0]], x[0])))
+def first_process(t):
+    run, always, res = [], set(), []
+    for c, *a in map(str.split, lines(t)):
+        if c == 'service': run.append(a[0]); always |= {a[0]} if a[1] == 'always' else set(); res.append(f'start {a[0]}')
+        elif c == 'exit' and a[0] in run: res.append(f'start {a[0]}' if a[0] in always else f'{a[0]} ended'); a[0] in always or run.remove(a[0])
+        elif c == 'exit': res.append(f'reaped {a[0]}')
+        elif c == 'stop': res += [f'stop {s}' for s in run[::-1]] + ['power off']; run = []
+    return out(res)
+
 ANSWERS = {   # the exercise on the page, and its answer above
     # rust.html
     'r1': temperature, 'r2': average, 'r4': split_path, 'r5': download, 'r6': command_line, 'r7': words, 'r8': config, 'r9': delete_plan, 'rc1': logsum,
@@ -471,4 +671,9 @@ ANSWERS = {   # the exercise on the page, and its answer above
     'k9': reverse_lines, 'k10': words, 'k12': table, 'k13': endian, 'k14': calculator, 'k15': folder_sizes, 'k16': broken_tests, 'k17': search_files, 'kc2': log_store,
     'k18': checked, 'k20': pool, 'k21': ring, 'k22': my_printf, 'k23': varint, 'kc3': heap,
     'k24': layout, 'k25': arena, 'k26': special_bytes, 'k27': count_bytes, 'k28': crc, 'k29': search_context, 'kc4': stack_machine,
+    # linux.html
+    'x1': glob_names, 'x2': walk_path, 'x3': top_visitors, 'x4': bytes_by_status, 'x5': mode, 'x6': may, 'x7': process_tree, 'x8': full_disks, 'xc1': people,
+    'x9': clean_names, 'x10': options, 'x11': versions, 'x12': fstab, 'x13': raid, 'x14': cron_next, 'x15': start_order, 'x16': network, 'x17': route, 'x18': report_json, 'xc2': keep_backups,
+    'x19': command_line_of_kernel, 'x21': volumes, 'x22': changes, 'x23': sshd_audit, 'x24': capabilities, 'x25': cpu_busy, 'x26': percentiles, 'x27': state_changes, 'xc3': ban,
+    'x28': config_diff, 'x29': real_limit, 'x31': upper_device, 'x34': oops, 'x35': taint, 'x36': bisect, 'x37': fleet, 'xc4': first_process,
 }

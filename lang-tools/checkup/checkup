@@ -1,0 +1,126 @@
+#!/bin/bash
+# checkup: is this Linux machine healthy? It only looks, it changes nothing, and it needs no root.
+#   checkup [-q] [-c FILE]     -q prints only problems, which is right for cron. -c reads settings from FILE
+# It exits with 0 if all is well, 1 after a warning, 2 after a failure, and 3 if it was called wrongly.
+# Settings (one "name=value" on each line; # starts a comment; default file: /etc/checkup.conf):
+#   disk_warn=85  disk_fail=95     percent used, for space and for inodes
+#   memory_warn=10  memory_fail=3  percent of memory that is still available
+#   pressure_warn=10               percent of the last five minutes in which all work waited for memory or for a disk
+#   ports=22 443                   the only ports that may be open to the network. Not set: they are not checked
+#   skip=time kernel               checks to leave out
+set -uo pipefail
+export LC_ALL=C
+root=${CHECKUP_ROOT:-}   # tests put their own /proc and /etc here
+declare -A set=([disk_warn]=85 [disk_fail]=95 [memory_warn]=10 [memory_fail]=3 [pressure_warn]=10 [ports]='' [skip]='')
+quiet='' worst=0
+
+die() { echo "checkup: $*" >&2; exit 3; }
+have() { command -v "$1" > /dev/null; }
+ok() { [ "$quiet" ] || printf 'ok    %s\n' "$*"; }
+skipped() { [ "$quiet" ] || printf 'skip  %s\n' "$*"; }
+warn() { printf 'WARN  %s\n' "$*"; [ "$worst" -ge 1 ] || worst=1; }
+fail() { printf 'FAIL  %s\n' "$*"; worst=2; }
+
+# The settings are read, never run: a settings file must not be able to start a program.
+read_settings() {
+    local line name value number=0
+    while IFS= read -r line || [ -n "$line" ]; do
+        number=$((number + 1)); line=${line%%#*}
+        [ -n "${line//[[:space:]]/}" ] || continue
+        [[ $line =~ ^[[:space:]]*([a-z_]+)[[:space:]]*=[[:space:]]*(.*[^[:space:]])?[[:space:]]*$ ]] || die "$1, line $number: this is not name=value"
+        name=${BASH_REMATCH[1]} value=${BASH_REMATCH[2]}
+        [[ -v set[$name] ]] || die "$1, line $number: unknown setting $name"
+        case $name in *_warn|*_fail) [[ $value =~ ^[0-9]{1,3}$ ]] || die "$1, line $number: $name must be a whole number";; esac
+        set[$name]=$value
+    done < "$1" || die "cannot read $1"
+}
+
+level() { # USED TEXT: for numbers where more is worse
+    if [ "$1" -ge "${set[disk_fail]}" ]; then fail "$2"; elif [ "$1" -ge "${set[disk_warn]}" ]; then warn "$2"; else ok "$2"; fi
+}
+check_disk() {
+    local what options source used mount _
+    for what in space inodes; do
+        options=-Pl; [ $what = space ] || options=-Pli
+        # A mount point may hold spaces, so it comes last. A file system with no inode limit shows "-".
+        while read -r source _ _ _ used mount; do
+            [[ $source = /dev/* && $used = *% ]] && level "${used%\%}" "disk: $mount has $used of its $what in use"
+        done < <(df $options 2> /dev/null | tail -n +2)
+    done
+}
+check_readonly() { # a file system with errors is often switched to read-only
+    local source mount kind options _ found=''
+    while read -r source mount kind options _; do
+        [[ $source = /dev/* && $kind =~ ^(ext[234]|xfs|btrfs|f2fs)$ && ,$options, = *,ro,* ]] || continue
+        awk -v m="$mount" '$2 == m && ("," $4 ",") ~ /,ro,/ { found = 1 } END { exit !found }' "$root/etc/fstab" 2> /dev/null && continue
+        fail "readonly: $mount is read-only, but /etc/fstab does not ask for that"; found=1
+    done < "$root/proc/mounts"
+    [ "$found" ] || ok 'readonly: every disk can be written as it should'
+}
+check_memory() {
+    local free text
+    free=$(awk '$1 == "MemTotal:" { t = $2 } $1 == "MemAvailable:" { a = $2 } END { if (t) print int(100 * a / t) }' "$root/proc/meminfo")
+    [ "$free" ] || { skipped 'memory: no /proc/meminfo'; return; }
+    text="memory: $free% is available"
+    if [ "$free" -le "${set[memory_fail]}" ]; then fail "$text"; elif [ "$free" -le "${set[memory_warn]}" ]; then warn "$text"; else ok "$text"; fi
+}
+check_pressure() {
+    local what waited
+    for what in memory io; do
+        waited=$(sed -n 's/^full.* avg300=\([0-9]*\).*/\1/p' "$root/proc/pressure/$what" 2> /dev/null)
+        [ "$waited" ] || { skipped "pressure: this kernel does not measure $what"; continue; }
+        if [ "$waited" -ge "${set[pressure_warn]}" ]; then warn "pressure: all work waited for $what during $waited% of the last five minutes"
+        else ok "pressure: $what is fine"; fi
+    done
+}
+check_services() {
+    local bad
+    if have systemctl && bad=$(systemctl --failed --no-legend --plain 2> /dev/null); then bad=$(awk '{ print $1 }' <<< "$bad")
+    elif have rc-status; then bad=$(rc-status --nocolor --crashed 2> /dev/null | awk '{ print $1 }')
+    else skipped 'services: neither systemd nor OpenRC'; return; fi
+    if [ "$bad" ]; then fail "services: not running:" $bad; else ok 'services: none has failed'; fi   # no quotes: one line
+}
+check_kernel() {
+    local log memory disk
+    log=$(dmesg 2> /dev/null) || { skipped 'kernel: only root may read its messages here'; return; }
+    memory=$(grep -c 'Out of memory: Killed' <<< "$log"); disk=$(grep -ciE 'I/O error|EXT4-fs error|BTRFS error' <<< "$log")
+    [ "$memory" -eq 0 ] || warn "kernel: killed $memory programs, because memory ran out"
+    [ "$disk" -eq 0 ] || fail "kernel: $disk messages about disk errors"
+    [ "$memory$disk" != 00 ] || ok 'kernel: no disk errors, and nothing killed'
+}
+check_reboot() {
+    local now newest
+    now=$(uname -r)
+    newest=$(cd "$root/lib/modules" 2> /dev/null && printf '%s\n' */ | sed 's|/$||' | grep -v '^\*$' | sort -V | tail -1)
+    [ "$newest" ] || { skipped 'reboot: no kernel modules here'; return; }
+    if [ ! -d "$root/lib/modules/$now" ]; then warn "reboot: the modules of the running kernel $now are gone"
+    elif [ "$newest" != "$now" ]; then warn "reboot: kernel $newest is installed, but $now is running"
+    else ok "reboot: the newest kernel is running"; fi
+}
+check_time() {
+    local state
+    if have chronyc && state=$(chronyc -n tracking 2> /dev/null); then [[ $state != *'Not synchronised'* ]]
+    elif have timedatectl && state=$(timedatectl show -p NTPSynchronized --value 2> /dev/null); then [ "$state" = yes ]
+    else skipped 'time: no chrony and no timedatectl'; return; fi \
+        && ok 'time: the clock is kept right' || warn 'time: the clock is not compared with a time server'
+}
+check_ports() {
+    local open bad
+    [ "${set[ports]}" ] || { skipped 'ports: set "ports" to check them'; return; }
+    have ss || { skipped 'ports: ss is not installed'; return; }
+    # column 4 is address:port. Loopback addresses cannot be reached from outside.
+    open=$(ss -Hltn | awk '$4 !~ /^(127\.|\[::1\])/ { n = split($4, p, ":"); print p[n] }' | sort -nu)
+    bad=$(grep -vxF -f <(tr ' ' '\n' <<< "${set[ports]}") <<< "$open")
+    if [ "${bad//[[:space:]]/}" ]; then warn "ports: open, but not on your list:" $bad; else ok 'ports: only those on your list are open'; fi
+}
+
+file=/etc/checkup.conf wanted=''
+while getopts :qc: option; do
+    case $option in q) quiet=1 ;; c) file=$OPTARG wanted=1 ;; *) die 'usage: checkup [-q] [-c FILE]' ;; esac
+done
+[ $OPTIND -gt $# ] || die 'usage: checkup [-q] [-c FILE]'
+if [ -r "$file" ] && [ ! -d "$file" ]; then read_settings "$file"; elif [ "$wanted" ]; then die "cannot read $file"; fi
+for check in disk readonly memory pressure services kernel reboot time ports; do
+    if [[ " ${set[skip]} " = *" $check "* ]]; then skipped "$check: left out by your settings"; else "check_$check"; fi
+done
+exit $worst
