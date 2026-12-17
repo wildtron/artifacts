@@ -10,11 +10,13 @@ const BACK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7
 const css = await readFile('theme/md3.css', 'utf8');
 const style = `<style id="md3">\n${css}</style>`;
 const game = await readFile('theme/game.js', 'utf8');
+const highlight = await readFile('theme/highlight.js', 'utf8');
 // Last thing in <body>, so each page's own script has already drawn its checkboxes.
 const withGame = (s, page) => {
-    s = s.replace(/<script id="md3-game"[\s\S]*?<\/script>\n?/, '');
+    s = s.replace(/<script id="md3-(?:game|code)"[\s\S]*?<\/script>\n?/g, '');
     const at = s.lastIndexOf('</body>');
-    return `${s.slice(0, at)}<script id="md3-game" data-page="${page}">\n${game}</script>\n${s.slice(at)}`;
+    const code = /<pre data-(?:run|lang)=/.test(s) ? `<script id="md3-code">\n${highlight}</script>\n` : '';   // colours for code samples
+    return `${s.slice(0, at)}${code}<script id="md3-game" data-page="${page}">\n${game}</script>\n${s.slice(at)}`;
 };
 const meta = (s, name) => (s.match(new RegExp(`<meta name="${name}" content="([^"]*)"`)) || [])[1] || '';
 
