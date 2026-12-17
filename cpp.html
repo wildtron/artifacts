@@ -16,6 +16,8 @@ ol.steps p{margin:4px 0}
 .cover td:nth-child(2){min-width:240px} .cover td:first-child,.facts td:first-child{white-space:normal}
 .score table.cmp td:first-child{white-space:normal} .score table.cmp td:last-child{white-space:nowrap}
 .score select{font:inherit;min-height:40px;min-width:64px;padding:4px 8px;border-radius:8px;background:var(--md-sys-color-surface);color:inherit;border:1px solid var(--md-sys-color-outline)}
+.io{margin:8px 0 0} .io > summary{cursor:pointer;padding:8px 0;font-weight:500} .io table{table-layout:fixed;width:100%} .io td{vertical-align:top} .io td pre{margin:0;font:400 13px/1.5 var(--md-mono);padding:8px 10px;background:var(--md-sys-color-surface-container-highest);border-radius:8px}
+.io pre.in:empty::after{content:"(an empty line)";opacity:.7}
 </style>
 <style id="md3">
 /* Material Design 3 theme for every page on artifacts.sjf.gdn.
@@ -324,6 +326,10 @@ details.hint pre{margin:4px 0}
 <li><b>Do the exercises.</b> Each has a clear finish. Tick it when you reach it.</li>
 <li><b>Pass the level check</b> before you go on. You score yourself.</li>
 </ul>
+<h3>How to use the samples</h3>
+<p>Each exercise has at least three samples with the expected output. Your program reads the input from standard input and prints the answer. Each input ends with a line end. Spaces at the end of a line do not count. Clone <a href="https://github.com/wildtron/artifacts">the repo</a>, and this runs all samples of exercise 1.1 (its short name is <code>p1</code>) against your program:</p>
+<pre><code>python3 lang-tools/samples.py p1 ./your-program</code></pre>
+<p>Some exercises are about a library or about speed. For those, write a small <code>main</code> around your code that reads the commands. The samples check that it is right; "Done when" asks for more.</p>
 <h3>What you need</h3>
 <p>GCC 15 or later, or a new Clang, with CMake and <code>gdb</code>. Always build like this while you learn:</p>
 <pre><code>g++ -std=c++26 -Wall -Wextra -g -fsanitize=address,undefined main.cpp -o main</code></pre>
@@ -387,8 +393,22 @@ int main(int argc, char**) {
 <li><code>=</code> in place of <code>==</code> in an <code>if</code>. <code>-Wall</code> warns you.</li>
 <li>Do not write <code>using namespace std;</code> in a header. Ever.</li>
 </ul>
-<div class="ex" data-ex="p1"><h4><span class="num">1.1</span>Temperature table <span class="tag">beginner</span></h4><p>Print a table from -10 to 40 degrees Celsius in steps of 5, with Fahrenheit beside it, lined up.</p><p><b>Done when</b> -10 gives 14.0 and 40 gives 104.0. Look up width in <a href="https://en.cppreference.com/cpp/utility/format/spec">format</a>.</p></div>
-<div class="ex" data-ex="p2"><h4><span class="num">1.2</span>Safe average <span class="tag">beginner</span></h4><p>Write an average of two <code>int</code> values that is right for the two biggest and the two smallest.</p><p><b>Done when</b> the sanitizers stay quiet. Then read about <a href="https://en.cppreference.com/cpp/numeric/midpoint">std::midpoint</a>.</p></div>
+<div class="ex" data-ex="p1"><h4><span class="num">1.1</span>Temperature table <span class="tag">beginner</span></h4><p>Print a table from -10 to 40 degrees Celsius in steps of 5, with Fahrenheit beside it, lined up.</p><p><b>Done when</b> -10 gives 14.0 and 40 gives 104.0. Look up width in <a href="https://en.cppreference.com/cpp/utility/format/spec">format</a>.</p><details class="io" id="io-p1"><summary>3 samples</summary><p>Input: first, last and step. Print Celsius 5 wide, a space, and Fahrenheit 6 wide with one digit after the point.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">-10 40 5</pre></td><td><pre>  -10   14.0
+   -5   23.0
+    0   32.0
+    5   41.0
+   10   50.0
+   15   59.0
+   20   68.0
+   25   77.0
+   30   86.0
+   35   95.0
+   40  104.0</pre></td></tr><tr><td><pre class="in">0 100 50</pre></td><td><pre>    0   32.0
+   50  122.0
+  100  212.0</pre></td></tr><tr><td><pre class="in">36 38 1</pre></td><td><pre>   36   96.8
+   37   98.6
+   38  100.4</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="p2"><h4><span class="num">1.2</span>Safe average <span class="tag">beginner</span></h4><p>Write an average of two <code>int</code> values that is right for the two biggest and the two smallest.</p><p><b>Done when</b> the sanitizers stay quiet. Then read about <a href="https://en.cppreference.com/cpp/numeric/midpoint">std::midpoint</a>.</p><details class="io" id="io-p2"><summary>3 samples</summary><p>Input: two <code>int</code> values. Print the average, rounded towards zero.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">2147483647 2147483647</pre></td><td><pre>2147483647</pre></td></tr><tr><td><pre class="in">-3 -4</pre></td><td><pre>-3</pre></td></tr><tr><td><pre class="in">-2147483648 2147483647</pre></td><td><pre>0</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="ref"><h2>2. References, pointers and lifetime</h2>
@@ -435,8 +455,37 @@ int main() {
 <p class="lang">It stops with</p><pre class="err">heap-use-after-free</pre>
 <p>The same thing happens with a <code>string_view</code> of a temporary string, with a reference to a local variable that you return, and with an iterator after <code>erase</code>. Ask each time: <b>who owns this, and who lives longer?</b></p>
 <p><b>Read.</b> <a href="https://en.cppreference.com/cpp/language/lifetime">Object lifetime</a>, <a href="https://en.cppreference.com/cpp/language/reference">references</a>, <a href="https://en.cppreference.com/cpp/language/pointer">pointers</a>, <a href="https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#fcall-parameter-passing">Core Guidelines on parameters</a></p>
-<div class="ex" data-ex="p3"><h4><span class="num">2.1</span>Ten ways to dangle <span class="tag">beginner</span></h4><p>Write ten tiny programs that use something after it died: return, <code>push_back</code>, <code>erase</code>, <code>string_view</code>, lambda capture...</p><p><b>Done when</b> the address sanitizer reports at least eight, and you know why it misses the others.</p></div>
-<div class="ex" data-ex="p4"><h4><span class="num">2.2</span>Split without copying <span class="tag">beginner</span></h4><p>Write <code>split(std::string_view, char)</code> that gives a <code>std::vector&lt;std::string_view&gt;</code>.</p><p><b>Done when</b> it is right for <code>a,b</code>, <code>,</code>, the empty text and <code>a,</code>, and you wrote down what the caller must keep alive.</p></div>
+<div class="ex" data-ex="p3"><h4><span class="num">2.1</span>Ten ways to dangle <span class="tag">beginner</span></h4><p>Write ten tiny programs that use something after it died: return, <code>push_back</code>, <code>erase</code>, <code>string_view</code>, lambda capture...</p><p><b>Done when</b> the address sanitizer reports at least eight, and you know why it misses the others.</p><details class="io" id="io-p3"><summary>3 samples</summary><p>Here the input is a program, and the expected output is the word that the address sanitizer uses for the mistake.</p>
+<pre data-run="cpp" data-flags="-fsanitize=address" data-want="crash" data-text="heap-use-after-free"><code>#include &lt;print&gt;
+#include &lt;vector&gt;
+int main() {
+    std::vector&lt;int&gt; v{1, 2, 3};
+    int&amp; first = v[0];
+    v.push_back(4); // moves everything
+    std::println("{}", first);
+}</code></pre>
+<p class="lang">It stops with</p><pre class="err">heap-use-after-free</pre>
+<pre data-run="cpp" data-flags="-fsanitize=address" data-want="crash" data-text="heap-use-after-free"><code>#include &lt;print&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+int main() {
+    std::string_view v = std::string("a text that is too long to live inside the object");
+    std::println("{}", v);
+}</code></pre>
+<p class="lang">It stops with</p><pre class="err">heap-use-after-free</pre>
+<pre data-run="cpp" data-flags="-fsanitize=address -Wno-all" data-want="crash" data-text="stack-use-after-return"><code>#include &lt;functional&gt;
+#include &lt;print&gt;
+std::function&lt;int()&gt; make() {
+    int n = 5;
+    return [&amp;n] { return n; }; // n is gone after the return
+}
+int main() { std::println("{}", make()()); }</code></pre>
+<p class="lang">It stops with</p><pre class="err">stack-use-after-return</pre>
+</details></div>
+<div class="ex" data-ex="p4"><h4><span class="num">2.2</span>Split without copying <span class="tag">beginner</span></h4><p>Write <code>split(std::string_view, char)</code> that gives a <code>std::vector&lt;std::string_view&gt;</code>.</p><p><b>Done when</b> it is right for <code>a,b</code>, <code>,</code>, the empty text and <code>a,</code>, and you wrote down what the caller must keep alive.</p><details class="io" id="io-p4"><summary>3 samples</summary><p>First line: the separator. Second line: the text. Print each part in square brackets.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">,
+a,b</pre></td><td><pre>[a] [b]</pre></td></tr><tr><td><pre class="in">,
+,</pre></td><td><pre>[] []</pre></td></tr><tr><td><pre class="in">,
+a,</pre></td><td><pre>[a] []</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="cls"><h2>3. Classes and RAII</h2>
@@ -496,8 +545,12 @@ int main() {
 }</code></pre>
 <p class="lang">It prints</p><pre class="out"><code>0.99 1.9 1.10 true</code></pre>
 <p><b>Read.</b> <a href="https://en.cppreference.com/cpp/language/classes">Classes</a>, <a href="https://en.cppreference.com/cpp/language/raii">RAII</a>, <a href="https://en.cppreference.com/cpp/language/rule_of_three">rule of three, five and zero</a>, <a href="https://en.cppreference.com/cpp/language/default_comparisons">default comparisons</a>, learncpp chapters 14 to 16</p>
-<div class="ex" data-ex="p5"><h4><span class="num">3.1</span>A temporary folder <span class="tag">beginner</span></h4><p>Write <code>TempDir</code>, which makes a folder and removes it at the end. Add <code>keep()</code>, which does not remove it.</p><p><b>Done when</b> the folder also goes away when an exception flies past, and copying it does not compile.</p></div>
-<div class="ex" data-ex="p6"><h4><span class="num">3.2</span>A type that cannot be wrong <span class="tag">beginner</span></h4><p>Write <code>Percent</code>, which holds 0 to 100. Choose what happens with 101.</p><p><b>Done when</b> no public function can leave a wrong value inside, and a test tries.</p></div>
+<div class="ex" data-ex="p5"><h4><span class="num">3.1</span>A temporary folder <span class="tag">beginner</span></h4><p>Write <code>TempDir</code>, which makes a folder and removes it at the end. Add <code>keep()</code>, which does not remove it.</p><p><b>Done when</b> the folder also goes away when an exception flies past, and copying it does not compile.</p><details class="io" id="io-p5"><summary>3 samples</summary><p>Each line says how the function ends: <code>return</code>, <code>error</code>, <code>crash</code> (an exception flies past) or <code>keep</code>. Print whether the folder was removed or kept.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">return
+error</pre></td><td><pre>removed
+removed</pre></td></tr><tr><td><pre class="in">crash</pre></td><td><pre>removed</pre></td></tr><tr><td><pre class="in">keep
+return</pre></td><td><pre>kept
+removed</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="p6"><h4><span class="num">3.2</span>A type that cannot be wrong <span class="tag">beginner</span></h4><p>Write <code>Percent</code>, which holds 0 to 100. Choose what happens with 101.</p><p><b>Done when</b> no public function can leave a wrong value inside, and a test tries.</p><details class="io" id="io-p6"><summary>3 samples</summary><p>Input: a whole number. Print it as a percentage, or an error.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">50</pre></td><td><pre>50%</pre></td></tr><tr><td><pre class="in">101</pre></td><td><pre>error: 101 is not from 0 to 100</pre></td></tr><tr><td><pre class="in">-1</pre></td><td><pre>error: -1 is not from 0 to 100</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="lib"><h2>4. Containers, strings and files</h2>
@@ -537,8 +590,26 @@ cannot open</code></pre>
 <li>Strings are bytes. <code>size()</code> of "é" is 2.</li>
 </ul>
 <p><b>Read.</b> <a href="https://en.cppreference.com/cpp/container">Containers</a>, <a href="https://en.cppreference.com/cpp/string/basic_string">strings</a>, <a href="https://en.cppreference.com/cpp/io">input and output</a>, <a href="https://en.cppreference.com/cpp/filesystem">filesystem</a>, and which operations <a href="https://en.cppreference.com/cpp/container#Iterator_invalidation">make iterators invalid</a></p>
-<div class="ex" data-ex="p7"><h4><span class="num">4.1</span>Word count <span class="tag">beginner</span></h4><p>Read standard input. Print the ten most common words, with ties in alphabetical order.</p><p><b>Done when</b> it agrees with <code>tr -s ' ' '\n' | sort | uniq -c</code>, and the sanitizers are quiet.</p></div>
-<div class="ex" data-ex="p8"><h4><span class="num">4.2</span>Vector against list <span class="tag">beginner</span></h4><p>Insert 50,000 random numbers so that the list is always sorted, with <code>std::vector</code> and with <code>std::list</code>. Measure both.</p><p><b>Done when</b> you have the numbers, and can explain them with the words "cache" and "pointer".</p></div>
+<div class="ex" data-ex="p7"><h4><span class="num">4.1</span>Word count <span class="tag">beginner</span></h4><p>Read standard input. Print the ten most common words, with ties in alphabetical order.</p><p><b>Done when</b> it agrees with <code>tr -s ' ' '\n' | sort | uniq -c</code>, and the sanitizers are quiet.</p><details class="io" id="io-p7"><summary>3 samples</summary><p>Words are split by white space, and big letters count as different. Print <code>COUNT WORD</code>, highest first.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">the cat and the dog and the bird</pre></td><td><pre>3 the
+2 and
+1 bird
+1 cat
+1 dog</pre></td></tr><tr><td><pre class="in">b a
+a B b</pre></td><td><pre>2 a
+2 b
+1 B</pre></td></tr><tr><td><pre class="in">one  two	three one
+
+two four five six seven eight nine ten eleven</pre></td><td><pre>2 one
+2 two
+1 eight
+1 eleven
+1 five
+1 four
+1 nine
+1 seven
+1 six
+1 ten</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="p8"><h4><span class="num">4.2</span>Vector against list <span class="tag">beginner</span></h4><p>Insert 50,000 random numbers so that the list is always sorted, with <code>std::vector</code> and with <code>std::list</code>. Measure both.</p><p><b>Done when</b> you have the numbers, and can explain them with the words "cache" and "pointer".</p><details class="io" id="io-p8"><summary>3 samples</summary><p>Input: the numbers. Print them sorted. Both containers must agree.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">5 3 9 1</pre></td><td><pre>1 3 5 9</pre></td></tr><tr><td><pre class="in">2 2 1</pre></td><td><pre>1 2 2</pre></td></tr><tr><td><pre class="in">-5 10 0 -20</pre></td><td><pre>-20 -5 0 10</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="b1"><h2>5. Build sift, level 1: read and filter</h2>
@@ -571,7 +642,18 @@ cannot open</code></pre>
 <p>Put quotes around a field that needs them, so that the output is good CSV too.</p>
 <p><b>Check it.</b> <code>sift "select *" a.csv | sift "select *" -</code> gives the same as one <code>sift</code>.</p>
 </li></ol>
-<div class="ex" data-ex="p9"><h4><span class="num">5.1</span>Improve it: other separators <span class="tag">beginner</span></h4><p>Add <code>-d ';'</code>, and <code>-t</code> for an output with columns that line up.</p><p><b>Done when</b> <code>accept.py</code> says ok for both. (Names with é may be one off. Why?)</p></div>
+<div class="ex" data-ex="p9"><h4><span class="num">5.1</span>Improve it: other separators <span class="tag">beginner</span></h4><p>Add <code>-d ';'</code>, and <code>-t</code> for an output with columns that line up.</p><p><b>Done when</b> <code>accept.py</code> says ok for both. (Names with é may be one off. Why?)</p><details class="io" id="io-p9"><summary>3 samples</summary><p>First line: the separator. Then the file. Print the table that <code>select *</code> gives with <code>-t</code>: two spaces between columns, none at the end of a line.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">;
+name;ms
+home;12
+about page;7</pre></td><td><pre>name        ms
+home        12
+about page  7</pre></td></tr><tr><td><pre class="in">,
+a,b
+long,1</pre></td><td><pre>a     b
+long  1</pre></td></tr><tr><td><pre class="in">|
+x|y|z
+1||3</pre></td><td><pre>x  y  z
+1     3</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="c1"><h2>6. Level check 1: beginner</h2>
@@ -602,7 +684,18 @@ int main() {
 <tr><td>Part B: no warning with <code>-Wall -Wextra</code>, and no report from the sanitizers</td><td><select id="s1-2" aria-label="Points for Part B: no warning with -Wall -Wextra, and no report from the sanitizers"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
 <tr><td>Part B: a missing file gives an error with its name, and exit code 1</td><td><select id="s1-3" aria-label="Points for Part B: a missing file gives an error with its name, and exit code 1"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
 <tr><td>Part C: the cause, the fix and the proof</td><td><select id="s1-4" aria-label="Points for Part C: the cause, the fix and the proof"><option>0</option><option>1</option><option>2</option><option>3</option></select> / 3</td></tr></tbody></table></div><p class="note" aria-live="polite"><b>Score: <span class="got">0</span> of 14.</b> <span class="verdict"></span></p></div>
-<div class="ex" data-ex="pc1"><h4><span class="num">6.1</span>Pass the beginner check <span class="tag">beginner</span></h4><p>The pass mark is 11 of 14, with no Part B row at 0. If you fall short, go back to the section of your lowest row and try again with a new file.</p></div>
+<div class="ex" data-ex="pc1"><h4><span class="num">6.1</span>Pass the beginner check <span class="tag">beginner</span></h4><p>The pass mark is 11 of 14, with no Part B row at 0. If you fall short, go back to the section of your lowest row and try again with a new file.</p><details class="io" id="io-pc1"><summary>3 samples</summary><p>The samples are for <code>logsum</code> without options. A line fits if it has a date, a level in capitals and some text. Print <code>LEVEL COUNT</code>, highest first, then by name.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">2026-01-02 ERROR disk full
+2026-01-02 INFO started
+2026-01-03 ERROR disk full</pre></td><td><pre>ERROR 2
+INFO 1</pre></td></tr><tr><td><pre class="in">2026-01-02 WARN slow
+2026-01-02 INFO ok
+hello</pre></td><td><pre>INFO 1
+WARN 1
+unreadable 1</pre></td></tr><tr><td><pre class="in">oops
+2026-1-2 INFO short date
+2026-01-02 INFO
+2026-01-02 DEBUG x</pre></td><td><pre>unreadable 3
+DEBUG 1</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="own"><h2>7. Ownership and moving</h2>
@@ -663,8 +756,15 @@ move</code></pre>
 <h3>Value categories in one line each</h3>
 <p>An <b>lvalue</b> has a name and stays. A <b>prvalue</b> is a fresh result. An <b>xvalue</b> is something that has a name but is marked as finished. <code>T&amp;&amp;</code> binds to the last two.</p>
 <p><b>Read.</b> <a href="https://en.cppreference.com/cpp/language/value_category">Value categories</a>, <a href="https://en.cppreference.com/cpp/language/move_constructor">move constructors</a>, <a href="https://en.cppreference.com/cpp/language/copy_elision">copy elision</a>, <a href="https://en.cppreference.com/cpp/memory/unique_ptr">unique_ptr</a>, <a href="https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#r-resource-management">Core Guidelines on resources</a></p>
-<div class="ex" data-ex="p10"><h4><span class="num">7.1</span>Your own unique_ptr <span class="tag">intermediate</span></h4><p>Write it with a custom deleter. Then use it for a <code>FILE*</code>.</p><p><b>Done when</b> <code>sizeof</code> equals that of a plain pointer when the deleter is empty, and copying does not compile.</p></div>
-<div class="ex" data-ex="p11"><h4><span class="num">7.2</span>A tree that does not overflow <span class="tag">intermediate</span></h4><p>Build a list of a million nodes with <code>unique_ptr&lt;Node&gt; next</code>, and let it end. Explain the crash, then fix the destructor.</p><p><b>Done when</b> ten million nodes end without trouble.</p></div>
+<div class="ex" data-ex="p10"><h4><span class="num">7.1</span>Your own unique_ptr <span class="tag">intermediate</span></h4><p>Write it with a custom deleter. Then use it for a <code>FILE*</code>.</p><p><b>Done when</b> <code>sizeof</code> equals that of a plain pointer when the deleter is empty, and copying does not compile.</p><details class="io" id="io-p10"><summary>3 samples</summary><p>Three variables, declared in the order a, b, c. Commands: <code>make VAR NAME</code>, <code>move FROM TO</code>, <code>reset VAR</code>. The deleter prints. At the end all three go away.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">make a 1
+make b 2</pre></td><td><pre>delete 2
+delete 1</pre></td></tr><tr><td><pre class="in">make a 1
+move a b
+reset b</pre></td><td><pre>delete 1</pre></td></tr><tr><td><pre class="in">make a 1
+make b 2
+move a b</pre></td><td><pre>delete 2
+delete 1</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="p11"><h4><span class="num">7.2</span>A tree that does not overflow <span class="tag">intermediate</span></h4><p>Build a list of a million nodes with <code>unique_ptr&lt;Node&gt; next</code>, and let it end. Explain the crash, then fix the destructor.</p><p><b>Done when</b> ten million nodes end without trouble.</p><details class="io" id="io-p11"><summary>3 samples</summary><p>Input: the number of nodes. Count in the constructor and the destructor.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">3</pre></td><td><pre>3 made, 3 freed</pre></td></tr><tr><td><pre class="in">0</pre></td><td><pre>0 made, 0 freed</pre></td></tr><tr><td><pre class="in">10000000</pre></td><td><pre>10000000 made, 10000000 freed</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="poly"><h2>8. Choosing at run time</h2>
@@ -712,8 +812,26 @@ int main() {
 <h3>Lambdas and std::function</h3>
 <p>A lambda is an object with <code>operator()</code>. <code>[x]</code> copies, <code>[&amp;x]</code> refers, <code>[p = std::move(p)]</code> moves in. Do not use <code>[&amp;]</code> for a lambda that lives longer than the block. Store one with <code>std::function</code>, or <code>std::move_only_function</code>. Take one as a parameter with a template, or <code>std::function_ref</code> (C++26).</p>
 <p><b>Read.</b> <a href="https://en.cppreference.com/cpp/language/derived_class">Derived classes</a>, <a href="https://en.cppreference.com/cpp/language/virtual">virtual</a>, <a href="https://en.cppreference.com/cpp/utility/variant">variant</a>, <a href="https://en.cppreference.com/cpp/language/lambda">lambdas</a></p>
-<div class="ex" data-ex="p12"><h4><span class="num">8.1</span>Your own function wrapper <span class="tag">intermediate</span></h4><p>Write <code>Function&lt;int(int)&gt;</code> that stores any callable. This is called <b>type erasure</b>.</p><p><b>Done when</b> it works for a lambda that holds a <code>unique_ptr</code>, and small ones need no allocation.</p></div>
-<div class="ex" data-ex="p13"><h4><span class="num">8.2</span>One problem, two designs <span class="tag">intermediate</span></h4><p>Write a calculator for <code>1 + 2 * (3 - x)</code>: once with virtual functions, once with a variant. Then add "print it" to both.</p><p><b>Done when</b> you can say which one you would choose for <code>sift</code>, and why.</p></div>
+<div class="ex" data-ex="p12"><h4><span class="num">8.1</span>Your own function wrapper <span class="tag">intermediate</span></h4><p>Write <code>Function&lt;int(int)&gt;</code> that stores any callable. This is called <b>type erasure</b>.</p><p><b>Done when</b> it works for a lambda that holds a <code>unique_ptr</code>, and small ones need no allocation.</p><details class="io" id="io-p12"><summary>3 samples</summary><p>First line: x. Then the functions to store and call with x. <code>empty</code> is a wrapper with nothing in it.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">5
+add 3
+times 4</pre></td><td><pre>8
+20</pre></td></tr><tr><td><pre class="in">0
+times 9
+add -1</pre></td><td><pre>0
+-1</pre></td></tr><tr><td><pre class="in">7
+empty
+add 1</pre></td><td><pre>error: empty function
+8</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="p13"><h4><span class="num">8.2</span>One problem, two designs <span class="tag">intermediate</span></h4><p>Write a calculator for <code>1 + 2 * (3 - x)</code>: once with virtual functions, once with a variant. Then add "print it" to both.</p><p><b>Done when</b> you can say which one you would choose for <code>sift</code>, and why.</p><details class="io" id="io-p13"><summary>3 samples</summary><p>Each line gives a name a value, or is a sum to work out. Whole numbers only; <code>/</code> rounds towards zero.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">1 + 2 * 3
+(1 + 2) * 3</pre></td><td><pre>7
+9</pre></td></tr><tr><td><pre class="in">x = 4
+1 + 2 * (3 - x)
+-x * 2</pre></td><td><pre>-1
+-8</pre></td></tr><tr><td><pre class="in">1 / 0
+2 * y
+(1 + 2</pre></td><td><pre>error: division by zero
+error: unknown name y
+error: a ) is missing</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="alg"><h2>9. Algorithms, ranges and errors</h2>
@@ -773,8 +891,24 @@ not a number</code></pre>
 <h3>Exception safety</h3>
 <p>Every function gives one of these promises. <b>Basic:</b> nothing leaks, and objects can still be used. <b>Strong:</b> it worked, or nothing changed. <b>No-throw:</b> it cannot fail. For the strong one: do the work on the side, then swap. Destructors must never throw.</p>
 <p><b>Read.</b> <a href="https://en.cppreference.com/cpp/algorithm">Algorithms</a>, <a href="https://en.cppreference.com/cpp/ranges">ranges</a>, <a href="https://en.cppreference.com/cpp/utility/expected">expected</a>, <a href="https://en.cppreference.com/cpp/language/exceptions">exceptions</a></p>
-<div class="ex" data-ex="p14"><h4><span class="num">9.1</span>No raw loops <span class="tag">intermediate</span></h4><p>Take your word count and your CSV code. Replace each loop that has a name in <code>&lt;algorithm&gt;</code>.</p><p><b>Done when</b> you replaced at least four, and put back the ones that became harder to read.</p></div>
-<div class="ex" data-ex="p15"><h4><span class="num">9.2</span>All or nothing <span class="tag">intermediate</span></h4><p>Write <code>add_all(std::vector&lt;T&gt;&amp;, span&lt;const T&gt;)</code> with the strong promise. Test it with a type that throws on the nth copy.</p><p><b>Done when</b> it holds for every n.</p></div>
+<div class="ex" data-ex="p14"><h4><span class="num">9.1</span>No raw loops <span class="tag">intermediate</span></h4><p>Take your word count and your CSV code. Replace each loop that has a name in <code>&lt;algorithm&gt;</code>.</p><p><b>Done when</b> you replaced at least four, and put back the ones that became harder to read.</p><details class="io" id="io-p14"><summary>3 samples</summary><p>The faster or cleaner version must still give the same output: <code>COUNT WORD</code>, highest first, ten lines at most.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">go go gone go</pre></td><td><pre>3 go
+1 gone</pre></td></tr><tr><td><pre class="in">b
+a
+b
+a
+c</pre></td><td><pre>2 a
+2 b
+1 c</pre></td></tr><tr><td><pre class="in">é e é
+E e é</pre></td><td><pre>3 é
+2 e
+1 E</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="p15"><h4><span class="num">9.2</span>All or nothing <span class="tag">intermediate</span></h4><p>Write <code>add_all(std::vector&lt;T&gt;&amp;, span&lt;const T&gt;)</code> with the strong promise. Test it with a type that throws on the nth copy.</p><p><b>Done when</b> it holds for every n.</p><details class="io" id="io-p15"><summary>3 samples</summary><p>Lines: the vector, what to add, and which copy throws (0 means none).</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">1 2
+3 4
+0</pre></td><td><pre>1 2 3 4</pre></td></tr><tr><td><pre class="in">1 2
+3 4
+2</pre></td><td><pre>error, still 1 2</pre></td></tr><tr><td><pre class="in">1
+2 3
+3</pre></td><td><pre>1 2 3</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="tools"><h2>10. Tests, builds and tools</h2>
@@ -790,8 +924,23 @@ not a number</code></pre>
 </ul>
 <p>CMake works with <b>targets</b>. Say what each one needs with <code>target_link_libraries</code> and <code>target_compile_features</code>, and use <code>PUBLIC</code> only if its users need it too. Do not set global flags.</p>
 <p><b>Read.</b> <a href="https://cmake.org/cmake/help/latest/guide/tutorial/index.html">CMake tutorial</a>, <a href="https://gcc.gnu.org/onlinedocs/gcc/Instrumentation-Options.html">GCC's instrumentation options</a>, <a href="https://clang.llvm.org/extra/clang-tidy/">clang-tidy</a></p>
-<div class="ex" data-ex="p16"><h4><span class="num">10.1</span>Prove that a test can fail <span class="tag">intermediate</span></h4><p>Take five of your tests. Break the code on purpose, in one line each time, and see whether the test notices.</p><p><b>Done when</b> every break is caught, or you wrote the missing test.</p></div>
-<div class="ex" data-ex="p17"><h4><span class="num">10.2</span>Fuzz your CSV reader <span class="tag">intermediate</span></h4><p>Write a fuzz target that reads any bytes, writes them out again, and reads that. Both results must be equal.</p><p><b>Done when</b> it runs for ten minutes with the sanitizers and finds nothing.</p></div>
+<div class="ex" data-ex="p16"><h4><span class="num">10.1</span>Prove that a test can fail <span class="tag">intermediate</span></h4><p>Take five of your tests. Break the code on purpose, in one line each time, and see whether the test notices.</p><p><b>Done when</b> every break is caught, or you wrote the missing test.</p><details class="io" id="io-p16"><summary>3 samples</summary><p>A warm-up. The first line is a broken version of <code>average(a, b)</code> for positive whole numbers, the second a test case. Print both results, and whether the case catches it.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">a/2 + b/2
+4 8</pre></td><td><pre>right 6, broken 6: not caught</pre></td></tr><tr><td><pre class="in">a/2 + b/2
+3 5</pre></td><td><pre>right 4, broken 3: caught</pre></td></tr><tr><td><pre class="in">a + b/2
+0 8</pre></td><td><pre>right 4, broken 4: not caught</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="p17"><h4><span class="num">10.2</span>Fuzz your CSV reader <span class="tag">intermediate</span></h4><p>Write a fuzz target that reads any bytes, writes them out again, and reads that. Both results must be equal.</p><p><b>Done when</b> it runs for ten minutes with the sanitizers and finds nothing.</p><details class="io" id="io-p17"><summary>3 samples</summary><p>Input: a CSV file. Write it out again, with quotes only where they are needed.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">a,b
+"1",2</pre></td><td><pre>a,b
+1,2</pre></td></tr><tr><td><pre class="in">name
+"say ""hi"""
+"x,y"</pre></td><td><pre>name
+"say ""hi"""
+"x,y"</pre></td></tr><tr><td><pre class="in">a,b
+"two
+lines",
+ ,"z"</pre></td><td><pre>a,b
+"two
+lines",
+ ,z</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="b2"><h2>11. Build sift, level 2: a query language</h2>
@@ -823,7 +972,20 @@ not a number</code></pre>
 <p><b>The idea.</b> With no <code>order by</code> and no groups you can stop reading at the limit. That makes <code>limit 10</code> quick on a huge file.</p>
 <p><b>Check it.</b> <code>python3 accept.py sift path/to/sift</code> ends with <code>ALL OK</code>. It asks SQLite the same eleven questions.</p>
 </li></ol>
-<div class="ex" data-ex="p18"><h4><span class="num">11.1</span>Improve it: log files <span class="tag">intermediate</span></h4><p>Add <code>-j</code> for files with one JSON object for each line. Columns come from the keys.</p><p><b>Done when</b> <code>sift -j "select up, count(*) group by up" pulse-history.jsonl</code> works on a history file from <a href="https://artifacts.sjf.gdn/go.html">pulse</a>, or on one of your own.</p></div>
+<div class="ex" data-ex="p18"><h4><span class="num">11.1</span>Improve it: log files <span class="tag">intermediate</span></h4><p>Add <code>-j</code> for files with one JSON object for each line. Columns come from the keys.</p><p><b>Done when</b> <code>sift -j "select up, count(*) group by up" pulse-history.jsonl</code> works on a history file from <a href="https://artifacts.sjf.gdn/go.html">pulse</a>, or on one of your own.</p><details class="io" id="io-p18"><summary>3 samples</summary><p>First line: the key to group by. Then the JSON lines. Print the answer of <code>select KEY, count(*) group by KEY order by 1</code>.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">up
+{"site":"a","up":true}
+{"site":"b","up":false}
+{"site":"a","up":true}</pre></td><td><pre>up,count(*)
+false,1
+true,2</pre></td></tr><tr><td><pre class="in">site
+{"site":"x y"}
+{"site":"b"}
+{"site":"b"}</pre></td><td><pre>site,count(*)
+b,2
+x y,1</pre></td></tr><tr><td><pre class="in">code
+{"code":200}
+{"code":200,"ms":5}</pre></td><td><pre>code,count(*)
+200,2</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="c2"><h2>12. Level check 2: intermediate</h2>
@@ -858,7 +1020,27 @@ int main() {
 <tr><td>Part B: after a copy or a move of the whole cache, both are right (or copying does not compile)</td><td><select id="s2-3" aria-label="Points for Part B: after a copy or a move of the whole cache, both are right (or copying does not compile)"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
 <tr><td>Part B: a test compares it with a slow simple version on random commands, with the sanitizers on</td><td><select id="s2-4" aria-label="Points for Part B: a test compares it with a slow simple version on random commands, with the sanitizers on"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
 <tr><td>Part C: cause and fix</td><td><select id="s2-5" aria-label="Points for Part C: cause and fix"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr></tbody></table></div><p class="note" aria-live="polite"><b>Score: <span class="got">0</span> of 15.</b> <span class="verdict"></span></p></div>
-<div class="ex" data-ex="pc2"><h4><span class="num">12.1</span>Pass the intermediate check <span class="tag">intermediate</span></h4><p>The pass mark is 12 of 15, with no Part B row at 0.</p></div>
+<div class="ex" data-ex="pc2"><h4><span class="num">12.1</span>Pass the intermediate check <span class="tag">intermediate</span></h4><p>The pass mark is 12 of 15, with no Part B row at 0.</p><details class="io" id="io-pc2"><summary>3 samples</summary><p>The samples are for <code>Lru</code>. First line: how many items fit. Then <code>put K V</code> and <code>get K</code>.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">2
+put a 1
+put b 2
+put c 3
+get a
+get c</pre></td><td><pre>(none)
+3</pre></td></tr><tr><td><pre class="in">2
+put a 1
+put b 2
+get a
+put c 3
+get b
+get a</pre></td><td><pre>1
+(none)
+1</pre></td></tr><tr><td><pre class="in">1
+put a 1
+put a 2
+get a
+put b 3
+get a</pre></td><td><pre>2
+(none)</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="tmpl"><h2>13. Templates and concepts</h2>
@@ -918,8 +1100,24 @@ int main() { half("text"); }</code></pre>
 <ul><li>Templates belong in headers, because each file that uses one must see all of it.</li>
 <li>Each new type makes new code. Keep the part that does not depend on the type in a normal function.</li>
 </ul>
-<div class="ex" data-ex="p19"><h4><span class="num">13.1</span>Your own vector <span class="tag">hard</span></h4><p>Write <code>Vec&lt;T&gt;</code>: memory without objects in it, then <code>push_back</code>, <code>emplace_back</code>, <code>reserve</code>, <code>erase</code>, copy, move.</p><p><b>Done when</b> it works for a type that cannot be copied, one that throws, and the call <code>v.push_back(v[0])</code>, with the sanitizers on.</p></div>
-<div class="ex" data-ex="p20"><h4><span class="num">13.2</span>Units that cannot be mixed <span class="tag">hard</span></h4><p>Write <code>Quantity&lt;Unit, T&gt;</code>, so that metres plus seconds does not compile, and metres divided by seconds is a speed.</p><p><b>Done when</b> a wrong mix gives an error of three lines, and the machine code is that of plain numbers.</p></div>
+<div class="ex" data-ex="p19"><h4><span class="num">13.1</span>Your own vector <span class="tag">hard</span></h4><p>Write <code>Vec&lt;T&gt;</code>: memory without objects in it, then <code>push_back</code>, <code>emplace_back</code>, <code>reserve</code>, <code>erase</code>, copy, move.</p><p><b>Done when</b> it works for a type that cannot be copied, one that throws, and the call <code>v.push_back(v[0])</code>, with the sanitizers on.</p><details class="io" id="io-p19"><summary>3 samples</summary><p>Commands: <code>push X</code>, <code>pop</code>, <code>insert I X</code>, <code>remove I</code>. Print the list after each one, or an error.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">push a
+push b
+pop</pre></td><td><pre>[a]
+[a, b]
+[a]</pre></td></tr><tr><td><pre class="in">push b
+insert 0 a
+insert 2 c
+remove 1</pre></td><td><pre>[b]
+[a, b]
+[a, b, c]
+[a, c]</pre></td></tr><tr><td><pre class="in">pop
+push a
+remove 1
+insert 5 z</pre></td><td><pre>error: empty
+[a]
+error: index 1, length 1
+error: index 5, length 1</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="p20"><h4><span class="num">13.2</span>Units that cannot be mixed <span class="tag">hard</span></h4><p>Write <code>Quantity&lt;Unit, T&gt;</code>, so that metres plus seconds does not compile, and metres divided by seconds is a speed.</p><p><b>Done when</b> a wrong mix gives an error of three lines, and the machine code is that of plain numbers.</p><details class="io" id="io-p20"><summary>3 samples</summary><p>Input: a calculation with units. Print the result with its unit, or say that it does not compile.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">6 m / 2 s</pre></td><td><pre>3 m/s</pre></td></tr><tr><td><pre class="in">1 m + 1 s</pre></td><td><pre>does not compile</pre></td></tr><tr><td><pre class="in">4 m + 3 m</pre></td><td><pre>7 m</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="comp"><h2>14. Work while compiling</h2>
@@ -969,8 +1167,26 @@ struct Hit { std::string path; int ms; };
 int main() { std::println("{}", show(Hit{"/a", 12})); }</code></pre>
 <p class="lang">It prints</p><pre class="out"><code>path=/a ms=12 </code></pre>
 <p><b>Read.</b> <a href="https://en.cppreference.com/cpp/language/constexpr">constexpr</a>, <a href="https://en.cppreference.com/cpp/language/constant_expression">constant expressions</a>, <a href="https://en.cppreference.com/cpp/language/consteval">consteval</a>, <a href="https://en.cppreference.com/cpp/meta/reflection">the reflection library</a>, <a href="https://wg21.link/p2996">the proposal, with many examples</a></p>
-<div class="ex" data-ex="p21"><h4><span class="num">14.1</span>A format that is checked <span class="tag">hard</span></h4><p>Write <code>match&lt;"a*b?"&gt;(text)</code>, where the pattern is a template parameter that is read while compiling.</p><p><b>Done when</b> a bad pattern is a compile error with your own message.</p></div>
-<div class="ex" data-ex="p22"><h4><span class="num">14.2</span>Names for enums <span class="tag">hard</span></h4><p>Write <code>to_string(E)</code> and <code>from_string&lt;E&gt;(text)</code> for any enum, with reflection.</p><p><b>Done when</b> adding a value to the enum needs no other change.</p></div>
+<div class="ex" data-ex="p21"><h4><span class="num">14.1</span>A format that is checked <span class="tag">hard</span></h4><p>Write <code>match&lt;"a*b?"&gt;(text)</code>, where the pattern is a template parameter that is read while compiling.</p><p><b>Done when</b> a bad pattern is a compile error with your own message.</p><details class="io" id="io-p21"><summary>3 samples</summary><p>First line: the pattern. <code>*</code> is any text, <code>?</code> one character, and two stars in a row are a mistake. Then the texts.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">a*b?
+ab1
+axxbz
+ab</pre></td><td><pre>yes
+yes
+no</pre></td></tr><tr><td><pre class="in">*.log
+x.log
+x.log.gz</pre></td><td><pre>yes
+no</pre></td></tr><tr><td><pre class="in">a**b
+axb</pre></td><td><pre>does not compile: two stars in a row</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="p22"><h4><span class="num">14.2</span>Names for enums <span class="tag">hard</span></h4><p>Write <code>to_string(E)</code> and <code>from_string&lt;E&gt;(text)</code> for any enum, with reflection.</p><p><b>Done when</b> adding a value to the enum needs no other change.</p><details class="io" id="io-p22"><summary>3 samples</summary><p>First line: the enum. <code>name N</code> asks for the name of a value, <code>value NAME</code> for the number.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">red green blue
+name 1
+value blue</pre></td><td><pre>green
+2</pre></td></tr><tr><td><pre class="in">red green blue
+value pink
+name 7</pre></td><td><pre>(none)
+(none)</pre></td></tr><tr><td><pre class="in">up down
+name 0
+value down</pre></td><td><pre>up
+1</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="conc"><h2>15. Threads, atomics and the memory model</h2>
@@ -1060,8 +1276,46 @@ int main() {
 <li><code>std::async</code> gives a future whose destructor <b>waits</b>. If you do not keep it, nothing runs at the same time.</li>
 <li>Two counters side by side in memory slow each other down, even with no shared data. This is <b>false sharing</b>. Use <code>alignas(64)</code>.</li>
 </ul>
-<div class="ex" data-ex="p23"><h4><span class="num">15.1</span>A thread pool <span class="tag">hard</span></h4><p>Write a pool with <code>submit(f)</code> that gives a <code>std::future</code>, and a clean stop.</p><p><b>Done when</b> 10,000 jobs run, an exception comes out of the future, and the thread sanitizer is quiet.</p></div>
-<div class="ex" data-ex="p24"><h4><span class="num">15.2</span>A queue without locks <span class="tag">hard</span></h4><p>One producer, one consumer, a ring of fixed size. Use two atomic indexes, on two cache lines.</p><p><b>Done when</b> the thread sanitizer is quiet over a hundred million items, you can defend each memory order, and it beats the queue above by a factor you measured.</p></div>
+<div class="ex" data-ex="p23"><h4><span class="num">15.1</span>A thread pool <span class="tag">hard</span></h4><p>Write a pool with <code>submit(f)</code> that gives a <code>std::future</code>, and a clean stop.</p><p><b>Done when</b> 10,000 jobs run, an exception comes out of the future, and the thread sanitizer is quiet.</p><details class="io" id="io-p23"><summary>3 samples</summary><p>One job on each line: square the number. Any other text makes the job throw. Print the results in the order of the input.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">2
+3
+4</pre></td><td><pre>4
+9
+16
+3 jobs ended</pre></td></tr><tr><td><pre class="in">5
+bad
+-1</pre></td><td><pre>25
+failed
+1
+3 jobs ended</pre></td></tr><tr><td><pre class="in">10</pre></td><td><pre>100
+1 job ended</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="p24"><h4><span class="num">15.2</span>A queue without locks <span class="tag">hard</span></h4><p>One producer, one consumer, a ring of fixed size. Use two atomic indexes, on two cache lines.</p><p><b>Done when</b> the thread sanitizer is quiet over a hundred million items, you can defend each memory order, and it beats the queue above by a factor you measured.</p><details class="io" id="io-p24"><summary>3 samples</summary><p>The samples use one thread, to check the ring itself. First line: how many items fit. Then <code>send X</code> and <code>recv</code>.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">2
+send a
+send b
+send c
+recv
+send c</pre></td><td><pre>ok
+ok
+full
+a
+ok</pre></td></tr><tr><td><pre class="in">1
+recv
+send x
+recv
+recv</pre></td><td><pre>empty
+ok
+x
+empty</pre></td></tr><tr><td><pre class="in">2
+send a
+recv
+send b
+send c
+recv
+recv</pre></td><td><pre>ok
+a
+ok
+ok
+b
+c</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="coro"><h2>16. Coroutines</h2>
@@ -1121,7 +1375,7 @@ int main() {
 <p class="warn">A coroutine that takes <code>const std::string&amp;</code> keeps a reference. At its first stop the caller may go on and destroy the string. Take parameters of coroutines by value.</p>
 <p>For networks there is still no finished piece in the standard library. Use <a href="https://think-async.com/Asio/">Asio</a>, and read about <a href="https://en.cppreference.com/cpp/execution">std::execution</a>, the new framework in C++26.</p>
 <p><b>Read.</b> <a href="https://en.cppreference.com/cpp/language/coroutines">Coroutines</a>, <a href="https://en.cppreference.com/cpp/coroutine/generator">generator</a>, <a href="https://lewissbaker.github.io/">Lewis Baker's articles</a></p>
-<div class="ex" data-ex="p25"><h4><span class="num">16.1</span>Your own task type <span class="tag">hard</span></h4><p>Write <code>Task&lt;T&gt;</code> with <code>co_await</code>, so that one coroutine can wait for another. Pass on results and exceptions.</p><p><b>Done when</b> a chain of 100,000 tasks does not overflow the stack. (Look up "symmetric transfer".)</p></div>
+<div class="ex" data-ex="p25"><h4><span class="num">16.1</span>Your own task type <span class="tag">hard</span></h4><p>Write <code>Task&lt;T&gt;</code> with <code>co_await</code>, so that one coroutine can wait for another. Pass on results and exceptions.</p><p><b>Done when</b> a chain of 100,000 tasks does not overflow the stack. (Look up "symmetric transfer".)</p><details class="io" id="io-p25"><summary>3 samples</summary><p>Input: a chain of tasks where each waits for the next and adds 1, and the number of the task that throws (0 means none).</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">5 0</pre></td><td><pre>5</pre></td></tr><tr><td><pre class="in">100000 0</pre></td><td><pre>100000</pre></td></tr><tr><td><pre class="in">10 7</pre></td><td><pre>error from task 7</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="b3"><h2>17. Build sift, level 3: typed, parallel, streaming</h2>
@@ -1155,7 +1409,29 @@ int main() {
 <p>Sort pieces, write them to temporary files, and merge them.</p>
 <p><b>Check it.</b> <code>order by</code> works on the 20 GB file, and the temporary files are gone after Ctrl-C too.</p>
 </li></ol>
-<div class="ex" data-ex="p26"><h4><span class="num">17.1</span>Improve it: join two files <span class="tag">hard</span></h4><p>Add <code>join other.csv on id</code>. Put the smaller file in a hash table.</p><p><b>Done when</b> SQLite gives the same rows, also when a key appears twice on both sides.</p></div>
+<div class="ex" data-ex="p26"><h4><span class="num">17.1</span>Improve it: join two files <span class="tag">hard</span></h4><p>Add <code>join other.csv on id</code>. Put the smaller file in a hash table.</p><p><b>Done when</b> SQLite gives the same rows, also when a key appears twice on both sides.</p><details class="io" id="io-p26"><summary>3 samples</summary><p>Input: two files with an empty line between them. Print the joined rows in the order of the first file, then of the second.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">id,name
+1,a
+2,b
+
+id,ms
+2,20
+1,10</pre></td><td><pre>id,name,ms
+1,a,10
+2,b,20</pre></td></tr><tr><td><pre class="in">id,name
+1,a
+1,b
+
+id,ms
+1,5
+1,6</pre></td><td><pre>id,name,ms
+1,a,5
+1,a,6
+1,b,5
+1,b,6</pre></td></tr><tr><td><pre class="in">id,name
+1,a
+
+id,ms
+3,5</pre></td><td><pre>id,name,ms</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="c3"><h2>18. Level check 3: advanced</h2>
@@ -1190,7 +1466,10 @@ int main() {
 <tr><td>Part B: an exception in the middle ends everything with no deadlock (run it 1000 times)</td><td><select id="s3-3" aria-label="Points for Part B: an exception in the middle ends everything with no deadlock (run it 1000 times)"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
 <tr><td>Part B: the thread and address sanitizers are quiet</td><td><select id="s3-4" aria-label="Points for Part B: the thread and address sanitizers are quiet"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
 <tr><td>Part C: cause and fix</td><td><select id="s3-5" aria-label="Points for Part C: cause and fix"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr></tbody></table></div><p class="note" aria-live="polite"><b>Score: <span class="got">0</span> of 15.</b> <span class="verdict"></span></p></div>
-<div class="ex" data-ex="pc3"><h4><span class="num">18.1</span>Pass the advanced check <span class="tag">hard</span></h4><p>The pass mark is 12 of 15, with no Part B row at 0.</p></div>
+<div class="ex" data-ex="pc3"><h4><span class="num">18.1</span>Pass the advanced check <span class="tag">hard</span></h4><p>The pass mark is 12 of 15, with no Part B row at 0.</p><details class="io" id="io-pc3"><summary>3 samples</summary><p>The samples are for <code>pipeline</code>. First line: the stages. <code>fail:N</code> throws when it gets N. Second line: the items.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">double inc
+1 2 3</pre></td><td><pre>3 5 7</pre></td></tr><tr><td><pre class="in">inc fail:3 double
+1 2 5</pre></td><td><pre>error: 3</pre></td></tr><tr><td><pre class="in">inc
+10 9 8 7 6 5 4 3 2 1</pre></td><td><pre>11 10 9 8 7 6 5 4 3 2</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="low"><h2>19. Objects, memory and undefined behaviour</h2>
@@ -1244,8 +1523,52 @@ int main() {
 }</code></pre>
 <p class="lang">It prints</p><pre class="out"><code>true</code></pre>
 <p><b>Read.</b> <a href="https://en.cppreference.com/cpp/language/ub">Undefined behaviour</a>, <a href="https://en.cppreference.com/cpp/language/object">objects</a>, <a href="https://en.cppreference.com/cpp/language/reinterpret_cast#Type_accessibility">the aliasing rule</a>, <a href="https://en.cppreference.com/cpp/memory#Memory_resources">memory resources</a>, <a href="https://blog.llvm.org/2011/05/what-every-c-programmer-should-know.html">What every C programmer should know about undefined behavior</a></p>
-<div class="ex" data-ex="p27"><h4><span class="num">19.1</span>See the compiler use it <span class="tag">hard</span></h4><p>Write a function with a null check <b>after</b> the pointer is used. Look at the result with <code>-O2</code> in <a href="https://godbolt.org/">Compiler Explorer</a>.</p><p><b>Done when</b> you found the check that is gone, and can explain which rule allowed it.</p></div>
-<div class="ex" data-ex="p28"><h4><span class="num">19.2</span>Your own arena <span class="tag">hard</span></h4><p>Write an arena with the right alignment, growth, and a check for destructors. Connect it as a <code>std::pmr::memory_resource</code>.</p><p><b>Done when</b> it passes with the sanitizers, and building a <code>std::pmr::map</code> of a million items is measurably faster.</p></div>
+<div class="ex" data-ex="p27"><h4><span class="num">19.1</span>See the compiler use it <span class="tag">hard</span></h4><p>Write a function with a null check <b>after</b> the pointer is used. Look at the result with <code>-O2</code> in <a href="https://godbolt.org/">Compiler Explorer</a>.</p><p><b>Done when</b> you found the check that is gone, and can explain which rule allowed it.</p><details class="io" id="io-p27"><summary>3 samples</summary><p>Here the input is a program, and the expected output is the rule it breaks. The compiler may use each of these rules to remove your check.</p>
+<pre data-run="cpp" data-flags="-fsanitize=undefined -fno-sanitize-recover=all" data-want="crash" data-text="load of null pointer"><code>#include &lt;print&gt;
+int first(int* p) {
+    int x = *p;
+    if (!p) return -1; // too late: *p says that p is not null
+    return x;
+}
+int main(int argc, char**) { std::println("{}", first(argc &gt; 5 ? &amp;argc : nullptr)); }</code></pre>
+<p class="lang">It stops with</p><pre class="err">load of null pointer</pre>
+<pre data-run="cpp" data-flags="-fsanitize=undefined -fno-sanitize-recover=all" data-want="crash" data-text="signed integer overflow"><code>#include &lt;climits&gt;
+#include &lt;print&gt;
+bool bigger(int x) {
+    int next = x + 1;
+    return next &gt; x; // may become "true"
+}
+int main(int argc, char**) { std::println("{}", bigger(INT_MAX - 1 + argc)); }</code></pre>
+<p class="lang">It stops with</p><pre class="err">signed integer overflow</pre>
+<pre data-run="cpp" data-flags="-fsanitize=undefined -fno-sanitize-recover=all" data-want="crash" data-text="out of bounds"><code>#include &lt;print&gt;
+int at(int i) {
+    int a[4] = {1, 2, 3, 4};
+    return a[i]; // so i must be 0 to 3
+}
+int main(int argc, char**) { std::println("{}", at(argc + 3)); }</code></pre>
+<p class="lang">It stops with</p><pre class="err">out of bounds</pre>
+</details></div>
+<div class="ex" data-ex="p28"><h4><span class="num">19.2</span>Your own arena <span class="tag">hard</span></h4><p>Write an arena with the right alignment, growth, and a check for destructors. Connect it as a <code>std::pmr::memory_resource</code>.</p><p><b>Done when</b> it passes with the sanitizers, and building a <code>std::pmr::map</code> of a million items is measurably faster.</p><details class="io" id="io-p28"><summary>3 samples</summary><p>First line: the size of the block. Then requests: size and alignment. Print the place of each from the start, or <code>full</code>. <code>reset</code> frees all.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">64
+10 1
+8 8
+1 1
+4 4</pre></td><td><pre>0
+16
+24
+28</pre></td></tr><tr><td><pre class="in">16
+8 8
+4 4
+8 8
+4 4</pre></td><td><pre>0
+8
+full
+12</pre></td></tr><tr><td><pre class="in">32
+20 4
+reset
+5 1
+16 16</pre></td><td><pre>0
+0
+16</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="fast"><h2>20. Speed</h2>
@@ -1287,8 +1610,13 @@ int main() {
 <h3>Measure without fooling yourself</h3>
 <p>Use <a href="https://github.com/google/benchmark">Google Benchmark</a>. Make sure the compiler does not remove the work. Look at <code>perf stat</code>: cycles, instructions, cache misses, wrong guesses. Run it many times, on a quiet machine, and compare distributions.</p>
 <p><b>Read.</b> <a href="https://www.agner.org/optimize/">Agner Fog's optimization manuals</a>, <a href="https://people.freebsd.org/~lstewart/articles/cpumemory.pdf">What every programmer should know about memory</a>, <a href="https://en.algorithmica.org/hpc/">Algorithms for Modern Hardware</a></p>
-<div class="ex" data-ex="p29"><h4><span class="num">20.1</span>Feel the cache <span class="tag">hard</span></h4><p>Sum a matrix of 4096 by 4096 by rows and by columns. Then walk a linked list in order and in random order.</p><p><b>Done when</b> you have a chart, and <code>perf stat</code> explains it.</p></div>
-<div class="ex" data-ex="p30"><h4><span class="num">20.2</span>Find the commas <span class="tag">hard</span></h4><p>Write a function that gives the position of every comma, quote and line end in a block, with SIMD. Compare with the simple loop.</p><p><b>Done when</b> a fuzz test shows that they agree, and you know the speed of both in GB per second.</p></div>
+<div class="ex" data-ex="p29"><h4><span class="num">20.1</span>Feel the cache <span class="tag">hard</span></h4><p>Sum a matrix of 4096 by 4096 by rows and by columns. Then walk a linked list in order and in random order.</p><p><b>Done when</b> you have a chart, and <code>perf stat</code> explains it.</p><details class="io" id="io-p29"><summary>3 samples</summary><p>Input: n. The item at row i, column j is i * n + j. Print both sums. They must be equal; the times will not be.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">2</pre></td><td><pre>by rows 6
+by columns 6</pre></td></tr><tr><td><pre class="in">3</pre></td><td><pre>by rows 36
+by columns 36</pre></td></tr><tr><td><pre class="in">4096</pre></td><td><pre>by rows 140737479966720
+by columns 140737479966720</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="p30"><h4><span class="num">20.2</span>Find the commas <span class="tag">hard</span></h4><p>Write a function that gives the position of every comma, quote and line end in a block, with SIMD. Compare with the simple loop.</p><p><b>Done when</b> a fuzz test shows that they agree, and you know the speed of both in GB per second.</p><details class="io" id="io-p30"><summary>3 samples</summary><p>Print the position of each comma, double quote and line end, from 0. The line end after the last line counts too.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">a,b</pre></td><td><pre>1 3</pre></td></tr><tr><td><pre class="in">"x,y",z</pre></td><td><pre>0 2 4 5 7</pre></td></tr><tr><td><pre class="in">one,two
+,,
+this line is longer than one block of sixteen,ok</pre></td><td><pre>3 7 8 9 10 56 59</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="big"><h2>21. Modules, libraries and the ABI</h2>
@@ -1321,8 +1649,42 @@ int half(const int x)      // a value used in post must be const
 int main(int argc, char**) { std::println("{}", half(2 * argc + 1)); }</code></pre>
 <p class="lang">It stops with</p><pre class="err">contract violation</pre>
 <p><b>Read.</b> <a href="https://en.cppreference.com/cpp/language/modules">Modules</a>, <a href="https://en.cppreference.com/cpp/language/pimpl">pimpl</a>, <a href="https://en.cppreference.com/cpp/language/contracts">contracts</a>, <a href="https://en.cppreference.com/cpp/language/definition#One_Definition_Rule">the one-definition rule</a>, <a href="https://itanium-cxx-abi.github.io/cxx-abi/abi.html">the Itanium C++ ABI</a>, <a href="https://www.akkadia.org/drepper/dsohowto.pdf">How to write shared libraries</a></p>
-<div class="ex" data-ex="p31"><h4><span class="num">21.1</span>Break the ABI <span class="tag">hard</span></h4><p>Make a shared library and a program. Add a member to a class in the library, and build only the library again.</p><p><b>Done when</b> you saw it go wrong, and the same change is safe after you used pimpl. <code>abidiff</code> finds it for you.</p></div>
-<div class="ex" data-ex="p32"><h4><span class="num">21.2</span>Read the standard <span class="tag">hard</span></h4><p>Choose three surprises from this page. Find the words in <a href="https://eel.is/c++draft/">the draft standard</a> that allow each one.</p><p><b>Done when</b> you can quote a paragraph number for each.</p></div>
+<div class="ex" data-ex="p31"><h4><span class="num">21.1</span>Break the ABI <span class="tag">hard</span></h4><p>Make a shared library and a program. Add a member to a class in the library, and build only the library again.</p><p><b>Done when</b> you saw it go wrong, and the same change is safe after you used pimpl. <code>abidiff</code> finds it for you.</p><details class="io" id="io-p31"><summary>3 samples</summary><p>Input: the members, in order. Print the offset of each, and the size, on 64-bit Linux. Let <code>offsetof</code> and <code>sizeof</code> tell you, then do it by hand.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">char int char</pre></td><td><pre>char at 0
+int at 4
+char at 8
+size 12</pre></td></tr><tr><td><pre class="in">int char char</pre></td><td><pre>int at 0
+char at 4
+char at 5
+size 8</pre></td></tr><tr><td><pre class="in">double char pointer short</pre></td><td><pre>double at 0
+char at 8
+pointer at 16
+short at 24
+size 32</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="p32"><h4><span class="num">21.2</span>Read the standard <span class="tag">hard</span></h4><p>Choose three surprises from this page. Find the words in <a href="https://eel.is/c++draft/">the draft standard</a> that allow each one.</p><p><b>Done when</b> you can quote a paragraph number for each.</p><details class="io" id="io-p32"><summary>3 samples</summary><p>Here the input is a surprise, and the expected output is what happens. Find the words in the standard that allow it.</p>
+<pre data-run="cpp"><code>#include &lt;print&gt;
+int main() {
+    unsigned char a = 200, b = 100;
+    auto sum = a + b; // both become int first: see integral promotions
+    std::println("{} {}", sum, sizeof(sum));
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>300 4</code></pre>
+<pre data-run="cpp"><code>#include &lt;print&gt;
+#include &lt;vector&gt;
+int main() {
+    std::vector&lt;int&gt; a(3, 1), b{3, 1}; // see initializer-list constructors
+    std::println("{} {}", a.size(), b.size());
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>3 2</code></pre>
+<pre data-run="cpp"><code>#include &lt;print&gt;
+struct A {
+    virtual int who() { return 1; }
+    A() { saved = who(); } // see virtual calls in a constructor
+    int saved;
+};
+struct B : A { int who() override { return 2; } };
+int main() { std::println("{} {}", B().saved, B().who()); }</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>1 2</code></pre>
+</details></div>
 </section>
 
 <section id="b4"><h2>22. Build sift, level 4: gigabytes per second</h2>
@@ -1358,7 +1720,17 @@ int main(int argc, char**) { std::println("{}", half(2 * argc + 1)); }</code></p
 <p>Measure against <code>awk</code>, SQLite and <a href="https://duckdb.org/">DuckDB</a>. Write down where you lose.</p>
 <p><b>Check it.</b> Others can repeat your numbers with one script. A build with all sanitizers and a minute of fuzzing runs on each push.</p>
 </li></ol>
-<div class="ex" data-ex="p33"><h4><span class="num">22.1</span>Improve it: look at it live <span class="tag">hard</span></h4><p>Add <code>--follow</code>, which keeps a <code>group by</code> up to date while the file grows, and shows it as a table.</p><p><b>Done when</b> it also survives a log file that is renamed and started again.</p></div>
+<div class="ex" data-ex="p33"><h4><span class="num">22.1</span>Improve it: look at it live <span class="tag">hard</span></h4><p>Add <code>--follow</code>, which keeps a <code>group by</code> up to date while the file grows, and shows it as a table.</p><p><b>Done when</b> it also survives a log file that is renamed and started again.</p><details class="io" id="io-p33"><summary>3 samples</summary><p>Each line is a value that arrives. <code>[show]</code> prints the counts so far, sorted by name. <code>[new file]</code> means that the log was renamed and started again.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">200
+200
+404
+[show]</pre></td><td><pre>200=2 404=1</pre></td></tr><tr><td><pre class="in">200
+[show]
+500
+[show]</pre></td><td><pre>200=1
+200=1 500=1</pre></td></tr><tr><td><pre class="in">200
+[new file]
+200
+[show]</pre></td><td><pre>200=2</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="c4"><h2>23. Level check 4: expert</h2>
@@ -1385,7 +1757,8 @@ int main(int argc, char**) { std::println("{}", fits(INT_MAX, argc)); }</code></
 <tr><td>Part B: at most one allocation for each block of the arena, shown by a counter</td><td><select id="s4-3" aria-label="Points for Part B: at most one allocation for each block of the arena, shown by a counter"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
 <tr><td>Part B: a speed in GB per second, and a profile that says what limits it</td><td><select id="s4-4" aria-label="Points for Part B: a speed in GB per second, and a profile that says what limits it"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
 <tr><td>Part C: cause and fix</td><td><select id="s4-5" aria-label="Points for Part C: cause and fix"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr></tbody></table></div><p class="note" aria-live="polite"><b>Score: <span class="got">0</span> of 15.</b> <span class="verdict"></span></p></div>
-<div class="ex" data-ex="pc4"><h4><span class="num">23.1</span>Pass the expert check <span class="tag">hard</span></h4><p>The pass mark is 12 of 15, with no Part B row at 0.</p></div>
+<div class="ex" data-ex="pc4"><h4><span class="num">23.1</span>Pass the expert check <span class="tag">hard</span></h4><p>The pass mark is 12 of 15, with no Part B row at 0.</p><details class="io" id="io-pc4"><summary>3 samples</summary><p>The samples are for the <code>json</code> reader. Print the value again with no spaces, or the place of the error.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">{ "a": [1, 2.5, null], "b": "x y" }</pre></td><td><pre>{"a":[1,2.5,null],"b":"x y"}</pre></td></tr><tr><td><pre class="in">[1, x]</pre></td><td><pre>error: line 1, column 5</pre></td></tr><tr><td><pre class="in">{"a": 1,
+ "b" 2}</pre></td><td><pre>error: line 2, column 6</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="cover"><h2>24. Is this really everything?</h2>
@@ -1428,6 +1801,7 @@ int main(int argc, char**) { std::println("{}", fits(INT_MAX, argc)); }</code></
 <p class="lede">You should not have to believe this page. Here is what was tested, and how you can test it yourself.</p>
 <ul><li><b>Every program runs.</b> Each one was built with GCC 16.2, and what it prints was compared with the page, ten times in a row. Programs that must not compile, and programs that a sanitizer must stop, were checked too, with the error shown.</li>
 <li><b>Every page has a place.</b> The two tables above were compared with the live menus of cppreference.</li>
+<li><b>Every sample is right.</b> Each expected output was compared with that of a <a href="https://github.com/wildtron/artifacts/tree/main/lang-tools/answers.py">reference answer</a>. The samples that are programs were run.</li>
 <li><b>Every link opens.</b></li>
 <li><b>The tool works.</b> <a href="https://github.com/wildtron/artifacts/tree/main/lang-tools/sift">sift</a> gives the same answers as SQLite to eleven questions about 5,000 random rows, and passes 16 more checks. It does so with the address and undefined behaviour sanitizers on as well.</li>
 <li><b>The facts below</b> are in the sources, word for word.</li>
@@ -1441,7 +1815,9 @@ int main(int argc, char**) { std::println("{}", fits(INT_MAX, argc)); }</code></
 <tr><td>Prefer <code>unique_ptr</code></td><td><a data-says="Prefer unique_ptr over shared_ptr unless you need to share ownership" href="https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#r21-prefer-unique_ptr-over-shared_ptr-unless-you-need-to-share-ownership">“Prefer unique_ptr over shared_ptr unless you need to share ownership”</a></td></tr>
 <tr><td>Guard against false wake-ups</td><td><a data-says="Don&#x27;t wait without a condition" href="https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#cp42-dont-wait-without-a-condition">“Don't wait without a condition”</a></td></tr></tbody></table></div>
 <h3>What is not proven</h3>
-<ul><li>The exercises, and levels 3 and 4 of <code>sift</code>, are yours. The working version stops at level 2.</li>
+<ul><li>That your answer is good. The samples show that it is right for a few inputs. "Done when" asks for more, and only you can check that.</li>
+<li>The reference answers are in Python. They prove the expected output, not that a solution in this language is easy.</li>
+<li>Levels 3 and 4 of <code>sift</code> are yours. The working version stops at level 2.</li>
 <li>The module example is shown, not run, because it needs two files. <code>import std;</code> was tried by hand with GCC 16.2, and it works.</li>
 <li>Advice such as "use a vector" is judgement, not fact. The pass marks are my choice.</li>
 <li>Tests show that the programs do what the page says on one compiler. They do not show that the guide suits you. The level checks are for that.</li>
@@ -1453,7 +1829,7 @@ int main(int argc, char**) { std::println("{}", fits(INT_MAX, argc)); }</code></
 <li><b>Build a game:</b> <a href="https://artifacts.sjf.gdn/game-development.html">Game development</a> on this site uses C++.</li>
 <li><b>Read good C++:</b> <a href="https://github.com/fmtlib/fmt">fmt</a>, <a href="https://github.com/simdjson/simdjson">simdjson</a>, <a href="https://github.com/duckdb/duckdb">DuckDB</a>.</li>
 <li><b>Stay up to date:</b> <a href="https://isocpp.org/">isocpp.org</a>, <a href="https://en.cppreference.com/cpp/compiler_support">compiler support</a>, <a href="https://godbolt.org/">Compiler Explorer</a>.</li>
-<li><b>Go deeper into the machine:</b> <a href="https://artifacts.sjf.gdn/systems-programming.html">Systems Programming from Scratch</a>, and the sister guides for <a href="https://artifacts.sjf.gdn/rust.html">Rust</a> and <a href="https://artifacts.sjf.gdn/go.html">Go</a>.</li>
+<li><b>Go deeper into the machine:</b> <a href="https://artifacts.sjf.gdn/systems-programming.html">Systems Programming from Scratch</a>, and the sister guides for <a href="https://artifacts.sjf.gdn/rust.html">Rust</a>, <a href="https://artifacts.sjf.gdn/go.html">Go</a> and <a href="https://artifacts.sjf.gdn/c.html">C</a>.</li>
 </ul>
 </section>
 </main>
@@ -1548,9 +1924,16 @@ int main(int argc, char**) { std::println("{}", fits(INT_MAX, argc)); }</code></
       types:set('any bool byte comparable complex64 complex128 error float32 float64 int int8 int16 int32 int64 rune string uint uint8 uint16 uint32 uint64 uintptr') },
     cpp:{ c:COMMENT, s:[/\b(?:u8|[uUL])?R"([^()\\\s]*)\([\s\S]*?\)\1"/, STRING, CHAR], k:/^[ \t]*#[ \t]*(?:include[ \t]*<[^>\n]+>|\w+)/, t:[],
       words:set('alignas alignof auto break case catch class co_await co_return co_yield concept const consteval constexpr constinit const_cast continue contract_assert decltype default delete do dynamic_cast else enum explicit export extern false final for friend goto if import inline module mutable namespace new noexcept nullptr operator override post pre private protected public reinterpret_cast requires return sizeof static static_assert static_cast struct switch template this thread_local throw true try typedef typename union using virtual volatile while'),
-      types:set('bool char char8_t double float int int32_t int64_t long short signed size_t uint8_t uint32_t uint64_t unsigned void'), capitals:true }
+      types:set('bool char char8_t double float int int32_t int64_t long short signed size_t uint8_t uint32_t uint64_t unsigned void'), capitals:true },
+    luau:{ c:/--\[(=*)\[[\s\S]*?\]\1\]|--[^\n]*/, s:[/\[(=*)\[[\s\S]*?\]\1\]/, /`(?:[^`\\]|\\[\s\S])*`/, STRING, /'(?:[^'\\\n]|\\[\s\S])*'/],
+      k:/\b(?:export[ \t]+)?type(?=[ \t]+[A-Za-z_])/, t:[/@\w+/],   // "type Name = ..." is a keyword, "type(x)" is a call
+      words:set('and break const continue do else elseif end false for function if in local nil not or repeat return self then true until while'),
+      types:set('any boolean buffer never number string thread unknown vector'), capitals:true }
   };
   LANGS.gotest=LANGS.go;
+  LANGS.c=Object.assign({},LANGS.cpp,{
+    words:set('alignas alignof auto break case const constexpr continue default do else enum extern false for goto if inline nullptr register restrict return sizeof static static_assert struct switch thread_local true typedef typeof typeof_unqual union volatile while _Alignas _Alignof _Atomic _Generic _Noreturn _Static_assert _Thread_local'),
+    types:set('bool char double float int int8_t int16_t int32_t int64_t intptr_t long ptrdiff_t short signed size_t ssize_t uint8_t uint16_t uint32_t uint64_t uintptr_t unsigned void FILE _BitInt') });
   var esc=function(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
   // Each language becomes a list of [class, pattern], tried in order at each place in the text.
   Object.keys(LANGS).forEach(function(name){

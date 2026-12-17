@@ -1,0 +1,2187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C from Beginner to Expert</title>
+<meta name="claude:search" content="A complete self-study course for the C language, from first program to undefined behaviour, threads, allocators, SIMD and the ABI. The reader builds spot, a search engine for files, in four levels, with exercises, samples, level checks, progress boxes and a map of the whole language and library. A long reading page with a side menu.">
+<meta name="description" content="Learn all of C, from the first program to undefined behaviour, threads, SIMD and the ABI, while you build spot, which finds any text in your files in a moment. Every program and every sample on the page is tested.">
+<meta name="category" content="Programming">
+<style>
+.uses{color:var(--ink)}
+.warn{background:var(--accent-soft);border-radius:8px;padding:10px 14px}
+ol.steps > li{margin:0 0 18px}
+ol.steps p{margin:4px 0}
+.lang{margin-bottom:0} pre.out{border-left:4px solid var(--md-sys-color-success);border-radius:0 12px 12px 0} pre.err{border-left:4px solid var(--md-sys-color-error);border-radius:0 12px 12px 0}
+.cover td:nth-child(2){min-width:240px} .cover td:first-child,.facts td:first-child{white-space:normal}
+.score table.cmp td:first-child{white-space:normal} .score table.cmp td:last-child{white-space:nowrap}
+.score select{font:inherit;min-height:40px;min-width:64px;padding:4px 8px;border-radius:8px;background:var(--md-sys-color-surface);color:inherit;border:1px solid var(--md-sys-color-outline)}
+.io{margin:8px 0 0} .io > summary{cursor:pointer;padding:8px 0;font-weight:500} .io table{table-layout:fixed;width:100%} .io td{vertical-align:top} .io td pre{margin:0;font:400 13px/1.5 var(--md-mono);padding:8px 10px;background:var(--md-sys-color-surface-container-highest);border-radius:8px}
+.io pre.in:empty::after{content:"(an empty line)";opacity:.7}
+</style>
+<style id="md3">
+/* Material Design 3 theme for every page on artifacts.sjf.gdn.
+   build.js copies this file into each page (as a style element with id md3), so edit it here, then
+   run `node build.js`. Colours are the M3 baseline scheme; each page's own variable names are
+   mapped onto the M3 colour roles at the bottom, so the pages keep their layouts. */
+@import url("https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..700&family=Roboto+Mono:wght@400;500&display=swap");
+
+:root{
+  --md-font:"Roboto Flex",Roboto,system-ui,sans-serif;
+  --md-mono:"Roboto Mono",ui-monospace,monospace;
+  --md-shape-xs:4px; --md-shape-s:8px; --md-shape-m:12px; --md-shape-l:16px; --md-shape-xl:28px;
+  --md-elev-1:0 1px 2px rgb(0 0 0/.3),0 1px 3px 1px rgb(0 0 0/.15);
+  --md-elev-2:0 1px 2px rgb(0 0 0/.3),0 2px 6px 2px rgb(0 0 0/.15);
+  color-scheme:light;
+  --md-sys-color-primary:#6750a4; --md-sys-color-on-primary:#fff;
+  --md-sys-color-primary-container:#eaddff; --md-sys-color-on-primary-container:#21005d;
+  --md-sys-color-secondary:#625b71; --md-sys-color-secondary-container:#e8def8; --md-sys-color-on-secondary-container:#1d192b;
+  --md-sys-color-tertiary:#7d5260; --md-sys-color-tertiary-container:#ffd8e4; --md-sys-color-on-tertiary-container:#31111d;
+  --md-sys-color-error:#b3261e; --md-sys-color-error-container:#f9dedc;
+  --md-sys-color-success:#386a20; --md-sys-color-success-container:#b8f397;
+  --md-sys-color-warning:#7c5800;
+  --md-sys-color-surface:#fef7ff; --md-sys-color-on-surface:#1d1b20; --md-sys-color-on-surface-variant:#49454f;
+  --md-sys-color-surface-container-lowest:#fff; --md-sys-color-surface-container-low:#f7f2fa;
+  --md-sys-color-surface-container:#f3edf7; --md-sys-color-surface-container-high:#ece6f0;
+  --md-sys-color-surface-container-highest:#e6e0e9;
+  --md-sys-color-outline:#79747e; --md-sys-color-outline-variant:#cac4d0;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --md-sys-color-primary:#d0bcff; --md-sys-color-on-primary:#381e72;
+    --md-sys-color-primary-container:#4f378b; --md-sys-color-on-primary-container:#eaddff;
+    --md-sys-color-secondary:#ccc2dc; --md-sys-color-secondary-container:#4a4458; --md-sys-color-on-secondary-container:#e8def8;
+    --md-sys-color-tertiary:#efb8c8; --md-sys-color-tertiary-container:#633b48; --md-sys-color-on-tertiary-container:#ffd8e4;
+    --md-sys-color-error:#f2b8b5; --md-sys-color-error-container:#8c1d18;
+    --md-sys-color-success:#9dd67d; --md-sys-color-success-container:#205107;
+    --md-sys-color-warning:#f6be48;
+    --md-sys-color-surface:#141218; --md-sys-color-on-surface:#e6e0e9; --md-sys-color-on-surface-variant:#cac4d0;
+    --md-sys-color-surface-container-lowest:#0f0d13; --md-sys-color-surface-container-low:#1d1b20;
+    --md-sys-color-surface-container:#211f26; --md-sys-color-surface-container-high:#2b2930;
+    --md-sys-color-surface-container-highest:#36343b;
+    --md-sys-color-outline:#938f99; --md-sys-color-outline-variant:#49454f;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --md-sys-color-primary:#d0bcff; --md-sys-color-on-primary:#381e72;
+  --md-sys-color-primary-container:#4f378b; --md-sys-color-on-primary-container:#eaddff;
+  --md-sys-color-secondary:#ccc2dc; --md-sys-color-secondary-container:#4a4458; --md-sys-color-on-secondary-container:#e8def8;
+  --md-sys-color-tertiary:#efb8c8; --md-sys-color-tertiary-container:#633b48; --md-sys-color-on-tertiary-container:#ffd8e4;
+  --md-sys-color-error:#f2b8b5; --md-sys-color-error-container:#8c1d18;
+  --md-sys-color-success:#9dd67d; --md-sys-color-success-container:#205107;
+  --md-sys-color-warning:#f6be48;
+  --md-sys-color-surface:#141218; --md-sys-color-on-surface:#e6e0e9; --md-sys-color-on-surface-variant:#cac4d0;
+  --md-sys-color-surface-container-lowest:#0f0d13; --md-sys-color-surface-container-low:#1d1b20;
+  --md-sys-color-surface-container:#211f26; --md-sys-color-surface-container-high:#2b2930;
+  --md-sys-color-surface-container-highest:#36343b;
+  --md-sys-color-outline:#938f99; --md-sys-color-outline-variant:#49454f;
+}
+
+/* Each page family's own variables -> M3 roles. Triple :root beats the pages' own
+   light and dark rules, whatever order they come in. */
+:root:root:root{
+  --bg:var(--md-sys-color-surface);
+  --surface:var(--md-sys-color-surface-container-low);
+  --card:var(--md-sys-color-surface-container-low);
+  --side:var(--md-sys-color-surface-container-low);
+  --node:var(--md-sys-color-surface-container-lowest);
+  --row:var(--md-sys-color-surface-container);
+  --ink:var(--md-sys-color-on-surface);
+  --fg:var(--md-sys-color-on-surface);
+  --muted:var(--md-sys-color-on-surface-variant);
+  --line:var(--md-sys-color-outline-variant);
+  --accent:var(--md-sys-color-primary);
+  --accent-soft:var(--md-sys-color-primary-container);
+  --chip:var(--md-sys-color-secondary-container);
+  --code-bg:var(--md-sys-color-surface-container-highest);
+  --code:var(--md-sys-color-surface-container-highest);
+  --track-a:var(--md-sys-color-secondary);
+  --track-b:var(--md-sys-color-success);
+  --ok:var(--md-sys-color-success);
+  --ok-soft:var(--md-sys-color-success-container);
+  --danger:var(--md-sys-color-error);
+  --danger-soft:var(--md-sys-color-error-container);
+  --warn:var(--md-sys-color-warning);
+  --font:var(--md-font);
+  --mono:var(--md-mono);
+}
+
+/* Colours that only some pages use, as M3 roles or extended colours. */
+:root:root:root{
+  --pg:var(--md-sys-color-primary); --my:var(--md-sys-color-warning); --ora:var(--md-sys-color-error);
+  --blue:#0b57d0; --blue-bg:#d3e3fd; --red:var(--md-sys-color-error); --red-bg:var(--md-sys-color-error-container);
+  --purple:var(--md-sys-color-primary); --purple-bg:var(--md-sys-color-primary-container); --on-team:#fff;
+}
+@media (prefers-color-scheme:dark){:root:root:root:not([data-theme="light"]){--blue:#a8c7fa;--blue-bg:#0842a0;--on-team:#1d1b20}}
+:root:root:root[data-theme="dark"]{--blue:#a8c7fa;--blue-bg:#0842a0;--on-team:#1d1b20}
+
+/* ---------- The shared shell: every page gets this layout, type scale and set of components. ---------- */
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--md-bar-h)}
+body{margin:0;background:var(--md-sys-color-surface);color:var(--md-sys-color-on-surface);font:400 16px/1.6 var(--md-font)}
+a{color:var(--md-sys-color-primary);text-underline-offset:2px;overflow-wrap:anywhere}
+code{font:400 .88em var(--md-mono);background:var(--md-sys-color-surface-container-highest);padding:1px 6px;border-radius:var(--md-shape-xs)}
+h1,h2,h3,h4{font-family:var(--md-font);letter-spacing:0;text-wrap:balance}
+h1{font:400 36px/44px var(--md-font);margin:0 0 8px}
+h2{font:400 28px/36px var(--md-font);margin:0 0 12px;scroll-margin-top:16px}
+h3{font:500 20px/28px var(--md-font);margin:28px 0 10px;scroll-margin-top:16px}
+h4{font:500 16px/24px var(--md-font);margin:20px 0 6px}
+button{font:500 14px/20px var(--md-font);letter-spacing:.1px;height:32px;padding:0 14px;border-radius:var(--md-shape-s);cursor:pointer;
+  background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);border:0}
+button:hover{box-shadow:var(--md-elev-1)}
+
+/* page frame: navigation drawer + content column */
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr);max-width:1320px;margin:0 auto}
+nav{position:sticky;top:var(--md-bar-h);height:calc(100vh - var(--md-bar-h));overflow-y:auto;padding:20px 12px 24px;
+  background:none;border:0;border-right:1px solid var(--md-sys-color-outline-variant)}
+nav .brand{font:500 22px/28px var(--md-font);padding:0 12px;margin-bottom:4px}
+nav .overall{font:400 12px/16px var(--md-font);color:var(--md-sys-color-on-surface-variant);padding:0 12px;margin-bottom:8px}
+nav .bar,.pbar{height:4px;margin:0 12px 16px;border-radius:2px;overflow:hidden;background:var(--md-sys-color-secondary-container)}
+nav .bar span,.pbar i{display:block;height:100%;width:0;background:var(--md-sys-color-primary);transition:width .3s}
+nav ul{list-style:none;margin:0;padding:0}
+nav li a,nav .links a{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border-radius:20px;
+  color:var(--md-sys-color-on-surface-variant);text-decoration:none;font:500 14px/20px var(--md-font);letter-spacing:.1px}
+nav li a:hover,nav .links a:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent);color:var(--md-sys-color-on-surface)}
+nav li a:focus-visible{background:var(--md-sys-color-secondary-container)}
+nav li.part{font:500 12px/16px var(--md-font);letter-spacing:.5px;text-transform:uppercase;color:var(--md-sys-color-on-surface-variant);padding:16px 12px 4px}
+.prog{font-size:12px;color:var(--md-sys-color-on-surface-variant);font-variant-numeric:tabular-nums;white-space:nowrap}
+.prog.done{color:var(--md-sys-color-success);font-weight:500}
+nav .tools{margin:16px 12px 0;display:flex;gap:8px;flex-wrap:wrap}
+main{padding:32px 48px 80px;min-width:0}
+header.hero{margin-bottom:24px}
+header.hero h1{font:400 36px/44px var(--md-font);margin:0 0 8px}
+header.hero p{color:var(--md-sys-color-on-surface-variant);margin:0 0 6px}
+.uses{color:var(--md-sys-color-on-surface)}
+.lede{font-size:18px;line-height:28px;color:var(--md-sys-color-on-surface-variant);margin-top:0}
+
+/* content cards */
+main > section,section.module,section.block{background:var(--md-sys-color-surface-container-low);border:0;border-radius:var(--md-shape-l);
+  padding:24px 28px;margin:16px 0;scroll-margin-top:12px}
+main > section > h2:first-child,section.module > h2:first-child,section.block > h2:first-child{margin-top:0}
+pre{background:var(--md-sys-color-surface-container-highest);padding:12px 16px;border-radius:var(--md-shape-m);overflow-x:auto;font-size:13px;line-height:1.5;margin:8px 0}
+pre code{background:none;padding:0;word-break:normal}
+main p code,main li code,main td code{overflow-wrap:anywhere;word-break:break-word}
+code,pre{font-variant-ligatures:none}
+.tbl{overflow-x:auto;margin:10px 0 16px;border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-shape-m)}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:20px}
+th,td{text-align:left;padding:10px 14px;vertical-align:top;border-bottom:1px solid var(--md-sys-color-outline-variant)}
+th{background:var(--md-sys-color-surface-container-high);font-weight:500;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:first-child code,table.cmp td:first-child,table.cmp th:first-child{white-space:nowrap}
+.note{background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container);border-radius:var(--md-shape-m);padding:12px 16px}
+.note a,.note code{color:inherit}
+details{border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-shape-m);padding:8px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:500}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0}
+.flow span{position:relative;border:1px solid var(--md-sys-color-outline);border-radius:var(--md-shape-s);padding:4px 12px;font:500 14px/24px var(--md-font)}
+.flow span:not(:last-child)::after{content:"→";position:absolute;left:100%;margin-left:5px;color:var(--md-sys-color-primary)}
+.flow span:not(:last-child){margin-right:22px}
+.src{margin:14px 0 -4px;font:500 12px/16px var(--md-mono);color:var(--md-sys-color-on-surface-variant)}
+main li{margin:3px 0}
+dl div{padding:8px 0;border-bottom:1px solid var(--md-sys-color-outline-variant)}
+dt{font-weight:500}dd{margin:0;color:var(--md-sys-color-on-surface-variant)}
+ul.checklist{list-style:none;padding:0;margin:8px 0 16px}
+li.task label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:var(--md-shape-s);cursor:pointer}
+li.task label:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent)}
+li.task input{margin-top:4px;width:18px;height:18px;flex:none}
+li.task input:checked + span{color:var(--md-sys-color-on-surface-variant);text-decoration:line-through}
+
+/* exercises */
+.exhead{margin-top:28px;padding-top:12px;border-top:1px solid var(--md-sys-color-outline-variant);font:500 20px/28px var(--md-font)}
+.ex{border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-shape-m);padding:16px 20px;margin:14px 0;background:var(--md-sys-color-surface)}
+.ex.done{opacity:.65}
+.ex h4{display:flex;align-items:center;gap:10px;margin:0 0 6px;font:500 16px/24px var(--md-font)}
+.ex h4 input{width:18px;height:18px;flex:none;margin:0}
+.ex .num{font:500 12px/20px var(--md-mono);background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container);border-radius:var(--md-shape-xs);padding:0 8px}
+.ex .tag{font:500 12px/20px var(--md-font);color:var(--md-sys-color-on-surface-variant);border:1px solid var(--md-sys-color-outline);border-radius:var(--md-shape-s);padding:0 8px}
+.ex > p{margin:4px 0 8px}
+.ex details{background:var(--md-sys-color-surface-container-low)}
+.expect .lbl{font:500 12px/16px var(--md-font);text-transform:uppercase;letter-spacing:.5px;color:var(--md-sys-color-on-surface-variant);margin-top:10px}
+.out td{font:400 13px var(--md-mono);white-space:pre}
+.out th{font:500 12px var(--md-mono)}
+.rows,.more{font-size:12px;color:var(--md-sys-color-on-surface-variant);margin:-8px 0 6px}
+.lang{font:500 12px/16px var(--md-font);color:var(--md-sys-color-on-surface-variant);margin-top:8px}
+pre.err{color:var(--md-sys-color-error);white-space:pre-wrap}
+.why{font-size:14px;color:var(--md-sys-color-on-surface-variant);margin:8px 0 0}
+details .why{margin:0}
+.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.vs > div > b{display:block;font-size:13px;margin-top:6px}
+
+/* filters and project cards used by the roadmap and curriculum pages */
+nav .barrow{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:0 12px 12px;font-size:14px}
+nav .links{display:flex;flex-direction:column;margin-top:8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:32px;padding:0 12px;border:1px solid var(--md-sys-color-outline);background:none;color:var(--md-sys-color-on-surface-variant);border-radius:var(--md-shape-s);font:500 14px/30px var(--md-font);box-shadow:none}
+.chip:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent);box-shadow:none}
+.chip.on{background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);border-color:transparent}
+button.link{background:none;color:var(--md-sys-color-primary);padding:0 10px;border-radius:20px}
+button.link:hover{background:color-mix(in srgb,var(--md-sys-color-primary) 8%,transparent);box-shadow:none}
+.phase{background:var(--md-sys-color-surface-container-low);border-radius:var(--md-shape-l);padding:24px 28px;margin:16px 0}
+main > #pre:not(:empty),main > #post:not(:empty){background:var(--md-sys-color-surface-container-low);border-radius:var(--md-shape-l);padding:24px 28px;margin:16px 0}
+.phase > h2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:0}
+.phase details.proj{background:var(--md-sys-color-surface)}
+footer{color:var(--md-sys-color-on-surface-variant);font-size:14px;margin-top:24px}
+
+/* "Plan in pseudocode", with the real code behind a hint that opens one line at a time */
+.plan{margin:8px 0 0}
+.plan-t{font:500 12px/16px var(--md-font);text-transform:uppercase;letter-spacing:.5px;color:var(--md-sys-color-on-surface-variant);margin:8px 0 2px}
+pre.pseudo{background:var(--md-sys-color-surface-container-high);border-left:4px solid var(--md-sys-color-primary);border-radius:0 var(--md-shape-m) var(--md-shape-m) 0}
+details.hint{border-style:dashed;margin:6px 0 12px}
+details.hint pre{margin:4px 0}
+.hintbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 2px}
+.hintbar button:disabled{opacity:.45;cursor:default;box-shadow:none}
+.h-count{font-size:12px;color:var(--md-sys-color-on-surface-variant)}
+.hint .ln.off{display:none}
+
+@media (max-width:860px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--md-sys-color-outline-variant);padding:16px 12px}
+  main{padding:20px 12px 60px}
+  main > section,section.module,section.block{padding:18px 16px}
+  .ex{padding:12px 14px}
+  h1,header.hero h1{font-size:30px;line-height:38px}
+}
+@media print{
+  nav{display:none}.layout{display:block}main{padding:0}
+  details{border:0;padding:0}details > *{display:block}
+  main > section,section.module,section.block{break-inside:auto}
+  a{color:inherit}
+}
+
+/* Top app bar with the way back to the index (added by build.js). */
+.md3-bar{position:sticky;top:0;z-index:50;box-sizing:border-box;height:64px;display:flex;align-items:center;gap:8px;padding:8px max(16px,env(safe-area-inset-left));
+  background:var(--md-sys-color-surface-container);color:var(--md-sys-color-on-surface);font-family:var(--md-font)}
+/* The bar stays put, so everything else that sticks or jumps must start below it. */
+:root{--md-bar-h:64px}
+.md3-home{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 12px;border-radius:20px;
+  color:var(--md-sys-color-on-secondary-container);background:var(--md-sys-color-secondary-container);
+  font:500 14px/20px var(--md-font);letter-spacing:.1px;text-decoration:none}
+.md3-home:hover{box-shadow:var(--md-elev-1)}
+.md3-home svg{width:20px;height:20px;fill:currentColor}
+.md3-bar .md3-title{font:400 22px/28px var(--md-font);margin-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:600px){.md3-bar .md3-title{display:none}}
+@media print{.md3-bar{display:none}}
+
+/* algorithm study: definition boxes and the ratio explorer */
+.def{background:var(--md-sys-color-surface-container-high);border-left:4px solid var(--md-sys-color-primary);border-radius:0 var(--md-shape-m) var(--md-shape-m) 0;padding:12px 16px;margin:10px 0}
+.explorer{border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-shape-m);padding:12px 16px;margin:14px 0}
+.explorer select{font:inherit;padding:4px 8px;border-radius:8px;background:var(--md-sys-color-surface);color:inherit;border:1px solid var(--md-sys-color-outline)}
+.exrow label{margin-right:12px}
+
+/* XP, level and badges (theme/game.js) */
+.md3-bar .xp,.hero .xp,.xp{margin:0 0 0 auto;padding:0;border:0;background:none;box-shadow:none;position:relative;font:500 14px/20px var(--md-font)}
+.xp summary{cursor:pointer;list-style:none;white-space:nowrap;padding:6px 14px;border-radius:16px;background:var(--md-sys-color-secondary-container,var(--md-sys-color-surface-container-high));color:var(--md-sys-color-on-surface)}
+.xp summary::-webkit-details-marker{display:none}
+.xp-panel{position:absolute;right:0;top:calc(100% + 8px);width:min(320px,90vw);z-index:40;padding:12px 16px;border-radius:var(--md-shape-m);background:var(--md-sys-color-surface-container-high);color:var(--md-sys-color-on-surface);box-shadow:var(--md-elev-2);font-weight:400}
+.xp-panel ul{list-style:none;margin:8px 0 0;padding:0}
+.xp-panel li{margin:4px 0;opacity:.6}.xp-panel li.got{opacity:1}
+.xp-panel p{margin:6px 0;font-size:12px}
+.xp-bar{height:8px;border-radius:4px;overflow:hidden;background:var(--md-sys-color-outline-variant)}
+.xp-bar span{display:block;height:100%;background:var(--md-sys-color-primary);transition:width .4s}
+.hero .xp{display:inline-block;margin:0 0 0 16px}
+.hero .xp-panel{left:0;right:auto}
+.card .xp-card{font:500 12px/16px var(--md-font);color:var(--md-sys-color-primary)}
+.xp-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:50;padding:12px 20px;border-radius:12px;background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary);font:500 14px/20px var(--md-font);transition:opacity .3s,transform .3s}
+.xp-toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.xp-toast,.xp-bar span{transition:none}}
+.xp summary{margin:0}
+</style>
+</head>
+<body><!--md3-bar--><header class="md3-bar"><a class="md3-home" href="https://artifacts.sjf.gdn/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg>All pages</a><span class="md3-title">C from Beginner to Expert</span></header><!--/md3-bar-->
+<div class="layout">
+<nav aria-label="Contents">
+  <div class="brand">C from Beginner to Expert</div>
+  <div class="overall"><span id="doneCount">0</span> of <span id="totalCount">0</span> exercises done</div>
+  <div class="bar"><span id="overallBar"></span></div>
+  <ul id="toc"></ul>
+  <div class="tools"><button id="themeBtn" type="button">Light / dark</button><button id="resetBtn" type="button">Reset progress</button></div>
+</nav>
+<main>
+<header class="hero">
+<h1>C from Beginner to Expert</h1>
+<p>One language, one tool, four levels. You build <code>spot</code>, a search engine for your own files. Each level ends with a check that shows whether you are ready for the next one.</p>
+<p class="uses"><b>Checked with:</b> GCC 16.2 on Linux x86-64, as C23 with GNU extensions, which is its default.</p>
+</header>
+
+<section id="start"><h2>0. How to use this</h2>
+<p class="lede">C is a small language with sharp edges. The words take a month. Knowing what the machine and the compiler do with them takes longer.</p>
+<h3>Is there one tutorial that covers everything?</h3>
+<p>No. The good books stop before threads, undefined behaviour or speed, and many tutorials teach the C of 1989. This guide puts the parts in one order, uses C23, tests every example, and gives you one project that needs all of it.</p>
+<div class="tbl"><table class="cmp"><thead><tr><th>Stage</th><th>Best free source</th><th>What it leaves out</th></tr></thead><tbody><tr><td>Beginner</td><td><a href="https://beej.us/guide/bgc/html/split/">Beej's Guide to C</a></td><td>Tools, and how programs go wrong</td></tr>
+<tr><td>Intermediate</td><td><a href="https://gustedt.gitlabpages.inria.fr/modern-c/">Modern C</a> by Jens Gustedt</td><td>The operating system</td></tr>
+<tr><td>Advanced</td><td><a href="https://blog.llvm.org/2011/05/what-every-c-programmer-should-know.html">What every C programmer should know about undefined behavior</a>, <a href="https://c-faq.com/">the C FAQ</a></td><td>Each covers a part. The FAQ is old, but still right about pointers</td></tr>
+<tr><td>Expert</td><td><a href="https://en.cppreference.com/c/language">cppreference for C</a>, <a href="https://www.open-std.org/jtc1/sc22/wg14/www/docs/n3220.pdf">the last free draft of C23</a></td><td>They explain, they do not teach in order</td></tr></tbody></table></div>
+<h3>What you build</h3>
+<p><code>spot</code> finds text in your files. With an index it only opens the files that can hold the text, so a search over a whole folder of projects takes a moment.</p>
+<div class="tbl"><table class="cmp"><thead><tr><th>Level</th><th><code>spot</code> can now</th><th>You learn</th></tr></thead><tbody><tr><td>Beginner</td><td>Search the files you name: <code>spot TEXT FILE...</code></td><td>Pointers, arrays, strings, files</td></tr>
+<tr><td>Intermediate</td><td>Make an index of a folder, and search with it: <code>spot index</code>, <code>spot find</code></td><td>Memory, data structures, the operating system</td></tr>
+<tr><td>Advanced</td><td>Use all cores, stay up to date, keep the index small</td><td>Undefined behaviour, threads, atomics, compression</td></tr>
+<tr><td>Expert</td><td>Search gigabytes per second, and be a library for other programs</td><td>SIMD, allocators, the ABI, fuzzing</td></tr></tbody></table></div>
+<p class="warn"><b>You write it.</b> The page gives steps, ideas and checks, not the finished code. A small working version is in <a href="https://github.com/wildtron/artifacts/tree/main/lang-tools/spot">lang-tools/spot</a>. Use it today on your notes and projects, compare with it after each level, or improve it.</p>
+<p>The same tests run on both. Clone <a href="https://github.com/wildtron/artifacts">the repo</a>, then <code>python3 lang-tools/accept.py spot path/to/your/spot</code>. At the end of level 2, all checks pass.</p>
+<h3>How each part works</h3>
+<ul><li><b>Read the idea, then run the program.</b> Change it and guess the result before you run it again.</li>
+<li><b>Read</b> the linked page. It has the detail that this page leaves out.</li>
+<li><b>Do the exercises.</b> Each has a clear finish, and at least three samples with the expected output. Tick it when you reach it.</li>
+<li><b>Pass the level check</b> before you go on. You score yourself.</li>
+</ul>
+<h3>How to use the samples</h3>
+<p>Your program reads the input from standard input and prints the answer. Each input ends with a line end. Spaces at the end of a line do not count. From the cloned repo, this runs all samples of exercise 1.1 (its short name is <code>k1</code>) against your program:</p>
+<pre><code>python3 lang-tools/samples.py k1 ./your-program</code></pre>
+<p>Some exercises are about a library or about speed. For those, write a small <code>main</code> around your code that reads the commands. The samples check that it is right; "Done when" asks for more.</p>
+<h3>What you need</h3>
+<p>GCC 15 or later, whose default is C23, or a new Clang. Also <code>make</code> and <code>gdb</code>. Always build like this while you learn:</p>
+<pre><code>gcc -std=gnu23 -Wall -Wextra -g -fsanitize=address,undefined main.c -o main</code></pre>
+<p><b>The two sanitizers are the most important tool on this page.</b> C does not stop you when you break a rule. These do, with the line number.</p>
+</section>
+
+<section id="basics"><h2>1. First programs</h2>
+<p class="lede">Types, functions, control flow, and the first surprises with numbers.</p>
+<h3>A program</h3>
+<pre data-run="c"><code>#include &lt;stdio.h&gt;
+
+static const char *size_name(long bytes) {
+    return bytes &lt; 1024 ? "small" : "big";
+}
+
+int main(void) {
+    int total = 0; // always give a first value: C does not
+    for (int i = 0; i &lt; 5; i++) {
+        total += i;
+    }
+    printf("%d %s\n", total, size_name(4096));
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>10 big</code></pre>
+<p><code>main</code> gives 0 to the system if you return nothing. 0 means "fine", anything else means trouble. <code>static</code> in front of a function keeps it inside this file.</p>
+<h3><code>printf</code> believes you</h3>
+<p>The format says which types follow. A wrong one is a mistake that the language does not catch, but <code>-Wall</code> does. The usual ones: <code>%d</code> int, <code>%ld</code> long, <code>%zu</code> size_t, <code>%f</code> double, <code>%s</code> text, <code>%p</code> address, <code>%x</code> hex.</p>
+<h3>Numbers have sizes</h3>
+<pre data-run="c"><code>#include &lt;limits.h&gt;
+#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+
+int main(void) {
+    uint8_t small = 250;
+    small += 10; // does not fit: wraps around, for unsigned types only
+    printf("%d %d\n", small, INT_MAX);
+    printf("%d %d %.1f\n", 7 / 2, -7 / 2, 7 / 2.0);
+    printf("%zu %zu %zu\n", sizeof(char), sizeof(int), sizeof(long));
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>4 2147483647
+3 -3 3.5
+1 4 8</code></pre>
+<p>When a size matters, use the types from <code>stdint.h</code>: <code>uint8_t</code>, <code>int32_t</code>, <code>uint64_t</code>. Use <code>size_t</code> for sizes and indexes. A signed number that grows too big is <b>not</b> wrapped: that is undefined behaviour, and section 12 shows what it does.</p>
+<h3>Mixing signed and unsigned</h3>
+<pre data-run="c"><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int a = -1;
+    unsigned b = 1;
+    if (a &lt; (int)b) puts("with a cast: -1 is smaller");
+    if ((unsigned)a &gt; b) puts("without it: -1 becomes 4294967295");
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>with a cast: -1 is smaller
+without it: -1 becomes 4294967295</code></pre>
+<p>C does the second one for you, with no word, when the two types meet in <code>a &lt; b</code>. <code>-Wextra</code> warns you.</p>
+<p><b>Read.</b> <a href="https://beej.us/guide/bgc/html/split/">Beej, chapters 2 to 4</a>, <a href="https://en.cppreference.com/c/language/arithmetic_types">arithmetic types</a>, <a href="https://en.cppreference.com/c/language/conversion">implicit conversions</a>, <a href="https://en.cppreference.com/c/io/fprintf">printf</a></p>
+<h3>Traps</h3>
+<ul><li><code>if (a = 5)</code> sets a. <code>-Wall</code> warns.</li>
+<li>A <code>switch</code> case falls into the next one. End each with <code>break</code>, or write <code>[[fallthrough]];</code> if you mean it.</li>
+<li><code>char</code> may be signed or unsigned. Use <code>unsigned char</code> for bytes.</li>
+</ul>
+<div class="ex" data-ex="k1"><h4><span class="num">1.1</span>Temperature table <span class="tag">beginner</span></h4><p>Print a table of degrees Celsius with Fahrenheit beside it, lined up.</p><p><b>Done when</b> -10 gives 14.0 and 40 gives 104.0, and the columns line up.</p><details class="io" id="io-k1"><summary>3 samples</summary><p>Input: first, last and step. Print Celsius 5 wide, a space, and Fahrenheit 6 wide with one digit after the point.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">-10 40 5</pre></td><td><pre>  -10   14.0
+   -5   23.0
+    0   32.0
+    5   41.0
+   10   50.0
+   15   59.0
+   20   68.0
+   25   77.0
+   30   86.0
+   35   95.0
+   40  104.0</pre></td></tr><tr><td><pre class="in">0 100 50</pre></td><td><pre>    0   32.0
+   50  122.0
+  100  212.0</pre></td></tr><tr><td><pre class="in">36 38 1</pre></td><td><pre>   36   96.8
+   37   98.6
+   38  100.4</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="k2"><h4><span class="num">1.2</span>Safe average <span class="tag">beginner</span></h4><p>Write <code>int average(int a, int b)</code> that is right for the two biggest and the two smallest numbers too, without a bigger type.</p><p><b>Done when</b> the sanitizers stay quiet for every pair of <code>INT_MIN</code>, -1, 0, 1 and <code>INT_MAX</code>.</p><details class="io" id="io-k2"><summary>3 samples</summary><p>Input: two <code>int</code> values. Print the average, rounded towards zero.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">2147483647 2147483647</pre></td><td><pre>2147483647</pre></td></tr><tr><td><pre class="in">-3 -4</pre></td><td><pre>-3</pre></td></tr><tr><td><pre class="in">-2147483648 2147483647</pre></td><td><pre>0</pre></td></tr></tbody></table></details></div>
+</section>
+
+<section id="ptr"><h2>2. Pointers and arrays</h2>
+<p class="lede">A pointer is an address with a type. Nearly everything in C is built on it.</p>
+<h3>Address and value</h3>
+<pre data-run="c"><code>#include &lt;stdio.h&gt;
+
+static void add_one(int *n) { *n += 1; } // gets the address, changes the value there
+
+int main(void) {
+    int count = 5;
+    int *p = &amp;count; // p holds the place of count
+    add_one(p);
+    add_one(&amp;count);
+    printf("%d %d\n", count, *p == count);
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>7 1</code></pre>
+<p>C passes everything as a copy. To let a function change your variable, give it the address. <code>nullptr</code> (older code: <code>NULL</code>) is the address of nothing. Using <code>*p</code> on it stops the program, if you are lucky.</p>
+<h3>An array turns into a pointer</h3>
+<pre data-run="c"><code>#include &lt;stdio.h&gt;
+
+static long sum(const int *list, size_t n) { // the length does not come along by itself
+    long total = 0;
+    for (size_t i = 0; i &lt; n; i++) total += list[i]; // list[i] means *(list + i)
+    return total;
+}
+
+int main(void) {
+    int a[] = {1, 2, 3, 4};
+    size_t n = sizeof a / sizeof a[0]; // only works on the array itself, not on a pointer
+    printf("%zu %ld %ld\n", n, sum(a, n), sum(a + 2, 2));
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>4 10 7</code></pre>
+<p>Adding 1 to an <code>int *</code> moves by one int, not by one byte. You may point to the place <b>just after</b> the last item, but not read it.</p>
+<h3>Nobody checks the index</h3>
+<pre data-run="c" data-flags="-fsanitize=address -Wno-all" data-want="crash" data-text="stack-buffer-overflow"><code>#include &lt;stdio.h&gt;
+
+int main(int argc, char **argv) {
+    (void)argv;
+    int a[3] = {1, 2, 3};
+    printf("%d\n", a[argc + 2]); // a[3] does not exist
+}</code></pre>
+<p class="lang">It stops with</p><pre class="err">stack-buffer-overflow</pre>
+<p>Without the sanitizer this prints whatever lies there. Such mistakes are behind a large part of all security holes.</p>
+<h3>Reading a declaration</h3>
+<div class="tbl"><table class="cmp"><thead><tr><th>Declaration</th><th>In words</th></tr></thead><tbody><tr><td><code>const char *s</code></td><td>A pointer to characters that you may not change through it</td></tr>
+<tr><td><code>char *const s</code></td><td>A pointer that always points to the same place</td></tr>
+<tr><td><code>int *a[10]</code></td><td>Ten pointers</td></tr>
+<tr><td><code>int (*a)[10]</code></td><td>One pointer to an array of ten</td></tr>
+<tr><td><code>int (*f)(int)</code></td><td>A pointer to a function</td></tr></tbody></table></div>
+<p><b>Read.</b> <a href="https://en.cppreference.com/c/language/pointer">pointers</a>, <a href="https://en.cppreference.com/c/language/array">arrays</a>, <a href="https://c-faq.com/aryptr/index.html">the C FAQ on arrays and pointers</a></p>
+<div class="ex" data-ex="k3"><h4><span class="num">2.1</span>Reverse in place <span class="tag">beginner</span></h4><p>Read numbers into an array and reverse it with two pointers that walk towards each other. No index, and no second array.</p><p><b>Done when</b> it is right for an even count, an odd count, one number and none.</p><details class="io" id="io-k3"><summary>3 samples</summary><p>Input: numbers. Print them in reverse order.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">1 2 3</pre></td><td><pre>3 2 1</pre></td></tr><tr><td><pre class="in">7</pre></td><td><pre>7</pre></td></tr><tr><td><pre class="in">5 -5 0 12</pre></td><td><pre>12 0 -5 5</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="k4"><h4><span class="num">2.2</span>Predict the pointer <span class="tag">beginner</span></h4><p>Write ten small programs with <code>*p++</code>, <code>p[i]</code> and <code>&amp;a[i]</code>. Draw the memory, and write down the output before you run each one.</p><p><b>Done when</b> your last five guesses are right.</p><details class="io" id="io-k4"><summary>3 samples</summary><p>Here the input is a program. Draw the memory, guess, and only then look at the output.</p>
+<pre data-run="c"><code>#include &lt;stdio.h&gt;
+int main(void) {
+    int a[] = {10, 20, 30, 40};
+    int *p = a + 1;
+    printf("%d %d %td\n", *p, p[2], &amp;a[3] - p);
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>20 40 2</code></pre>
+<pre data-run="c"><code>#include &lt;stdio.h&gt;
+int main(void) {
+    int a[] = {1, 2, 3};
+    int *p = a;
+    int x = *p++; // take the value, then move the pointer
+    int y = ++*p; // change the value
+    printf("%d %d %d %d\n", x, y, a[0], a[1]);
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>1 3 1 3</code></pre>
+<pre data-run="c"><code>#include &lt;stdio.h&gt;
+void swap(int *a, int *b) { int *t = a; a = b; b = t; } // swaps its own copies
+int main(void) {
+    int x = 1, y = 2;
+    swap(&amp;x, &amp;y);
+    printf("%d %d\n", x, y);
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>1 2</code></pre>
+</details></div>
+</section>
+
+<section id="str"><h2>3. Strings, structs and files</h2>
+<p class="lede">Text in C is bytes with a zero at the end. You keep track of the room.</p>
+<h3>A string ends with a zero byte</h3>
+<pre data-run="c"><code>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+int main(void) {
+    char name[] = "spot";  // five bytes: the zero counts
+    const char *fixed = "spot"; // points into the program: you may not change it
+    name[0] = 'S';
+    printf("%zu %zu %s\n", strlen(name), sizeof name, name);
+    printf("%d %d\n", strcmp(name, fixed) == 0, strcmp("a", "a") == 0); // never compare with ==
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>4 5 Spot
+0 1</code></pre>
+<h3>Put text together safely</h3>
+<pre data-run="c"><code>#include &lt;stdio.h&gt;
+
+static void join(const char *folder, const char *name) {
+    char path[12];
+    int n = snprintf(path, sizeof path, "%s/%s", folder, name);
+    if (n &lt; 0 || (size_t)n &gt;= sizeof path) printf("cut off: needs %d, kept \"%s\"\n", n, path);
+    else puts(path);
+}
+
+int main(void) {
+    join("home", "a.txt");
+    join("home", "notes.txt");
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>home/a.txt
+cut off: needs 14, kept "home/notes."</code></pre>
+<p><code>snprintf</code> never writes too much, always adds the zero, and tells you how much room it wanted. Do not use <code>strcpy</code>, <code>strcat</code>, <code>sprintf</code> or <code>gets</code>: they cannot know how much room there is. <code>strncpy</code> may leave out the zero.</p>
+<h3>Structs</h3>
+<pre data-run="c"><code>#include &lt;stdio.h&gt;
+
+typedef struct {
+    const char *path;
+    size_t line;
+} Hit;
+
+static Hit next_line(Hit h) { h.line++; return h; } // gets a copy, gives back a copy
+static void move_down(Hit *h) { h-&gt;line++; }        // changes the original; h-&gt;line means (*h).line
+
+int main(void) {
+    Hit a = {.path = "a.txt", .line = 3}; // anything you leave out is zero
+    Hit b = next_line(a);
+    move_down(&amp;a);
+    move_down(&amp;a);
+    printf("%s %zu %zu\n", a.path, a.line, b.line);
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>a.txt 5 4</code></pre>
+<h3>Files, and errors</h3>
+<pre data-run="c"><code>#include &lt;errno.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+int main(void) {
+    FILE *f = fopen("/no/such/file", "rb");
+    if (!f) {
+        printf("cannot open it: %s\n", strerror(errno));
+        return 0;
+    }
+    int c, lines = 0;
+    while ((c = fgetc(f)) != EOF) lines += c == '\n'; // c must be an int: EOF is not a character
+    fclose(f);
+    printf("%d\n", lines);
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>cannot open it: No such file or directory</code></pre>
+<p>C has no exceptions. A function says in its result that it failed, and <code>errno</code> says why. Check <b>every</b> call that can fail, and use <code>errno</code> before you call anything else. Error messages go to <code>stderr</code>.</p>
+<p><b>Read.</b> <a href="https://en.cppreference.com/c/string/byte">null-terminated strings</a>, <a href="https://en.cppreference.com/c/language/struct">struct</a>, <a href="https://en.cppreference.com/c/io">file input and output</a>, <a href="https://en.cppreference.com/c/io/fprintf">snprintf</a></p>
+<div class="ex" data-ex="k5"><h4><span class="num">3.1</span>Split without copying <span class="tag">beginner</span></h4><p>Split <code>a/b/c.txt</code> into folder and name. Do not copy a byte: a part is a pointer and a length (print it with <code>%.*s</code>).</p><p><b>Done when</b> it does something sensible for <code>c.txt</code>, <code>/</code> and <code>a/b/</code>, and there is no <code>malloc</code> in it.</p><details class="io" id="io-k5"><summary>3 samples</summary><p>Input: one path on each line. Print both parts in square brackets. A file straight under <code>/</code> has the folder <code>/</code>.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">a/b/c.txt
+/etc/hosts</pre></td><td><pre>[a/b] [c.txt]
+[/etc] [hosts]</pre></td></tr><tr><td><pre class="in">c.txt
+/hosts</pre></td><td><pre>[] [c.txt]
+[/] [hosts]</pre></td></tr><tr><td><pre class="in">/
+a/b/</pre></td><td><pre>[/] []
+[a/b] []</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="k6"><h4><span class="num">3.2</span>Errors that help <span class="tag">beginner</span></h4><p>Read <code>key = value</code> lines. An error names the line and says what is wrong.</p><p><b>Done when</b> a missing file, a bad line and a line of one million characters all give a useful message, and the sanitizers are quiet.</p><details class="io" id="io-k6"><summary>3 samples</summary><p>Input: the text of the file. Empty lines and lines with <code>#</code> in front do not count. Print <code>KEY = VALUE</code> for each pair, or only the first error.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in"># my sites
+name = web
+port=80</pre></td><td><pre>name = web
+port = 80</pre></td></tr><tr><td><pre class="in">name = web
+port 80
+= 5</pre></td><td><pre>line 2: no =</pre></td></tr><tr><td><pre class="in">=x</pre></td><td><pre>line 1: the key is empty</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="k7"><h4><span class="num">3.3</span>Your own wc <span class="tag">beginner</span></h4><p>Count line ends, words and bytes, like <code>wc</code>.</p><p><b>Done when</b> it agrees with <code>LC_ALL=C wc</code> on every file in <code>/usr/include</code>.</p><details class="io" id="io-k7"><summary>3 samples</summary><p>Print the number of line ends, words and bytes, like <code>wc</code>.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">one two
+three</pre></td><td><pre>2 3 14</pre></td></tr><tr><td><pre class="in"></pre></td><td><pre>1 0 1</pre></td></tr><tr><td><pre class="in">  é  </pre></td><td><pre>1 1 7</pre></td></tr></tbody></table></details></div>
+</section>
+
+<section id="b1"><h2>4. Build spot, level 1: search files</h2>
+<p class="lede"><code>spot TEXT FILE...</code> prints <code>file:line:text</code> for every line that holds the text.</p>
+<p>Start with <code>git init</code> and a small <code>Makefile</code>. Commit after every step.</p>
+<ol class="steps">
+<li><b>Step 1: the command line</b>
+<p>Take the text and the files from <code>argv</code>. With no arguments, print how to use it to <code>stderr</code>.</p>
+<p><b>The idea.</b> Like <code>grep</code>, exit with 0 if you found something, 1 if not, and 2 after an error. Then scripts can use <code>spot</code> in an <code>if</code>.</p>
+<p><b>Check it.</b> <code>./spot; echo $?</code> prints the help and 2.</p>
+</li>
+<li><b>Step 2: read a whole file</b>
+<p>Write a function that reads a file into memory that grows, and gives back a pointer and a size.</p>
+<p><b>The idea.</b> Asking for the size first is not enough: it may change, and a pipe has none. Read in pieces until nothing comes. When it is full, double the room with <code>realloc</code>. Keep the old pointer until you know that <code>realloc</code> worked.</p>
+<p><b>Read.</b> <a href="https://en.cppreference.com/c/memory/realloc">realloc</a></p>
+<p><b>Check it.</b> It reads <code>/proc/self/status</code>, whose size is given as 0.</p>
+</li>
+<li><b>Step 3: find the text</b>
+<p>Look for the text in the whole block of memory, not line by line.</p>
+<p><b>The idea.</b> <code>memmem</code> searches bytes, so a zero byte in the file does not stop it. (<code>strstr</code> would stop there.) When you have a hit, go back to the start of the line and forward to its end.</p>
+<p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man3/memmem.3.html">memmem</a></p>
+<p><b>Check it.</b> A line with two hits is printed once.</p>
+</li>
+<li><b>Step 4: count the lines</b>
+<p>The line number is the number of line ends before the hit, plus one.</p>
+<p><b>The idea.</b> Do not count from the start for each hit: go on from the last one.</p>
+<p><b>Check it.</b> <code>./spot main *.c</code> gives the same as <code>grep -nH main *.c</code>. Compare with <code>diff</code>.</p>
+</li>
+<li><b>Step 5: leave binary files alone</b>
+<p>A file with a zero byte in it is not text. Skip it.</p>
+<p><b>The idea.</b> Printing a program to your terminal can make a mess of it.</p>
+<p><b>Check it.</b> <code>./spot ELF ./spot</code> prints nothing and exits with 1.</p>
+</li>
+<li><b>Step 6: go on after an error</b>
+<p>A missing file prints an error with its name. The others are still searched.</p>
+<p><b>The idea.</b> Remember that something failed, and use it for the exit code at the end. Check that writing worked too: the disk may be full.</p>
+<p><b>Check it.</b> <code>./spot a nope.txt a.txt</code> still finds it in <code>a.txt</code>, and exits with 2. <code>./spot a a.txt &gt; /dev/full</code> gives an error.</p>
+</li>
+</ol>
+<p>Now <code>python3 accept.py spot path/to/spot</code>: the checks for level 1 pass.</p>
+<div class="ex" data-ex="k8"><h4><span class="num">4.1</span>Improve it: ignore case <span class="tag">beginner</span></h4><p>Add <code>-i</code>: big and small letters count as the same.</p><p><b>Done when</b> it agrees with <code>grep -i</code> on your own files, for plain English letters. Write down what it does with <code>É</code>.</p><details class="io" id="io-k8"><summary>3 samples</summary><p>First line: the text. Then the file. Print <code>NUMBER:LINE</code>.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">error
+ERROR disk
+fine
+an Error</pre></td><td><pre>1:ERROR disk
+3:an Error</pre></td></tr><tr><td><pre class="in">x
+abc</pre></td><td><pre>nothing found</pre></td></tr><tr><td><pre class="in">A
+a
+b
+A</pre></td><td><pre>1:a
+3:A</pre></td></tr></tbody></table></details></div>
+</section>
+
+<section id="c1"><h2>5. Level check 1: beginner</h2>
+<p class="lede">Work without this page, your old code or an AI tool. The compiler and cppreference are allowed.</p>
+<h3>Part A: say it from memory</h3>
+<details><summary>A1. What does <code>a[i]</code> mean, written with a pointer?</summary><p><code>*(a + i)</code>. The step is the size of one item.</p></details>
+<details><summary>A2. Why does a function that gets an array also need its length?</summary><p>The array turns into a pointer to the first item. The length is lost.</p></details>
+<details><summary>A3. How many bytes does <code>"spot"</code> take?</summary><p>Five. The zero byte at the end counts.</p></details>
+<details><summary>A4. Why must the result of <code>fgetc</code> go into an <code>int</code>?</summary><p>It can be any byte, or <code>EOF</code>, which is a negative number outside that range.</p></details>
+<details><summary>A5. What does <code>snprintf</code> return?</summary><p>The length that the whole text needs, without the zero. If that is as big as the room or bigger, the text was cut.</p></details>
+<h3>Part B: build from an empty file</h3>
+<p>Write <code>logsum</code>: it reads log lines such as <code>2026-01-02 ERROR disk full</code> from a file or standard input, and prints the count for each level, in order of count. Lines that do not fit are counted as <code>unreadable</code>.</p>
+<h3>Part C: find the bug</h3>
+<p>What does this print, and what was meant?</p>
+<pre data-run="c" data-flags="-Werror" data-want="no-compile" data-text="will return size of"><code>#include &lt;stdio.h&gt;
+
+static size_t count(const int list[10]) { return sizeof list / sizeof list[0]; }
+
+int main(void) {
+    int a[10] = {0};
+    printf("%zu\n", count(a));
+}</code></pre>
+<p class="lang">The compiler refuses this</p><pre class="err">will return size of</pre>
+<details><summary>Answer to C</summary><p><code>list</code> is a pointer, whatever the brackets say. So without <code>-Werror</code> this prints 2 on a 64-bit machine: 8 divided by 4. Pass the length as its own argument.</p></details>
+<h3>Score yourself</h3>
+<div class="score" data-need="11" data-gate="1"><div class="tbl"><table class="cmp"><thead><tr><th>What</th><th>Points</th></tr></thead><tbody><tr><td>Part A: correct answers</td><td><select id="s1-0" aria-label="Points for Part A: correct answers"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select> / 5</td></tr>
+<tr><td>Part B: all three samples pass, and the order is right when two counts are equal</td><td><select id="s1-1" aria-label="Points for Part B: all three samples pass, and the order is right when two counts are equal"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: a line of 1 MB works, or gives a clear error</td><td><select id="s1-2" aria-label="Points for Part B: a line of 1 MB works, or gives a clear error"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: the sanitizers are quiet, also for an empty file and one with no line end</td><td><select id="s1-3" aria-label="Points for Part B: the sanitizers are quiet, also for an empty file and one with no line end"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part C: the cause and the fix</td><td><select id="s1-4" aria-label="Points for Part C: the cause and the fix"><option>0</option><option>1</option><option>2</option><option>3</option></select> / 3</td></tr></tbody></table></div><p class="note" aria-live="polite"><b>Score: <span class="got">0</span> of 14.</b> <span class="verdict"></span></p></div>
+<div class="ex" data-ex="kc1"><h4><span class="num">5.1</span>Pass the beginner check <span class="tag">beginner</span></h4><p>The pass mark is 11 of 14, with no Part B row at 0. If you fall short, go back to the section of your lowest row.</p><details class="io" id="io-kc1"><summary>3 samples</summary><p>The samples are for <code>logsum</code> without options. A line fits if it has a date, a level in capitals and some text. Print <code>LEVEL COUNT</code>, highest first, then by name.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">2026-01-02 ERROR disk full
+2026-01-02 INFO started
+2026-01-03 ERROR disk full</pre></td><td><pre>ERROR 2
+INFO 1</pre></td></tr><tr><td><pre class="in">2026-01-02 WARN slow
+2026-01-02 INFO ok
+hello</pre></td><td><pre>INFO 1
+WARN 1
+unreadable 1</pre></td></tr><tr><td><pre class="in">oops
+2026-1-2 INFO short date
+2026-01-02 INFO
+2026-01-02 DEBUG x</pre></td><td><pre>unreadable 3
+DEBUG 1</pre></td></tr></tbody></table></details></div>
+</section>
+
+<section id="mem"><h2>6. Memory you manage</h2>
+<p class="lede">Every <code>malloc</code> needs one owner, who calls <code>free</code> once.</p>
+<h3>Three places for data</h3>
+<div class="tbl"><table class="cmp"><thead><tr><th>Where</th><th>Lives</th><th>Use it for</th></tr></thead><tbody><tr><td>Automatic (the stack)</td><td>Until the block ends</td><td>Small things of known size</td></tr>
+<tr><td>Static</td><td>As long as the program</td><td>Tables and constants</td></tr>
+<tr><td>Allocated (the heap)</td><td>Until you call <code>free</code></td><td>Anything that grows or must live longer</td></tr></tbody></table></div>
+<h3>A list that grows</h3>
+<pre data-run="c"><code>#include &lt;stdckdint.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+typedef struct { int *data; size_t count, cap; } Ints;
+
+static bool push(Ints *v, int x) {
+    if (v-&gt;count == v-&gt;cap) {
+        size_t cap = v-&gt;cap ? v-&gt;cap * 2 : 4, bytes;
+        if (ckd_mul(&amp;bytes, cap, sizeof *v-&gt;data)) return false; // too big to count
+        int *p = realloc(v-&gt;data, bytes); // not v-&gt;data = realloc(...): that loses the old one
+        if (!p) return false;
+        v-&gt;data = p;
+        v-&gt;cap = cap;
+    }
+    v-&gt;data[v-&gt;count++] = x;
+    return true;
+}
+
+int main(void) {
+    Ints v = {}; // all zero is a good empty list
+    for (int i = 0; i &lt; 1000; i++)
+        if (!push(&amp;v, i * i)) return 1;
+    printf("%zu items, room for %zu, last %d\n", v.count, v.cap, v.data[999]);
+    free(v.data);
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>1000 items, room for 1024, last 998001</code></pre>
+<p>Write <code>sizeof *v-&gt;data</code>, not <code>sizeof(int)</code>: it stays right when the type changes. <code>realloc</code> may move everything, so all pointers into the list are dead after a push. Use indexes.</p>
+<h3>Use after free</h3>
+<pre data-run="c" data-flags="-fsanitize=address -Wno-all" data-want="crash" data-text="heap-use-after-free"><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int main(void) {
+    int *p = malloc(sizeof *p);
+    if (!p) return 1;
+    *p = 5;
+    free(p);
+    printf("%d\n", *p);
+}</code></pre>
+<p class="lang">It stops with</p><pre class="err">heap-use-after-free</pre>
+<h3>One way out</h3>
+<p>With several things to free, jump to one clean-up at the end. This is the normal, good use of <code>goto</code>. <code>free(nullptr)</code> does nothing, so start every pointer at <code>nullptr</code>.</p>
+<pre data-run="c"><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+static int work(const char *name) {
+    int result = -1;
+    char *copy = nullptr;
+    FILE *f = nullptr;
+
+    copy = strdup(name);
+    if (!copy) goto end;
+    f = fopen(copy, "rb");
+    if (!f) goto end; // copy is freed all the same
+    result = 0;
+end:
+    if (f) fclose(f);
+    free(copy);
+    return result;
+}
+
+int main(void) { printf("%d %d\n", work("/dev/null"), work("/nope")); }</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>0 -1</code></pre>
+<p>Write down who owns what, in the comment above the function: "the caller frees the result", or "keeps a pointer to name". The compiler does not know, and the next reader must.</p>
+<p><b>Read.</b> <a href="https://en.cppreference.com/c/memory">dynamic memory</a>, <a href="https://en.cppreference.com/c/language/storage_duration">storage duration</a>, <a href="https://en.cppreference.com/c/language/lifetime">lifetime</a>, <a href="https://www.kernel.org/doc/html/latest/process/coding-style.html">the Linux kernel on goto</a></p>
+<div class="ex" data-ex="k9"><h4><span class="num">6.1</span>Lines, last one first <span class="tag">intermediate</span></h4><p>Read all of standard input into a list of lines, and print it backwards. Lines can have any length.</p><p><b>Done when</b> the address sanitizer reports no leak, and a failed <code>malloc</code> gives an error. Test that: count the calls and let the nth one fail.</p><details class="io" id="io-k9"><summary>3 samples</summary><p>Print the lines, the last one first.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">one
+two
+three</pre></td><td><pre>three
+two
+one</pre></td></tr><tr><td><pre class="in">alone</pre></td><td><pre>alone</pre></td></tr><tr><td><pre class="in">a
+
+b</pre></td><td><pre>b
+
+a</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="k10"><h4><span class="num">6.2</span>Word count <span class="tag">intermediate</span></h4><p>Print the ten most common words, with ties in alphabetical order. Use your own list and <code>qsort</code> for now.</p><p><b>Done when</b> it agrees with <code>tr</code>, <code>sort</code> and <code>uniq -c</code>, and nothing leaks.</p><details class="io" id="io-k10"><summary>3 samples</summary><p>Words are split by white space, and big letters count as different. Print <code>COUNT WORD</code>, highest first.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">the cat and the dog and the bird</pre></td><td><pre>3 the
+2 and
+1 bird
+1 cat
+1 dog</pre></td></tr><tr><td><pre class="in">b a
+a B b</pre></td><td><pre>2 a
+2 b
+1 B</pre></td></tr><tr><td><pre class="in">one  two	three one
+
+two four five six seven eight nine ten eleven</pre></td><td><pre>2 one
+2 two
+1 eight
+1 eleven
+1 five
+1 four
+1 nine
+1 seven
+1 six
+1 ten</pre></td></tr></tbody></table></details></div>
+</section>
+
+<section id="pre"><h2>7. The preprocessor, headers and linking</h2>
+<p class="lede">C builds each file alone. Headers are how the files agree.</p>
+<h3>From files to a program</h3>
+<p>The preprocessor pastes and replaces text. The compiler turns one <code>.c</code> file into one <code>.o</code> file. The linker joins them, and matches names. It does <b>not</b> compare types. So put each declaration in one header, and include it both where the function is made and where it is used.</p>
+<pre data-lang="c"><code>// words.h
+#pragma once
+#include &lt;stddef.h&gt;
+size_t count_words(const char *text);   // a promise: some .c file has it
+
+// words.c
+#include "words.h"                      // the compiler now checks the promise
+static bool is_gap(char c) { return c == ' ' || c == '\n'; }   // static: private to this file
+size_t count_words(const char *text) { /* ... */ }</code></pre>
+<h3>Macros are text</h3>
+<pre data-run="c"><code>#include &lt;stdio.h&gt;
+
+#define TWICE_BAD(x) x + x
+#define TWICE(x) ((x) + (x))
+#define COUNT(a) (sizeof(a) / sizeof *(a))
+
+static inline int twice(int x) { return x + x; } // better: a real function, and just as fast
+
+int main(void) {
+    int a[7];
+    printf("%d %d %d %zu\n", 10 * TWICE_BAD(3), 10 * TWICE(3), 10 * twice(3), COUNT(a));
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>33 60 60 7</code></pre>
+<p>Use a macro only when a function cannot do it. Use <code>constexpr int size = 8;</code> or an <code>enum</code> for constants.</p>
+<h3>One list, used twice</h3>
+<p>An "X macro" keeps things together that must match, such as an enum and its names.</p>
+<pre data-run="c"><code>#include &lt;stdio.h&gt;
+
+#define KINDS X(text) X(binary) X(missing)
+typedef enum {
+#define X(k) KIND_##k,
+    KINDS
+#undef X
+} Kind;
+static const char *const kind_names[] = {
+#define X(k) #k,
+    KINDS
+#undef X
+};
+static_assert(sizeof kind_names / sizeof *kind_names == KIND_missing + 1);
+
+int main(void) { printf("%d %s\n", KIND_binary, kind_names[KIND_binary]); }</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>1 binary</code></pre>
+<h3>Choose by type</h3>
+<pre data-run="c"><code>#include &lt;math.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+#define magnitude(x) _Generic((x), int: abs, long: labs, double: fabs)(x)
+
+int main(void) {
+    printf("%d %.1f\n", magnitude(-3), magnitude(-2.5));
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>3 2.5</code></pre>
+<h3>make</h3>
+<p><code>make</code> builds only what changed, if it knows what depends on what. Let the compiler write that down with <code>-MMD</code>:</p>
+<pre><code>CFLAGS = -std=gnu23 -Wall -Wextra -g -MMD
+OBJ = main.o words.o
+spot: $(OBJ)
+	$(CC) $(LDFLAGS) $^ -o $@
+-include $(OBJ:.o=.d)</code></pre>
+<p><b>Read.</b> <a href="https://en.cppreference.com/c/preprocessor">the preprocessor</a>, <a href="https://en.cppreference.com/c/language/generic">generic selection</a>, <a href="https://en.cppreference.com/c/language/storage_duration">linkage, under storage duration</a>, <a href="https://www.gnu.org/software/make/manual/make.html">the GNU make manual</a></p>
+<div class="ex" data-ex="k11"><h4><span class="num">7.1</span>Predict the macro <span class="tag">intermediate</span></h4><p>Write out what the preprocessor makes of each sample. Then check with <code>gcc -E</code>.</p><p><b>Done when</b> you can explain each one with the words "text", "twice" or "too early".</p><details class="io" id="io-k11"><summary>3 samples</summary><p>Here the input is a program with a macro. Write out by hand what the preprocessor makes of it, then look.</p>
+<pre data-run="c"><code>#include &lt;stdio.h&gt;
+#define SQUARE(x) x * x
+int main(void) { printf("%d\n", SQUARE(1 + 2)); }</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>5</code></pre>
+<pre data-run="c"><code>#include &lt;stdio.h&gt;
+#define MAX(a, b) ((a) &gt; (b) ? (a) : (b))
+int main(void) {
+    int i = 5;
+    int m = MAX(i++, 3); // i++ is in there twice
+    printf("%d %d\n", m, i);
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>6 7</code></pre>
+<pre data-run="c"><code>#include &lt;stdio.h&gt;
+#define NAME(x) #x
+#define VALUE(x) NAME(x)
+#define SIZE 8
+int main(void) { printf("%s %s\n", NAME(SIZE), VALUE(SIZE)); }</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>SIZE 8</code></pre>
+</details></div>
+</section>
+
+<section id="ds"><h2>8. Data structures and bits</h2>
+<p class="lede">C gives you bytes and pointers. The rest you build once, and well.</p>
+<h3>A hash table</h3>
+<pre data-run="c"><code>#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+enum { SLOTS = 16 }; // a power of two, and never full. A real one grows
+typedef struct { const char *key; int value; } Slot;
+static Slot table[SLOTS];
+
+static uint32_t hash(const char *s) { // FNV-1a
+    uint32_t h = 2166136261u;
+    for (; *s; s++) h = (h ^ (unsigned char)*s) * 16777619u;
+    return h;
+}
+static Slot *slot_for(const char *key) {
+    uint32_t i = hash(key) % SLOTS;
+    while (table[i].key &amp;&amp; strcmp(table[i].key, key)) i = (i + 1) % SLOTS; // taken: try the next one
+    return &amp;table[i];
+}
+
+int main(void) {
+    const char *words[] = {"b", "a", "b", "c", "b"};
+    for (size_t i = 0; i &lt; 5; i++) {
+        Slot *s = slot_for(words[i]);
+        s-&gt;key = words[i];
+        s-&gt;value++;
+    }
+    printf("%d %d %d\n", slot_for("a")-&gt;value, slot_for("b")-&gt;value, slot_for("z")-&gt;value);
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>1 3 0</code></pre>
+<p>Keep it at most 70% full. Deleting needs care: an empty hole would hide the keys behind it.</p>
+<h3>Functions as values</h3>
+<pre data-run="c"><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+static int down(const void *a, const void *b) {
+    int x = *(const int *)a, y = *(const int *)b;
+    return (x &lt; y) - (x &gt; y); // not y - x: that can overflow
+}
+
+int main(void) {
+    int a[] = {3, 9, 1};
+    qsort(a, 3, sizeof *a, down);
+    printf("%d %d %d\n", a[0], a[1], a[2]);
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>9 3 1</code></pre>
+<p>For a callback of your own, also pass a <code>void *context</code>. Then the function can have its own data without a global variable.</p>
+<h3>One of several: the tagged union</h3>
+<pre data-run="c"><code>#include &lt;stdio.h&gt;
+
+typedef struct {
+    enum { NUMBER, TEXT } kind;
+    union { double number; const char *text; };
+} Value;
+
+static void show(Value v) {
+    switch (v.kind) { // no default: then -Wall tells you about a kind you forgot
+    case NUMBER: printf("%g\n", v.number); break;
+    case TEXT: printf("\"%s\"\n", v.text); break;
+    }
+}
+
+int main(void) {
+    show((Value){.kind = NUMBER, .number = 1.5});
+    show((Value){.kind = TEXT, .text = "hi"});
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>1.5
+"hi"</code></pre>
+<h3>Bits and bytes</h3>
+<pre data-run="c"><code>#include &lt;stdbit.h&gt;
+#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+
+static uint32_t read_le32(const unsigned char *p) { // right on every machine
+    return (uint32_t)p[0] | (uint32_t)p[1] &lt;&lt; 8 | (uint32_t)p[2] &lt;&lt; 16 | (uint32_t)p[3] &lt;&lt; 24;
+}
+
+int main(void) {
+    unsigned char bytes[] = {1, 2, 0, 0};
+    uint32_t flags = 0;
+    flags |= 1u &lt;&lt; 5;   // set
+    flags &amp;= ~(1u &lt;&lt; 5); // clear
+    printf("%u %u %u %u\n", read_le32(bytes), flags, stdc_count_ones(0xF0u), stdc_bit_ceil(100u));
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>513 0 4 128</code></pre>
+<p><b>Read.</b> <a href="https://en.cppreference.com/c/language/union">union</a>, <a href="https://en.cppreference.com/c/algorithm/qsort">qsort</a>, <a href="https://en.cppreference.com/c/numeric/bit_manip">bit manipulation</a>, <a href="https://craftinginterpreters.com/hash-tables.html">hash tables in Crafting Interpreters</a></p>
+<div class="ex" data-ex="k12"><h4><span class="num">8.1</span>A hash table that grows <span class="tag">intermediate</span></h4><p>Make the table above into a real one: it owns its keys, grows, and can remove.</p><p><b>Done when</b> a random test of 100,000 commands agrees with a slow list, and removing never loses another key.</p><details class="io" id="io-k12"><summary>3 samples</summary><p>Commands: <code>put K V</code>, <code>get K</code>, <code>remove K</code>, <code>size</code>.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">put a 1
+get a
+get b</pre></td><td><pre>1
+(none)</pre></td></tr><tr><td><pre class="in">put a 1
+put a 2
+get a
+size</pre></td><td><pre>2
+1</pre></td></tr><tr><td><pre class="in">put a 1
+put b 2
+remove a
+remove a
+get b
+size</pre></td><td><pre>removed
+(none)
+2
+1</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="k13"><h4><span class="num">8.2</span>Read bytes in a given order <span class="tag">intermediate</span></h4><p>Write readers for 16 and 32 bits, little end first and big end first, that never read past the end.</p><p><b>Done when</b> you can print the width and height of a PNG file.</p><details class="io" id="io-k13"><summary>3 samples</summary><p>First line: <code>u16</code> or <code>u32</code>, and <code>le</code> (little end first) or <code>be</code>. Second line: the bytes in hex.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">u32le
+01 00 00 00</pre></td><td><pre>1</pre></td></tr><tr><td><pre class="in">u16be
+01 02 ff</pre></td><td><pre>258</pre></td></tr><tr><td><pre class="in">u32be
+01 02</pre></td><td><pre>error: needs 4 bytes, has 2</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="k14"><h4><span class="num">8.3</span>A calculator <span class="tag">intermediate</span></h4><p>Parse <code>1 + 2 * (3 - x)</code> into a tree of tagged unions, then work it out. One function for each level of the grammar.</p><p><b>Done when</b> every sample passes, 100,000 opening brackets give an error and not a crash, and the tree is freed.</p><details class="io" id="io-k14"><summary>3 samples</summary><p>Each line gives a name a value, or is a sum to work out. Whole numbers only; <code>/</code> rounds towards zero.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">1 + 2 * 3
+(1 + 2) * 3</pre></td><td><pre>7
+9</pre></td></tr><tr><td><pre class="in">x = 4
+1 + 2 * (3 - x)
+-x * 2</pre></td><td><pre>-1
+-8</pre></td></tr><tr><td><pre class="in">1 / 0
+2 * y
+(1 + 2</pre></td><td><pre>error: division by zero
+error: unknown name y
+error: a ) is missing</pre></td></tr></tbody></table></details></div>
+</section>
+
+<section id="os"><h2>9. Talk to the system, and test</h2>
+<p class="lede">Files, folders and programs, through the calls that Linux gives you.</p>
+<h3>System calls</h3>
+<p><code>open</code>, <code>read</code>, <code>write</code> and <code>close</code> work with small numbers called file descriptors. <code>FILE *</code> is built on top, and collects small writes into big ones. Read the manual page for each call: the part "ERRORS" matters most.</p>
+<pre data-run="c"><code>#include &lt;errno.h&gt;
+#include &lt;fcntl.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;unistd.h&gt;
+
+static ssize_t read_full(int fd, char *buf, size_t want) {
+    size_t got = 0;
+    while (got &lt; want) {
+        ssize_t n = read(fd, buf + got, want - got); // may give less than you asked for
+        if (n &lt; 0 &amp;&amp; errno == EINTR) continue;       // a signal came in between: try again
+        if (n &lt; 0) return -1;
+        if (n == 0) break;                           // the end
+        got += (size_t)n;
+    }
+    return (ssize_t)got;
+}
+
+int main(void) {
+    char buf[100];
+    int fd = open("/dev/zero", O_RDONLY | O_CLOEXEC);
+    if (fd &lt; 0) return 1;
+    ssize_t got = read_full(fd, buf, sizeof buf); // on its own line, see section 12
+    if (got != sizeof buf) return 1;
+    printf("%zd %d\n", got, buf[99]);
+    close(fd);
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>100 0</code></pre>
+<h3>A file as memory</h3>
+<pre data-run="c"><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;sys/mman.h&gt;
+#include &lt;sys/stat.h&gt;
+#include &lt;unistd.h&gt;
+
+int main(void) {
+    char name[] = "/tmp/guideXXXXXX";
+    int fd = mkstemp(name); // a new file that nobody else has
+    if (fd &lt; 0 || write(fd, "hello file\n", 11) != 11) return 1;
+    unlink(name); // the name goes away, the file stays until it is closed
+    struct stat st;
+    if (fstat(fd, &amp;st)) return 1;
+    const char *p = mmap(nullptr, (size_t)st.st_size, PROT_READ, MAP_PRIVATE, fd, 0);
+    if (p == MAP_FAILED) return 1;
+    printf("%ld %.5s\n", (long)st.st_size, p + 6);
+    munmap((void *)p, (size_t)st.st_size);
+    close(fd);
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>11 file</code></pre>
+<p>With <code>mmap</code> the system reads a page when you touch it. If someone makes the file shorter meanwhile, your program gets the signal <code>SIGBUS</code>. So map only files that you control.</p>
+<h3>Change a file safely</h3>
+<p>Write to a new file, <code>fsync</code> it, then <code>rename</code> it over the old one. A reader sees the old or the new file, never half of one.</p>
+<h3>Test and debug</h3>
+<ul><li><b>Tests:</b> a program with <code>assert</code> is enough. Keep each function that does work free of <code>printf</code> and <code>exit</code>, so you can call it from a test.</li>
+<li><b>Compare with another program:</b> random input, two programs, <code>diff</code>. It finds more than examples do.</li>
+<li><b>Debugger:</b> <code>gdb --args ./spot ...</code>, then <code>run</code>, <code>bt</code>, <code>frame</code>, <code>print</code>, <code>watch</code>.</li>
+<li><b><code>strace ./spot ...</code></b> shows every system call, and the error of each.</li>
+<li><b><code>gcc -fanalyzer</code></b> follows the paths through your code without running it. Try it on your clean-up code.</li>
+</ul>
+<p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/open.2.html">open</a>, <a href="https://man7.org/linux/man-pages/man2/read.2.html">read</a>, <a href="https://man7.org/linux/man-pages/man2/mmap.2.html">mmap</a>, <a href="https://man7.org/linux/man-pages/man3/readdir.3.html">readdir</a>, <a href="https://gcc.gnu.org/onlinedocs/gcc/Instrumentation-Options.html">GCC instrumentation options</a></p>
+<div class="ex" data-ex="k15"><h4><span class="num">9.1</span>Your own du <span class="tag">intermediate</span></h4><p>Walk a folder and print the size of each folder with all that is in it. For the samples, read sizes and paths from the input.</p><p><b>Done when</b> it agrees with <code>du -b --apparent-size</code> on the folders of one of your projects, and a link that points to its own parent does not trap it.</p><details class="io" id="io-k15"><summary>3 samples</summary><p>Each line: a size and a path. Print the size of each folder with all that is in it, sorted by name.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">10 a/x
+5 a/b/y</pre></td><td><pre>15 a
+5 a/b</pre></td></tr><tr><td><pre class="in">1 x
+2 home/me/a file</pre></td><td><pre>2 home
+2 home/me</pre></td></tr><tr><td><pre class="in">3 a/1
+4 b/2
+5 a/3</pre></td><td><pre>8 a
+4 b</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="k16"><h4><span class="num">9.2</span>Prove that a test can fail <span class="tag">intermediate</span></h4><p>Take five of your tests. Break the code on purpose, in one line each time, and see whether the test notices.</p><p><b>Done when</b> every break is caught, or you wrote the missing test.</p><details class="io" id="io-k16"><summary>3 samples</summary><p>A warm-up. The first line is a broken version of <code>average(a, b)</code> for positive whole numbers, the second a test case. Print both results, and whether the case catches it.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">a/2 + b/2
+4 8</pre></td><td><pre>right 6, broken 6: not caught</pre></td></tr><tr><td><pre class="in">a/2 + b/2
+3 5</pre></td><td><pre>right 4, broken 3: caught</pre></td></tr><tr><td><pre class="in">a + b/2
+0 8</pre></td><td><pre>right 4, broken 4: not caught</pre></td></tr></tbody></table></details></div>
+</section>
+
+<section id="b2"><h2>10. Build spot, level 2: an index</h2>
+<p class="lede"><code>spot index INDEX FOLDER</code> reads everything once. <code>spot find INDEX TEXT</code> then opens only the files that can hold the text.</p>
+<p>The trick is the <b>trigram</b>: three bytes in a row. "hello" holds <code>hel</code>, <code>ell</code> and <code>llo</code>. A file without <code>ell</code> cannot hold "hello". So for each trigram, store the list of files that have it.</p>
+<ol class="steps">
+<li><b>Step 1: walk the folder</b>
+<p>Collect the paths of all plain files under the folder. Do not follow links. Sort them.</p>
+<p><b>The idea.</b> Read one folder to its end and close it before you go into the next. Otherwise a deep tree uses up all file descriptors. Skip <code>.git</code>.</p>
+<p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man3/opendir.3.html">opendir</a>, <a href="https://man7.org/linux/man-pages/man2/lstat.2.html">lstat</a></p>
+<p><b>Check it.</b> The count is that of <code>find FOLDER -type f -not -path '*/.git/*' | wc -l</code>.</p>
+</li>
+<li><b>Step 2: collect the trigrams</b>
+<p>For each file, put its number in the list of each trigram that it has, once.</p>
+<p><b>The idea.</b> There are 2 to the 24th possible trigrams, about 16 million. An array of 16 million small structs sounds wasteful, but <code>calloc</code> gives you memory that costs nothing until you touch it. If the last number in a list is this file, it is in there already.</p>
+<p><b>Check it.</b> For a file with <code>aaaa</code>, only one list has one entry.</p>
+</li>
+<li><b>Step 3: write the index</b>
+<p>A header with a magic number and the counts. Then the files, with size and time; the names; the sorted trigrams; the lists.</p>
+<p><b>The idea.</b> Store places as offsets, never as pointers. Write to <code>INDEX.tmp</code>, then <code>fsync</code> and <code>rename</code>.</p>
+<p><b>Check it.</b> Stop it with Ctrl-C half way: the old index still works.</p>
+</li>
+<li><b>Step 4: read it, and trust nothing</b>
+<p>Map the index with <code>mmap</code>. Check every count and offset before you use it.</p>
+<p><b>The idea.</b> The sum of the parts must be exactly the size of the file. Use <code>ckd_add</code> and <code>ckd_mul</code>: a wrong count can make a sum wrap around and look fine.</p>
+<p><b>Check it.</b> Change random bytes in the index a thousand times. The sanitizers stay quiet, and you get an error or an answer, never a crash.</p>
+</li>
+<li><b>Step 5: search</b>
+<p>Find the list for each trigram of the text. Keep the files that are in all of them. Open those and search as in level 1.</p>
+<p><b>The idea.</b> The index gives files that <b>may</b> match. Only reading the file proves it. A text of one or two bytes has no trigram: read every file.</p>
+<p><b>Check it.</b> <code>strace -e openat ./spot find ...</code> shows that only a few files are opened.</p>
+</li>
+<li><b>Step 6: notice changes</b>
+<p>If size or time of a file are not those in the index, search it anyway. If a file is gone, skip it.</p>
+<p><b>The idea.</b> So a changed file never gives a wrong answer. A new file is only found after the next <code>spot index</code>. Say so in the help.</p>
+<p><b>Check it.</b> Add a line to a file and search for it without a new index.</p>
+</li>
+</ol>
+<p>Now all checks of <code>accept.py</code> pass. They compare your answers with those of <code>grep -F</code> over hundreds of random files.</p>
+<div class="ex" data-ex="k17"><h4><span class="num">10.1</span>Improve it: just the count <span class="tag">intermediate</span></h4><p>Add <code>-c</code>: print each file with the number of lines that hold the text, for files that have any.</p><p><b>Done when</b> it agrees with <code>grep -c</code>, without the files that have none.</p><details class="io" id="io-k17"><summary>3 samples</summary><p>First line: the text. Then the files, each after a line <code>== NAME</code>. Print how many lines hold the text, for files that have any.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">cat
+== a.txt
+a cat
+cat cat
+== b.txt
+a dog</pre></td><td><pre>a.txt: 2</pre></td></tr><tr><td><pre class="in">x
+== a.txt
+abc</pre></td><td><pre>nothing found</pre></td></tr><tr><td><pre class="in">1
+== b
+1
+== a
+1
+21</pre></td><td><pre>b: 1
+a: 2</pre></td></tr></tbody></table></details></div>
+</section>
+
+<section id="c2"><h2>11. Level check 2: intermediate</h2>
+<p class="lede">Work without this page, your old code or an AI tool. The compiler, cppreference and the manual pages are allowed.</p>
+<h3>Part A: say it from memory</h3>
+<details><summary>A1. Why is <code>p = realloc(p, n)</code> a mistake?</summary><p>If it fails it gives a null pointer, and the old block is lost: a leak.</p></details>
+<details><summary>A2. What does the linker check, and what does it not?</summary><p>It checks that each name exists once. It does not compare types.</p></details>
+<details><summary>A3. Why is <code>return b - a;</code> wrong in a compare function?</summary><p>It can overflow. Then the order is wrong, and the behaviour is undefined.</p></details>
+<details><summary>A4. Why can <code>read</code> give less than you asked for?</summary><p>Less was there, or a signal came. So you need a loop.</p></details>
+<details><summary>A5. How do you replace a file so that a crash leaves the old or the new one?</summary><p>Write a new file, <code>fsync</code>, then <code>rename</code>.</p></details>
+<h3>Part B: build from an empty file</h3>
+<p>Write <code>kv</code>: a key-value store in one file that only grows. <code>open</code>, <code>get</code>, <code>set</code>, <code>remove</code>, <code>compact</code>. Keys and values are any bytes. On opening, it reads the file to build a hash table, and drops a last record that was cut off.</p>
+<h3>Part C: find the bug</h3>
+<p>It works most of the time. What is wrong?</p>
+<pre data-run="c" data-flags="-fsanitize=address -Wno-all" data-want="crash" data-text="heap-use-after-free"><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int main(void) {
+    int *list = malloc(2 * sizeof *list);
+    if (!list) return 1;
+    list[0] = 1;
+    list[1] = 2;
+    int *first = &amp;list[0];
+    int *more = realloc(list, 1000 * sizeof *more);
+    if (!more) return 1;
+    more[2] = 3;
+    printf("%d\n", *first);
+    free(more);
+}</code></pre>
+<p class="lang">It stops with</p><pre class="err">heap-use-after-free</pre>
+<details><summary>Answer to C</summary><p><code>realloc</code> may move the block, and then <code>first</code> points to freed memory. Keep the index, or work out <code>first</code> again from <code>more</code>. It "works" when the block happens to stay where it is.</p></details>
+<h3>Score yourself</h3>
+<div class="score" data-need="12" data-gate="2"><div class="tbl"><table class="cmp"><thead><tr><th>What</th><th>Points</th></tr></thead><tbody><tr><td>Part A: correct answers</td><td><select id="s2-0" aria-label="Points for Part A: correct answers"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select> / 5</td></tr>
+<tr><td>Part B: all three samples pass, and keys with zero bytes work</td><td><select id="s2-1" aria-label="Points for Part B: all three samples pass, and keys with zero bytes work"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: the file can be cut at <b>any</b> byte, and it still opens with all whole records. A test tries every place</td><td><select id="s2-2" aria-label="Points for Part B: the file can be cut at **any** byte, and it still opens with all whole records. A test tries every place"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: a changed byte in the middle is noticed by a checksum</td><td><select id="s2-3" aria-label="Points for Part B: a changed byte in the middle is noticed by a checksum"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: no leak and no sanitizer message, also after errors</td><td><select id="s2-4" aria-label="Points for Part B: no leak and no sanitizer message, also after errors"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part C: the cause and the fix</td><td><select id="s2-5" aria-label="Points for Part C: the cause and the fix"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr></tbody></table></div><p class="note" aria-live="polite"><b>Score: <span class="got">0</span> of 15.</b> <span class="verdict"></span></p></div>
+<div class="ex" data-ex="kc2"><h4><span class="num">11.1</span>Pass the intermediate check <span class="tag">intermediate</span></h4><p>The pass mark is 12 of 15, with no Part B row at 0. If you fall short, go back to the section of your lowest row.</p><details class="io" id="io-kc2"><summary>3 samples</summary><p>The samples are for the store. Commands: <code>set K V</code>, <code>get K</code>, <code>remove K</code>, <code>compact</code> (print how many records are left), and <code>cut</code>: the last record loses its last byte, and the file is opened again.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">set a 1
+set a 2
+get a
+get b</pre></td><td><pre>2
+(none)</pre></td></tr><tr><td><pre class="in">set a 1
+set b 2
+set a 3
+remove b
+compact
+get a</pre></td><td><pre>1 record
+3</pre></td></tr><tr><td><pre class="in">set a 1
+set a 2
+cut
+get a</pre></td><td><pre>1</pre></td></tr></tbody></table></details></div>
+</section>
+
+<section id="ub"><h2>12. Undefined behaviour</h2>
+<p class="lede">If you break certain rules, the standard promises nothing. The compiler counts on you not to.</p>
+<h3>What the compiler may do</h3>
+<p>Signed overflow is undefined. So the compiler may believe that <code>x + 1 &gt; x</code> is always true, and remove your check. The same source works with <code>-O0</code> and fails with <code>-O2</code>. The mistake was there all the time.</p>
+<h3>Ask before you calculate</h3>
+<pre data-run="c"><code>#include &lt;limits.h&gt;
+#include &lt;stdckdint.h&gt;
+#include &lt;stdio.h&gt;
+
+int main(void) {
+    int sum;
+    if (ckd_add(&amp;sum, INT_MAX, 1)) puts("too big"); // new in C23
+    if (!ckd_add(&amp;sum, 2, 3)) printf("%d\n", sum);
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>too big
+5</code></pre>
+<h3>Small types grow</h3>
+<pre data-run="c"><code>#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+
+int main(void) {
+    uint8_t a = 0xF0;
+    printf("%d\n", (uint8_t)~a &gt;&gt; 4); // 0x0F &gt;&gt; 4
+    printf("%d\n", ~a &gt;&gt; 4);          // a became an int first, so ~a is 0xFFFFFF0F
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>0
+-16</code></pre>
+<p>Anything smaller than <code>int</code> turns into <code>int</code> before the calculation. So <code>uint16_t x = 65535; x * x</code> is a <b>signed</b> overflow. Write <code>(uint32_t)x * x</code>.</p>
+<h3>One object, one type</h3>
+<pre data-run="c"><code>#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+int main(void) {
+    float f = 1.0f;
+    uint32_t bits;
+    static_assert(sizeof bits == sizeof f);
+    memcpy(&amp;bits, &amp;f, sizeof bits); // right, and as fast as a cast
+    printf("%08x\n", bits);
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>3f800000</code></pre>
+<p><code>*(uint32_t *)&amp;f</code> breaks the <b>aliasing rule</b>: the compiler may assume that a <code>float</code> and a <code>uint32_t</code> are never the same memory. Only <code>char</code> types may look at anything. For a wrong alignment, the rule is the same: copy the bytes.</p>
+<h3>No order</h3>
+<pre data-run="c" data-flags="-Werror" data-want="no-compile" data-text="may be undefined"><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int i = 1;
+    int a = i++ + i++;
+    printf("%d\n", a);
+}</code></pre>
+<p class="lang">The compiler refuses this</p><pre class="err">may be undefined</pre>
+<p>Between two sequence points, do not change a thing twice, or change it and use it. Function arguments have no fixed order either: in <code>printf("%zd %d", read_full(fd, buf, 100), buf[99])</code>, <code>buf[99]</code> may be read <b>before</b> the buffer is filled. An early version of this page had that mistake, and it printed a different number on each run.</p>
+<div class="tbl"><table class="cmp"><thead><tr><th>Rule</th><th>What catches it</th></tr></thead><tbody><tr><td>Signed overflow, bad shift, null, wrong alignment</td><td><code>-fsanitize=undefined</code></td></tr>
+<tr><td>Out of bounds, use after free, double free</td><td><code>-fsanitize=address</code></td></tr>
+<tr><td>Data race</td><td><code>-fsanitize=thread</code></td></tr>
+<tr><td>Reading a variable that has no value yet</td><td>Clang <code>-fsanitize=memory</code>, <code>valgrind</code>, partly <code>-Wall -O2</code></td></tr>
+<tr><td>The aliasing rule</td><td>Nothing good. Newer Clang has a type sanitizer</td></tr></tbody></table></div>
+<p>In real use, build with <code>-O2 -D_FORTIFY_SOURCE=3 -fstack-protector-strong</code>, or with <code>-fhardened</code>. It turns some attacks into a clean stop.</p>
+<p><b>Read.</b> <a href="https://en.cppreference.com/c/language/behavior">undefined behavior</a>, <a href="https://en.cppreference.com/c/language/eval_order">order of evaluation</a>, <a href="https://en.cppreference.com/c/numeric">checked integer arithmetic, under numerics</a>, <a href="https://blog.llvm.org/2011/05/what-every-c-programmer-should-know.html">the LLVM blog series</a></p>
+<div class="ex" data-ex="k18"><h4><span class="num">12.1</span>Calculate without overflow <span class="tag">hard</span></h4><p>Work out sums of 32-bit numbers. First with <code>ckd_add</code> and friends, then without them: ask before you calculate.</p><p><b>Done when</b> both agree on every pair from a list of 20 edge numbers, and <code>-fsanitize=undefined</code> is quiet.</p><details class="io" id="io-k18"><summary>3 samples</summary><p>One sum on each line, with 32-bit signed numbers.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">2 + 3
+2147483647 + 1</pre></td><td><pre>5
+overflow</pre></td></tr><tr><td><pre class="in">-2147483648 - 1
+-2147483648 * -1</pre></td><td><pre>overflow
+overflow</pre></td></tr><tr><td><pre class="in">65536 * 32768
+65536 * 32767</pre></td><td><pre>overflow
+2147418112</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="k19"><h4><span class="num">12.2</span>Name the rule <span class="tag">hard</span></h4><p>Write one small program for each of ten rules that you can break. Run each with the sanitizers, and with <code>-O0</code> and <code>-O2</code>.</p><p><b>Done when</b> you found two that give different results with <code>-O0</code> and <code>-O2</code>, and one that no tool catches.</p><details class="io" id="io-k19"><summary>3 samples</summary><p>Here the input is a program, and the expected output is what the sanitizers say. Name the rule first.</p>
+<pre data-run="c" data-flags="-fsanitize=undefined -fno-sanitize-recover=all" data-want="crash" data-text="shift exponent 32 is too large"><code>#include &lt;stdio.h&gt;
+int main(int argc, char **argv) {
+    (void)argv;
+    int bits = 31 + argc;
+    printf("%d\n", 1 &lt;&lt; bits); // an int has 32 bits
+}</code></pre>
+<p class="lang">It stops with</p><pre class="err">shift exponent 32 is too large</pre>
+<pre data-run="c" data-flags="-fsanitize=undefined -fno-sanitize-recover=all" data-want="crash" data-text="misaligned address"><code>#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+int main(void) {
+    _Alignas(4) char bytes[8] = {1};
+    uint32_t *p = (uint32_t *)(bytes + 1);
+    printf("%u\n", *p);
+}</code></pre>
+<p class="lang">It stops with</p><pre class="err">misaligned address</pre>
+<pre data-run="c" data-flags="-fsanitize=address -Wno-all -Wno-extra" data-want="crash" data-text="stack-buffer-overflow"><code>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+int main(void) {
+    char name[4] = "four"; // no room for the zero byte
+    printf("%zu\n", strlen(name));
+}</code></pre>
+<p class="lang">It stops with</p><pre class="err">stack-buffer-overflow</pre>
+</details></div>
+</section>
+
+<section id="thr"><h2>13. Threads and atomics</h2>
+<p class="lede">Two threads, one variable, one of them writes: without a lock or an atomic, that is undefined behaviour.</p>
+<h3>The race</h3>
+<pre data-run="c" data-flags="-fsanitize=thread" data-want="crash" data-text="data race"><code>#include &lt;stdio.h&gt;
+#include &lt;pthread.h&gt;
+
+static int count;
+static void *work(void *) {
+    for (int i = 0; i &lt; 100000; i++) count++; // read, add, write: the other thread gets in between
+    return nullptr;
+}
+
+int main(void) {
+    pthread_t a, b;
+    if (pthread_create(&amp;a, nullptr, work, nullptr) || pthread_create(&amp;b, nullptr, work, nullptr)) return 1;
+    pthread_join(a, nullptr);
+    pthread_join(b, nullptr);
+    printf("%d\n", count);
+}</code></pre>
+<p class="lang">It stops with</p><pre class="err">data race</pre>
+<p>This page uses <code>pthread</code>, not the <code>threads.h</code> of the C standard. They do the same, but the thread sanitizer of GCC does not know <code>thrd_create</code>: the program above crashes inside the sanitizer if you use it.</p>
+<h3>A lock, and waiting</h3>
+<pre data-run="c"><code>#include &lt;stdio.h&gt;
+#include &lt;pthread.h&gt;
+
+static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t changed = PTHREAD_COND_INITIALIZER;
+static int items[4], count; // both belong to lock
+static bool done;
+
+static void *producer(void *) {
+    for (int i = 1; i &lt;= 100; i++) {
+        pthread_mutex_lock(&amp;lock);
+        while (count == 4) pthread_cond_wait(&amp;changed, &amp;lock); // while, not if: it can wake up for nothing
+        items[count++] = i;
+        pthread_mutex_unlock(&amp;lock);
+        pthread_cond_broadcast(&amp;changed);
+    }
+    pthread_mutex_lock(&amp;lock);
+    done = true;
+    pthread_mutex_unlock(&amp;lock);
+    pthread_cond_broadcast(&amp;changed);
+    return nullptr;
+}
+
+int main(void) {
+    pthread_t t;
+    if (pthread_create(&amp;t, nullptr, producer, nullptr)) return 1;
+    long sum = 0;
+    for (;;) {
+        pthread_mutex_lock(&amp;lock);
+        while (!count &amp;&amp; !done) pthread_cond_wait(&amp;changed, &amp;lock);
+        if (!count) { pthread_mutex_unlock(&amp;lock); break; }
+        sum += items[--count];
+        pthread_mutex_unlock(&amp;lock);
+        pthread_cond_broadcast(&amp;changed);
+    }
+    pthread_join(t, nullptr);
+    printf("%ld\n", sum);
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>5050</code></pre>
+<h3>Atomics</h3>
+<pre data-run="c"><code>#include &lt;stdatomic.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;pthread.h&gt;
+
+static int data;
+static atomic_bool ready;
+static atomic_int hits;
+
+static void *writer(void *) {
+    data = 42;                                                // an ordinary write ...
+    atomic_store_explicit(&amp;ready, true, memory_order_release); // ... that this makes visible
+    atomic_fetch_add(&amp;hits, 1);
+    return nullptr;
+}
+
+int main(void) {
+    pthread_t t;
+    if (pthread_create(&amp;t, nullptr, writer, nullptr)) return 1;
+    while (!atomic_load_explicit(&amp;ready, memory_order_acquire)) sched_yield();
+    printf("%d\n", data); // sure to be 42: acquire saw the release
+    pthread_join(t, nullptr);
+    printf("%d\n", atomic_load(&amp;hits));
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>42
+1</code></pre>
+<p>Use a lock first. Then the default atomics, which are the strictest. Use <code>acquire</code> and <code>release</code> when you can say which store each load pairs with. <code>relaxed</code> is for counters that nothing else depends on. <code>volatile</code> has nothing to do with threads.</p>
+<p><b>Read.</b> <a href="https://en.cppreference.com/c/thread">threads in the standard</a>, <a href="https://en.cppreference.com/c/atomic/memory_order">memory order</a>, <a href="https://en.cppreference.com/c/language/memory_model">memory model</a>, <a href="https://man7.org/linux/man-pages/man7/pthreads.7.html">pthreads</a></p>
+<div class="ex" data-ex="k20"><h4><span class="num">13.1</span>A thread pool <span class="tag">hard</span></h4><p>A fixed number of threads, a queue with a limit, and a clean stop that finishes all jobs.</p><p><b>Done when</b> 100,000 jobs run, the thread sanitizer is quiet, and stopping while jobs wait loses none.</p><details class="io" id="io-k20"><summary>3 samples</summary><p>One job on each line: square the number. Any other text makes the job fail. Print the results in the order of the input.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">2
+3
+4</pre></td><td><pre>4
+9
+16
+3 jobs ended</pre></td></tr><tr><td><pre class="in">5
+bad
+-1</pre></td><td><pre>25
+failed
+1
+3 jobs ended</pre></td></tr><tr><td><pre class="in">10</pre></td><td><pre>100
+1 job ended</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="k21"><h4><span class="num">13.2</span>A queue without locks <span class="tag">hard</span></h4><p>One thread sends, one receives, a ring of fixed size. Two atomic indexes, on two cache lines (<code>alignas(64)</code>).</p><p><b>Done when</b> the thread sanitizer is quiet over ten million items, you can defend each memory order, and it beats your queue with a lock by a factor you measured.</p><details class="io" id="io-k21"><summary>3 samples</summary><p>The samples use one thread, to check the ring itself. First line: how many items fit. Then <code>send X</code> and <code>recv</code>.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">2
+send a
+send b
+send c
+recv
+send c</pre></td><td><pre>ok
+ok
+full
+a
+ok</pre></td></tr><tr><td><pre class="in">1
+recv
+send x
+recv
+recv</pre></td><td><pre>empty
+ok
+x
+empty</pre></td></tr><tr><td><pre class="in">2
+send a
+recv
+send b
+send c
+recv
+recv</pre></td><td><pre>ok
+a
+ok
+ok
+b
+c</pre></td></tr></tbody></table></details></div>
+</section>
+
+<section id="sys"><h2>14. Signals, processes and odd corners</h2>
+<p class="lede">The parts that every long-running program meets.</p>
+<h3>Signals</h3>
+<p>A signal can stop your program between any two instructions, also in the middle of <code>malloc</code>. So a handler may call only a short list of functions. <code>printf</code> is not on it. Set a flag and leave.</p>
+<pre data-run="c"><code>#include &lt;errno.h&gt;
+#include &lt;signal.h&gt;
+#include &lt;stdio.h&gt;
+
+static volatile sig_atomic_t stop;
+static void on_signal(int) { stop = 1; }
+
+int main(void) {
+    struct sigaction sa = {.sa_handler = on_signal};
+    sigemptyset(&amp;sa.sa_mask);
+    if (sigaction(SIGTERM, &amp;sa, nullptr)) return 1;
+    raise(SIGTERM);
+    puts(stop ? "stopping cleanly" : "still running");
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>stopping cleanly</code></pre>
+<h3>Another program</h3>
+<pre data-run="c"><code>#include &lt;stdio.h&gt;
+#include &lt;sys/wait.h&gt;
+#include &lt;unistd.h&gt;
+
+int main(void) {
+    fflush(stdout); // or both processes have the same unwritten text
+    pid_t pid = fork();
+    if (pid &lt; 0) return 1;
+    if (pid == 0) {
+        execlp("sh", "sh", "-c", "exit 3", (char *)nullptr);
+        _exit(127); // only reached if exec failed. Not exit: that would flush again
+    }
+    int status;
+    if (waitpid(pid, &amp;status, 0) &lt; 0) return 1;
+    if (WIFEXITED(status)) printf("exit code %d\n", WEXITSTATUS(status));
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>exit code 3</code></pre>
+<p>Pass each argument on its own, as here. Never put a file name from outside into a line for <code>system()</code>: a name such as <code>; rm -rf ~</code> would run. To go deeper, build a supervisor in <a href="https://artifacts.sjf.gdn/systems-programming.html">Systems Programming from Scratch</a>.</p>
+<h3>A function with any number of arguments</h3>
+<pre data-run="c"><code>#include &lt;stdarg.h&gt;
+#include &lt;stdio.h&gt;
+
+[[gnu::format(printf, 2, 3)]] // now the compiler checks the arguments
+static void say(FILE *to, const char *fmt, ...) {
+    va_list ap;
+    va_start(ap, fmt);
+    fputs("spot: ", to);
+    vfprintf(to, fmt, ap);
+    fputc('\n', to);
+    va_end(ap);
+}
+
+int main(void) { say(stdout, "%s: line %d", "a.txt", 3); }</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>spot: a.txt: line 3</code></pre>
+<p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man7/signal-safety.7.html">signal-safety</a>, <a href="https://man7.org/linux/man-pages/man2/fork.2.html">fork</a>, <a href="https://en.cppreference.com/c/variadic">variadic functions</a>, <a href="https://en.cppreference.com/c/program">setjmp, under program support</a>, <a href="https://beej.us/guide/bgnet/html/split/">Beej's Guide to Network Programming</a></p>
+<div class="ex" data-ex="k22"><h4><span class="num">14.1</span>Your own printf <span class="tag">hard</span></h4><p>Write it with <code>%d %x %s %c %%</code>, on top of <code>write</code> only. No <code>printf</code> family, no <code>malloc</code>.</p><p><b>Done when</b> <code>INT_MIN</code> is right, an unknown letter after <code>%</code> is printed as it is, and a result of <code>write</code> that is too short is handled.</p><details class="io" id="io-k22"><summary>3 samples</summary><p>First line: the format, with <code>%d %x %s %c %%</code>. Then one argument on each line.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">%s is %d
+nine
+9</pre></td><td><pre>nine is 9</pre></td></tr><tr><td><pre class="in">%d%% of %x
+50
+255</pre></td><td><pre>50% of ff</pre></td></tr><tr><td><pre class="in">[%c][%s]
+z
+two words</pre></td><td><pre>[z][two words]</pre></td></tr></tbody></table></details></div>
+</section>
+
+<section id="b3"><h2>15. Build spot, level 3: fast, small and up to date</h2>
+<p class="lede">Use all cores, shrink the index, and keep it fresh.</p>
+<ol class="steps">
+<li><b>Step 1: measure first</b>
+<p>Make a test folder with 100,000 files. Write down the time to index, the size of the index, and the time of five searches.</p>
+<p><b>The idea.</b> Without numbers you will improve the wrong thing. Run each one five times: the first has to read the disk, the rest come from memory.</p>
+<p><b>Check it.</b> You have a table, and <code>perf record</code> says where the time goes.</p>
+</li>
+<li><b>Step 2: search with threads</b>
+<p>Give the files that may match to a pool. Print the results in the same order as before.</p>
+<p><b>The idea.</b> Each worker writes into its own buffer, with <code>open_memstream</code> or your own list. The main thread prints buffer 0, then 1, and so on.</p>
+<p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man3/open_memstream.3.html">open_memstream</a></p>
+<p><b>Check it.</b> The output is byte for byte that of one thread, a hundred times in a row.</p>
+</li>
+<li><b>Step 3: index with threads</b>
+<p>Each thread makes lists for its own range of files. Then join them.</p>
+<p><b>The idea.</b> If thread 1 has files 0 to 999 and thread 2 has 1000 to 1999, joining is just putting one list after the other. No lock is needed while they work.</p>
+<p><b>Check it.</b> The index is byte for byte the same with 1 and 8 threads.</p>
+</li>
+<li><b>Step 4: a smaller index</b>
+<p>Store the <b>steps</b> between file numbers, each in as few bytes as it needs.</p>
+<p><b>The idea.</b> The numbers rise, so the steps are small. Seven bits in each byte, and the top bit says that more follows. Exercise 15.1 has the details.</p>
+<p><b>Check it.</b> The index is less than half as big, and the thousand-changes test from level 2 still passes.</p>
+</li>
+<li><b>Step 5: join lists quickly</b>
+<p>Start with the shortest list. Skip ahead in the long ones.</p>
+<p><b>The idea.</b> A text with one rare trigram needs almost no work. Put a small table in front of each long list, so you can jump.</p>
+<p><b>Check it.</b> A search with one rare word takes the same time in an index ten times as big.</p>
+</li>
+<li><b>Step 6: stay up to date</b>
+<p><code>spot watch INDEX FOLDER</code> notices changes and updates the index.</p>
+<p><b>The idea.</b> <code>inotify</code> tells you about each folder. Do not rebuild for each event: wait until it is quiet for a second. Changes go into a small second index, and now and then you join the two. <code>inotify</code> can lose events when there are too many: then rebuild.</p>
+<p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man7/inotify.7.html">inotify</a></p>
+<p><b>Check it.</b> Run <code>git checkout</code> between two branches while it watches. It ends with the right index.</p>
+</li>
+</ol>
+<div class="ex" data-ex="k23"><h4><span class="num">15.1</span>Pack the lists <span class="tag">hard</span></h4><p>Write the code for step 4, both ways: pack and unpack.</p><p><b>Done when</b> a random test gives back every list, and unpacking bytes that are cut off gives an error, not a read past the end.</p><details class="io" id="io-k23"><summary>3 samples</summary><p>Input: file numbers that rise. Print the bytes in hex: the steps between the numbers, seven bits in each byte, the top bit set if more follows.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">1 2 3</pre></td><td><pre>01 01 01</pre></td></tr><tr><td><pre class="in">5 133 134</pre></td><td><pre>05 80 01 01</pre></td></tr><tr><td><pre class="in">300 100000</pre></td><td><pre>ac 02 f4 8a 06</pre></td></tr></tbody></table></details></div>
+</section>
+
+<section id="c3"><h2>16. Level check 3: advanced</h2>
+<p class="lede">Work without this page, your old code or an AI tool. The compiler, cppreference and the manual pages are allowed.</p>
+<h3>Part A: say it from memory</h3>
+<details><summary>A1. Why may the compiler remove <code>if (x + 1 &lt; x)</code>?</summary><p>For a signed <code>x</code> the sum may not overflow, so the test can only be false.</p></details>
+<details><summary>A2. What happens to a <code>uint8_t</code> in a calculation?</summary><p>It becomes an <code>int</code> first.</p></details>
+<details><summary>A3. What may a signal handler do?</summary><p>Set a <code>volatile sig_atomic_t</code> or a lock-free atomic, and call functions that are async-signal-safe. Little else.</p></details>
+<details><summary>A4. Why does <code>pthread_cond_wait</code> stand in a <code>while</code>?</summary><p>It can wake up for nothing, or another thread took the item first.</p></details>
+<details><summary>A5. What does a release store promise to the thread that reads it with acquire?</summary><p>Everything that was written before the store is visible after the load.</p></details>
+<h3>Part B: build from an empty file</h3>
+<p>Write <code>heap</code>: an allocator over one fixed block. <code>alloc</code>, <code>release</code> and <code>resize</code>. Free neighbours join into one gap. Every result has the alignment of <code>max_align_t</code>. It needs no memory outside the block.</p>
+<h3>Part C: find the bug</h3>
+<p>It waits for a flag. Two things are wrong, and it may even seem to work.</p>
+<pre data-run="c" data-flags="-fsanitize=thread" data-want="crash" data-text="data race"><code>#include &lt;stdio.h&gt;
+#include &lt;pthread.h&gt;
+
+static volatile bool ready;
+static int value;
+
+static void *work(void *) {
+    value = 42;
+    ready = true;
+    return nullptr;
+}
+
+int main(void) {
+    pthread_t t;
+    if (pthread_create(&amp;t, nullptr, work, nullptr)) return 1;
+    while (!ready) sched_yield();
+    printf("%d\n", value);
+    pthread_join(t, nullptr);
+}</code></pre>
+<p class="lang">It stops with</p><pre class="err">data race</pre>
+<details><summary>Answer to C</summary><p><code>volatile</code> gives no order between threads, and no protection. Both <code>ready</code> and <code>value</code> race. Make <code>ready</code> an <code>atomic_bool</code>: the store and the load then also make <code>value</code> safe.</p></details>
+<h3>Score yourself</h3>
+<div class="score" data-need="12" data-gate="3"><div class="tbl"><table class="cmp"><thead><tr><th>What</th><th>Points</th></tr></thead><tbody><tr><td>Part A: correct answers</td><td><select id="s3-0" aria-label="Points for Part A: correct answers"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select> / 5</td></tr>
+<tr><td>Part B: all three samples pass, with the headers kept outside for the sample, and then inside the block</td><td><select id="s3-1" aria-label="Points for Part B: all three samples pass, with the headers kept outside for the sample, and then inside the block"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: a random test of a million calls never gives two blocks that overlap</td><td><select id="s3-2" aria-label="Points for Part B: a random test of a million calls never gives two blocks that overlap"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: after everything is released, one gap is left, as big as at the start</td><td><select id="s3-3" aria-label="Points for Part B: after everything is released, one gap is left, as big as at the start"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: writing past a block is noticed at <code>release</code>, by a guard value</td><td><select id="s3-4" aria-label="Points for Part B: writing past a block is noticed at release, by a guard value"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part C: both mistakes and the fix</td><td><select id="s3-5" aria-label="Points for Part C: both mistakes and the fix"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr></tbody></table></div><p class="note" aria-live="polite"><b>Score: <span class="got">0</span> of 15.</b> <span class="verdict"></span></p></div>
+<div class="ex" data-ex="kc3"><h4><span class="num">16.1</span>Pass the advanced check <span class="tag">hard</span></h4><p>The pass mark is 12 of 15, with no Part B row at 0. If you fall short, go back to the section of your lowest row.</p><details class="io" id="io-kc3"><summary>3 samples</summary><p>The samples are for the allocator. First line: the size of the block. <code>alloc NAME SIZE</code> takes the first gap that is big enough, with sizes rounded up to 16. Print the place, or <code>full</code>.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">64
+alloc a 10
+alloc b 20
+alloc c 1</pre></td><td><pre>0
+16
+48</pre></td></tr><tr><td><pre class="in">64
+alloc a 16
+alloc b 16
+free a
+alloc c 8
+free a</pre></td><td><pre>0
+16
+freed
+0
+error: not in use</pre></td></tr><tr><td><pre class="in">48
+alloc a 16
+alloc b 16
+alloc c 16
+free b
+free c
+alloc d 32
+alloc e 1</pre></td><td><pre>0
+16
+32
+freed
+freed
+16
+full</pre></td></tr></tbody></table></details></div>
+</section>
+
+<section id="low"><h2>17. Down to the bytes</h2>
+<p class="lede">Layout, allocators, and code with no library under it.</p>
+<h3>Padding</h3>
+<pre data-run="c"><code>#include &lt;stddef.h&gt;
+#include &lt;stdio.h&gt;
+
+struct Loose { char a; double b; char c; };
+struct Tight { double b; char a; char c; };
+
+int main(void) {
+    printf("%zu %zu\n", sizeof(struct Loose), sizeof(struct Tight));
+    printf("%zu %zu\n", offsetof(struct Loose, b), alignof(struct Loose));
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>24 16
+8 8</code></pre>
+<p>You choose the order of the members, and the compiler adds the gaps. Put big members first. The gaps hold old bytes: do not compare structs with <code>memcmp</code>, and do not write them to a network.</p>
+<h3>An arena</h3>
+<p>Most programs make many small things and throw them all away together. An arena does that with one pointer. No <code>free</code> for each item, so no leak and no double free.</p>
+<pre data-run="c"><code>#include &lt;stddef.h&gt;
+#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+typedef struct { char *at, *end; } Arena;
+
+static void *take(Arena *a, size_t size, size_t align) {
+    size_t gap = -(uintptr_t)a-&gt;at &amp; (align - 1); // up to the next multiple of align
+    size_t left = (size_t)(a-&gt;end - a-&gt;at);
+    if (gap &gt; left || size &gt; left - gap) return nullptr; // in this order nothing can wrap around
+    void *p = a-&gt;at + gap;
+    a-&gt;at += gap + size;
+    return memset(p, 0, size);
+}
+#define NEW(a, T, n) ((T *)take(a, sizeof(T) * (n), alignof(T)))
+
+int main(void) {
+    alignas(16) static char block[64];
+    Arena a = {block, block + sizeof block};
+    char *c = NEW(&amp;a, char, 3);
+    int *n = NEW(&amp;a, int, 4);
+    printf("%td %td %d\n", c - block, (char *)n - block, NEW(&amp;a, double, 100) == nullptr);
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>0 4 1</code></pre>
+<h3>Text with a length</h3>
+<p>The zero at the end costs you twice: you count the same bytes again and again, and you cannot cut a part out without a copy. Many modern C programs use a small struct with a pointer and a length instead.</p>
+<pre data-run="c"><code>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+typedef struct { const char *data; size_t len; } Str;
+#define S(text) ((Str){text, sizeof text - 1})
+
+static bool equal(Str a, Str b) { return a.len == b.len &amp;&amp; (!a.len || !memcmp(a.data, b.data, a.len)); }
+static Str cut(Str *rest, char sep) { // takes the next part off the front
+    const char *p = rest-&gt;len ? memchr(rest-&gt;data, sep, rest-&gt;len) : nullptr;
+    size_t n = p ? (size_t)(p - rest-&gt;data) : rest-&gt;len;
+    Str part = {rest-&gt;data, n};
+    size_t skip = p ? n + 1 : n;
+    *rest = (Str){rest-&gt;data + skip, rest-&gt;len - skip};
+    return part;
+}
+
+int main(void) {
+    Str rest = S("home/me/notes");
+    while (rest.len) {
+        Str part = cut(&amp;rest, '/');
+        printf("%.*s%s\n", (int)part.len, part.data, equal(part, S("me")) ? " &lt;-" : "");
+    }
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>home
+me &lt;-
+notes</code></pre>
+<h3>What the compiler makes of it</h3>
+<p>Learn to read a little assembly. <code>gcc -O2 -S -masm=intel</code>, or <a href="https://godbolt.org/">Compiler Explorer</a>, shows it. The guide <a href="https://artifacts.sjf.gdn/assembly.html">Assembly</a> on this site starts from nothing.</p>
+<p><b>Read.</b> <a href="https://en.cppreference.com/c/language/object">objects and alignment</a>, <a href="https://en.cppreference.com/c/language/restrict">restrict</a>, <a href="https://en.cppreference.com/c/language/volatile">volatile</a>, <a href="https://nullprogram.com/blog/2023/09/27/">Arena allocator tips and tricks</a></p>
+<div class="ex" data-ex="k24"><h4><span class="num">17.1</span>Predict the layout <span class="tag">hard</span></h4><p>Write twelve structs. Guess each offset and the size, then print them.</p><p><b>Done when</b> your last six are right, and you can say how many bytes you save when you sort the members.</p><details class="io" id="io-k24"><summary>3 samples</summary><p>Input: the members, in order. Print the offset of each, and the size, on 64-bit Linux. Let <code>offsetof</code> and <code>sizeof</code> tell you, then do it by hand.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">char int char</pre></td><td><pre>char at 0
+int at 4
+char at 8
+size 12</pre></td></tr><tr><td><pre class="in">int char char</pre></td><td><pre>int at 0
+char at 4
+char at 5
+size 8</pre></td></tr><tr><td><pre class="in">double char pointer short</pre></td><td><pre>double at 0
+char at 8
+pointer at 16
+short at 24
+size 32</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="k25"><h4><span class="num">17.2</span>Your own arena <span class="tag">hard</span></h4><p>The arena above, with growth by new blocks, and a mark to go back to.</p><p><b>Done when</b> it passes with the sanitizers, and your calculator from 8.3 uses it and has no call to <code>free</code> for nodes left.</p><details class="io" id="io-k25"><summary>3 samples</summary><p>First line: the size of the block. Then requests: size and alignment. Print the place of each from the start, or <code>full</code>. <code>reset</code> frees all.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">64
+10 1
+8 8
+1 1
+4 4</pre></td><td><pre>0
+16
+24
+28</pre></td></tr><tr><td><pre class="in">16
+8 8
+4 4
+8 8
+4 4</pre></td><td><pre>0
+8
+full
+12</pre></td></tr><tr><td><pre class="in">32
+20 4
+reset
+5 1
+16 16</pre></td><td><pre>0
+0
+16</pre></td></tr></tbody></table></details></div>
+</section>
+
+<section id="fast"><h2>18. Speed</h2>
+<p class="lede">Measure, find the one slow place, change it, measure again.</p>
+<h3>Memory is the slow part</h3>
+<p>A number in the first cache takes about a nanosecond, one in main memory nearly a hundred. The processor loads 64 bytes at a time, and guesses that you go on in a line. So keep things that are used together next to each other, and walk arrays from front to back.</p>
+<h3>Eight or sixteen at a time</h3>
+<pre data-run="c"><code>#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+typedef uint8_t Bytes __attribute__((vector_size(16))); // works with GCC and Clang, on any processor
+
+static size_t count_byte(const char *p, size_t n, char want) {
+    size_t total = 0, i = 0;
+    for (; i + 16 &lt;= n; i += 16) {
+        Bytes b;
+        memcpy(&amp;b, p + i, 16);
+        Bytes hit = (Bytes)(b == (uint8_t)want) &amp; 1; // 1 where it is equal, else 0
+        for (int k = 0; k &lt; 16; k++) total += hit[k];
+    }
+    for (; i &lt; n; i++) total += p[i] == want; // the rest
+    return total;
+}
+
+int main(void) {
+    const char *text = "one,two,three,four,five,six,seven,eight";
+    printf("%zu\n", count_byte(text, strlen(text), ','));
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>7</code></pre>
+<p>Often you need not write this: the compiler does it for a simple loop with <code>-O3 -march=native</code>. Ask it with <code>-fopt-info-vec</code>. It cannot do it if it must fear that two pointers overlap. <code>restrict</code> is your promise that they do not.</p>
+<h3>How to measure</h3>
+<ul><li><code>perf stat ./spot ...</code> gives cycles, cache misses and wrong branch guesses. <code>perf record</code>, then <code>perf report</code>, shows the function.</li>
+<li>Compare many runs, and say how much they differ. <a href="https://github.com/sharkdp/hyperfine">hyperfine</a> does that.</li>
+<li>Use the result of the work, or the compiler removes the work.</li>
+<li><code>-O2</code> first. Then <code>-flto</code>, and a build with a profile: <code>-fprofile-generate</code>, run it, <code>-fprofile-use</code>.</li>
+</ul>
+<p><b>Read.</b> <a href="https://people.freebsd.org/~lstewart/articles/cpumemory.pdf">What every programmer should know about memory</a>, <a href="https://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html">GCC vector extensions</a>, <a href="https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html">GCC optimize options</a></p>
+<div class="ex" data-ex="k26"><h4><span class="num">18.1</span>Find the commas <span class="tag">hard</span></h4><p>Give the position of every comma, quote and line end in a block, with SIMD. Compare with the simple loop.</p><p><b>Done when</b> a random test shows that they agree for every length from 0 to 100, and you know the speed of both in GB per second.</p><details class="io" id="io-k26"><summary>3 samples</summary><p>Print the position of each comma, double quote and line end, from 0. The line end after the last line counts too.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">a,b</pre></td><td><pre>1 3</pre></td></tr><tr><td><pre class="in">"x,y",z</pre></td><td><pre>0 2 4 5 7</pre></td></tr><tr><td><pre class="in">one,two
+,,
+this line is longer than one block of sixteen,ok</pre></td><td><pre>3 7 8 9 10 56 59</pre></td></tr></tbody></table></details></div>
+</section>
+
+<section id="lib"><h2>19. Libraries, the ABI, and no library at all</h2>
+<p class="lede">Code that other programs use, in any language.</p>
+<h3>A good C interface</h3>
+<pre data-run="c"><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+// counter.h: users see only this
+typedef struct Counter Counter; // what is in it stays a secret, so you may change it later
+Counter *counter_new(void);
+int counter_add(Counter *c, int n);
+void counter_free(Counter *c);
+
+// counter.c
+struct Counter { int total; };
+Counter *counter_new(void) { return calloc(1, sizeof(Counter)); }
+int counter_add(Counter *c, int n) { return c-&gt;total += n; }
+void counter_free(Counter *c) { free(c); }
+
+int main(void) {
+    Counter *c = counter_new();
+    if (!c) return 1;
+    counter_add(c, 2);
+    printf("%d\n", counter_add(c, 3));
+    counter_free(c);
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>5</code></pre>
+<p>One prefix for all names. The library never calls <code>exit</code> or prints. It frees what it made. Every language can call such a library: C is the common language between all others.</p>
+<h3>The ABI</h3>
+<p>The header is a promise to the compiler. The <b>ABI</b> is the promise to programs that are built already: sizes, offsets, names. Adding a function is safe. Changing a struct that users can see is not. Build with <code>-fvisibility=hidden</code> and mark what is public, and give the file a version: <code>-Wl,-soname,libspot.so.1</code>.</p>
+<h3>With no C library</h3>
+<p>Under everything are system calls. On x86-64 Linux you put a number and up to six arguments in registers and run one instruction.</p>
+<pre data-run="c"><code>#include &lt;sys/syscall.h&gt;
+
+static long call3(long number, long a, long b, long c) {
+    long result;
+    __asm__ volatile("syscall" : "=a"(result) : "a"(number), "D"(a), "S"(b), "d"(c) : "rcx", "r11", "memory");
+    return result;
+}
+
+int main(void) {
+    static const char text[] = "no libc needed\n";
+    return call3(SYS_write, 1, (long)text, sizeof text - 1) != sizeof text - 1;
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>no libc needed</code></pre>
+<p>With <code>-ffreestanding -nostdlib</code> and your own <code>_start</code> you can leave the library out completely. Kernels and small chips work like that. GCC still wants <code>memcpy</code>, <code>memset</code>, <code>memmove</code> and <code>memcmp</code> from you.</p>
+<p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man3/dlopen.3.html">dlopen</a>, <a href="https://man7.org/linux/man-pages/man8/ld.so.8.html">ld.so</a>, <a href="https://man7.org/linux/man-pages/man2/syscall.2.html">syscall</a>, <a href="https://gcc.gnu.org/onlinedocs/gcc/Extended-Asm.html">GCC on inline assembly</a>, <a href="https://en.cppreference.com/c/language/conformance">conformance: hosted and freestanding</a></p>
+<div class="ex" data-ex="k27"><h4><span class="num">19.1</span>Count bytes with no library <span class="tag">hard</span></h4><p>A program that counts the bytes of its input, with <code>-nostdlib</code>, <code>-static</code> and your own <code>_start</code>.</p><p><b>Done when</b> <code>ldd</code> says it is not a dynamic program, it is smaller than 10 KB, and <code>strace</code> shows only <code>read</code>, <code>write</code> and <code>exit</code>.</p><details class="io" id="io-k27"><summary>3 samples</summary><p>Print how many bytes came in.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">hello</pre></td><td><pre>6</pre></td></tr><tr><td><pre class="in"></pre></td><td><pre>1</pre></td></tr><tr><td><pre class="in">é
+x</pre></td><td><pre>5</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="k28"><h4><span class="num">19.2</span>C under Python <span class="tag">hard</span></h4><p>Make a shared library with a fast CRC-32, and call it from Python with <code>ctypes</code>.</p><p><b>Done when</b> it agrees with <code>zlib.crc32</code> on random data of every length up to 1,000, and Python gets an error for a null pointer, not a crash.</p><details class="io" id="io-k28"><summary>3 samples</summary><p>Input: any text. Call the library from Python with all bytes of the input, the line end too. Print the CRC-32 as eight hex digits.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">hello</pre></td><td><pre>363a3020</pre></td></tr><tr><td><pre class="in"></pre></td><td><pre>32d70693</pre></td></tr><tr><td><pre class="in">The quick brown fox</pre></td><td><pre>530bbc34</pre></td></tr></tbody></table></details></div>
+</section>
+
+<section id="b4"><h2>20. Build spot, level 4: gigabytes per second</h2>
+<p class="lede">Now make it something that others can build on.</p>
+<ol class="steps">
+<li><b>Step 1: your own memmem</b>
+<p>Search with SIMD: look for places where the <b>first and last</b> byte of the text fit, sixteen or 32 at a time. Compare the rest only there.</p>
+<p><b>The idea.</b> Two bytes that are far apart rule out nearly every place. Choose rare ones if you can. Never read past the end: go to the simple loop for the last block.</p>
+<p><b>Check it.</b> It agrees with the library <code>memmem</code> on a million random cases, and you have both speeds in GB per second.</p>
+</li>
+<li><b>Step 2: libspot</b>
+<p>Split it: <code>libspot.so</code> with a small header, and a <code>spot</code> that uses it.</p>
+<p><b>The idea.</b> An opaque handle, errors as return values, and a callback with a context pointer for each hit. No globals, so two searches can run at the same time.</p>
+<p><b>Check it.</b> Python finds text through <code>ctypes</code>, with a callback. <code>nm -D libspot.so</code> shows only names that start with <code>spot_</code>.</p>
+</li>
+<li><b>Step 3: fuzz it</b>
+<p>Give random bytes to the code that opens an index.</p>
+<p><b>The idea.</b> Clang's libFuzzer changes the input so that it reaches new code. Start it with a few good small indexes. Run it with the address and undefined behaviour sanitizers.</p>
+<p><b>Read.</b> <a href="https://llvm.org/docs/LibFuzzer.html">libFuzzer</a></p>
+<p><b>Check it.</b> Eight hours and nothing found. If it finds something, keep the input as a test.</p>
+</li>
+<li><b>Step 4: lock the door</b>
+<p>After the files are open, give up what you no longer need.</p>
+<p><b>The idea.</b> With Landlock a program can say: from now on I only read below this folder. Then even a bug in your code can do little harm.</p>
+<p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man7/landlock.7.html">landlock</a></p>
+<p><b>Check it.</b> A test tries to write a file after that, and gets <code>EACCES</code>.</p>
+</li>
+<li><b>Step 5: regular expressions</b>
+<p><code>spot find INDEX -e "err(or)?s"</code>.</p>
+<p><b>The idea.</b> Build an automaton, so that the time grows with the text and not with two to the power of the pattern. From the pattern, work out which trigrams <b>must</b> be there.</p>
+<p><b>Read.</b> <a href="https://swtch.com/~rsc/regexp/regexp4.html">Regular Expression Matching with a Trigram Index</a></p>
+<p><b>Check it.</b> <code>(a*)*b</code> on 100,000 times <code>a</code> ends at once. Compare with <code>grep -E</code> on random patterns.</p>
+</li>
+</ol>
+<div class="ex" data-ex="k29"><h4><span class="num">20.1</span>Improve it: show what is around it <span class="tag">hard</span></h4><p>Add <code>-C 1</code>: one line before and after each hit, with <code>--</code> between groups.</p><p><b>Done when</b> it agrees with <code>grep -n -C 1</code>, also when two groups touch, and in the first and the last line.</p><details class="io" id="io-k29"><summary>3 samples</summary><p>First line: the text. Then the file. Print one line before and after each hit, like <code>grep -n -C 1</code>.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">hit
+a
+hit
+b
+c</pre></td><td><pre>1-a
+2:hit
+3-b</pre></td></tr><tr><td><pre class="in">hit
+hit
+b
+c
+d
+hit</pre></td><td><pre>1:hit
+2-b
+--
+4-d
+5:hit</pre></td></tr><tr><td><pre class="in">hit
+none</pre></td><td><pre>nothing found</pre></td></tr></tbody></table></details></div>
+</section>
+
+<section id="c4"><h2>21. Level check 4: expert</h2>
+<p class="lede">Work without this page, your old code or an AI tool. The compiler, cppreference and the manual pages are allowed.</p>
+<h3>Part A: say it from memory</h3>
+<details><summary>A1. Why can <code>sizeof(struct)</code> be more than the sum of its members?</summary><p>Each member needs its alignment, and the size is a multiple of the biggest one, so that arrays work.</p></details>
+<details><summary>A2. What does <code>restrict</code> promise, and who checks it?</summary><p>What you reach through this pointer is not changed through another. Nobody checks: it is your promise.</p></details>
+<details><summary>A3. Name two changes to a library that break programs that are built already.</summary><p>Changing the size or order of a struct they can see, and changing the type of a function or removing it.</p></details>
+<details><summary>A4. When is an arena the wrong choice?</summary><p>When items live for very different times, so that the block can never be emptied.</p></details>
+<details><summary>A5. Why is a search for two bytes of the text so much faster than one?</summary><p>Hardly any place fits both, so the slow comparison is rare.</p></details>
+<h3>Part B: build from an empty file</h3>
+<p>Write a small language with a stack. It reads words, compiles them to bytecode, and runs that: numbers, <code>+ - *</code>, <code>dup swap drop .</code>, and <code>: NAME ... ;</code> for new words.</p>
+<h3>Part C: find the bug</h3>
+<p>A check against reading too much. Why does it not help?</p>
+<pre data-run="c"><code>#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+
+static bool fits(uint32_t offset, uint32_t length, uint32_t size) {
+    return offset + length &lt;= size;
+}
+
+int main(void) {
+    printf("%d\n", fits(4294967290u, 10, 100));
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>1</code></pre>
+<details><summary>Answer to C</summary><p>The sum wraps around: 4294967290 + 10 is 4 in 32 bits, and 4 is less than 100. Write <code>offset &lt;= size &amp;&amp; length &lt;= size - offset</code>, or use <code>ckd_add</code>. Unsigned numbers give no sanitizer message, so a test with big values must find it.</p></details>
+<h3>Score yourself</h3>
+<div class="score" data-need="12" data-gate="4"><div class="tbl"><table class="cmp"><thead><tr><th>What</th><th>Points</th></tr></thead><tbody><tr><td>Part A: correct answers</td><td><select id="s4-0" aria-label="Points for Part A: correct answers"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select> / 5</td></tr>
+<tr><td>Part B: all three samples pass, and a word that calls itself for ever gives an error, not a crash</td><td><select id="s4-1" aria-label="Points for Part B: all three samples pass, and a word that calls itself for ever gives an error, not a crash"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: all memory comes from one arena</td><td><select id="s4-2" aria-label="Points for Part B: all memory comes from one arena"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: an hour of fuzzing with the sanitizers finds nothing</td><td><select id="s4-3" aria-label="Points for Part B: an hour of fuzzing with the sanitizers finds nothing"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: you measured instructions per second, and made it faster once, with the reason</td><td><select id="s4-4" aria-label="Points for Part B: you measured instructions per second, and made it faster once, with the reason"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part C: the cause and a right check</td><td><select id="s4-5" aria-label="Points for Part C: the cause and a right check"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr></tbody></table></div><p class="note" aria-live="polite"><b>Score: <span class="got">0</span> of 15.</b> <span class="verdict"></span></p></div>
+<div class="ex" data-ex="kc4"><h4><span class="num">21.1</span>Pass the expert check <span class="tag">hard</span></h4><p>The pass mark is 12 of 15, with no Part B row at 0. If you fall short, go back to the section of your lowest row.</p><details class="io" id="io-kc4"><summary>3 samples</summary><p>The samples are for the stack language. Words: numbers, <code>+ - * dup swap drop .</code>, and <code>: NAME ... ;</code> to make a new one. After an error the stack is empty.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">2 3 + 4 * .
+10 3 - .</pre></td><td><pre>20
+7</pre></td></tr><tr><td><pre class="in">: sq dup * ;
+7 sq .
+2 sq sq .</pre></td><td><pre>49
+16</pre></td></tr><tr><td><pre class="in">1 +
+5 nope
+1 2 swap . .</pre></td><td><pre>error: + needs more on the stack
+error: unknown word nope
+1
+2</pre></td></tr></tbody></table></details></div>
+</section>
+
+<section id="cover"><h2>22. Is this really everything?</h2>
+<p class="lede">Here is the whole language reference and every part of the library, and where each belongs in this guide.</p>
+<p>C is small enough to see all of it. These tables list every language page and every library page that <a href="https://en.cppreference.com/c/language">cppreference</a> has in its two main menus for C. A test compares them with the live menus, so a new page shows up as a failure. Read each page when you reach its section.</p>
+<details><summary>The language: every page</summary><div class="tbl"><table class="cmp cover" data-cover="clang"><thead><tr><th>Here</th><th>Official pages</th></tr></thead><tbody><tr><td><a href="#basics">First programs</a></td><td><a href="https://en.cppreference.com/c/language/ascii">ascii</a>, <a href="https://en.cppreference.com/c/language/basic_concepts">basic concepts</a>, <a href="https://en.cppreference.com/c/language/main_function">main function</a>, <a href="https://en.cppreference.com/c/language/type">type</a>, <a href="https://en.cppreference.com/c/language/arithmetic_types">arithmetic types</a>, <a href="https://en.cppreference.com/c/language/bool_constant">bool constant</a>, <a href="https://en.cppreference.com/c/language/integer_constant">integer constant</a>, <a href="https://en.cppreference.com/c/language/floating_constant">floating constant</a>, <a href="https://en.cppreference.com/c/language/character_constant">character constant</a>, <a href="https://en.cppreference.com/c/language/identifier">identifier</a>, <a href="https://en.cppreference.com/c/language/punctuators">punctuators</a>, <a href="https://en.cppreference.com/c/language/statements">statements</a>, <a href="https://en.cppreference.com/c/language/if">if</a>, <a href="https://en.cppreference.com/c/language/switch">switch</a>, <a href="https://en.cppreference.com/c/language/while">while</a>, <a href="https://en.cppreference.com/c/language/do">do</a>, <a href="https://en.cppreference.com/c/language/for">for</a>, <a href="https://en.cppreference.com/c/language/break">break</a>, <a href="https://en.cppreference.com/c/language/continue">continue</a>, <a href="https://en.cppreference.com/c/language/return">return</a>, <a href="https://en.cppreference.com/c/language/expressions">expressions</a>, <a href="https://en.cppreference.com/c/language/operator_arithmetic">operator arithmetic</a>, <a href="https://en.cppreference.com/c/language/operator_assignment">operator assignment</a>, <a href="https://en.cppreference.com/c/language/operator_comparison">operator comparison</a>, <a href="https://en.cppreference.com/c/language/operator_incdec">operator incdec</a>, <a href="https://en.cppreference.com/c/language/operator_logical">operator logical</a>, <a href="https://en.cppreference.com/c/language/operator_precedence">operator precedence</a></td></tr>
+<tr><td><a href="#ptr">Pointers and arrays</a></td><td><a href="https://en.cppreference.com/c/language/pointer">pointer</a>, <a href="https://en.cppreference.com/c/language/nullptr">nullptr</a>, <a href="https://en.cppreference.com/c/language/array">array</a>, <a href="https://en.cppreference.com/c/language/array_initialization">array initialization</a>, <a href="https://en.cppreference.com/c/language/const">const</a>, <a href="https://en.cppreference.com/c/language/operator_member_access">operator member access</a>, <a href="https://en.cppreference.com/c/language/operator_other">operator other</a>, <a href="https://en.cppreference.com/c/language/sizeof">sizeof</a>, <a href="https://en.cppreference.com/c/language/value_category">value category</a>, <a href="https://en.cppreference.com/c/language/functions">functions</a>, <a href="https://en.cppreference.com/c/language/function_declaration">function declaration</a>, <a href="https://en.cppreference.com/c/language/function_definition">function definition</a></td></tr>
+<tr><td><a href="#str">Strings, structs and files</a></td><td><a href="https://en.cppreference.com/c/language/string_literal">string literal</a>, <a href="https://en.cppreference.com/c/language/struct">struct</a>, <a href="https://en.cppreference.com/c/language/struct_initialization">struct initialization</a>, <a href="https://en.cppreference.com/c/language/compound_literal">compound literal</a>, <a href="https://en.cppreference.com/c/language/initialization">initialization</a>, <a href="https://en.cppreference.com/c/language/scalar_initialization">scalar initialization</a>, <a href="https://en.cppreference.com/c/language/typedef">typedef</a>, <a href="https://en.cppreference.com/c/language/declarations">declarations</a></td></tr>
+<tr><td><a href="#mem">Memory you manage</a></td><td><a href="https://en.cppreference.com/c/language/storage_duration">storage duration</a>, <a href="https://en.cppreference.com/c/language/lifetime">lifetime</a>, <a href="https://en.cppreference.com/c/language/goto">goto</a>, <a href="https://en.cppreference.com/c/language/scope">scope</a></td></tr>
+<tr><td><a href="#pre">Preprocessor and linking</a></td><td><a href="https://en.cppreference.com/c/language/extern">extern</a>, <a href="https://en.cppreference.com/c/language/inline">inline</a>, <a href="https://en.cppreference.com/c/language/generic">generic</a>, <a href="https://en.cppreference.com/c/language/static_assert">static assert</a>, <a href="https://en.cppreference.com/c/language/constant_expression">constant expression</a>, <a href="https://en.cppreference.com/c/language/translation_phases">translation phases</a>, <a href="https://en.cppreference.com/c/language/name_space">name space</a>, <a href="https://en.cppreference.com/c/language/attributes">attributes</a>, <a href="https://en.cppreference.com/c/language/charset">charset</a></td></tr>
+<tr><td><a href="#ds">Data structures and bits</a></td><td><a href="https://en.cppreference.com/c/language/enum">enum</a>, <a href="https://en.cppreference.com/c/language/union">union</a>, <a href="https://en.cppreference.com/c/language/bit_field">bit field</a>, <a href="https://en.cppreference.com/c/language/cast">cast</a></td></tr>
+<tr><td><a href="#ub">Undefined behaviour</a></td><td><a href="https://en.cppreference.com/c/language/behavior">behavior</a>, <a href="https://en.cppreference.com/c/language/as_if">as if</a>, <a href="https://en.cppreference.com/c/language/eval_order">eval order</a>, <a href="https://en.cppreference.com/c/language/conversion">conversion</a>, <a href="https://en.cppreference.com/c/language/analyzability">analyzability</a></td></tr>
+<tr><td><a href="#thr">Threads and atomics</a></td><td><a href="https://en.cppreference.com/c/language/atomic">atomic</a>, <a href="https://en.cppreference.com/c/language/memory_model">memory model</a></td></tr>
+<tr><td><a href="#sys">Signals and odd corners</a></td><td><a href="https://en.cppreference.com/c/language/variadic">variadic</a>, <a href="https://en.cppreference.com/c/language/_Noreturn">Noreturn</a></td></tr>
+<tr><td><a href="#low">Down to the bytes</a></td><td><a href="https://en.cppreference.com/c/language/object">object</a>, <a href="https://en.cppreference.com/c/language/alignas">alignas</a>, <a href="https://en.cppreference.com/c/language/alignof">alignof</a>, <a href="https://en.cppreference.com/c/language/restrict">restrict</a>, <a href="https://en.cppreference.com/c/language/volatile">volatile</a></td></tr>
+<tr><td><a href="#lib">Libraries and the ABI</a></td><td><a href="https://en.cppreference.com/c/language/asm">asm</a>, <a href="https://en.cppreference.com/c/language/conformance">conformance</a></td></tr>
+<tr><td>Good to know</td><td><a href="https://en.cppreference.com/c/language/history">history</a></td></tr></tbody></table></div></details>
+<details><summary>The library: every page</summary><div class="tbl"><table class="cmp cover" data-cover="clib"><thead><tr><th>Here</th><th>Official pages</th></tr></thead><tbody><tr><td><a href="#basics">First programs</a></td><td><a href="https://en.cppreference.com/c/comment">comment</a>, <a href="https://en.cppreference.com/c/keyword">keyword</a>, <a href="https://en.cppreference.com/c/header">header</a>, <a href="https://en.cppreference.com/c/types">types</a></td></tr>
+<tr><td><a href="#str">Strings, structs and files</a></td><td><a href="https://en.cppreference.com/c/string">string</a>, <a href="https://en.cppreference.com/c/string/byte">string/byte</a>, <a href="https://en.cppreference.com/c/io">io</a>, <a href="https://en.cppreference.com/c/error">error</a></td></tr>
+<tr><td><a href="#mem">Memory you manage</a></td><td><a href="https://en.cppreference.com/c/memory">memory</a></td></tr>
+<tr><td><a href="#pre">Preprocessor and linking</a></td><td><a href="https://en.cppreference.com/c/preprocessor">preprocessor</a>, <a href="https://en.cppreference.com/c/preprocessor/conditional">preprocessor/conditional</a>, <a href="https://en.cppreference.com/c/preprocessor/embed">preprocessor/embed</a>, <a href="https://en.cppreference.com/c/preprocessor/error">preprocessor/error</a>, <a href="https://en.cppreference.com/c/preprocessor/impl">preprocessor/impl</a>, <a href="https://en.cppreference.com/c/preprocessor/include">preprocessor/include</a>, <a href="https://en.cppreference.com/c/preprocessor/line">preprocessor/line</a>, <a href="https://en.cppreference.com/c/preprocessor/replace">preprocessor/replace</a>, <a href="https://en.cppreference.com/c/numeric/tgmath">numeric/tgmath</a></td></tr>
+<tr><td><a href="#ds">Data structures and bits</a></td><td><a href="https://en.cppreference.com/c/algorithm">algorithm</a>, <a href="https://en.cppreference.com/c/numeric/bit_manip">numeric/bit manip</a></td></tr>
+<tr><td><a href="#ub">Undefined behaviour</a></td><td><a href="https://en.cppreference.com/c/numeric">numeric</a></td></tr>
+<tr><td><a href="#thr">Threads and atomics</a></td><td><a href="https://en.cppreference.com/c/thread">thread</a></td></tr>
+<tr><td><a href="#sys">Signals and odd corners</a></td><td><a href="https://en.cppreference.com/c/program">program</a>, <a href="https://en.cppreference.com/c/variadic">variadic</a></td></tr>
+<tr><td>Look these up when a job needs them</td><td><a href="https://en.cppreference.com/c/chrono">chrono</a>, <a href="https://en.cppreference.com/c/locale">locale</a>, <a href="https://en.cppreference.com/c/string/multibyte">string/multibyte</a>, <a href="https://en.cppreference.com/c/string/wide">string/wide</a>, <a href="https://en.cppreference.com/c/numeric/math">numeric/math</a>, <a href="https://en.cppreference.com/c/numeric/complex">numeric/complex</a>, <a href="https://en.cppreference.com/c/numeric/fenv">numeric/fenv</a>, <a href="https://en.cppreference.com/c/numeric/random">numeric/random</a></td></tr></tbody></table></div></details>
+<p>The operating system is not in those tables: it is not part of C. Its index is <a href="https://man7.org/linux/man-pages/dir_section_2.html">the Linux manual pages, section 2</a>.</p>
+</section>
+
+<section id="proof"><h2>23. Proof</h2>
+<p class="lede">You should not have to believe this page. Here is what was tested, and how you can test it yourself.</p>
+<ul><li><b>Every program runs.</b> Each one was built with GCC 16.2, with no warning, and what it prints was compared with the page, ten times in a row. Programs that must not compile, and programs that a sanitizer must stop, were checked too, with the error shown.</li>
+<li><b>Every sample is right.</b> Each expected output was compared with that of a <a href="https://github.com/wildtron/artifacts/tree/main/lang-tools/answers.py">reference answer</a>. The samples that are programs were run.</li>
+<li><b>Every page has a place.</b> The two tables above were compared with the live menus of cppreference.</li>
+<li><b>Every link opens.</b></li>
+<li><b>The tool works.</b> <a href="https://github.com/wildtron/artifacts/tree/main/lang-tools/spot">spot</a> gives the same lines as <code>grep -F</code> for hundreds of searches in random files, with and without the index. It also survives more than 1,500 damaged index files, with the address and undefined behaviour sanitizers on.</li>
+<li><b>The facts below</b> are in the sources, word for word.</li>
+</ul>
+<p>Run it: <code>git clone https://github.com/wildtron/artifacts &amp;&amp; cd artifacts/lang-tools &amp;&amp; python3 prove.py c</code></p>
+<div class="tbl"><table class="cmp facts"><thead><tr><th>Fact</th><th>The words in the source</th></tr></thead><tbody><tr><td>Undefined behaviour has no limits</td><td><a data-says="there are no restrictions on the behavior of the program" href="https://en.cppreference.com/c/language/behavior">“there are no restrictions on the behavior of the program”</a></td></tr>
+<tr><td>The compiler counts on you</td><td><a data-says="Because correct C programs are free of undefined behavior, compilers may produce unexpected results when a program that actually has UB is compiled with optimization enabled" href="https://en.cppreference.com/c/language/behavior">“Because correct C programs are free of undefined behavior, compilers may produce unexpected results when a program that actually has UB is compiled with optimization enabled”</a></td></tr>
+<tr><td>If <code>realloc</code> fails, you still own the old block</td><td><a data-says="If there is not enough memory, the old memory block is not freed and null pointer is returned." href="https://en.cppreference.com/c/memory/realloc">“If there is not enough memory, the old memory block is not freed and null pointer is returned.”</a></td></tr>
+<tr><td>If it works, the old pointer is dead, even when nothing moved</td><td><a data-says="any access to it is undefined behavior (even if reallocation was in-place)" href="https://en.cppreference.com/c/memory/realloc">“any access to it is undefined behavior (even if reallocation was in-place)”</a></td></tr>
+<tr><td><code>volatile</code> is not for threads</td><td><a data-says="Note that volatile variables are not suitable for communication between threads" href="https://en.cppreference.com/c/language/volatile">“Note that volatile variables are not suitable for communication between threads”</a></td></tr>
+<tr><td>C23 with extensions is the default of GCC</td><td><a data-says="The default, if no C language dialect options are given, is -std=gnu23." href="https://gcc.gnu.org/onlinedocs/gcc/Standards.html">“The default, if no C language dialect options are given, is -std=gnu23.”</a></td></tr>
+<tr><td>GCC wants four functions, also with no library</td><td><a data-says="GCC requires the freestanding environment provide memcpy, memmove, memset and memcmp." href="https://gcc.gnu.org/onlinedocs/gcc/Standards.html">“GCC requires the freestanding environment provide memcpy, memmove, memset and memcmp.”</a></td></tr>
+<tr><td>A condition variable can wake up for nothing</td><td><a data-says="Spurious wakeups from the pthread_cond_timedwait() or pthread_cond_wait() functions may occur." href="https://man7.org/linux/man-pages/man3/pthread_cond_wait.3p.html">“Spurious wakeups from the pthread_cond_timedwait() or pthread_cond_wait() functions may occur.”</a></td></tr>
+<tr><td><code>rename</code> leaves no moment without a file</td><td><a data-says="it will be atomically replaced, so that there is no point at which another process attempting to access newpath will find it missing" href="https://man7.org/linux/man-pages/man2/rename.2.html">“it will be atomically replaced, so that there is no point at which another process attempting to access newpath will find it missing”</a></td></tr></tbody></table></div>
+<h3>What is not proven</h3>
+<ul><li>That your answer is good. The samples show that it is right for a few inputs. "Done when" asks for more, and only you can check that.</li>
+<li>Levels 3 and 4 of <code>spot</code> are yours. The working version stops at level 2.</li>
+<li>The reference answers are in Python. They prove the expected output, not that a solution in C is easy.</li>
+<li>The example with two files in section 7 and the <code>Makefile</code> are shown, not run.</li>
+<li>Advice such as "use an arena" is judgement, not fact. The pass marks are my choice.</li>
+</ul>
+</section>
+
+<section id="next"><h2>24. Where to go next</h2>
+<p class="lede">Use what you built, then read other people's code.</p>
+<ul><li><b>Keep using <code>spot</code>.</b> Index your notes and projects tonight, with a timer. Good next steps: a live view (<a href="https://artifacts.sjf.gdn/tui-development.html">build a terminal screen from scratch</a>), or search inside compressed files.</li>
+<li><b>Go deeper into the machine:</b> <a href="https://artifacts.sjf.gdn/assembly.html">Assembly</a> and <a href="https://artifacts.sjf.gdn/systems-programming.html">Systems Programming from Scratch</a>.</li>
+<li><b>Read good C:</b> <a href="https://github.com/sqlite/sqlite">SQLite</a>, <a href="https://github.com/redis/redis">Redis</a>, <a href="https://git.musl-libc.org/cgit/musl/tree/">musl</a>.</li>
+<li><b>Stay up to date:</b> <a href="https://www.open-std.org/jtc1/sc22/wg14/">the C working group</a>, <a href="https://gcc.gnu.org/gcc-16/changes.html">GCC changes</a>.</li>
+<li><b>The sister guides:</b> <a href="https://artifacts.sjf.gdn/rust.html">Rust</a>, <a href="https://artifacts.sjf.gdn/go.html">Go</a> and <a href="https://artifacts.sjf.gdn/cpp.html">C++</a>.</li>
+</ul>
+</section>
+</main>
+</div>
+<script>
+(function(){
+  var KEY='c-guide-progress';
+  var state={};
+  try{state=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){state={};}
+  function save(){ try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){} }
+  var toc=document.getElementById('toc'), progs=[];
+  document.querySelectorAll('main > section').forEach(function(sec){
+    var a=document.createElement('a'), span=document.createElement('span'), li=document.createElement('li');
+    a.href='#'+sec.id; a.textContent=sec.querySelector('h2').textContent;
+    span.className='prog'; a.appendChild(span); li.appendChild(a); toc.appendChild(li);
+    sec.querySelectorAll('.ex[data-ex]').forEach(function(ex){
+      var box=document.createElement('input'), id=ex.getAttribute('data-ex');
+      box.type='checkbox'; box.dataset.id=id; box.checked=!!state[id];
+      box.setAttribute('aria-label','Done');
+      ex.classList.toggle('done',box.checked);
+      ex.querySelector('h4').prepend(box);
+      box.addEventListener('change',function(){ state[id]=box.checked; ex.classList.toggle('done',box.checked); save(); update(); });
+    });
+    progs.push([sec,span]);
+  });
+  function update(){
+    progs.forEach(function(p){
+      var all=p[0].querySelectorAll('input[data-id]'), done=p[0].querySelectorAll('input[data-id]:checked');
+      p[1].textContent=all.length?done.length+'/'+all.length:'';
+      p[1].classList.toggle('done',all.length>0&&done.length===all.length);
+    });
+    var all=document.querySelectorAll('input[data-id]').length, done=document.querySelectorAll('input[data-id]:checked').length;
+    document.getElementById('doneCount').textContent=done;
+    document.getElementById('totalCount').textContent=all;
+    document.getElementById('overallBar').style.width=(all?100*done/all:0)+'%';
+  }
+  var resetBtn=document.getElementById('resetBtn'), armed=null;
+  resetBtn.addEventListener('click',function(){
+    if(!armed){ resetBtn.textContent='Click again to clear'; armed=setTimeout(function(){ armed=null; resetBtn.textContent='Reset progress'; },3000); return; }
+    clearTimeout(armed); armed=null; resetBtn.textContent='Reset progress';
+    state={}; save();
+    document.querySelectorAll('input[data-id]').forEach(function(b){b.checked=false;});
+    document.querySelectorAll('.ex.done').forEach(function(e){e.classList.remove('done');});
+    update(); });
+  document.getElementById('themeBtn').addEventListener('click',function(){
+    var r=document.documentElement, cur=r.getAttribute('data-theme');
+    var dark=cur?cur==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    r.setAttribute('data-theme',dark?'light':'dark'); });
+  update();
+})();
+</script>
+<script>
+// Level checks: add up the points, remember them, and say whether it is a pass.
+(function(){
+  var KEY='c-guide-scores', saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  document.querySelectorAll('.score').forEach(function(box){
+    var id=box.dataset.gate, need=+box.dataset.need, sel=[].slice.call(box.querySelectorAll('select'));
+    (saved[id]||[]).forEach(function(v,i){ if(sel[i]) sel[i].value=v; });
+    function show(){
+      var v=sel.map(function(s){return +s.value;}), sum=v.reduce(function(a,b){return a+b;},0);
+      var zero=v.slice(1,-1).some(function(x){return x===0;});
+      box.querySelector('.got').textContent=sum;
+      box.querySelector('.verdict').textContent= sum===0?'Pass mark: '+need+', with no Part B row at 0.'
+        : sum<need?'Not yet: '+(need-sum)+' more to pass. Go back to your lowest row.'
+        : zero?'Enough points, but a Part B row is at 0, so this is not a pass yet.' : 'Pass. Tick the box below and go on.';
+      saved[id]=v;
+    }
+    sel.forEach(function(s){ s.addEventListener('change',function(){ show(); try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){} }); });
+    show();
+    document.getElementById('resetBtn').addEventListener('click',function(){ setTimeout(function(){
+      if(document.getElementById('resetBtn').textContent!=='Reset progress') return;   // first click only arms it
+      sel.forEach(function(s){s.value='0';}); show(); try{localStorage.removeItem(KEY);}catch(e){} },0); });
+  });
+})();
+</script>
+<script id="md3-code">
+// Colours the code samples: each pre with a data-run or data-lang attribute naming its language.
+// It only wraps words in <span>, so the text, and what you copy, stays the same.
+// Check it with: node theme/highlight.test.mjs
+// ponytail: one regex per language, not a parser. Nested block comments would be cut short.
+(function(){
+  var set=function(s){ return new Set(s.split(' ')); };
+  var NUMBER=/\b\d(?:\w|'(?=\d)|\.(?=\d))*/, WORD=/[A-Za-z_]\w*/;
+  var COMMENT=/\/\/[^\n]*|\/\*[\s\S]*?\*\//, STRING=/"(?:[^"\\]|\\[\s\S])*"/, CHAR=/'(?:[^'\\\n]|\\[^\n][^'\n]*)'/;
+  var LANGS={
+    rust:{ c:COMMENT, s:[/\b(?:br|cr|r)(#*)"[\s\S]*?"\1/, /\b[bc]"(?:[^"\\]|\\[\s\S])*"/, STRING, CHAR], t:[/#!?\[[^\]\n]*\]/, /'[a-z_]\w*/],
+      words:set('as async await break const continue crate dyn else enum extern false fn for if impl in let loop match mod move mut pub ref return self Self static struct super trait true type union unsafe use where while'),
+      types:set('bool char f32 f64 i8 i16 i32 i64 i128 isize str u8 u16 u32 u64 u128 usize'), capitals:true },
+    go:{ c:COMMENT, s:[/`[^`]*`/, STRING, CHAR], t:[],
+      words:set('break case chan const continue default defer else fallthrough for func go goto if import interface map package range return select struct switch type var true false nil iota'),
+      types:set('any bool byte comparable complex64 complex128 error float32 float64 int int8 int16 int32 int64 rune string uint uint8 uint16 uint32 uint64 uintptr') },
+    cpp:{ c:COMMENT, s:[/\b(?:u8|[uUL])?R"([^()\\\s]*)\([\s\S]*?\)\1"/, STRING, CHAR], k:/^[ \t]*#[ \t]*(?:include[ \t]*<[^>\n]+>|\w+)/, t:[],
+      words:set('alignas alignof auto break case catch class co_await co_return co_yield concept const consteval constexpr constinit const_cast continue contract_assert decltype default delete do dynamic_cast else enum explicit export extern false final for friend goto if import inline module mutable namespace new noexcept nullptr operator override post pre private protected public reinterpret_cast requires return sizeof static static_assert static_cast struct switch template this thread_local throw true try typedef typename union using virtual volatile while'),
+      types:set('bool char char8_t double float int int32_t int64_t long short signed size_t uint8_t uint32_t uint64_t unsigned void'), capitals:true },
+    luau:{ c:/--\[(=*)\[[\s\S]*?\]\1\]|--[^\n]*/, s:[/\[(=*)\[[\s\S]*?\]\1\]/, /`(?:[^`\\]|\\[\s\S])*`/, STRING, /'(?:[^'\\\n]|\\[\s\S])*'/],
+      k:/\b(?:export[ \t]+)?type(?=[ \t]+[A-Za-z_])/, t:[/@\w+/],   // "type Name = ..." is a keyword, "type(x)" is a call
+      words:set('and break const continue do else elseif end false for function if in local nil not or repeat return self then true until while'),
+      types:set('any boolean buffer never number string thread unknown vector'), capitals:true }
+  };
+  LANGS.gotest=LANGS.go;
+  LANGS.c=Object.assign({},LANGS.cpp,{
+    words:set('alignas alignof auto break case const constexpr continue default do else enum extern false for goto if inline nullptr register restrict return sizeof static static_assert struct switch thread_local true typedef typeof typeof_unqual union volatile while _Alignas _Alignof _Atomic _Generic _Noreturn _Static_assert _Thread_local'),
+    types:set('bool char double float int int8_t int16_t int32_t int64_t intptr_t long ptrdiff_t short signed size_t ssize_t uint8_t uint16_t uint32_t uint64_t uintptr_t unsigned void FILE _BitInt') });
+  var esc=function(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+  // Each language becomes a list of [class, pattern], tried in order at each place in the text.
+  Object.keys(LANGS).forEach(function(name){
+    var l=LANGS[name];
+    l.rules=[['c',l.c]].concat(l.k?[['k',l.k]]:[], l.s.map(function(r){return ['s',r];}), l.t.map(function(r){return ['t',r];}), [['n',NUMBER],['',WORD]])
+      .map(function(r){ return [r[0], new RegExp(r[1].source,'my')]; });
+  });
+  function wordClass(l,w,rest){
+    if(l.words.has(w)) return 'k';
+    if(l.types.has(w)||(l.capitals&&/^[A-Z]([A-Z0-9_]*[a-z]\w*)?$/.test(w))) return 't';
+    return /^!?\(|^!\[/.test(rest)?'f':'';
+  }
+  function paint(l,text){
+    var out='', i=0;
+    scan: while(i<text.length){
+      for(var r of l.rules){
+        r[1].lastIndex=i;
+        var m=r[1].exec(text);
+        if(!m) continue;
+        var w=m[0], cls=r[0]||wordClass(l,w,text.slice(i+w.length,i+w.length+2));
+        out+=cls?'<span class="hl-'+cls+'">'+esc(w)+'</span>':esc(w);
+        i+=w.length;
+        continue scan;
+      }
+      out+=esc(text[i++]);
+    }
+    return out;
+  }
+  var css=document.createElement('style');
+  css.textContent='.hl-k{color:var(--md-sys-color-primary);font-weight:600}.hl-s{color:var(--md-sys-color-success)}'
+    +'.hl-n,.hl-t{color:var(--md-sys-color-tertiary)}.hl-f{color:var(--blue)}.hl-c{color:var(--md-sys-color-on-surface-variant);font-style:italic}';
+  document.head.appendChild(css);
+  document.querySelectorAll('pre[data-run] > code, pre[data-lang] > code').forEach(function(code){
+    var d=code.parentNode.dataset, l=LANGS[d.run||d.lang];
+    if(l) code.innerHTML=paint(l,code.textContent);
+  });
+})();
+</script>
+<script id="md3-game" data-page="c.html">
+// XP, levels, streak and badges for every page. It only reads the checkboxes each page already has
+// and keeps its own tally in localStorage 'game'; the pages keep saving their ticks as before.
+(function (root) {
+    'use strict';
+    const PTS = { beginner: 10, intermediate: 20, hard: 30 };
+
+    // Page tally: done = ticked id -> points, seen = every id ever shown. Ids not on screen (a filtered list) are kept.
+    function merge(page, boxes, sections = (page && page.sections) || 0) {
+        const done = { ...(page && page.done) }, seen = { ...(page && page.seen) };
+        for (const b of boxes) {
+            seen[b.id] = 1;
+            if (b.on) done[b.id] = b.pts; else delete done[b.id];
+        }
+        return { done, seen, sections };
+    }
+    const level = (xp) => Math.floor((1 + Math.sqrt(1 + xp / 12.5)) / 2);
+    const floorXp = (l) => 50 * l * (l - 1);
+    const dayBefore = (d) => new Date(Date.parse(d + 'T00:00:00Z') - 864e5).toISOString().slice(0, 10);
+    function streak(days, today) {
+        const has = new Set(days);
+        let d = has.has(today) ? today : dayBefore(today), n = 0;
+        while (has.has(d)) { n++; d = dayBefore(d); }
+        return n;
+    }
+    function stats(store, today) {
+        const pages = Object.values(store.pages || {});
+        let xp = 0, ticks = 0, sections = 0, started = 0, cleared = 0;
+        for (const p of pages) {
+            const got = Object.values(p.done);
+            xp += got.reduce((a, b) => a + b, 0);
+            ticks += got.length;
+            sections += p.sections || 0;
+            if (got.length) started++;
+            if (got.length && got.length >= Object.keys(p.seen).length) cleared++;
+        }
+        const run = streak(store.days || [], today);
+        const badges = [
+            ['First step', 'Tick your first item', ticks >= 1],
+            ['Ten down', '10 items', ticks >= 10],
+            ['Fifty', '50 items', ticks >= 50],
+            ['Century', '100 items', ticks >= 100],
+            ['On a roll', '3 days in a row', run >= 3],
+            ['Full week', '7 days in a row', run >= 7],
+            ['Explorer', 'Ticks on 3 different guides', started >= 3],
+            ['Chapter closed', 'Every item in one section', sections >= 1],
+            ['Page cleared', 'Every item on one page', cleared >= 1],
+        ].map(([name, how, got]) => ({ name, how, got }));
+        const l = level(xp);
+        return { xp, ticks, level: l, into: xp - floorXp(l), span: floorXp(l + 1) - floorXp(l), streak: run, badges };
+    }
+    root.Game = { merge, stats, streak, level };
+    if (typeof document === 'undefined') return;
+
+    // --- page side ---
+    const KEY = 'game';
+    const me = document.getElementById('md3-game').dataset.page;   // set by build.js
+    const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+    const save = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* private mode: XP lasts until reload */ } };
+    const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+    const boxes = () => [...document.querySelectorAll('input[type=checkbox]')];
+    let last = null;
+
+    const hud = document.createElement('details');
+    hud.className = 'xp';
+    hud.innerHTML = '<summary></summary><div class="xp-panel"><div class="xp-bar"><span></span></div><p class="xp-next"></p><ul></ul></div>';
+    const toast = document.createElement('div');
+    toast.className = 'xp-toast';
+    toast.setAttribute('role', 'status');
+
+    function paint(store) {
+        const s = stats(store, today());
+        hud.querySelector('summary').textContent = `Lv ${s.level} · ${s.xp} XP` + (s.streak ? ` · 🔥 ${s.streak}` : '');
+        hud.querySelector('.xp-bar span').style.width = (100 * s.into / s.span) + '%';
+        hud.querySelector('.xp-next').textContent = `${s.span - s.into} XP to level ${s.level + 1}`;
+        hud.querySelector('ul').innerHTML = s.badges.map((b) => `<li class="${b.got ? 'got' : ''}">${b.got ? '★' : '☆'} <b>${b.name}</b> — ${b.how}</li>`).join('');
+        document.querySelectorAll('.card[href]').forEach((card) => {
+            const p = (store.pages || {})[card.getAttribute('href')];
+            let tag = card.querySelector('.xp-card');
+            if (!p || !Object.keys(p.done).length) { if (tag) tag.remove(); return; }
+            if (!tag) { tag = document.createElement('span'); tag.className = 'xp-card'; card.querySelector('.open').before(tag); }
+            tag.textContent = `★ ${Object.keys(p.done).length} of ${Object.keys(p.seen).length} done`;
+        });
+        if (last) {
+            const news = s.badges.filter((b, i) => b.got && !last.badges[i].got).map((b) => `Badge: ${b.name}`);
+            if (s.level > last.level) news.unshift(`Level ${s.level}!`);
+            if (news.length) { toast.textContent = news.join(' · '); toast.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => toast.classList.remove('on'), 3500); }
+        }
+        last = s;
+    }
+
+    function sync(ticked) {
+        const store = load();
+        store.pages = store.pages || {};
+        const all = boxes();
+        if (all.length) {
+            const list = all.map((el, i) => {
+                const tag = el.closest('.ex') && el.closest('.ex').querySelector('.tag');
+                return { id: el.dataset.id || el.id || 'n' + i, on: el.checked, pts: PTS[tag && tag.textContent.trim()] || 10 };
+            });
+            const sections = [...document.querySelectorAll('main section')].filter((sec) => {
+                const own = sec.querySelectorAll('input[type=checkbox]');
+                return own.length > 1 && [...own].every((b) => b.checked);
+            }).length;
+            store.pages[me] = merge(store.pages[me], list, sections);
+        }
+        if (ticked) store.days = [...new Set([...(store.days || []), today()])].slice(-60);
+        save(store);
+        paint(store);
+    }
+
+    const bar = document.querySelector('.md3-bar') || document.querySelector('.hero') || document.body;
+    bar.append(hud);
+    document.body.append(toast);
+    sync(false);
+    // After the page's own handlers have run (they may redraw the list).
+    document.addEventListener('change', (e) => { if (e.target.type === 'checkbox') setTimeout(sync, 0, e.target.checked); });
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest || !e.target.closest('button')) return;
+        const reset = /^reset/i.test(e.target.closest('button').id);
+        setTimeout(() => {
+            // Reset leaves nothing ticked: forget the whole page, including items a filter is hiding.
+            if (reset && boxes().length && !boxes().some((b) => b.checked)) { const s = load(); if (s.pages) delete s.pages[me]; save(s); }
+            sync(false);
+        }, 0);
+    });
+    root.addEventListener('pageshow', () => sync(false));    // back button: the index shows fresh numbers
+})(this);
+</script>
+</body>
+</html>

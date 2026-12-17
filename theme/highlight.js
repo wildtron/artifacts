@@ -22,6 +22,9 @@
       types:set('any boolean buffer never number string thread unknown vector'), capitals:true }
   };
   LANGS.gotest=LANGS.go;
+  LANGS.c=Object.assign({},LANGS.cpp,{
+    words:set('alignas alignof auto break case const constexpr continue default do else enum extern false for goto if inline nullptr register restrict return sizeof static static_assert struct switch thread_local true typedef typeof typeof_unqual union volatile while _Alignas _Alignof _Atomic _Generic _Noreturn _Static_assert _Thread_local'),
+    types:set('bool char double float int int8_t int16_t int32_t int64_t intptr_t long ptrdiff_t short signed size_t ssize_t uint8_t uint16_t uint32_t uint64_t uintptr_t unsigned void FILE _BitInt') });
   var esc=function(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
   // Each language becomes a list of [class, pattern], tried in order at each place in the text.
   Object.keys(LANGS).forEach(function(name){

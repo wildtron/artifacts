@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Acceptance tests for the three tools. They only use the command line, so they test your version too.
-  python3 accept.py hoard /path/to/hoard     (also: pulse, sift; no path means: build and test the one in this folder)"""
+"""Acceptance tests for the tools. They only use the command line, so they test your version too.
+  python3 accept.py hoard /path/to/hoard     (also: pulse, sift, spot; no path means: build and test the one in this folder)"""
 import csv, filecmp, http.server, io, json, os, pathlib, random, signal, socket, sqlite3, subprocess, sys, tempfile, threading, time
 HERE = pathlib.Path(__file__).parent
 BUILD = {'hoard': ('cargo build -q --release', 'target/release/hoard'), 'pulse': ('go build', 'pulse'),
-         'sift': ('cmake -B build . >/dev/null && cmake --build build >/dev/null', 'build/sift')}
+         'sift': ('cmake -B build . >/dev/null && cmake --build build >/dev/null', 'build/sift'), 'spot': ('make -s', 'spot')}
 fails = 0
 def ok(what, cond, detail=''):
     global fails
@@ -110,12 +110,49 @@ def sift(b, t):
                     ('select a order by 9', b'a\n1\n'), ('select a limit -1', b'a\n1\n'), ('select a where ' + '(' * 100000, b'a\n1\n'), ('', b'a\n')]:
         r = run(b, q, '-', input=data); ok(f'a clear error, not a crash: {q[:24]!r}', r.returncode == 1 and r.stderr.startswith(b'sift:'), r)
 
+def spot(b, t):
+    """grep -F is the judge. Level 1: the files on the command line. Level 2: the index."""
+    rng = random.Random(3); d = t / 'd'; (d / 'deep' / 'er').mkdir(parents=True); (d / '.git').mkdir(); env = {**os.environ, 'LC_ALL': 'C'}
+    alphabet = ['a', 'b', 'ab', ' ', 'é', '\n', 'abc', '.', '*']
+    for i in range(300): (d / rng.choice(['', 'deep', 'deep/er']) / f'f {i}').write_text(''.join(rng.choice(alphabet) for _ in range(rng.randrange(60))))
+    (d / 'bin').write_bytes(b'abc\0abc\n'); (d / 'empty').touch(); (d / 'loop').symlink_to('..'); (d / '.git' / 'x').write_text('abc'); os.mkfifo(d / 'pipe')
+    (d / 'long').write_text('x' * 3_000_000 + 'abcabc' + 'y' * 3_000_000)
+    files = sorted(p for p in d.rglob('*') if p.is_file() and not p.is_symlink() and '.git' not in p.parts and p.name != 'bin')
+    want = lambda text: subprocess.run(['grep', '-nHF', '--', text, *files], capture_output=True, env=env)
+    a = files[0]; a.write_text('one\ntwo abc abc\nlast abc')
+    r = run(b, 'abc', a); ok('each line once, with its number, also the last one', r.returncode == 0 and r.stdout == f'{a}:2:two abc abc\n{a}:3:last abc\n'.encode(), r)
+    ok('nothing found gives exit 1', run(b, 'nope', a).returncode == 1)
+    r = run(b, 'abc', t / 'missing', a); ok('a missing file gives an error, and the rest is still searched', r.returncode == 2 and b'missing' in r.stderr and b'two abc' in r.stdout, r)
+    ok('a binary file is left alone', run(b, 'abc', d / 'bin').returncode == 1)
+    ok('reads standard input', run(b, 'b', input=b'a\nb\n').stdout == b'-:2:b\n')
+    with open('/dev/full', 'w') as full: ok('a full disk is an error', subprocess.run([b, 'abc', a], stdout=full, stderr=subprocess.PIPE).returncode == 2)
+    ok('no arguments, an empty text or a line break: exit 2', [run(b, *x).returncode for x in ([], ['', a], ['a\nb', a])] == [2, 2, 2])
+    texts = ['abc', 'a', 'ab', 'é', 'bé', '.*', 'nope', 'abcabcab', ' a ', 'yyyy'] + [''.join(rng.choice([x for x in alphabet if x != '\n']) for _ in range(rng.randrange(1, 6))) for _ in range(90)]
+    bad = [x for x in texts if sorted(run(b, x, *files).stdout.splitlines()) != sorted(want(x).stdout.splitlines())]; ok(f'the same lines as grep, for {len(texts)} texts', not bad, bad[:5])
+    index = t / 'i.spot'; r = run(b, 'index', index, d); ok('index works', r.returncode == 0 and index.exists(), r)
+    def wrong(): return [x for x in texts if (r := run(b, 'find', index, x)).stdout.splitlines() != (w := want(x)).stdout.splitlines() or r.returncode != w.returncode]
+    bad = wrong(); ok(f'find gives the same lines as grep, in order, for {len(texts)} texts', not bad, bad[:5])
+    r = subprocess.run([b, 'find', index, 'abc'], cwd='/', capture_output=True); ok('find works from another folder', r.stdout == want('abc').stdout)
+    files[5].write_text('now with abcabcab\n'); files[6].unlink(); del files[6]
+    bad = wrong(); ok('a changed file is read again, and a removed one is skipped', not bad, bad[:5])
+    ok('a folder that is not there gives exit 2', run(b, 'index', t / 'j', t / 'missing').returncode == 2); ok('and leaves no index', not (t / 'j').exists())
+    good = index.read_bytes(); crash = []; n = 0
+    places = [k for k in range(len(good)) if k < 60 or rng.random() < 1500 / len(good)]
+    for k in places:
+        x = bytearray(good); x[k] ^= 1 << rng.randrange(8); (t / 'x').write_bytes(x); n += 1
+        if run(b, 'find', t / 'x', 'abcab').returncode not in (0, 1, 2): crash.append(k)
+    for k in [0, 1, 39, 40, 41, len(good) // 2, len(good) - 1]:
+        (t / 'x').write_bytes(good[:k]); n += 1
+        if run(b, 'find', t / 'x', 'abc').returncode != 2: crash.append(f'cut at {k}')
+    ok(f'{n} damaged indexes: an answer or an error, never a crash', not crash, crash[:5])
+    r = run(b, 'find', a, 'abc'); ok('a file that is not an index is refused', r.returncode == 2, r)
+
 if __name__ == '__main__':
     if len(sys.argv) not in (2, 3) or sys.argv[1] not in BUILD: sys.exit(__doc__)
     tool = sys.argv[1]
     if len(sys.argv) == 3: binary = pathlib.Path(sys.argv[2]).resolve()
     else: subprocess.run(BUILD[tool][0], shell=True, cwd=HERE / tool, check=True); binary = (HERE / tool / BUILD[tool][1]).resolve()
     with tempfile.TemporaryDirectory() as d:
-        try: {'hoard': hoard, 'pulse': pulse, 'sift': sift}[tool](binary, pathlib.Path(d))
+        try: {'hoard': hoard, 'pulse': pulse, 'sift': sift, 'spot': spot}[tool](binary, pathlib.Path(d))
         except Exception as e: ok('the rest could not run: a command above is missing or broken', False, repr(e))
     print('ALL OK' if not fails else f'{fails} FAILED'); sys.exit(bool(fails))

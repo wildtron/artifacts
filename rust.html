@@ -16,6 +16,8 @@ ol.steps p{margin:4px 0}
 .cover td:nth-child(2){min-width:240px} .cover td:first-child,.facts td:first-child{white-space:normal}
 .score table.cmp td:first-child{white-space:normal} .score table.cmp td:last-child{white-space:nowrap}
 .score select{font:inherit;min-height:40px;min-width:64px;padding:4px 8px;border-radius:8px;background:var(--md-sys-color-surface);color:inherit;border:1px solid var(--md-sys-color-outline)}
+.io{margin:8px 0 0} .io > summary{cursor:pointer;padding:8px 0;font-weight:500} .io table{table-layout:fixed;width:100%} .io td{vertical-align:top} .io td pre{margin:0;font:400 13px/1.5 var(--md-mono);padding:8px 10px;background:var(--md-sys-color-surface-container-highest);border-radius:8px}
+.io pre.in:empty::after{content:"(an empty line)";opacity:.7}
 </style>
 <style id="md3">
 /* Material Design 3 theme for every page on artifacts.sjf.gdn.
@@ -324,6 +326,10 @@ details.hint pre{margin:4px 0}
 <li><b>Do the exercises.</b> Each has a clear finish. Tick it when you reach it.</li>
 <li><b>Pass the level check</b> before you go on. You score yourself.</li>
 </ul>
+<h3>How to use the samples</h3>
+<p>Each exercise has at least three samples with the expected output. Your program reads the input from standard input and prints the answer. Each input ends with a line end. Spaces at the end of a line do not count. Clone <a href="https://github.com/wildtron/artifacts">the repo</a>, and this runs all samples of exercise 1.1 (its short name is <code>r1</code>) against your program:</p>
+<pre><code>python3 lang-tools/samples.py r1 ./your-program</code></pre>
+<p>Some exercises are about a library or about speed. For those, write a small <code>main</code> around your code that reads the commands. The samples check that it is right; "Done when" asks for more.</p>
 <h3>What you need</h3>
 <p>Install Rust from <a href="https://rustup.rs/">rustup.rs</a>, and an editor with <a href="https://rust-analyzer.github.io/">rust-analyzer</a>. You should know what a variable, a loop and a function are. No other language is needed.</p>
 </section>
@@ -378,8 +384,22 @@ true</code></pre>
 <ul><li>A semicolon after the last line of a function makes it return nothing. The error says "expected <code>u64</code>, found <code>()</code>".</li>
 <li><code>usize</code> is for sizes and indexes. <code>a - b</code> on two <code>usize</code> values stops the program when <code>b</code> is bigger.</li>
 </ul>
-<div class="ex" data-ex="r1"><h4><span class="num">1.1</span>Temperature table <span class="tag">beginner</span></h4><p>Print a table from -10 to 40 degrees Celsius in steps of 5, with Fahrenheit beside it, lined up in columns.</p><p><b>Done when</b> -10 gives 14.0 and 40 gives 104.0, and the numbers line up on the right. Look up width in <a href="https://doc.rust-lang.org/std/fmt/index.html">std::fmt</a>.</p></div>
-<div class="ex" data-ex="r2"><h4><span class="num">1.2</span>Find the overflow <span class="tag">beginner</span></h4><p>Write <code>fn average(a: u32, b: u32) -&gt; u32</code> the obvious way. Find two inputs that break it, then fix it without a bigger type.</p><p><b>Done when</b> <code>average(u32::MAX, u32::MAX)</code> gives <code>u32::MAX</code>.</p></div>
+<div class="ex" data-ex="r1"><h4><span class="num">1.1</span>Temperature table <span class="tag">beginner</span></h4><p>Print a table from -10 to 40 degrees Celsius in steps of 5, with Fahrenheit beside it, lined up in columns.</p><p><b>Done when</b> -10 gives 14.0 and 40 gives 104.0, and the numbers line up on the right. Look up width in <a href="https://doc.rust-lang.org/std/fmt/index.html">std::fmt</a>.</p><details class="io" id="io-r1"><summary>3 samples</summary><p>Input: first, last and step. Print Celsius 5 wide, a space, and Fahrenheit 6 wide with one digit after the point.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">-10 40 5</pre></td><td><pre>  -10   14.0
+   -5   23.0
+    0   32.0
+    5   41.0
+   10   50.0
+   15   59.0
+   20   68.0
+   25   77.0
+   30   86.0
+   35   95.0
+   40  104.0</pre></td></tr><tr><td><pre class="in">0 100 50</pre></td><td><pre>    0   32.0
+   50  122.0
+  100  212.0</pre></td></tr><tr><td><pre class="in">36 38 1</pre></td><td><pre>   36   96.8
+   37   98.6
+   38  100.4</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="r2"><h4><span class="num">1.2</span>Find the overflow <span class="tag">beginner</span></h4><p>Write <code>fn average(a: u32, b: u32) -&gt; u32</code> the obvious way. Find two inputs that break it, then fix it without a bigger type.</p><p><b>Done when</b> <code>average(u32::MAX, u32::MAX)</code> gives <code>u32::MAX</code>.</p><details class="io" id="io-r2"><summary>3 samples</summary><p>Input: two <code>u32</code> values. Print the average, rounded down.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">4 8</pre></td><td><pre>6</pre></td></tr><tr><td><pre class="in">3 4</pre></td><td><pre>3</pre></td></tr><tr><td><pre class="in">4294967295 4294967295</pre></td><td><pre>4294967295</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="own"><h2>2. Ownership and borrowing</h2>
@@ -440,8 +460,37 @@ fn main() {
 <li><b>Does not live long enough:</b> you return a reference to something that dies here. Return the owned value.</li>
 <li>Run <code>rustc --explain E0502</code>. Every error number has a page with examples.</li>
 </ul>
-<div class="ex" data-ex="r3"><h4><span class="num">2.1</span>Predict ten errors <span class="tag">beginner</span></h4><p>Write ten tiny programs about moves and borrows. Before you compile each one, write down whether it compiles and why.</p><p><b>Done when</b> your guess is right for the last five in a row.</p></div>
-<div class="ex" data-ex="r4"><h4><span class="num">2.2</span>Split without copying <span class="tag">beginner</span></h4><p>Write <code>fn parts(path: &amp;str) -&gt; (&amp;str, &amp;str)</code> that splits <code>a/b/c.txt</code> into <code>a/b</code> and <code>c.txt</code>, with no <code>String</code> at all.</p><p><b>Done when</b> it also does something sensible for <code>c.txt</code>, <code>/</code> and the empty text, and a test says what.</p></div>
+<div class="ex" data-ex="r3"><h4><span class="num">2.1</span>Predict ten errors <span class="tag">beginner</span></h4><p>Write ten tiny programs about moves and borrows. Before you compile each one, write down whether it compiles and why.</p><p><b>Done when</b> your guess is right for the last five in a row.</p><details class="io" id="io-r3"><summary>3 samples</summary><p>Here the input is a program, and the expected output is what the compiler says. Guess before you look.</p>
+<pre data-run="rust" data-want="no-compile" data-text="error[E0382]: borrow of moved value: `v`"><code>fn eat(v: Vec&lt;i32&gt;) -&gt; usize { v.len() }
+fn main() {
+    let v = vec![1, 2];
+    eat(v);
+    println!("{}", v.len());
+}</code></pre>
+<p class="lang">The compiler refuses this</p><pre class="err">error[E0382]: borrow of moved value: `v`</pre>
+<pre data-run="rust" data-want="no-compile" data-text="error[E0499]: cannot borrow `s` as mutable more than once at a time"><code>fn main() {
+    let mut s = String::from("a");
+    let one = &amp;mut s;
+    let two = &amp;mut s;
+    one.push('b');
+    two.push('c');
+}</code></pre>
+<p class="lang">The compiler refuses this</p><pre class="err">error[E0499]: cannot borrow `s` as mutable more than once at a time</pre>
+<pre data-run="rust"><code>fn main() {
+    let mut v = vec![1, 2];
+    let n = v.len(); // the borrow ends here: n is a copy
+    v.push(n);
+    println!("{v:?}");
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>[1, 2, 2]</code></pre>
+</details></div>
+<div class="ex" data-ex="r4"><h4><span class="num">2.2</span>Split without copying <span class="tag">beginner</span></h4><p>Write <code>fn parts(path: &amp;str) -&gt; (&amp;str, &amp;str)</code> that splits <code>a/b/c.txt</code> into <code>a/b</code> and <code>c.txt</code>, with no <code>String</code> at all.</p><p><b>Done when</b> it also does something sensible for <code>c.txt</code>, <code>/</code> and the empty text, and a test says what.</p><details class="io" id="io-r4"><summary>3 samples</summary><p>Input: one path on each line. Print both parts in square brackets. A file straight under <code>/</code> has the folder <code>/</code>.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">a/b/c.txt
+/etc/hosts</pre></td><td><pre>[a/b] [c.txt]
+[/etc] [hosts]</pre></td></tr><tr><td><pre class="in">c.txt
+/hosts</pre></td><td><pre>[] [c.txt]
+[/] [hosts]</pre></td></tr><tr><td><pre class="in">/
+a/b/</pre></td><td><pre>[/] []
+[a/b] []</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="data"><h2>3. Structs, enums and patterns</h2>
@@ -496,8 +545,16 @@ README: none</code></pre>
 <h3>Patterns work in many places</h3>
 <p>In <code>match</code>, <code>if let</code>, <code>let else</code>, <code>while let</code>, function parameters and <code>for</code>. They can take apart nested data, match ranges (<code>1..=9</code>), several choices (<code>'a' | 'e'</code>), and the rest of a slice (<code>[first, .., last]</code>). <code>x @ 1..=9</code> tests and keeps the value.</p>
 <p><b>Read.</b> <a href="https://doc.rust-lang.org/book/ch05-00-structs.html">Structs</a>, <a href="https://doc.rust-lang.org/book/ch06-00-enums.html">enums</a>, <a href="https://doc.rust-lang.org/book/ch19-00-patterns.html">patterns</a></p>
-<div class="ex" data-ex="r5"><h4><span class="num">3.1</span>A state that cannot be wrong <span class="tag">beginner</span></h4><p>Model a download: waiting, running with bytes so far and maybe a total, done with a path, failed with a reason and a number of tries. No flags, and no field that only sometimes means something.</p><p><b>Done when</b> you cannot build a "done" download without a path, and <code>progress()</code> gives an <code>Option&lt;f64&gt;</code>.</p></div>
-<div class="ex" data-ex="r6"><h4><span class="num">3.2</span>Shapes of a command line <span class="tag">beginner</span></h4><p>Match on a slice of arguments: <code>["dupes", dir]</code>, <code>["save", store, dirs @ ..]</code> and everything else.</p><p><b>Done when</b> each shape gives its own message, and <code>save</code> with no folder is refused.</p></div>
+<div class="ex" data-ex="r5"><h4><span class="num">3.1</span>A state that cannot be wrong <span class="tag">beginner</span></h4><p>Model a download: waiting, running with bytes so far and maybe a total, done with a path, failed with a reason and a number of tries. No flags, and no field that only sometimes means something.</p><p><b>Done when</b> you cannot build a "done" download without a path, and <code>progress()</code> gives an <code>Option&lt;f64&gt;</code>.</p><details class="io" id="io-r5"><summary>3 samples</summary><p>One event on each line: <code>bytes SO_FAR [TOTAL]</code>, <code>done PATH</code>, <code>fail TRIES REASON</code>. Print the state after each, or an error if the event makes no sense.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">bytes 50 200
+bytes 200 200
+done /tmp/a.iso</pre></td><td><pre>running, 25%
+running, 100%
+done, /tmp/a.iso</pre></td></tr><tr><td><pre class="in">bytes 700
+fail 3 no network
+bytes 5</pre></td><td><pre>running, 700 bytes, size unknown
+failed: no network, 3 tries
+error: bytes while failed</pre></td></tr><tr><td><pre class="in">done /tmp/a.iso</pre></td><td><pre>error: done while waiting</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="r6"><h4><span class="num">3.2</span>Shapes of a command line <span class="tag">beginner</span></h4><p>Match on a slice of arguments: <code>["dupes", dir]</code>, <code>["save", store, dirs @ ..]</code> and everything else.</p><p><b>Done when</b> each shape gives its own message, and <code>save</code> with no folder is refused.</p><details class="io" id="io-r6"><summary>3 samples</summary><p>Input: the arguments. Print what the command would do.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">dupes photos</pre></td><td><pre>look for copies in photos</pre></td></tr><tr><td><pre class="in">save store docs music</pre></td><td><pre>save 2 folders into store</pre></td></tr><tr><td><pre class="in">save store</pre></td><td><pre>error: save needs a folder</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="coll"><h2>4. Collections, text, errors and modules</h2>
@@ -573,8 +630,31 @@ not a number: number too large to fit in target type</code></pre>
 <ul><li><code>unwrap()</code> in real code is a crash that waits. Use <code>?</code>, or <code>expect("why this cannot fail")</code>.</li>
 <li><code>println!</code> panics when the reader closes the pipe, as in <code>hoard dupes . | head -1</code>. Think about what you want there.</li>
 </ul>
-<div class="ex" data-ex="r7"><h4><span class="num">4.1</span>Word count <span class="tag">beginner</span></h4><p>Read standard input. Print the ten most common words, with ties in alphabetical order.</p><p><b>Done when</b> two runs on the same file always print the same thing. Find out why they might not.</p></div>
-<div class="ex" data-ex="r8"><h4><span class="num">4.2</span>Errors that help <span class="tag">beginner</span></h4><p>Write <code>read_config(path)</code> that reads <code>key=value</code> lines. Every error must name the file and the line number.</p><p><b>Done when</b> you get a useful message for a missing file, a bad line, and a file that is not UTF-8, and the function never panics.</p></div>
+<div class="ex" data-ex="r7"><h4><span class="num">4.1</span>Word count <span class="tag">beginner</span></h4><p>Read standard input. Print the ten most common words, with ties in alphabetical order.</p><p><b>Done when</b> two runs on the same file always print the same thing. Find out why they might not.</p><details class="io" id="io-r7"><summary>3 samples</summary><p>Words are split by white space, and big letters count as different. Print <code>COUNT WORD</code>, highest first.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">the cat and the dog and the bird</pre></td><td><pre>3 the
+2 and
+1 bird
+1 cat
+1 dog</pre></td></tr><tr><td><pre class="in">b a
+a B b</pre></td><td><pre>2 a
+2 b
+1 B</pre></td></tr><tr><td><pre class="in">one  two	three one
+
+two four five six seven eight nine ten eleven</pre></td><td><pre>2 one
+2 two
+1 eight
+1 eleven
+1 five
+1 four
+1 nine
+1 seven
+1 six
+1 ten</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="r8"><h4><span class="num">4.2</span>Errors that help <span class="tag">beginner</span></h4><p>Write <code>read_config(path)</code> that reads <code>key=value</code> lines. Every error must name the file and the line number.</p><p><b>Done when</b> you get a useful message for a missing file, a bad line, and a file that is not UTF-8, and the function never panics.</p><details class="io" id="io-r8"><summary>3 samples</summary><p>Input: the text of the file. Empty lines and lines with <code>#</code> in front do not count. Print <code>KEY = VALUE</code> for each pair, or only the first error.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in"># my sites
+name = web
+port=80</pre></td><td><pre>name = web
+port = 80</pre></td></tr><tr><td><pre class="in">name = web
+port 80
+= 5</pre></td><td><pre>line 2: no =</pre></td></tr><tr><td><pre class="in">=x</pre></td><td><pre>line 1: the key is empty</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="b1"><h2>5. Build hoard, level 1: find duplicates</h2>
@@ -608,7 +688,16 @@ not a number: number too large to fit in target type</code></pre>
 <p><b>Read.</b> <a href="https://doc.rust-lang.org/std/os/unix/fs/trait.MetadataExt.html">MetadataExt</a></p>
 <p><b>Check it.</b> <code>python3 accept.py hoard path/to/hoard</code>: the first two checks pass. (It stops where the next commands are missing.)</p>
 </li></ol>
-<div class="ex" data-ex="r9"><h4><span class="num">5.1</span>Improve it: say how sure you are <span class="tag">beginner</span></h4><p>Add <code>--delete-plan</code>, which prints <code>rm</code> commands but runs nothing. Keep the file with the shortest path. Names with spaces and quotes must be safe to paste into a shell.</p><p><b>Done when</b> a file called <code>it's here</code> survives the trip through <code>sh</code>.</p></div>
+<div class="ex" data-ex="r9"><h4><span class="num">5.1</span>Improve it: say how sure you are <span class="tag">beginner</span></h4><p>Add <code>--delete-plan</code>, which prints <code>rm</code> commands but runs nothing. Keep the file with the shortest path. Names with spaces and quotes must be safe to paste into a shell.</p><p><b>Done when</b> a file called <code>it's here</code> survives the trip through <code>sh</code>.</p><details class="io" id="io-r9"><summary>3 samples</summary><p>Input: one path on each line, with an empty line between groups of equal files. Keep the shortest path, or the first in the alphabet if two are equally short. Put each name in single quotes.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">a.txt
+old/a.txt
+old/b/a.txt</pre></td><td><pre>rm -- 'old/a.txt'
+rm -- 'old/b/a.txt'</pre></td></tr><tr><td><pre class="in">it's here
+copy/it's here</pre></td><td><pre>rm -- 'copy/it'\''s here'</pre></td></tr><tr><td><pre class="in">b 1
+a 1
+
+x/y
+z</pre></td><td><pre>rm -- 'b 1'
+rm -- 'x/y'</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="c1"><h2>6. Level check 1: beginner</h2>
@@ -636,7 +725,18 @@ not a number: number too large to fit in target type</code></pre>
 <tr><td>Part B: a file that is not UTF-8 gives a clear result, not a crash</td><td><select id="s1-2" aria-label="Points for Part B: a file that is not UTF-8 gives a clear result, not a crash"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
 <tr><td>Part B: a missing file gives an error with its name, and exit code 1</td><td><select id="s1-3" aria-label="Points for Part B: a missing file gives an error with its name, and exit code 1"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
 <tr><td>Part C: the cause, the fix and the proof</td><td><select id="s1-4" aria-label="Points for Part C: the cause, the fix and the proof"><option>0</option><option>1</option><option>2</option><option>3</option></select> / 3</td></tr></tbody></table></div><p class="note" aria-live="polite"><b>Score: <span class="got">0</span> of 14.</b> <span class="verdict"></span></p></div>
-<div class="ex" data-ex="rc1"><h4><span class="num">6.1</span>Pass the beginner check <span class="tag">beginner</span></h4><p>The pass mark is 11 of 14, with no Part B row at 0. If you fall short, go back to the section of your lowest row and try again with a new file.</p></div>
+<div class="ex" data-ex="rc1"><h4><span class="num">6.1</span>Pass the beginner check <span class="tag">beginner</span></h4><p>The pass mark is 11 of 14, with no Part B row at 0. If you fall short, go back to the section of your lowest row and try again with a new file.</p><details class="io" id="io-rc1"><summary>3 samples</summary><p>The samples are for <code>logsum</code> without options. A line fits if it has a date, a level in capitals and some text. Print <code>LEVEL COUNT</code>, highest first, then by name.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">2026-01-02 ERROR disk full
+2026-01-02 INFO started
+2026-01-03 ERROR disk full</pre></td><td><pre>ERROR 2
+INFO 1</pre></td></tr><tr><td><pre class="in">2026-01-02 WARN slow
+2026-01-02 INFO ok
+hello</pre></td><td><pre>INFO 1
+WARN 1
+unreadable 1</pre></td></tr><tr><td><pre class="in">oops
+2026-1-2 INFO short date
+2026-01-02 INFO
+2026-01-02 DEBUG x</pre></td><td><pre>unreadable 3
+DEBUG 1</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="gen"><h2>7. Generics, traits and lifetimes</h2>
@@ -710,8 +810,30 @@ fn main() {
 <li><b>Higher-ranked bounds:</b> <code>F: for&lt;'a&gt; Fn(&amp;'a str) -&gt; &amp;'a str</code>. It works for every lifetime, not for one that the caller picks.</li>
 <li><b>Precise capturing:</b> <code>-&gt; impl Iterator&lt;Item = u8&gt; + use&lt;'a&gt;</code> says what a hidden type may borrow.</li>
 </ul>
-<div class="ex" data-ex="r10"><h4><span class="num">7.1</span>Two stores, one test <span class="tag">intermediate</span></h4><p>Write a <code>Store</code> trait with <code>put</code> and <code>get</code>. Implement it in memory and in a folder. Write the tests once, generic over the store.</p><p><b>Done when</b> both stores pass the same test function.</p></div>
-<div class="ex" data-ex="r11"><h4><span class="num">7.2</span>A parser that copies nothing <span class="tag">intermediate</span></h4><p>Parse a whole config text into <code>Vec&lt;Line&lt;'_&gt;&gt;</code>. Then try to return it from a function that read the file itself. Explain the error, and fix it in two ways.</p><p><b>Done when</b> you can say which way you would choose for a library.</p></div>
+<div class="ex" data-ex="r10"><h4><span class="num">7.1</span>Two stores, one test <span class="tag">intermediate</span></h4><p>Write a <code>Store</code> trait with <code>put</code> and <code>get</code>. Implement it in memory and in a folder. Write the tests once, generic over the store.</p><p><b>Done when</b> both stores pass the same test function.</p><details class="io" id="io-r10"><summary>3 samples</summary><p>Commands: <code>put K V</code>, <code>get K</code>, <code>remove K</code>, <code>size</code>. Both stores must print the same.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">put a 1
+get a
+get b</pre></td><td><pre>1
+(none)</pre></td></tr><tr><td><pre class="in">put a 1
+put a 2
+get a
+size</pre></td><td><pre>2
+1</pre></td></tr><tr><td><pre class="in">put a 1
+remove a
+remove a
+get a
+size</pre></td><td><pre>removed
+(none)
+(none)
+0</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="r11"><h4><span class="num">7.2</span>A parser that copies nothing <span class="tag">intermediate</span></h4><p>Parse a whole config text into <code>Vec&lt;Line&lt;'_&gt;&gt;</code>. Then try to return it from a function that read the file itself. Explain the error, and fix it in two ways.</p><p><b>Done when</b> you can say which way you would choose for a library.</p><details class="io" id="io-r11"><summary>3 samples</summary><p>Print the line number and the kind: <code>pair</code> with key and value, <code>comment</code>, <code>blank</code> or <code>bad</code>.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">a=1
+b = two words</pre></td><td><pre>1 pair a 1
+2 pair b two words</pre></td></tr><tr><td><pre class="in"># top
+
+key=</pre></td><td><pre>1 comment
+2 blank
+3 pair key </pre></td></tr><tr><td><pre class="in">nothing here
+x=y=z</pre></td><td><pre>1 bad
+2 pair x y=z</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="iter"><h2>8. Closures and iterators</h2>
@@ -771,8 +893,30 @@ fn main() {
 <ul><li><code>.iter()</code> gives <code>&amp;T</code>, <code>.iter_mut()</code> gives <code>&amp;mut T</code>, <code>.into_iter()</code> gives <code>T</code> and uses up the list.</li>
 <li>A <code>map</code> that nobody pulls does nothing. The compiler warns. Believe it.</li>
 </ul>
-<div class="ex" data-ex="r12"><h4><span class="num">8.1</span>Your own adaptor <span class="tag">intermediate</span></h4><p>Write <code>.every_nth(n)</code> as an extension trait, so that it works on any iterator.</p><p><b>Done when</b> <code>(0..10).every_nth(3).collect::&lt;Vec&lt;_&gt;&gt;()</code> gives <code>[0, 3, 6, 9]</code>, and you decided what <code>n = 0</code> does.</p></div>
-<div class="ex" data-ex="r13"><h4><span class="num">8.2</span>Loops and chains <span class="tag">intermediate</span></h4><p>Take your word count. Write it once with loops only and once with one chain. Compare the speed in a release build.</p><p><b>Done when</b> you can say which one you would rather read in a year, and you have both times.</p></div>
+<div class="ex" data-ex="r12"><h4><span class="num">8.1</span>Your own adaptor <span class="tag">intermediate</span></h4><p>Write <code>.every_nth(n)</code> as an extension trait, so that it works on any iterator.</p><p><b>Done when</b> <code>(0..10).every_nth(3).collect::&lt;Vec&lt;_&gt;&gt;()</code> gives <code>[0, 3, 6, 9]</code>, and you decided what <code>n = 0</code> does.</p><details class="io" id="io-r12"><summary>3 samples</summary><p>First line: <code>n</code>. Second line: the items.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">3
+0 1 2 3 4 5 6 7 8 9</pre></td><td><pre>0 3 6 9</pre></td></tr><tr><td><pre class="in">1
+a b c</pre></td><td><pre>a b c</pre></td></tr><tr><td><pre class="in">0
+a b</pre></td><td><pre>error: n must not be 0</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="r13"><h4><span class="num">8.2</span>Loops and chains <span class="tag">intermediate</span></h4><p>Take your word count. Write it once with loops only and once with one chain. Compare the speed in a release build.</p><p><b>Done when</b> you can say which one you would rather read in a year, and you have both times.</p><details class="io" id="io-r13"><summary>3 samples</summary><p>Both versions must pass the same samples. Print <code>COUNT WORD</code>, highest first, ten lines at most.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">to be or not to be</pre></td><td><pre>2 be
+2 to
+1 not
+1 or</pre></td></tr><tr><td><pre class="in">x
+x
+y
+
+y
+z</pre></td><td><pre>2 x
+2 y
+1 z</pre></td></tr><tr><td><pre class="in">k j i h g f e d c b a</pre></td><td><pre>1 a
+1 b
+1 c
+1 d
+1 e
+1 f
+1 g
+1 h
+1 i
+1 j</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="ptr"><h2>9. Smart pointers and interior mutability</h2>
@@ -826,8 +970,32 @@ fn main() {
 <h3>Drop cleans up</h3>
 <p>Variables are dropped in reverse order of creation. Struct fields are dropped in the order they are written. Use it for everything that must be undone: files, locks, temporary folders. An error inside <code>drop</code> has nowhere to go, so offer a <code>close()</code> that returns a <code>Result</code> when it matters.</p>
 <p><b>Read.</b> <a href="https://doc.rust-lang.org/book/ch15-00-smart-pointers.html">Chapter 15</a>, <a href="https://doc.rust-lang.org/reference/destructors.html">destructors</a>, <a href="https://doc.rust-lang.org/std/cell/index.html">std::cell</a>, <a href="https://doc.rust-lang.org/book/ch15-02-deref.html">deref coercion</a></p>
-<div class="ex" data-ex="r14"><h4><span class="num">9.1</span>A temporary folder <span class="tag">intermediate</span></h4><p>Write <code>TempDir</code> that makes a folder and removes it on drop. Add <code>keep(self) -&gt; PathBuf</code>, which does not remove it.</p><p><b>Done when</b> the folder goes away after an early <code>?</code> return and after a panic, and <code>keep</code> works without a leak.</p></div>
-<div class="ex" data-ex="r15"><h4><span class="num">9.2</span>An undo list <span class="tag">intermediate</span></h4><p>Build a text buffer with undo and redo. First with <code>Rc&lt;RefCell&lt;...&gt;&gt;</code>, then with plain indexes into a <code>Vec</code>.</p><p><b>Done when</b> you can say why the second version is usually the better design in Rust.</p></div>
+<div class="ex" data-ex="r14"><h4><span class="num">9.1</span>A temporary folder <span class="tag">intermediate</span></h4><p>Write <code>TempDir</code> that makes a folder and removes it on drop. Add <code>keep(self) -&gt; PathBuf</code>, which does not remove it.</p><p><b>Done when</b> the folder goes away after an early <code>?</code> return and after a panic, and <code>keep</code> works without a leak.</p><details class="io" id="io-r14"><summary>3 samples</summary><p>Each line says how the function ends: <code>return</code>, <code>error</code>, <code>crash</code> (a panic) or <code>keep</code>. Print whether the folder was removed or kept.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">return
+error</pre></td><td><pre>removed
+removed</pre></td></tr><tr><td><pre class="in">crash</pre></td><td><pre>removed</pre></td></tr><tr><td><pre class="in">keep
+return</pre></td><td><pre>kept
+removed</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="r15"><h4><span class="num">9.2</span>An undo list <span class="tag">intermediate</span></h4><p>Build a text buffer with undo and redo. First with <code>Rc&lt;RefCell&lt;...&gt;&gt;</code>, then with plain indexes into a <code>Vec</code>.</p><p><b>Done when</b> you can say why the second version is usually the better design in Rust.</p><details class="io" id="io-r15"><summary>3 samples</summary><p>Commands: <code>type TEXT</code>, <code>undo</code>, <code>redo</code>. Print the whole text in square brackets after each one.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">type ab
+type c
+undo
+redo</pre></td><td><pre>[ab]
+[abc]
+[ab]
+[abc]</pre></td></tr><tr><td><pre class="in">undo
+type x
+undo
+undo</pre></td><td><pre>[]
+[x]
+[]
+[]</pre></td></tr><tr><td><pre class="in">type a
+type b
+undo
+type c
+redo</pre></td><td><pre>[a]
+[ab]
+[a]
+[ac]
+[ac]</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="cargo"><h2>10. Tests, docs and Cargo</h2>
@@ -873,8 +1041,26 @@ test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 <li><b>Every day:</b> <code>cargo fmt</code>, <code>cargo clippy</code>, <code>cargo doc --open</code>, <code>cargo tree</code>.</li>
 </ul>
 <p><b>Read.</b> <a href="https://doc.rust-lang.org/book/ch11-00-testing.html">Tests</a>, <a href="https://doc.rust-lang.org/book/ch14-00-more-about-cargo.html">more about Cargo</a>, <a href="https://doc.rust-lang.org/cargo/reference/specifying-dependencies.html">dependencies</a>, <a href="https://doc.rust-lang.org/cargo/reference/features.html">features</a>, <a href="https://doc.rust-lang.org/cargo/reference/profiles.html">profiles</a>, <a href="https://doc.rust-lang.org/cargo/reference/build-scripts.html">build scripts</a></p>
-<div class="ex" data-ex="r16"><h4><span class="num">10.1</span>Prove that a test can fail <span class="tag">intermediate</span></h4><p>Take five of your tests. Break the code on purpose, in one line each time, and see whether the test notices.</p><p><b>Done when</b> every break is caught, or you wrote the missing test.</p></div>
-<div class="ex" data-ex="r17"><h4><span class="num">10.2</span>Document one module fully <span class="tag">intermediate</span></h4><p>Turn on <code>#![warn(missing_docs)]</code>. Give each public item one clear sentence, and an example where it helps.</p><p><b>Done when</b> <code>cargo doc</code> gives no warnings and the doc tests pass.</p></div>
+<div class="ex" data-ex="r16"><h4><span class="num">10.1</span>Prove that a test can fail <span class="tag">intermediate</span></h4><p>Take five of your tests. Break the code on purpose, in one line each time, and see whether the test notices.</p><p><b>Done when</b> every break is caught, or you wrote the missing test.</p><details class="io" id="io-r16"><summary>3 samples</summary><p>A warm-up. The first line is a broken version of <code>average(a, b)</code> for positive whole numbers, the second a test case. Print both results, and whether the case catches it.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">a/2 + b/2
+4 8</pre></td><td><pre>right 6, broken 6: not caught</pre></td></tr><tr><td><pre class="in">a/2 + b/2
+3 5</pre></td><td><pre>right 4, broken 3: caught</pre></td></tr><tr><td><pre class="in">a + b/2
+0 8</pre></td><td><pre>right 4, broken 4: not caught</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="r17"><h4><span class="num">10.2</span>Document one module fully <span class="tag">intermediate</span></h4><p>Turn on <code>#![warn(missing_docs)]</code>. Give each public item one clear sentence, and an example where it helps.</p><p><b>Done when</b> <code>cargo doc</code> gives no warnings and the doc tests pass.</p><details class="io" id="io-r17"><summary>3 samples</summary><p>Here the input is a program, and the expected output is what the compiler says about its documentation.</p>
+<pre data-run="rust" data-flags="--crate-type lib" data-want="no-compile" data-text="error: missing documentation for a function"><code>//! Adds things.
+#![deny(missing_docs)]
+pub fn add(a: i32, b: i32) -&gt; i32 { a + b }</code></pre>
+<p class="lang">The compiler refuses this</p><pre class="err">error: missing documentation for a function</pre>
+<pre data-run="rust" data-flags="--crate-type lib" data-want="no-compile" data-text="error: missing documentation for the crate"><code>#![deny(missing_docs)]
+/// One page on the net.
+pub struct Site;</code></pre>
+<p class="lang">The compiler refuses this</p><pre class="err">error: missing documentation for the crate</pre>
+<pre data-run="rust"><code>//! Adds things.
+#![deny(missing_docs)]
+/// The sum of two numbers.
+pub fn add(a: i32, b: i32) -&gt; i32 { a + b }
+fn main() { println!("{}", add(1, 2)); }</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>3</code></pre>
+</details></div>
 </section>
 
 <section id="b2"><h2>11. Build hoard, level 2: a real backup store</h2>
@@ -912,7 +1098,12 @@ test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 <p>Read every piece that any snapshot needs, once, and check its hash. On a problem, name the files that need the piece, and exit with 1.</p>
 <p><b>Check it.</b> <code>python3 accept.py hoard path/to/hoard</code> ends with <code>ALL OK</code>. It flips one bit and expects you to notice.</p>
 </li></ol>
-<div class="ex" data-ex="r18"><h4><span class="num">11.1</span>Improve it: forget and clean <span class="tag">intermediate</span></h4><p>Add <code>forget STORE ID</code> and <code>prune STORE</code>. Prune removes the pieces that no snapshot needs.</p><p><b>Done when</b> you can explain what happens if a <code>save</code> runs at the same moment, and you did something about it.</p></div>
+<div class="ex" data-ex="r18"><h4><span class="num">11.1</span>Improve it: forget and clean <span class="tag">intermediate</span></h4><p>Add <code>forget STORE ID</code> and <code>prune STORE</code>. Prune removes the pieces that no snapshot needs.</p><p><b>Done when</b> you can explain what happens if a <code>save</code> runs at the same moment, and you did something about it.</p><details class="io" id="io-r18"><summary>3 samples</summary><p>Each line is a snapshot with its pieces. Then one is forgotten. Print the pieces that can go, in the order of that snapshot.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">s1 a b c
+s2 b c d
+forget s1</pre></td><td><pre>removed: a</pre></td></tr><tr><td><pre class="in">s1 a b
+s2 a b
+forget s2</pre></td><td><pre>removed: nothing</pre></td></tr><tr><td><pre class="in">s1 a b a
+forget s1</pre></td><td><pre>removed: a b</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="c2"><h2>12. Level check 2: intermediate</h2>
@@ -948,7 +1139,20 @@ fn main() { println!("{}", Cache { map: RefCell::default() }.fib(10)); }</code><
 <tr><td>Part B: <code>compact</code> is safe if the program dies at any point</td><td><select id="s2-3" aria-label="Points for Part B: compact is safe if the program dies at any point"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
 <tr><td>Part B: a generic test checks it against a <code>HashMap</code> with random commands</td><td><select id="s2-4" aria-label="Points for Part B: a generic test checks it against a HashMap with random commands"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
 <tr><td>Part C: cause and fix</td><td><select id="s2-5" aria-label="Points for Part C: cause and fix"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr></tbody></table></div><p class="note" aria-live="polite"><b>Score: <span class="got">0</span> of 15.</b> <span class="verdict"></span></p></div>
-<div class="ex" data-ex="rc2"><h4><span class="num">12.1</span>Pass the intermediate check <span class="tag">intermediate</span></h4><p>The pass mark is 12 of 15, with no Part B row at 0.</p></div>
+<div class="ex" data-ex="rc2"><h4><span class="num">12.1</span>Pass the intermediate check <span class="tag">intermediate</span></h4><p>The pass mark is 12 of 15, with no Part B row at 0.</p><details class="io" id="io-rc2"><summary>3 samples</summary><p>The samples are for the store. Commands: <code>set K V</code>, <code>get K</code>, <code>remove K</code>, <code>compact</code> (print how many records are left), and <code>cut</code>: the last record loses its last byte, and the file is opened again.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">set a 1
+set a 2
+get a
+get b</pre></td><td><pre>2
+(none)</pre></td></tr><tr><td><pre class="in">set a 1
+set b 2
+set a 3
+remove b
+compact
+get a</pre></td><td><pre>1 record
+3</pre></td></tr><tr><td><pre class="in">set a 1
+set a 2
+cut
+get a</pre></td><td><pre>1</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="conc"><h2>13. Threads, locks and atomics</h2>
@@ -1023,8 +1227,19 @@ fn main() {
 <li>Two locks taken in a different order by two threads: a deadlock. Choose one order, and write it down.</li>
 <li>A panic while a lock is held <b>poisons</b> the <code>Mutex</code>. <code>lock()</code> then returns an error: the data may be half changed.</li>
 </ul>
-<div class="ex" data-ex="r19"><h4><span class="num">13.1</span>A thread pool <span class="tag">hard</span></h4><p>Build a pool: <code>pool.run(job)</code>, a fixed number of threads, and a clean stop that finishes all jobs. Use only the standard library.</p><p><b>Done when</b> 10,000 jobs all run, a job that panics does not kill the pool, and dropping the pool waits. The Book's <a href="https://doc.rust-lang.org/book/ch21-00-final-project-a-web-server.html">last project</a> helps you start.</p></div>
-<div class="ex" data-ex="r20"><h4><span class="num">13.2</span>Your own spin lock <span class="tag">hard</span></h4><p>Write <code>SpinLock&lt;T&gt;</code> with a guard, from <code>AtomicBool</code> and <code>UnsafeCell</code>. Then test it with <a href="https://docs.rs/loom/latest/loom/">loom</a>, which tries all the orders in which threads can run.</p><p><b>Done when</b> loom passes, and it finds the bug when you change <code>Acquire</code> to <code>Relaxed</code>.</p></div>
+<div class="ex" data-ex="r19"><h4><span class="num">13.1</span>A thread pool <span class="tag">hard</span></h4><p>Build a pool: <code>pool.run(job)</code>, a fixed number of threads, and a clean stop that finishes all jobs. Use only the standard library.</p><p><b>Done when</b> 10,000 jobs all run, a job that panics does not kill the pool, and dropping the pool waits. The Book's <a href="https://doc.rust-lang.org/book/ch21-00-final-project-a-web-server.html">last project</a> helps you start.</p><details class="io" id="io-r19"><summary>3 samples</summary><p>One job on each line: square the number. Any other text makes the job panic. Print the results in the order of the input.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">2
+3
+4</pre></td><td><pre>4
+9
+16
+3 jobs ended</pre></td></tr><tr><td><pre class="in">5
+bad
+-1</pre></td><td><pre>25
+failed
+1
+3 jobs ended</pre></td></tr><tr><td><pre class="in">10</pre></td><td><pre>100
+1 job ended</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="r20"><h4><span class="num">13.2</span>Your own spin lock <span class="tag">hard</span></h4><p>Write <code>SpinLock&lt;T&gt;</code> with a guard, from <code>AtomicBool</code> and <code>UnsafeCell</code>. Then test it with <a href="https://docs.rs/loom/latest/loom/">loom</a>, which tries all the orders in which threads can run.</p><p><b>Done when</b> loom passes, and it finds the bug when you change <code>Acquire</code> to <code>Relaxed</code>.</p><details class="io" id="io-r20"><summary>3 samples</summary><p>Input: the number of threads, and how many times each one adds 1 to a number behind your lock. Print the number at the end.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">4 1000</pre></td><td><pre>4000</pre></td></tr><tr><td><pre class="in">1 1</pre></td><td><pre>1</pre></td></tr><tr><td><pre class="in">8 100000</pre></td><td><pre>800000</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="async"><h2>14. Async</h2>
@@ -1105,8 +1320,8 @@ timed out: true</code></pre>
 <li>Do not hold a <code>std::sync::Mutex</code> guard over an <code>.await</code>. Tokio's <code>spawn</code> refuses it, because the guard is not <code>Send</code>.</li>
 <li>Tasks that nobody waits for lose their errors. Keep their handles in a <code>JoinSet</code>.</li>
 </ul>
-<div class="ex" data-ex="r21"><h4><span class="num">14.1</span>A timer future <span class="tag">hard</span></h4><p>Write <code>Delay</code> with only the standard library: a thread sleeps, then calls the waker. Run it on the <code>block_on</code> above.</p><p><b>Done when</b> a test shows that it also works if it is polled twice with <b>different</b> wakers.</p></div>
-<div class="ex" data-ex="r22"><h4><span class="num">14.2</span>Join two futures by hand <span class="tag">hard</span></h4><p>Write <code>join(a, b)</code> that polls both until both are ready.</p><p><b>Done when</b> two delays of 100 ms take about 100 ms together, not 200.</p></div>
+<div class="ex" data-ex="r21"><h4><span class="num">14.1</span>A timer future <span class="tag">hard</span></h4><p>Write <code>Delay</code> with only the standard library: a thread sleeps, then calls the waker. Run it on the <code>block_on</code> above.</p><p><b>Done when</b> a test shows that it also works if it is polled twice with <b>different</b> wakers.</p><details class="io" id="io-r21"><summary>3 samples</summary><p>Start one <code>Delay</code> for each number of milliseconds, all together. Print them in the order in which they end.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">30 10 20</pre></td><td><pre>10 20 30</pre></td></tr><tr><td><pre class="in">50</pre></td><td><pre>50</pre></td></tr><tr><td><pre class="in">200 100 150 50</pre></td><td><pre>50 100 150 200</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="r22"><h4><span class="num">14.2</span>Join two futures by hand <span class="tag">hard</span></h4><p>Write <code>join(a, b)</code> that polls both until both are ready.</p><p><b>Done when</b> two delays of 100 ms take about 100 ms together, not 200.</p><details class="io" id="io-r22"><summary>3 samples</summary><p>Input: two delays in milliseconds. Print the time for both, rounded to 50 ms.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">100 100</pre></td><td><pre>about 100 ms</pre></td></tr><tr><td><pre class="in">50 200</pre></td><td><pre>about 200 ms</pre></td></tr><tr><td><pre class="in">300 100</pre></td><td><pre>about 300 ms</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="macros"><h2>15. Macros and compile-time code</h2>
@@ -1152,8 +1367,8 @@ fn crc32(data: &amp;[u8]) -&gt; u32 {
 fn main() { println!("{:08x}", crc32(b"123456789")); }</code></pre>
 <p class="lang">It prints</p><pre class="out"><code>cbf43926</code></pre>
 <p><b>Read.</b> <a href="https://doc.rust-lang.org/book/ch20-05-macros.html">Macros in the Book</a>, <a href="https://doc.rust-lang.org/reference/macros-by-example.html">macros by example</a>, <a href="https://doc.rust-lang.org/reference/procedural-macros.html">procedural macros</a>, <a href="https://veykril.github.io/tlborm/">The Little Book of Rust Macros</a>, <a href="https://doc.rust-lang.org/reference/const_eval.html">constant evaluation</a></p>
-<div class="ex" data-ex="r23"><h4><span class="num">15.1</span>Derive a description <span class="tag">hard</span></h4><p>Write <code>#[derive(Describe)]</code> that adds <code>fn describe() -&gt; &amp;'static str</code> with the struct name and its fields. Support generics.</p><p><b>Done when</b> it works on <code>struct Pair&lt;T&gt; { a: T, b: T }</code>, and on an enum it gives a clear error at the right line. <a href="https://docs.rs/trybuild/latest/trybuild/">trybuild</a> tests such errors.</p></div>
-<div class="ex" data-ex="r24"><h4><span class="num">15.2</span>A macro with a clear error <span class="tag">hard</span></h4><p>Write <code>hex!("00ff")</code> that gives a <code>[u8; 2]</code> at compile time with no procedural macro.</p><p><b>Done when</b> <code>hex!("0g")</code> fails to compile, and the message says what is wrong.</p></div>
+<div class="ex" data-ex="r23"><h4><span class="num">15.1</span>Derive a description <span class="tag">hard</span></h4><p>Write <code>#[derive(Describe)]</code> that adds <code>fn describe() -&gt; &amp;'static str</code> with the struct name and its fields. Support generics.</p><p><b>Done when</b> it works on <code>struct Pair&lt;T&gt; { a: T, b: T }</code>, and on an enum it gives a clear error at the right line. <a href="https://docs.rs/trybuild/latest/trybuild/">trybuild</a> tests such errors.</p><details class="io" id="io-r23"><summary>3 samples</summary><p>Input: the type with <code>#[derive(Describe)]</code> on it. Print what <code>describe()</code> gives. For an enum, print the text of the compile error.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">struct Pair&lt;T&gt; { a: T, b: T }</pre></td><td><pre>Pair: a, b</pre></td></tr><tr><td><pre class="in">struct Site { name: String, up: bool, fails: u32 }</pre></td><td><pre>Site: name, up, fails</pre></td></tr><tr><td><pre class="in">enum State { Up, Down }</pre></td><td><pre>error: Describe works on structs only</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="r24"><h4><span class="num">15.2</span>A macro with a clear error <span class="tag">hard</span></h4><p>Write <code>hex!("00ff")</code> that gives a <code>[u8; 2]</code> at compile time with no procedural macro.</p><p><b>Done when</b> <code>hex!("0g")</code> fails to compile, and the message says what is wrong.</p><details class="io" id="io-r24"><summary>3 samples</summary><p>Input: the text in <code>hex!("...")</code>. Print the array with <code>{:?}</code>, or the text of the compile error.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">00ff</pre></td><td><pre>[0, 255]</pre></td></tr><tr><td><pre class="in">0g</pre></td><td><pre>error: 'g' is not a hex digit</pre></td></tr><tr><td><pre class="in">abc</pre></td><td><pre>error: odd number of digits</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="perf"><h2>16. Speed and good APIs</h2>
@@ -1186,7 +1401,17 @@ fn main() {
 <li><code>#[non_exhaustive]</code> on public enums that may grow, and <code>#[must_use]</code> on results that people forget.</li>
 </ul>
 <p><b>Read.</b> <a href="https://nnethercote.github.io/perf-book/">The Rust Performance Book</a>, <a href="https://rust-lang.github.io/api-guidelines/checklist.html">API Guidelines checklist</a>, <a href="https://rust-unofficial.github.io/patterns/">Rust Design Patterns</a>, <a href="https://doc.rust-lang.org/cargo/reference/semver.html">SemVer rules for Cargo</a></p>
-<div class="ex" data-ex="r25"><h4><span class="num">16.1</span>Make one thing twice as fast <span class="tag">hard</span></h4><p>Profile your word count on a file of 100 MB. Change one thing at a time, and write down each result.</p><p><b>Done when</b> it is twice as fast, the output is the same, and you can say which change did it.</p></div>
+<div class="ex" data-ex="r25"><h4><span class="num">16.1</span>Make one thing twice as fast <span class="tag">hard</span></h4><p>Profile your word count on a file of 100 MB. Change one thing at a time, and write down each result.</p><p><b>Done when</b> it is twice as fast, the output is the same, and you can say which change did it.</p><details class="io" id="io-r25"><summary>3 samples</summary><p>The faster or cleaner version must still give the same output: <code>COUNT WORD</code>, highest first, ten lines at most.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">go go gone go</pre></td><td><pre>3 go
+1 gone</pre></td></tr><tr><td><pre class="in">b
+a
+b
+a
+c</pre></td><td><pre>2 a
+2 b
+1 c</pre></td></tr><tr><td><pre class="in">é e é
+E e é</pre></td><td><pre>3 é
+2 e
+1 E</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="b3"><h2>17. Build hoard, level 3: fast and far</h2>
@@ -1222,7 +1447,10 @@ fn main() {
 <p><b>The idea.</b> Never use a nonce twice with one key. And think about the names: a plain SHA-256 of the content tells the server which known files you have. Use a keyed hash for the names.</p>
 <p><b>Check it.</b> <code>grep -r</code> for a known sentence in the store on the server finds nothing. A wrong passphrase gives a clear error.</p>
 </li></ol>
-<div class="ex" data-ex="r26"><h4><span class="num">17.1</span>Improve it: a timer <span class="tag">hard</span></h4><p>Write a systemd timer or a cron job that saves your home folder each night, and tells you if it fails <b>or did not run</b>.</p><p><b>Done when</b> you restored one real file from it.</p></div>
+<div class="ex" data-ex="r26"><h4><span class="num">17.1</span>Improve it: a timer <span class="tag">hard</span></h4><p>Write a systemd timer or a cron job that saves your home folder each night, and tells you if it fails <b>or did not run</b>.</p><p><b>Done when</b> you restored one real file from it.</p><details class="io" id="io-r26"><summary>3 samples</summary><p>First line: the hour now. Second line: how the last run ended, and its hour. A save is late after 26 hours.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">now 100
+saved 94</pre></td><td><pre>ok, 6 hours ago</pre></td></tr><tr><td><pre class="in">now 100
+saved 50</pre></td><td><pre>late: the last save was 50 hours ago</pre></td></tr><tr><td><pre class="in">now 100
+failed 99</pre></td><td><pre>failed: look at the log</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="c3"><h2>18. Level check 3: advanced</h2>
@@ -1254,7 +1482,13 @@ fn main() {
 <tr><td>Part B: Ctrl-C prints the results so far and exits cleanly</td><td><select id="s3-3" aria-label="Points for Part B: Ctrl-C prints the results so far and exits cleanly"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
 <tr><td>Part B: a test that uses its own listener, not the internet</td><td><select id="s3-4" aria-label="Points for Part B: a test that uses its own listener, not the internet"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
 <tr><td>Part C: cause and fix</td><td><select id="s3-5" aria-label="Points for Part C: cause and fix"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr></tbody></table></div><p class="note" aria-live="polite"><b>Score: <span class="got">0</span> of 15.</b> <span class="verdict"></span></p></div>
-<div class="ex" data-ex="rc3"><h4><span class="num">18.1</span>Pass the advanced check <span class="tag">hard</span></h4><p>The pass mark is 12 of 15, with no Part B row at 0.</p></div>
+<div class="ex" data-ex="rc3"><h4><span class="num">18.1</span>Pass the advanced check <span class="tag">hard</span></h4><p>The pass mark is 12 of 15, with no Part B row at 0.</p><details class="io" id="io-rc3"><summary>3 samples</summary><p>The samples are for the core of <code>ports</code>, with a made-up network as input: it takes the function that connects as a parameter. Closed ports are not printed.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">range 1-10
+open 3 5</pre></td><td><pre>3 open
+5 open</pre></td></tr><tr><td><pre class="in">range 20-30
+open 22
+slow 25</pre></td><td><pre>22 open
+25 no answer</pre></td></tr><tr><td><pre class="in">range 1-5
+open 80</pre></td><td><pre>nothing open</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="unsafe"><h2>19. Unsafe Rust</h2>
@@ -1297,8 +1531,40 @@ fn main() { println!("{:?}", squares()); }</code></pre>
 <li>A panic in the middle of your unsafe code runs <code>drop</code>. What does it see? This is <b>exception safety</b>.</li>
 <li><code>Vec::set_len</code> before the items are written. Write first.</li>
 </ul>
-<div class="ex" data-ex="r27"><h4><span class="num">19.1</span>Your own Vec <span class="tag">hard</span></h4><p>Follow <a href="https://doc.rust-lang.org/nomicon/vec/vec.html">the Rustonomicon's Vec</a>: allocate, grow, push, pop, insert, remove, <code>Deref</code>, <code>IntoIter</code> and <code>Drop</code>. Do it yourself before you read each answer.</p><p><b>Done when</b> it works for <code>String</code>, for a zero-sized type and for a type whose <code>drop</code> panics, and Miri has nothing to say.</p></div>
-<div class="ex" data-ex="r28"><h4><span class="num">19.2</span>Your own Arc <span class="tag">hard</span></h4><p>Follow <a href="https://doc.rust-lang.org/nomicon/arc-mutex/arc.html">the Rustonomicon's Arc</a>. Then add <code>Weak</code>.</p><p><b>Done when</b> you can say why the last <code>drop</code> needs an <code>Acquire</code> fence, and loom passes.</p></div>
+<div class="ex" data-ex="r27"><h4><span class="num">19.1</span>Your own Vec <span class="tag">hard</span></h4><p>Follow <a href="https://doc.rust-lang.org/nomicon/vec/vec.html">the Rustonomicon's Vec</a>: allocate, grow, push, pop, insert, remove, <code>Deref</code>, <code>IntoIter</code> and <code>Drop</code>. Do it yourself before you read each answer.</p><p><b>Done when</b> it works for <code>String</code>, for a zero-sized type and for a type whose <code>drop</code> panics, and Miri has nothing to say.</p><details class="io" id="io-r27"><summary>3 samples</summary><p>Commands: <code>push X</code>, <code>pop</code>, <code>insert I X</code>, <code>remove I</code>. Print the list after each one, or an error.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">push a
+push b
+pop</pre></td><td><pre>[a]
+[a, b]
+[a]</pre></td></tr><tr><td><pre class="in">push b
+insert 0 a
+insert 2 c
+remove 1</pre></td><td><pre>[b]
+[a, b]
+[a, b, c]
+[a, c]</pre></td></tr><tr><td><pre class="in">pop
+push a
+remove 1
+insert 5 z</pre></td><td><pre>error: empty
+[a]
+error: index 1, length 1
+error: index 5, length 1</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="r28"><h4><span class="num">19.2</span>Your own Arc <span class="tag">hard</span></h4><p>Follow <a href="https://doc.rust-lang.org/nomicon/arc-mutex/arc.html">the Rustonomicon's Arc</a>. Then add <code>Weak</code>.</p><p><b>Done when</b> you can say why the last <code>drop</code> needs an <code>Acquire</code> fence, and loom passes.</p><details class="io" id="io-r28"><summary>3 samples</summary><p>You start with one <code>Arc</code>. Commands: <code>clone</code>, <code>drop</code>, <code>weak</code>, <code>upgrade</code>. Print the two counts after each one. A weak reference stays until the end.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">clone
+drop
+drop</pre></td><td><pre>strong 2, weak 0
+strong 1, weak 0
+strong 0, weak 0, value dropped</pre></td></tr><tr><td><pre class="in">weak
+upgrade
+drop
+drop
+upgrade</pre></td><td><pre>strong 1, weak 1
+strong 2, weak 1
+strong 1, weak 1
+strong 0, weak 1, value dropped
+gone</pre></td></tr><tr><td><pre class="in">clone
+clone
+weak</pre></td><td><pre>strong 2, weak 0
+strong 3, weak 0
+strong 3, weak 1</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="deep"><h2>20. The type system at full depth</h2>
@@ -1342,8 +1608,40 @@ fn main() {
 <li><b>Drop check:</b> a value may not be dropped after the things that its <code>Drop</code> can look at.</li>
 </ul>
 <p><b>Read.</b> <a href="https://doc.rust-lang.org/reference/type-layout.html">Type layout</a>, <a href="https://doc.rust-lang.org/nomicon/subtyping.html">variance</a>, <a href="https://doc.rust-lang.org/nomicon/phantom-data.html">PhantomData</a>, <a href="https://doc.rust-lang.org/nomicon/dropck.html">drop check</a>, <a href="https://doc.rust-lang.org/std/pin/index.html">std::pin</a>, <a href="https://doc.rust-lang.org/book/ch20-03-advanced-types.html">advanced types</a></p>
-<div class="ex" data-ex="r29"><h4><span class="num">20.1</span>Predict the size <span class="tag">hard</span></h4><p>Write twelve types: nested enums, <code>Option&lt;NonZeroU8&gt;</code>, <code>Option&lt;char&gt;</code>, a <code>Result</code> with two big sides. Guess size and alignment, then print.</p><p><b>Done when</b> you can explain each wrong guess with the word "niche" or "alignment".</p></div>
-<div class="ex" data-ex="r30"><h4><span class="num">20.2</span>Branded indexes <span class="tag">hard</span></h4><p>Use an invariant lifetime as a brand, so that an index made for one list cannot be used on another list at compile time.</p><p><b>Done when</b> mixing two lists does not compile, and <code>get</code> needs no bounds check. Explain why it is sound.</p></div>
+<div class="ex" data-ex="r29"><h4><span class="num">20.1</span>Predict the size <span class="tag">hard</span></h4><p>Write twelve types: nested enums, <code>Option&lt;NonZeroU8&gt;</code>, <code>Option&lt;char&gt;</code>, a <code>Result</code> with two big sides. Guess size and alignment, then print.</p><p><b>Done when</b> you can explain each wrong guess with the word "niche" or "alignment".</p><details class="io" id="io-r29"><summary>3 samples</summary><p>Here the input is a set of types, and the expected output is their size. Cover the output first.</p>
+<pre data-run="rust"><code>use std::{mem::size_of, num::NonZeroU8};
+fn main() {
+    println!("{} {}", size_of::&lt;Option&lt;u8&gt;&gt;(), size_of::&lt;Option&lt;NonZeroU8&gt;&gt;());
+    println!("{} {}", size_of::&lt;char&gt;(), size_of::&lt;Option&lt;char&gt;&gt;());
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>2 1
+4 4</code></pre>
+<pre data-run="rust"><code>use std::mem::{align_of, size_of};
+struct A { a: u8, b: u32, c: u8 }
+#[repr(C)]
+struct B { a: u8, b: u32, c: u8 }
+fn main() {
+    let (x, y) = (A { a: 1, b: 2, c: 3 }, B { a: 1, b: 2, c: 3 });
+    println!("{} {}", size_of::&lt;A&gt;(), align_of::&lt;A&gt;());
+    println!("{} {}", size_of::&lt;B&gt;(), align_of::&lt;B&gt;());
+    println!("{}", x.a as u32 + x.b + x.c as u32 + y.a as u32 + y.b + y.c as u32);
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>8 4
+12 4
+12</code></pre>
+<pre data-run="rust"><code>use std::mem::size_of;
+#[allow(dead_code)]
+enum Inner { A, B, C }
+#[allow(dead_code)]
+enum Outer { One(Inner), Two }
+fn main() {
+    println!("{} {}", size_of::&lt;Outer&gt;(), size_of::&lt;Option&lt;Box&lt;u64&gt;&gt;&gt;());
+    println!("{} {}", size_of::&lt;Result&lt;u64, String&gt;&gt;(), size_of::&lt;&amp;str&gt;());
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>1 8
+24 16</code></pre>
+</details></div>
+<div class="ex" data-ex="r30"><h4><span class="num">20.2</span>Branded indexes <span class="tag">hard</span></h4><p>Use an invariant lifetime as a brand, so that an index made for one list cannot be used on another list at compile time.</p><p><b>Done when</b> mixing two lists does not compile, and <code>get</code> needs no bounds check. Explain why it is sound.</p><details class="io" id="io-r30"><summary>3 samples</summary><p>Input: an index made for one list, and the list where it is used. Print the item, or say why it does not compile.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">index a 1, use on a</pre></td><td><pre>a[1]</pre></td></tr><tr><td><pre class="in">index a 1, use on b</pre></td><td><pre>does not compile: an index of a used on b</pre></td></tr><tr><td><pre class="in">index b 0, use on b</pre></td><td><pre>b[0]</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="ffi"><h2>21. FFI, no_std and the machine</h2>
@@ -1382,8 +1680,11 @@ fn main() {
 <h3>Without the standard library</h3>
 <p><code>#![no_std]</code> leaves you <code>core</code>, and <code>alloc</code> if you bring an allocator. You write the panic handler. This is how Rust runs in the Linux kernel and on small chips.</p>
 <p><b>Read.</b> <a href="https://doc.rust-lang.org/nomicon/ffi.html">FFI in the Rustonomicon</a>, <a href="https://doc.rust-lang.org/reference/items/external-blocks.html">external blocks</a>, <a href="https://doc.rust-lang.org/reference/inline-assembly.html">inline assembly</a>, <a href="https://doc.rust-lang.org/reference/linkage.html">linkage</a>, <a href="https://docs.rust-embedded.org/book/">The Embedded Rust Book</a>, <a href="https://os.phil-opp.com/">Writing an OS in Rust</a></p>
-<div class="ex" data-ex="r31"><h4><span class="num">21.1</span>Rust inside another language <span class="tag">hard</span></h4><p>Export your CRC function as a C library, and call it from Python with <code>ctypes</code>.</p><p><b>Done when</b> it handles empty data, and a wrong call gives an error code and not a crash where that is possible. Write down where it is not.</p></div>
-<div class="ex" data-ex="r32"><h4><span class="num">21.2</span>Read the compiler's work <span class="tag">hard</span></h4><p>Put three of your functions into <a href="https://godbolt.org/">Compiler Explorer</a>. Find a bounds check, and change the code so that it goes away without <code>unsafe</code>.</p><p><b>Done when</b> you can point at the instruction that left.</p></div>
+<div class="ex" data-ex="r31"><h4><span class="num">21.1</span>Rust inside another language <span class="tag">hard</span></h4><p>Export your CRC function as a C library, and call it from Python with <code>ctypes</code>.</p><p><b>Done when</b> it handles empty data, and a wrong call gives an error code and not a crash where that is possible. Write down where it is not.</p><details class="io" id="io-r31"><summary>3 samples</summary><p>Input: any text. Call the library from Python with all bytes of the input, the line end too. Print the CRC-32 as eight hex digits.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">hello</pre></td><td><pre>363a3020</pre></td></tr><tr><td><pre class="in"></pre></td><td><pre>32d70693</pre></td></tr><tr><td><pre class="in">The quick brown fox</pre></td><td><pre>530bbc34</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="r32"><h4><span class="num">21.2</span>Read the compiler's work <span class="tag">hard</span></h4><p>Put three of your functions into <a href="https://godbolt.org/">Compiler Explorer</a>. Find a bounds check, and change the code so that it goes away without <code>unsafe</code>.</p><p><b>Done when</b> you can point at the instruction that left.</p><details class="io" id="io-r32"><summary>3 samples</summary><p>First line: how many to add up. Second line: the numbers. With and without the check, the result must be the same.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">3
+1 2 3 4</pre></td><td><pre>6</pre></td></tr><tr><td><pre class="in">0
+5 6</pre></td><td><pre>0</pre></td></tr><tr><td><pre class="in">4
+1 2 3</pre></td><td><pre>error: only 3 numbers</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="b4"><h2>22. Build hoard, level 4: your own unsafe</h2>
@@ -1417,7 +1718,16 @@ fn main() {
 <p>Split it into the <code>hoard-core</code> library and the <code>hoard</code> program. Write the docs, choose a license, add a changelog, and test on each push.</p>
 <p><b>Check it.</b> A friend can install it and restore a file using only your README.</p>
 </li></ol>
-<div class="ex" data-ex="r33"><h4><span class="num">22.1</span>Improve it: a file system view <span class="tag">hard</span></h4><p>With <a href="https://docs.rs/fuser/latest/fuser/">FUSE</a>, mount a snapshot as a folder that you can only read.</p><p><b>Done when</b> <code>diff -r</code> between the mounted folder and a restored one finds nothing.</p></div>
+<div class="ex" data-ex="r33"><h4><span class="num">22.1</span>Improve it: a file system view <span class="tag">hard</span></h4><p>With <a href="https://docs.rs/fuser/latest/fuser/">FUSE</a>, mount a snapshot as a folder that you can only read.</p><p><b>Done when</b> <code>diff -r</code> between the mounted folder and a restored one finds nothing.</p><details class="io" id="io-r33"><summary>3 samples</summary><p>First line: the command. Then the paths in the snapshot. Print the names, with <code>/</code> after a folder.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">ls /
+a.txt
+docs/b.txt
+docs/old/c.txt</pre></td><td><pre>a.txt
+docs/</pre></td></tr><tr><td><pre class="in">ls /docs
+a.txt
+docs/b.txt
+docs/old/c.txt</pre></td><td><pre>b.txt
+old/</pre></td></tr><tr><td><pre class="in">ls /nope
+a.txt</pre></td><td><pre>error: no such folder</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="c4"><h2>23. Level check 4: expert</h2>
@@ -1445,7 +1755,34 @@ fn main() {
 <tr><td>Part B: <code>Sender</code> and <code>Receiver</code> can move to other threads but cannot be cloned, checked at compile time</td><td><select id="s4-3" aria-label="Points for Part B: Sender and Receiver can move to other threads but cannot be cloned, checked at compile time"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
 <tr><td>Part B: a <code>SAFETY</code> comment at each <code>unsafe</code>, and Miri is clean</td><td><select id="s4-4" aria-label="Points for Part B: a SAFETY comment at each unsafe, and Miri is clean"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
 <tr><td>Part C: both problems</td><td><select id="s4-5" aria-label="Points for Part C: both problems"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr></tbody></table></div><p class="note" aria-live="polite"><b>Score: <span class="got">0</span> of 15.</b> <span class="verdict"></span></p></div>
-<div class="ex" data-ex="rc4"><h4><span class="num">23.1</span>Pass the expert check <span class="tag">hard</span></h4><p>The pass mark is 12 of 15, with no Part B row at 0.</p></div>
+<div class="ex" data-ex="rc4"><h4><span class="num">23.1</span>Pass the expert check <span class="tag">hard</span></h4><p>The pass mark is 12 of 15, with no Part B row at 0.</p><details class="io" id="io-rc4"><summary>3 samples</summary><p>The samples use one thread, to check the ring itself. First line: how many items fit. Then <code>send X</code> and <code>recv</code>.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">2
+send a
+send b
+send c
+recv
+send c</pre></td><td><pre>ok
+ok
+full
+a
+ok</pre></td></tr><tr><td><pre class="in">1
+recv
+send x
+recv
+recv</pre></td><td><pre>empty
+ok
+x
+empty</pre></td></tr><tr><td><pre class="in">2
+send a
+recv
+send b
+send c
+recv
+recv</pre></td><td><pre>ok
+a
+ok
+ok
+b
+c</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="cover"><h2>24. Is this really everything?</h2>
@@ -1491,6 +1828,7 @@ fn main() {
 <p class="lede">You should not have to believe this page. Here is what was tested, and how you can test it yourself.</p>
 <ul><li><b>Every program runs.</b> Each one was built with the real compiler, and what it prints was compared with the page, ten times in a row. Programs that must <b>not</b> compile were checked too, with the error shown.</li>
 <li><b>Every chapter has a place.</b> The three tables above were compared with the live contents pages of the official books.</li>
+<li><b>Every sample is right.</b> Each expected output was compared with that of a <a href="https://github.com/wildtron/artifacts/tree/main/lang-tools/answers.py">reference answer</a>. The samples that are programs were run.</li>
 <li><b>Every link opens.</b></li>
 <li><b>The tool works.</b> <a href="https://github.com/wildtron/artifacts/tree/main/lang-tools/hoard">hoard</a> passes 16 acceptance checks, with odd file names, read-only folders and a flipped bit.</li>
 <li><b>The facts below</b> are in the sources, word for word.</li>
@@ -1504,7 +1842,9 @@ fn main() {
 <tr><td>Rust does not promise a field order by default</td><td><a data-says="The only data layout guarantees made by this representation are those required for soundness" href="https://doc.rust-lang.org/reference/type-layout.html">“The only data layout guarantees made by this representation are those required for soundness”</a></td></tr>
 <tr><td>Leaking memory is not unsafe</td><td><a data-says="Leaks of memory and other resources" href="https://doc.rust-lang.org/reference/behavior-not-considered-unsafe.html">“Leaks of memory and other resources”</a></td></tr></tbody></table></div>
 <h3>What is not proven</h3>
-<ul><li>The exercises, and levels 3 and 4 of <code>hoard</code>, are yours. The working version stops at level 2.</li>
+<ul><li>That your answer is good. The samples show that it is right for a few inputs. "Done when" asks for more, and only you can check that.</li>
+<li>The reference answers are in Python. They prove the expected output, not that a solution in this language is easy.</li>
+<li>Levels 3 and 4 of <code>hoard</code> are yours. The working version stops at level 2.</li>
 <li>Advice such as "use a function before a macro" is judgement, not fact. The pass marks are my choice.</li>
 <li>Tests show that the programs do what the page says. They do not show that the guide suits you. The level checks are for that.</li>
 </ul>
@@ -1514,7 +1854,7 @@ fn main() {
 <ul><li><b>Keep using <code>hoard</code>.</b> A tool you need every day teaches more than any exercise. Good next steps: compression, a TUI (<a href="https://artifacts.sjf.gdn/tui-development.html">build one from scratch</a>), and macOS support.</li>
 <li><b>Read good Rust:</b> <a href="https://github.com/BurntSushi/ripgrep">ripgrep</a>, <a href="https://github.com/rust-lang/rust/tree/main/library">the standard library</a>, <a href="https://github.com/tokio-rs/tokio">Tokio</a>.</li>
 <li><b>Stay up to date:</b> <a href="https://this-week-in-rust.org/">This Week in Rust</a>, the <a href="https://blog.rust-lang.org/">Rust Blog</a>, and the <a href="https://doc.rust-lang.org/edition-guide/">edition guide</a>.</li>
-<li><b>Go deeper into the machine:</b> <a href="https://artifacts.sjf.gdn/systems-programming.html">Systems Programming from Scratch</a>, and the sister guides for <a href="https://artifacts.sjf.gdn/go.html">Go</a> and <a href="https://artifacts.sjf.gdn/cpp.html">C++</a>.</li>
+<li><b>Go deeper into the machine:</b> <a href="https://artifacts.sjf.gdn/systems-programming.html">Systems Programming from Scratch</a>, and the sister guides for <a href="https://artifacts.sjf.gdn/go.html">Go</a>, <a href="https://artifacts.sjf.gdn/cpp.html">C++</a> and <a href="https://artifacts.sjf.gdn/c.html">C</a>.</li>
 </ul>
 </section>
 </main>
@@ -1609,9 +1949,16 @@ fn main() {
       types:set('any bool byte comparable complex64 complex128 error float32 float64 int int8 int16 int32 int64 rune string uint uint8 uint16 uint32 uint64 uintptr') },
     cpp:{ c:COMMENT, s:[/\b(?:u8|[uUL])?R"([^()\\\s]*)\([\s\S]*?\)\1"/, STRING, CHAR], k:/^[ \t]*#[ \t]*(?:include[ \t]*<[^>\n]+>|\w+)/, t:[],
       words:set('alignas alignof auto break case catch class co_await co_return co_yield concept const consteval constexpr constinit const_cast continue contract_assert decltype default delete do dynamic_cast else enum explicit export extern false final for friend goto if import inline module mutable namespace new noexcept nullptr operator override post pre private protected public reinterpret_cast requires return sizeof static static_assert static_cast struct switch template this thread_local throw true try typedef typename union using virtual volatile while'),
-      types:set('bool char char8_t double float int int32_t int64_t long short signed size_t uint8_t uint32_t uint64_t unsigned void'), capitals:true }
+      types:set('bool char char8_t double float int int32_t int64_t long short signed size_t uint8_t uint32_t uint64_t unsigned void'), capitals:true },
+    luau:{ c:/--\[(=*)\[[\s\S]*?\]\1\]|--[^\n]*/, s:[/\[(=*)\[[\s\S]*?\]\1\]/, /`(?:[^`\\]|\\[\s\S])*`/, STRING, /'(?:[^'\\\n]|\\[\s\S])*'/],
+      k:/\b(?:export[ \t]+)?type(?=[ \t]+[A-Za-z_])/, t:[/@\w+/],   // "type Name = ..." is a keyword, "type(x)" is a call
+      words:set('and break const continue do else elseif end false for function if in local nil not or repeat return self then true until while'),
+      types:set('any boolean buffer never number string thread unknown vector'), capitals:true }
   };
   LANGS.gotest=LANGS.go;
+  LANGS.c=Object.assign({},LANGS.cpp,{
+    words:set('alignas alignof auto break case const constexpr continue default do else enum extern false for goto if inline nullptr register restrict return sizeof static static_assert struct switch thread_local true typedef typeof typeof_unqual union volatile while _Alignas _Alignof _Atomic _Generic _Noreturn _Static_assert _Thread_local'),
+    types:set('bool char double float int int8_t int16_t int32_t int64_t intptr_t long ptrdiff_t short signed size_t ssize_t uint8_t uint16_t uint32_t uint64_t uintptr_t unsigned void FILE _BitInt') });
   var esc=function(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
   // Each language becomes a list of [class, pattern], tried in order at each place in the text.
   Object.keys(LANGS).forEach(function(name){

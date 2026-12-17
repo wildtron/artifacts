@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Proof for rust.html, go.html and cpp.html. Needs Linux, rustc, cargo, go, g++ 16, cmake, curl and the network.
-  python3 prove.py [--local] [rust|go|cpp ...]     --local leaves out everything that needs the network
-It runs every program on the page and compares what it prints, opens every link, looks up every quoted sentence,
-compares the coverage tables with the official tables of contents, and runs the acceptance tests of the three tools."""
+"""Proof for rust.html, go.html, cpp.html and c.html. Needs Linux, rustc, cargo, go, gcc and g++ 16, cmake, make, curl and the network.
+  python3 prove.py [--local] [rust|go|cpp|c ...]     --local leaves out everything that needs the network
+It runs every program on the page and compares what it prints, checks the samples of every exercise against the
+reference answers in answers.py, opens every link, looks up every quoted sentence,
+compares the coverage tables with the official tables of contents, and runs the acceptance tests of the tools."""
 import concurrent.futures as cf, functools, html, pathlib, re, subprocess, sys, tempfile, threading, time
+import answers, samples
 HERE = pathlib.Path(__file__).parent
-TOOL = {'rust': 'hoard', 'go': 'pulse', 'cpp': 'sift'}
+TOOL = {'rust': 'hoard', 'go': 'pulse', 'cpp': 'sift', 'c': 'spot'}
 fails = 0
 def note(ok, what, detail=''):
     global fails
@@ -20,15 +22,16 @@ def build(lang, flags, d):
         (d / 'Cargo.toml').write_text('[package]\nname = "p"\nversion = "0.1.0"\nedition = "2024"\n[dependencies]\n' + flags.split('deps ')[1].replace(';', '\n'))
         return 'cargo build -q && cp target/debug/p p'
     return {'rust': f'rustc --edition 2024 {flags} p.rs -o p', 'go': f'go mod init p && go mod edit -go=1.27 && go build {flags} -o p .', 'gotest': f'go mod init p && go mod edit -go=1.27 && go vet . && go test -c {flags} -o p .',
-            'cpp': f'g++ -std=c++26 -Wall -Wextra -g {flags} p.cpp -o p -lstdc++exp'}[lang]
+            'cpp': f'g++ -std=c++26 -Wall -Wextra -g {flags} p.cpp -o p -lstdc++exp',
+            'c': f'gcc -std=gnu23 -Wall -Wextra -g {flags} p.c -o p -lm'}[lang]
 def still(t): return re.sub(r'finished in [\d.]+s', '', t).strip()   # a test run prints how long it took
 def program(job):
     page, n, lang, flags, want, text, code, out = job
     with tempfile.TemporaryDirectory() as d:
-        d = pathlib.Path(d); (d / {'rust': 'p.rs', 'go': 'p.go', 'gotest': 'p_test.go', 'cpp': 'p.cpp'}[lang]).write_text(code + '\n')
+        d = pathlib.Path(d); (d / {'rust': 'p.rs', 'go': 'p.go', 'gotest': 'p_test.go', 'cpp': 'p.cpp', 'c': 'p.c'}[lang]).write_text(code + '\n')
         b = sh(build(lang, flags, d), d); name = f'{page} program {n} ({lang}): {code.strip().splitlines()[0][:50]}'
         if want == 'no-compile': return b.returncode != 0 and text in b.stdout + b.stderr, name, b.stderr or 'it compiled'
-        if b.returncode: return False, name, b.stderr
+        if b.returncode or lang == 'c' and not want and b.stderr: return False, name, b.stderr   # in C a warning is nearly always a mistake
         for _ in range(10):   # ten times: a mistake with threads does not show every time
             try: r = sh('RUST_TEST_THREADS=1 ./p', d, 30)   # one test at a time: the order of the lines is fixed
             except subprocess.TimeoutExpired: return False, name, 'it hangs'
@@ -63,6 +66,10 @@ def official(kind):
     if kind == 'spec': return heads('https://go.dev/ref/spec')
     if kind == 'mem': return heads('https://go.dev/ref/mem')
     if kind == 'gostd': return {p for p in re.findall(r'href="/([a-z0-9/]+)@go1', fetch('https://pkg.go.dev/std')) if 'internal' not in p and p != 'std'}
+    if kind in ('clang', 'clib'):   # the two main menus together, cut in two
+        every = {p for u in ('c.html', 'c/language.html') for p in re.findall(r'href="/c/([^"#]+)"', fetch('https://en.cppreference.com/w/' + u))}
+        if kind == 'clang': return {p[9:] for p in every if p.startswith('language/')}
+        return {p for p in every if not re.match(r'language|experimental|compiler_support|links|\d\d|index|symbol_index', p)}
     main = fetch('https://en.cppreference.com/w/cpp.html') if kind == 'cpplib' else fetch('https://en.cppreference.com/w/cpp/language.html')
     if kind == 'cpplang': return set(re.findall(r'href="/cpp/language/([^"#]+)"', main))
     return {p for p in re.findall(r'href="/cpp/([^"#]+)"', main) if not re.match(r'language|experimental|compiler_support|links|\d\d|index|symbol_index', p)}
@@ -74,6 +81,15 @@ def main():
         for m in re.finditer(r'<pre data-run="(\w+)"(?: data-flags="([^"]*)")?(?: data-want="([^"]*)" data-text="([^"]*)")?><code>([\s\S]*?)</code></pre>(?:\s*<p class="lang">It prints</p><pre class="out"><code>([\s\S]*?)</code></pre>)?', s):
             n += 1; jobs.append((page, n, *(html.unescape(g) if g is not None else '' for g in m.groups()[:5]), html.unescape(m[6]) if m[6] is not None else None))
         note(n == s.count('data-run='), f'{page}: every program was found', (n, s.count('data-run=')))
+        io = samples.samples(s); exs = re.findall(r'data-ex="(\w+)"', s); total = 0
+        for e in exs:   # at least three samples for each exercise: programs (run above) or input and expected output
+            body = re.search(rf'<details class="io" id="io-{e}">([\s\S]*?)</details>', s); count = len(io.get(e, [])) or (body[1].count('data-run=') if body else 0); total += count
+            note(count >= 3, f'{page}: exercise {e} has three samples', count)
+            for k, (given, want_out) in enumerate(io.get(e, []), 1):
+                try: right = answers.ANSWERS[e](given + '\n')
+                except Exception as x: right = repr(x)
+                note(samples.same(right, want_out), f'{page}: exercise {e}, sample {k}', f'input {given!r}\n--- answer\n{right}\n--- page says\n{want_out}')
+        print(f'{page}: {len(exs)} exercises, {total} samples checked')
         for a, u in re.findall(r'<a( data-says="[^"]*")? ?href="([^"]+)"', s):
             u = html.unescape(u)
             if u.startswith('#'): note(u[1:] in ids, f'{page}: link inside the page {u}')
@@ -83,7 +99,7 @@ def main():
         if not local:
             for kind, t in re.findall(r'data-cover="(\w+)"([\s\S]*?)</table>', s):
                 have = re.findall(r'href="([^"#][^"]*)"', t); want = official(kind)
-                cut = {'book': r'book/(.*)\.html', 'ref': r'reference/(.*)\.html', 'nom': r'nomicon/(.*)\.html', 'spec': '#(.*)', 'mem': '#(.*)', 'gostd': r'go\.dev/(.*)', 'cpplang': r'language/(.*)', 'cpplib': r'\.com/cpp/(.*)'}[kind]
+                cut = {'book': r'book/(.*)\.html', 'ref': r'reference/(.*)\.html', 'nom': r'nomicon/(.*)\.html', 'spec': '#(.*)', 'mem': '#(.*)', 'gostd': r'go\.dev/(.*)', 'cpplang': r'language/(.*)', 'cpplib': r'\.com/cpp/(.*)', 'clang': r'language/(.*)', 'clib': r'\.com/c/(.*)'}[kind]
                 got = [html.unescape(m[1]) for h in have if (m := re.search(cut, h))]
                 note(len(want) > 10 and want == set(got) and len(got) == len(set(got)), f'{page}: covers {kind}', f'missing {sorted(want - set(got))} extra {sorted(set(got) - want)} twice {sorted({g for g in got if got.count(g) > 1})}')
                 print(f'{page}: {kind} table of contents: {len(want)} parts, all placed' if want == set(got) else f'{page}: {kind} does not match')

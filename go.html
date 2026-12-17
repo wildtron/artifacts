@@ -16,6 +16,8 @@ ol.steps p{margin:4px 0}
 .cover td:nth-child(2){min-width:240px} .cover td:first-child,.facts td:first-child{white-space:normal}
 .score table.cmp td:first-child{white-space:normal} .score table.cmp td:last-child{white-space:nowrap}
 .score select{font:inherit;min-height:40px;min-width:64px;padding:4px 8px;border-radius:8px;background:var(--md-sys-color-surface);color:inherit;border:1px solid var(--md-sys-color-outline)}
+.io{margin:8px 0 0} .io > summary{cursor:pointer;padding:8px 0;font-weight:500} .io table{table-layout:fixed;width:100%} .io td{vertical-align:top} .io td pre{margin:0;font:400 13px/1.5 var(--md-mono);padding:8px 10px;background:var(--md-sys-color-surface-container-highest);border-radius:8px}
+.io pre.in:empty::after{content:"(an empty line)";opacity:.7}
 </style>
 <style id="md3">
 /* Material Design 3 theme for every page on artifacts.sjf.gdn.
@@ -324,6 +326,10 @@ details.hint pre{margin:4px 0}
 <li><b>Do the exercises.</b> Each has a clear finish. Tick it when you reach it.</li>
 <li><b>Pass the level check</b> before you go on. You score yourself.</li>
 </ul>
+<h3>How to use the samples</h3>
+<p>Each exercise has at least three samples with the expected output. Your program reads the input from standard input and prints the answer. Each input ends with a line end. Spaces at the end of a line do not count. Clone <a href="https://github.com/wildtron/artifacts">the repo</a>, and this runs all samples of exercise 1.1 (its short name is <code>g1</code>) against your program:</p>
+<pre><code>python3 lang-tools/samples.py g1 ./your-program</code></pre>
+<p>Some exercises are about a library or about speed. For those, write a small <code>main</code> around your code that reads the commands. The samples check that it is right; "Done when" asks for more.</p>
 <h3>What you need</h3>
 <p>Install <a href="https://go.dev/dl/">Go</a> and an editor with <a href="https://go.dev/gopls/">gopls</a>. You should know what a variable, a loop and a function are.</p>
 </section>
@@ -398,8 +404,22 @@ closing: disk full</code></pre>
 <li>An unused variable or import is an error, not a warning.</li>
 <li><code>defer</code> in a long loop holds everything until the function ends. Put the body in its own function.</li>
 </ul>
-<div class="ex" data-ex="g1"><h4><span class="num">1.1</span>Temperature table <span class="tag">beginner</span></h4><p>Print a table from -10 to 40 degrees Celsius in steps of 5, with Fahrenheit beside it, lined up.</p><p><b>Done when</b> -10 gives 14.0 and 40 gives 104.0. Look up width in <a href="https://pkg.go.dev/fmt">fmt</a>.</p></div>
-<div class="ex" data-ex="g2"><h4><span class="num">1.2</span>Safe average <span class="tag">beginner</span></h4><p>Write <code>average(a, b int64) int64</code> that is right for the two biggest numbers too.</p><p><b>Done when</b> a table of eight cases passes, with negative numbers among them.</p></div>
+<div class="ex" data-ex="g1"><h4><span class="num">1.1</span>Temperature table <span class="tag">beginner</span></h4><p>Print a table from -10 to 40 degrees Celsius in steps of 5, with Fahrenheit beside it, lined up.</p><p><b>Done when</b> -10 gives 14.0 and 40 gives 104.0. Look up width in <a href="https://pkg.go.dev/fmt">fmt</a>.</p><details class="io" id="io-g1"><summary>3 samples</summary><p>Input: first, last and step. Print Celsius 5 wide, a space, and Fahrenheit 6 wide with one digit after the point.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">-10 40 5</pre></td><td><pre>  -10   14.0
+   -5   23.0
+    0   32.0
+    5   41.0
+   10   50.0
+   15   59.0
+   20   68.0
+   25   77.0
+   30   86.0
+   35   95.0
+   40  104.0</pre></td></tr><tr><td><pre class="in">0 100 50</pre></td><td><pre>    0   32.0
+   50  122.0
+  100  212.0</pre></td></tr><tr><td><pre class="in">36 38 1</pre></td><td><pre>   36   96.8
+   37   98.6
+   38  100.4</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="g2"><h4><span class="num">1.2</span>Safe average <span class="tag">beginner</span></h4><p>Write <code>average(a, b int64) int64</code> that is right for the two biggest numbers too.</p><p><b>Done when</b> a table of eight cases passes, with negative numbers among them.</p><details class="io" id="io-g2"><summary>3 samples</summary><p>Input: two <code>int64</code> values. Print the average, rounded towards zero.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">9223372036854775807 9223372036854775807</pre></td><td><pre>9223372036854775807</pre></td></tr><tr><td><pre class="in">-3 -4</pre></td><td><pre>-3</pre></td></tr><tr><td><pre class="in">-9223372036854775808 9223372036854775807</pre></td><td><pre>0</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="data"><h2>2. Slices, maps, strings and structs</h2>
@@ -498,8 +518,60 @@ func main() {
 <p class="lang">It prints</p><pre class="out"><code>home 1 true</code></pre>
 <p>Embedding is not inheritance. A <code>Page</code> is not a <code>Site</code>, it only has one.</p>
 <p><b>Read.</b> <a href="https://go.dev/blog/slices-intro">Slices: usage and internals</a>, <a href="https://go.dev/blog/strings">strings, bytes, runes</a>, <a href="https://go.dev/ref/spec#Slice_types">slice types</a>, <a href="https://go.dev/ref/spec#Method_sets">method sets</a></p>
-<div class="ex" data-ex="g3"><h4><span class="num">2.1</span>Predict the append <span class="tag">beginner</span></h4><p>Write eight small programs with two slices of one array and an <code>append</code>. Guess the output of each before you run it.</p><p><b>Done when</b> your last four guesses are right, and you can draw the array for each.</p></div>
-<div class="ex" data-ex="g4"><h4><span class="num">2.2</span>Word count <span class="tag">beginner</span></h4><p>Read standard input. Print the ten most common words, with ties in alphabetical order.</p><p><b>Done when</b> two runs always print the same, and a file with one huge line works. Read about the limit of <a href="https://pkg.go.dev/bufio#Scanner">bufio.Scanner</a>.</p></div>
+<div class="ex" data-ex="g3"><h4><span class="num">2.1</span>Predict the append <span class="tag">beginner</span></h4><p>Write eight small programs with two slices of one array and an <code>append</code>. Guess the output of each before you run it.</p><p><b>Done when</b> your last four guesses are right, and you can draw the array for each.</p><details class="io" id="io-g3"><summary>3 samples</summary><p>Here the input is a program. Draw the array, guess, and only then look at the output.</p>
+<pre data-run="go"><code>package main
+
+import "fmt"
+
+func main() {
+	a := make([]int, 3, 4)
+	b := append(a, 1)
+	c := append(a, 2) // the same free place
+	fmt.Println(b[3], c[3])
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>2 2</code></pre>
+<pre data-run="go"><code>package main
+
+import "fmt"
+
+func main() {
+	a := []int{1, 2, 3}
+	b := append(a[:1], 9)
+	fmt.Println(a, b, len(b), cap(b))
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>[1 9 3] [1 9] 2 3</code></pre>
+<pre data-run="go"><code>package main
+
+import "fmt"
+
+func add(s []int) { s = append(s, 4); s[0] = 100 }
+
+func main() {
+	a := []int{1, 2, 3} // full, so append moves to a new array
+	add(a)
+	fmt.Println(a)
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>[1 2 3]</code></pre>
+</details></div>
+<div class="ex" data-ex="g4"><h4><span class="num">2.2</span>Word count <span class="tag">beginner</span></h4><p>Read standard input. Print the ten most common words, with ties in alphabetical order.</p><p><b>Done when</b> two runs always print the same, and a file with one huge line works. Read about the limit of <a href="https://pkg.go.dev/bufio#Scanner">bufio.Scanner</a>.</p><details class="io" id="io-g4"><summary>3 samples</summary><p>Words are split by white space, and big letters count as different. Print <code>COUNT WORD</code>, highest first.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">the cat and the dog and the bird</pre></td><td><pre>3 the
+2 and
+1 bird
+1 cat
+1 dog</pre></td></tr><tr><td><pre class="in">b a
+a B b</pre></td><td><pre>2 a
+2 b
+1 B</pre></td></tr><tr><td><pre class="in">one  two	three one
+
+two four five six seven eight nine ten eleven</pre></td><td><pre>2 one
+2 two
+1 eight
+1 eleven
+1 five
+1 four
+1 nine
+1 seven
+1 six
+1 ten</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="iface"><h2>3. Interfaces and errors</h2>
@@ -585,8 +657,15 @@ true
 true</code></pre>
 <p>Add what you were doing, once, at each step: <code>reading config: line 3: empty value</code>. Either handle an error or return it. Do not log it <b>and</b> return it. <code>panic</code> is for bugs.</p>
 <p><b>Read.</b> <a href="https://go.dev/blog/go1.13-errors">Errors in Go 1.13</a>, <a href="https://go.dev/ref/spec#Interface_types">interface types</a>, <a href="https://go.dev/doc/effective_go#interfaces">Effective Go on interfaces</a>, <a href="https://pkg.go.dev/io">package io</a></p>
-<div class="ex" data-ex="g5"><h4><span class="num">3.1</span>A reader that counts lines <span class="tag">beginner</span></h4><p>Write an <code>io.Writer</code> that counts lines and passes everything on to another writer.</p><p><b>Done when</b> it is right whatever the size of each write, and it returns an error from the inner writer correctly.</p></div>
-<div class="ex" data-ex="g6"><h4><span class="num">3.2</span>Errors a person can use <span class="tag">beginner</span></h4><p>Read a file of <code>key=value</code> lines. Report <b>all</b> bad lines at once, with <code>errors.Join</code>.</p><p><b>Done when</b> each message has the file name and line number, and a caller can still find each <code>*LineError</code>.</p></div>
+<div class="ex" data-ex="g5"><h4><span class="num">3.1</span>A reader that counts lines <span class="tag">beginner</span></h4><p>Write an <code>io.Writer</code> that counts lines and passes everything on to another writer.</p><p><b>Done when</b> it is right whatever the size of each write, and it returns an error from the inner writer correctly.</p><details class="io" id="io-g5"><summary>3 samples</summary><p>Write the input through your writer. Print how many line ends and bytes went past.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">one
+two</pre></td><td><pre>2 lines, 8 bytes</pre></td></tr><tr><td><pre class="in"></pre></td><td><pre>1 line, 1 byte</pre></td></tr><tr><td><pre class="in">no é here</pre></td><td><pre>1 line, 11 bytes</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="g6"><h4><span class="num">3.2</span>Errors a person can use <span class="tag">beginner</span></h4><p>Read a file of <code>key=value</code> lines. Report <b>all</b> bad lines at once, with <code>errors.Join</code>.</p><p><b>Done when</b> each message has the file name and line number, and a caller can still find each <code>*LineError</code>.</p><details class="io" id="io-g6"><summary>3 samples</summary><p>Input: the text of the file. Empty lines and lines with <code>#</code> in front do not count. Print <code>KEY = VALUE</code> for each pair, or all errors.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in"># my sites
+name = web
+port=80</pre></td><td><pre>name = web
+port = 80</pre></td></tr><tr><td><pre class="in">name = web
+port 80
+= 5</pre></td><td><pre>line 2: no =
+line 3: the key is empty</pre></td></tr><tr><td><pre class="in">=x</pre></td><td><pre>line 1: the key is empty</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="b1"><h2>4. Build pulse, level 1: check once</h2>
@@ -624,7 +703,10 @@ true</code></pre>
 <p><b>The idea.</b> Give each goroutine its own place in a slice: <code>results[i] = check(...)</code>. Different places need no lock. Wait for all with a <code>sync.WaitGroup</code>, then print.</p>
 <p><b>Check it.</b> Ten slow sites take as long as one. <code>python3 accept.py pulse path/to/pulse</code>: the first three checks pass.</p>
 </li></ol>
-<div class="ex" data-ex="g7"><h4><span class="num">4.1</span>Improve it: more than a code <span class="tag">beginner</span></h4><p>Add <code>-contains TEXT</code>: the page must hold this text to count as up.</p><p><b>Done when</b> it also finds text that lies across two reads, without reading more than 10 MB.</p></div>
+<div class="ex" data-ex="g7"><h4><span class="num">4.1</span>Improve it: more than a code <span class="tag">beginner</span></h4><p>Add <code>-contains TEXT</code>: the page must hold this text to count as up.</p><p><b>Done when</b> it also finds text that lies across two reads, without reading more than 10 MB.</p><details class="io" id="io-g7"><summary>3 samples</summary><p>First line: the text. Second line: the page, with <code>|</code> where one read ends and the next begins.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">Welcome
+&lt;h1&gt;Welcome&lt;/h1&gt;</pre></td><td><pre>up</pre></td></tr><tr><td><pre class="in">Welcome
+&lt;h1&gt;Wel|come&lt;/h1&gt;</pre></td><td><pre>up</pre></td></tr><tr><td><pre class="in">Welcome
+&lt;h1&gt;Error&lt;/h1&gt;</pre></td><td><pre>down: the text is not there</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="c1"><h2>5. Level check 1: beginner</h2>
@@ -666,7 +748,18 @@ func main() {
 <tr><td>Part B: a line of 1 MB works, or gives a clear error</td><td><select id="s1-2" aria-label="Points for Part B: a line of 1 MB works, or gives a clear error"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
 <tr><td>Part B: a missing file gives an error with its name, and exit code 1, and the other files are still read</td><td><select id="s1-3" aria-label="Points for Part B: a missing file gives an error with its name, and exit code 1, and the other files are still read"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
 <tr><td>Part C: the cause, the fix and the proof</td><td><select id="s1-4" aria-label="Points for Part C: the cause, the fix and the proof"><option>0</option><option>1</option><option>2</option><option>3</option></select> / 3</td></tr></tbody></table></div><p class="note" aria-live="polite"><b>Score: <span class="got">0</span> of 14.</b> <span class="verdict"></span></p></div>
-<div class="ex" data-ex="gc1"><h4><span class="num">5.1</span>Pass the beginner check <span class="tag">beginner</span></h4><p>The pass mark is 11 of 14, with no Part B row at 0. If you fall short, go back to the section of your lowest row and try again with a new file.</p></div>
+<div class="ex" data-ex="gc1"><h4><span class="num">5.1</span>Pass the beginner check <span class="tag">beginner</span></h4><p>The pass mark is 11 of 14, with no Part B row at 0. If you fall short, go back to the section of your lowest row and try again with a new file.</p><details class="io" id="io-gc1"><summary>3 samples</summary><p>The samples are for <code>logsum</code> without options. A line fits if it has a date, a level in capitals and some text. Print <code>LEVEL COUNT</code>, highest first, then by name.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">2026-01-02 ERROR disk full
+2026-01-02 INFO started
+2026-01-03 ERROR disk full</pre></td><td><pre>ERROR 2
+INFO 1</pre></td></tr><tr><td><pre class="in">2026-01-02 WARN slow
+2026-01-02 INFO ok
+hello</pre></td><td><pre>INFO 1
+WARN 1
+unreadable 1</pre></td></tr><tr><td><pre class="in">oops
+2026-1-2 INFO short date
+2026-01-02 INFO
+2026-01-02 DEBUG x</pre></td><td><pre>unreadable 3
+DEBUG 1</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="conc"><h2>6. Goroutines, channels and context</h2>
@@ -769,8 +862,27 @@ func main() {
 <li>Copying a struct that holds a <code>sync.Mutex</code> copies the lock. <code>go vet</code> finds it.</li>
 <li>Channel or mutex? Use a mutex to protect data. Use a channel to hand over work or to signal.</li>
 </ul>
-<div class="ex" data-ex="g8"><h4><span class="num">6.1</span>First answer wins <span class="tag">intermediate</span></h4><p>Ask three mirrors at once, return the first good answer, and stop the others.</p><p><b>Done when</b> no goroutine is left after it returns, and a test proves it.</p></div>
-<div class="ex" data-ex="g9"><h4><span class="num">6.2</span>A limit on work <span class="tag">intermediate</span></h4><p>Write <code>ForEach(ctx, n, items, f)</code>: at most <code>n</code> at a time, stop at the first error, return that error.</p><p><b>Done when</b> it passes with <code>-race</code>, and a test counts the most calls that ran at one time. Compare with <a href="https://pkg.go.dev/golang.org/x/sync/errgroup">errgroup</a>.</p></div>
+<div class="ex" data-ex="g8"><h4><span class="num">6.1</span>First answer wins <span class="tag">intermediate</span></h4><p>Ask three mirrors at once, return the first good answer, and stop the others.</p><p><b>Done when</b> no goroutine is left after it returns, and a test proves it.</p><details class="io" id="io-g8"><summary>3 samples</summary><p>Each line is a mirror: name, milliseconds, and <code>ok</code> or <code>fail</code>.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">a 30 ok
+b 20 ok
+c 50 ok</pre></td><td><pre>b after 20 ms</pre></td></tr><tr><td><pre class="in">a 10 fail
+b 20 fail
+c 50 ok</pre></td><td><pre>c after 50 ms</pre></td></tr><tr><td><pre class="in">a 10 fail
+b 5 fail</pre></td><td><pre>error: no good answer</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="g9"><h4><span class="num">6.2</span>A limit on work <span class="tag">intermediate</span></h4><p>Write <code>ForEach(ctx, n, items, f)</code>: at most <code>n</code> at a time, stop at the first error, return that error.</p><p><b>Done when</b> it passes with <code>-race</code>, and a test counts the most calls that ran at one time. Compare with <a href="https://pkg.go.dev/golang.org/x/sync/errgroup">errgroup</a>.</p><details class="io" id="io-g9"><summary>3 samples</summary><p>First line: <code>n</code>. Then the items: name, milliseconds, and perhaps <code>fail</code>. They start in order. After an error, nothing new starts.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">2
+a 30
+b 10
+c 20</pre></td><td><pre>started 3
+most at one time 2
+no error</pre></td></tr><tr><td><pre class="in">3
+a 10
+b 20</pre></td><td><pre>started 2
+most at one time 2
+no error</pre></td></tr><tr><td><pre class="in">1
+a 10
+b 10 fail
+c 10</pre></td><td><pre>started 2
+most at one time 1
+error: b</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="test"><h2>7. Tests, tools and modules</h2>
@@ -862,8 +974,18 @@ func TestOneHour(t *testing.T) {
 <li>Put packages that others must not import under <code>internal/</code>. Start with one package, and split it when it hurts.</li>
 </ul>
 <p><b>Read.</b> <a href="https://pkg.go.dev/testing">Package testing</a>, <a href="https://go.dev/blog/synctest">testing time</a>, <a href="https://go.dev/doc/fuzz/">fuzzing</a>, <a href="https://go.dev/doc/modules/managing-dependencies">managing dependencies</a>, <a href="https://go.dev/doc/modules/layout">module layout</a>, <a href="https://go.dev/doc/comment">doc comments</a></p>
-<div class="ex" data-ex="g10"><h4><span class="num">7.1</span>Prove that a test can fail <span class="tag">intermediate</span></h4><p>Take five of your tests. Break the code on purpose, in one line each time, and see whether the test notices.</p><p><b>Done when</b> every break is caught, or you wrote the missing test.</p></div>
-<div class="ex" data-ex="g11"><h4><span class="num">7.2</span>Retry with patience <span class="tag">intermediate</span></h4><p>Write <code>Retry(ctx, n, f)</code> that waits 1, 2, 4... seconds, with a random part. Test it with <code>synctest</code>.</p><p><b>Done when</b> the test checks the exact waits, runs in milliseconds, and shows that a cancelled context ends the wait at once.</p></div>
+<div class="ex" data-ex="g10"><h4><span class="num">7.1</span>Prove that a test can fail <span class="tag">intermediate</span></h4><p>Take five of your tests. Break the code on purpose, in one line each time, and see whether the test notices.</p><p><b>Done when</b> every break is caught, or you wrote the missing test.</p><details class="io" id="io-g10"><summary>3 samples</summary><p>A warm-up. The first line is a broken version of <code>average(a, b)</code> for positive whole numbers, the second a test case. Print both results, and whether the case catches it.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">a/2 + b/2
+4 8</pre></td><td><pre>right 6, broken 6: not caught</pre></td></tr><tr><td><pre class="in">a/2 + b/2
+3 5</pre></td><td><pre>right 4, broken 3: caught</pre></td></tr><tr><td><pre class="in">a + b/2
+0 8</pre></td><td><pre>right 4, broken 4: not caught</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="g11"><h4><span class="num">7.2</span>Retry with patience <span class="tag">intermediate</span></h4><p>Write <code>Retry(ctx, n, f)</code> that waits 1, 2, 4... seconds, with a random part. Test it with <code>synctest</code>.</p><p><b>Done when</b> the test checks the exact waits, runs in milliseconds, and shows that a cancelled context ends the wait at once.</p><details class="io" id="io-g11"><summary>3 samples</summary><p>First line: how many calls at most. Second line: what each call gives. Leave out the random part for this.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">5
+fail fail ok</pre></td><td><pre>wait 1 s
+wait 2 s
+ok after 3 calls</pre></td></tr><tr><td><pre class="in">3
+fail fail fail</pre></td><td><pre>wait 1 s
+wait 2 s
+error after 3 calls</pre></td></tr><tr><td><pre class="in">3
+ok</pre></td><td><pre>ok after 1 call</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="web"><h2>8. HTTP, JSON and templates</h2>
@@ -945,7 +1067,19 @@ func main() {
 <ul><li>If you do not close <code>resp.Body</code>, the connection is never used again, and you run out of them.</li>
 <li>A panic in a handler is caught by the server. A panic in a goroutine that a handler started ends the whole program.</li>
 </ul>
-<div class="ex" data-ex="g12"><h4><span class="num">8.1</span>A small paste service <span class="tag">intermediate</span></h4><p><code>POST /</code> stores up to 64 KB of text and returns an address. <code>GET /{id}</code> gives it back, as plain text.</p><p><b>Done when</b> too much text gives a 413, a stored <code>&lt;script&gt;</code> never runs, and tests with <code>httptest</code> cover each route.</p></div>
+<div class="ex" data-ex="g12"><h4><span class="num">8.1</span>A small paste service <span class="tag">intermediate</span></h4><p><code>POST /</code> stores up to 64 KB of text and returns an address. <code>GET /{id}</code> gives it back, as plain text.</p><p><b>Done when</b> too much text gives a 413, a stored <code>&lt;script&gt;</code> never runs, and tests with <code>httptest</code> cover each route.</p><details class="io" id="io-g12"><summary>3 samples</summary><p>Input: requests. <code>POST N</code> sends N bytes. Print the code, and the address or the content type.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">POST 5
+GET /1</pre></td><td><pre>201 /1
+200 text/plain; charset=utf-8</pre></td></tr><tr><td><pre class="in">GET /1
+POST 65536
+POST 65537</pre></td><td><pre>404
+201 /1
+413</pre></td></tr><tr><td><pre class="in">POST 1
+POST 1
+GET /2
+GET /x</pre></td><td><pre>201 /1
+201 /2
+200 text/plain; charset=utf-8
+404</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="b2"><h2>9. Build pulse, level 2: keep watching</h2>
@@ -986,7 +1120,12 @@ func main() {
 <p><b>The idea.</b> A check that was cut short by the shutdown says nothing about the site. Do not write it down.</p>
 <p><b>Check it.</b> <code>python3 accept.py pulse path/to/pulse</code> ends with <code>ALL OK</code>.</p>
 </li></ol>
-<div class="ex" data-ex="g13"><h4><span class="num">9.1</span>Improve it: tell me when it was <span class="tag">intermediate</span></h4><p>Add a page for each site with its last 20 changes, and how long each down time was.</p><p><b>Done when</b> a down time that goes over a restart is counted right.</p></div>
+<div class="ex" data-ex="g13"><h4><span class="num">9.1</span>Improve it: tell me when it was <span class="tag">intermediate</span></h4><p>Add a page for each site with its last 20 changes, and how long each down time was.</p><p><b>Done when</b> a down time that goes over a restart is counted right.</p><details class="io" id="io-g13"><summary>3 samples</summary><p>Input: the changes of one day. <code>start</code> means that pulse was started again.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">10:00 down
+10:25 up</pre></td><td><pre>10:00 to 10:25: 25 min</pre></td></tr><tr><td><pre class="in">09:00 down
+09:10 start
+09:30 up
+11:00 down</pre></td><td><pre>09:00 to 09:30: 30 min
+11:00: still down</pre></td></tr><tr><td><pre class="in">08:00 start</pre></td><td><pre>never down</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="c2"><h2>10. Level check 2: intermediate</h2>
@@ -1038,7 +1177,14 @@ func main() {
 <tr><td>Part B: it knows when it is finished, and no goroutine is left</td><td><select id="s2-3" aria-label="Points for Part B: it knows when it is finished, and no goroutine is left"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
 <tr><td>Part B: no report from <code>-race</code></td><td><select id="s2-4" aria-label="Points for Part B: no report from -race"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
 <tr><td>Part C: cause and fix</td><td><select id="s2-5" aria-label="Points for Part C: cause and fix"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr></tbody></table></div><p class="note" aria-live="polite"><b>Score: <span class="got">0</span> of 15.</b> <span class="verdict"></span></p></div>
-<div class="ex" data-ex="gc2"><h4><span class="num">10.1</span>Pass the intermediate check <span class="tag">intermediate</span></h4><p>The pass mark is 12 of 15, with no Part B row at 0.</p></div>
+<div class="ex" data-ex="gc2"><h4><span class="num">10.1</span>Pass the intermediate check <span class="tag">intermediate</span></h4><p>The pass mark is 12 of 15, with no Part B row at 0.</p><details class="io" id="io-gc2"><summary>3 samples</summary><p>The samples are for the core of <code>crawl</code>. The input is a made-up site: a page and its links. Print how many pages you reached, then each broken link and its page, sorted.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">/: /a /b
+/a: /
+/b: /gone</pre></td><td><pre>3 pages
+/gone on /b</pre></td></tr><tr><td><pre class="in">/: /a
+/a: /b
+/b: /x /a</pre></td><td><pre>3 pages
+/x on /b</pre></td></tr><tr><td><pre class="in">/: /
+/hidden: /nope</pre></td><td><pre>1 page</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="gen"><h2>11. Generics and iterators</h2>
@@ -1112,8 +1258,34 @@ func main() {
 <li>A method of an <b>interface</b> cannot have type parameters.</li>
 </ul>
 <p><b>Read.</b> <a href="https://go.dev/doc/tutorial/generics">Tutorial: generics</a>, <a href="https://go.dev/ref/spec#Type_parameter_declarations">type parameters</a>, <a href="https://go.dev/ref/spec#Type_inference">type inference</a>, <a href="https://go.dev/blog/range-functions">range over functions</a>, <a href="https://pkg.go.dev/iter">package iter</a></p>
-<div class="ex" data-ex="g14"><h4><span class="num">11.1</span>A cache that forgets <span class="tag">hard</span></h4><p>Write <code>Cache[K comparable, V any]</code> that holds <code>n</code> items and drops the one used longest ago.</p><p><b>Done when</b> <code>Get</code> and <code>Put</code> take the same time for 100 and 100,000 items, <code>All()</code> gives an iterator, and a fuzz test compares it with a simple slow version.</p></div>
-<div class="ex" data-ex="g15"><h4><span class="num">11.2</span>Iterators in a chain <span class="tag">hard</span></h4><p>Write <code>Filter</code>, <code>Map</code>, <code>Take</code> and <code>Batch</code> for <code>iter.Seq</code>. Stop early without doing extra work.</p><p><b>Done when</b> <code>Take(3)</code> on an endless sequence reads exactly 3 values.</p></div>
+<div class="ex" data-ex="g14"><h4><span class="num">11.1</span>A cache that forgets <span class="tag">hard</span></h4><p>Write <code>Cache[K comparable, V any]</code> that holds <code>n</code> items and drops the one used longest ago.</p><p><b>Done when</b> <code>Get</code> and <code>Put</code> take the same time for 100 and 100,000 items, <code>All()</code> gives an iterator, and a fuzz test compares it with a simple slow version.</p><details class="io" id="io-g14"><summary>3 samples</summary><p>First line: how many items fit. Then <code>put K V</code> and <code>get K</code>.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">2
+put a 1
+put b 2
+put c 3
+get a
+get c</pre></td><td><pre>(none)
+3</pre></td></tr><tr><td><pre class="in">2
+put a 1
+put b 2
+get a
+put c 3
+get b
+get a</pre></td><td><pre>1
+(none)
+1</pre></td></tr><tr><td><pre class="in">1
+put a 1
+put a 2
+get a
+put b 3
+get a</pre></td><td><pre>2
+(none)</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="g15"><h4><span class="num">11.2</span>Iterators in a chain <span class="tag">hard</span></h4><p>Write <code>Filter</code>, <code>Map</code>, <code>Take</code> and <code>Batch</code> for <code>iter.Seq</code>. Stop early without doing extra work.</p><p><b>Done when</b> <code>Take(3)</code> on an endless sequence reads exactly 3 values.</p><details class="io" id="io-g15"><summary>3 samples</summary><p>First line: the chain. <code>even</code> is a filter and <code>square</code> a map. Second line: the source. Print the results, and how many values were read from the source.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">even | square | take 2
+1 2 3 4 5 6 7 8</pre></td><td><pre>4 16
+read 4</pre></td></tr><tr><td><pre class="in">batch 2
+1 2 3 4 5</pre></td><td><pre>[1, 2] [3, 4] [5]
+read 5</pre></td></tr><tr><td><pre class="in">take 3
+9 8 7 6 5</pre></td><td><pre>9 8 7
+read 3</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="mem"><h2>12. The memory model</h2>
@@ -1166,8 +1338,63 @@ func main() {
 <p><b>Read.</b> <a href="https://go.dev/ref/mem#model">The whole memory model</a>. It is short. Also <a href="https://go.dev/ref/mem#badsync">incorrect synchronization</a>, <a href="https://pkg.go.dev/sync/atomic">sync/atomic</a></p>
 <h3>More tools</h3>
 <p><code>sync.Once</code> and <code>sync.OnceValue</code> for "set up once". <code>sync.RWMutex</code> only when a profile shows that readers wait. <code>sync.Pool</code> for big buffers that you use often. <code>sync.Map</code> for keys that are written once and read by many. <code>sync.Cond</code> almost never.</p>
-<div class="ex" data-ex="g16"><h4><span class="num">12.1</span>Find three races <span class="tag">hard</span></h4><p>Write three programs with a data race that look harmless: a lazy setup, a map, a slice header. Explain how each could go wrong.</p><p><b>Done when</b> <code>-race</code> reports each one, and it is quiet about your fixed versions.</p></div>
-<div class="ex" data-ex="g17"><h4><span class="num">12.2</span>One call for many <span class="tag">hard</span></h4><p>Many goroutines ask for the same key at once. Do the slow work once, and give all of them the result.</p><p><b>Done when</b> it works with <code>-race</code>, an error does not stick for ever, and one caller who gives up does not cancel it for the rest. Then compare with <a href="https://pkg.go.dev/golang.org/x/sync/singleflight">singleflight</a>.</p></div>
+<div class="ex" data-ex="g16"><h4><span class="num">12.1</span>Find three races <span class="tag">hard</span></h4><p>Write three programs with a data race that look harmless: a lazy setup, a map, a slice header. Explain how each could go wrong.</p><p><b>Done when</b> <code>-race</code> reports each one, and it is quiet about your fixed versions.</p><details class="io" id="io-g16"><summary>3 samples</summary><p>Here the input is a program with a race, and the expected output is what <code>-race</code> says.</p>
+<pre data-run="go" data-flags="-race" data-want="crash" data-text="DATA RACE"><code>package main
+
+import "sync"
+
+var config map[string]string
+
+func get() map[string]string {
+	if config == nil { // two goroutines may both see nil
+		config = map[string]string{"a": "1"}
+	}
+	return config
+}
+
+func main() {
+	var wg sync.WaitGroup
+	for range 2 {
+		wg.Go(func() { get() })
+	}
+	wg.Wait()
+}</code></pre>
+<p class="lang">It stops with</p><pre class="err">DATA RACE</pre>
+<pre data-run="go" data-flags="-race" data-want="crash" data-text="DATA RACE"><code>package main
+
+import "sync"
+
+func main() {
+	seen := map[int]bool{}
+	var wg sync.WaitGroup
+	for i := range 2 {
+		wg.Go(func() { seen[i] = true }) // different keys, but one map
+	}
+	wg.Wait()
+}</code></pre>
+<p class="lang">It stops with</p><pre class="err">DATA RACE</pre>
+<pre data-run="go" data-flags="-race" data-want="crash" data-text="DATA RACE"><code>package main
+
+import "sync"
+
+func main() {
+	var list []int
+	var wg sync.WaitGroup
+	for i := range 2 {
+		wg.Go(func() { list = append(list, i) }) // address, length and capacity are three words
+	}
+	wg.Wait()
+}</code></pre>
+<p class="lang">It stops with</p><pre class="err">DATA RACE</pre>
+</details></div>
+<div class="ex" data-ex="g17"><h4><span class="num">12.2</span>One call for many <span class="tag">hard</span></h4><p>Many goroutines ask for the same key at once. Do the slow work once, and give all of them the result.</p><p><b>Done when</b> it works with <code>-race</code>, an error does not stick for ever, and one caller who gives up does not cancel it for the rest. Then compare with <a href="https://pkg.go.dev/golang.org/x/sync/singleflight">singleflight</a>.</p><details class="io" id="io-g17"><summary>3 samples</summary><p>Each line: the time in milliseconds, and the key that is asked for. The slow work takes 100 ms.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">0 a
+10 a
+50 a</pre></td><td><pre>a: 3 asked, 1 call</pre></td></tr><tr><td><pre class="in">0 a
+10 b
+20 a
+150 a</pre></td><td><pre>a: 3 asked, 2 calls
+b: 1 asked, 1 call</pre></td></tr><tr><td><pre class="in">0 a
+100 a</pre></td><td><pre>a: 2 asked, 2 calls</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="perf"><h2>13. Runtime, memory and speed</h2>
@@ -1213,8 +1440,26 @@ func main() {
 <p>The usual wins: give <code>make</code> a capacity, use <code>strings.Builder</code>, reuse buffers, and do less conversion between <code>string</code> and <code>[]byte</code>.</p>
 <p><b>Read.</b> <a href="https://go.dev/doc/gc-guide">The GC guide</a>, <a href="https://go.dev/doc/diagnostics">diagnostics</a>, <a href="https://go.dev/blog/execution-traces-2024">execution traces</a>, <a href="https://pkg.go.dev/runtime/pprof">runtime/pprof</a></p>
 <p class="warn">Never open <code>net/http/pprof</code> to the internet. Importing it adds routes to the default mux. Give it its own address on localhost.</p>
-<div class="ex" data-ex="g18"><h4><span class="num">13.1</span>Make one thing twice as fast <span class="tag">hard</span></h4><p>Profile your word count on a file of 100 MB. Change one thing at a time, and write down each result.</p><p><b>Done when</b> <code>benchstat</code> says it is twice as fast, with the same output and at least half as many allocations.</p></div>
-<div class="ex" data-ex="g19"><h4><span class="num">13.2</span>Read a trace <span class="tag">hard</span></h4><p>Record an execution trace of your crawler. Find one moment when goroutines wait for each other.</p><p><b>Done when</b> you can show it on the time line, and it is gone after your change.</p></div>
+<div class="ex" data-ex="g18"><h4><span class="num">13.1</span>Make one thing twice as fast <span class="tag">hard</span></h4><p>Profile your word count on a file of 100 MB. Change one thing at a time, and write down each result.</p><p><b>Done when</b> <code>benchstat</code> says it is twice as fast, with the same output and at least half as many allocations.</p><details class="io" id="io-g18"><summary>3 samples</summary><p>The faster or cleaner version must still give the same output: <code>COUNT WORD</code>, highest first, ten lines at most.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">go go gone go</pre></td><td><pre>3 go
+1 gone</pre></td></tr><tr><td><pre class="in">b
+a
+b
+a
+c</pre></td><td><pre>2 a
+2 b
+1 c</pre></td></tr><tr><td><pre class="in">é e é
+E e é</pre></td><td><pre>3 é
+2 e
+1 E</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="g19"><h4><span class="num">13.2</span>Read a trace <span class="tag">hard</span></h4><p>Record an execution trace of your crawler. Find one moment when goroutines wait for each other.</p><p><b>Done when</b> you can show it on the time line, and it is gone after your change.</p><details class="io" id="io-g19"><summary>3 samples</summary><p>The output must stay the same after your change. The input is a made-up site: a page and its links. Print how many pages you reached, then each broken link and its page, sorted.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">/: /1 /2 /3
+/1: /2
+/2: /3
+/3: /1</pre></td><td><pre>4 pages</pre></td></tr><tr><td><pre class="in">/: /a /old
+/a: /old</pre></td><td><pre>2 pages
+/old on /
+/old on /a</pre></td></tr><tr><td><pre class="in">/: /a
+/a: /b
+/b: /</pre></td><td><pre>3 pages</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="b3"><h2>14. Build pulse, level 3: ready for real use</h2>
@@ -1252,7 +1497,13 @@ func main() {
 <p>Put the page and its styles in the program with <code>//go:embed</code>. Build with <code>CGO_ENABLED=0 go build -trimpath</code>.</p>
 <p><b>Check it.</b> Copy it to an empty container (<code>FROM scratch</code>). What is missing? (Certificates and time zones: think about <code>time/tzdata</code>.)</p>
 </li></ol>
-<div class="ex" data-ex="g20"><h4><span class="num">14.1</span>Improve it: other kinds of checks <span class="tag">hard</span></h4><p>Add TCP ports, DNS names and "this cron job must call me every day".</p><p><b>Done when</b> a new kind is one type that fits one small interface, and the rest of the program did not change.</p></div>
+<div class="ex" data-ex="g20"><h4><span class="num">14.1</span>Improve it: other kinds of checks <span class="tag">hard</span></h4><p>Add TCP ports, DNS names and "this cron job must call me every day".</p><p><b>Done when</b> a new kind is one type that fits one small interface, and the rest of the program did not change.</p><details class="io" id="io-g20"><summary>3 samples</summary><p>Each line is a check with what it found. For <code>cron</code>: the limit and the time since the last call, both in hours.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">tcp web:22 open
+tcp web:23 closed</pre></td><td><pre>UP tcp web:22
+DOWN tcp web:23</pre></td></tr><tr><td><pre class="in">dns example.com found
+dns example.nope missing</pre></td><td><pre>UP dns example.com
+DOWN dns example.nope</pre></td></tr><tr><td><pre class="in">cron backup 24 5
+cron cleanup 24 30</pre></td><td><pre>UP cron backup
+DOWN cron cleanup</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="c3"><h2>15. Level check 3: advanced</h2>
@@ -1292,7 +1543,33 @@ func main() {
 <tr><td>Part B: a client that leaves also ends the request behind the proxy</td><td><select id="s3-3" aria-label="Points for Part B: a client that leaves also ends the request behind the proxy"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
 <tr><td>Part B: SIGTERM under load loses no request (show it with a load tool)</td><td><select id="s3-4" aria-label="Points for Part B: SIGTERM under load loses no request (show it with a load tool)"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
 <tr><td>Part C: both reasons</td><td><select id="s3-5" aria-label="Points for Part C: both reasons"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr></tbody></table></div><p class="note" aria-live="polite"><b>Score: <span class="got">0</span> of 15.</b> <span class="verdict"></span></p></div>
-<div class="ex" data-ex="gc3"><h4><span class="num">15.1</span>Pass the advanced check <span class="tag">hard</span></h4><p>The pass mark is 12 of 15, with no Part B row at 0.</p></div>
+<div class="ex" data-ex="gc3"><h4><span class="num">15.1</span>Pass the advanced check <span class="tag">hard</span></h4><p>The pass mark is 12 of 15, with no Part B row at 0.</p><details class="io" id="io-gc3"><summary>3 samples</summary><p>The samples are for the core of the proxy. <code>get</code> is a request; the servers take turns. <code>break</code> and <code>repair</code> change a server. <code>test</code> tries again those that are out.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">servers a b
+get
+get
+get</pre></td><td><pre>a answered
+b answered
+a answered</pre></td></tr><tr><td><pre class="in">servers a b
+break a
+get
+get
+get
+get</pre></td><td><pre>a failed, b answered
+a failed, b answered
+a failed, a is out, b answered
+b answered</pre></td></tr><tr><td><pre class="in">servers a
+break a
+get
+get
+get
+get
+repair a
+test
+get</pre></td><td><pre>a failed, no server
+a failed, no server
+a failed, a is out, no server
+no server
+back: a
+a answered</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="deep"><h2>16. Reflection, unsafe and cgo</h2>
@@ -1393,8 +1670,12 @@ func main() { fmt.Println(C.add(2, 40)) }</code></pre>
 <h3>Read the machine code</h3>
 <p><code>go build -gcflags=-S</code> or <code>go tool objdump</code> show the assembly. You can write your own in <code>.s</code> files. First ask whether <a href="https://pkg.go.dev/math/bits">math/bits</a> or the new <a href="https://pkg.go.dev/simd">simd</a> package already does it.</p>
 <p><b>Read.</b> <a href="https://go.dev/blog/laws-of-reflection">The laws of reflection</a>, <a href="https://pkg.go.dev/reflect">package reflect</a>, <a href="https://pkg.go.dev/cmd/cgo">cgo</a>, <a href="https://go.dev/doc/asm">Go's assembler</a>, <a href="https://pkg.go.dev/unique">unique</a>, <a href="https://pkg.go.dev/weak">weak</a></p>
-<div class="ex" data-ex="g21"><h4><span class="num">16.1</span>Compare anything <span class="tag">hard</span></h4><p>Write <code>Diff(a, b any) []string</code> with reflection. It lists the paths that differ, such as <code>Sites[2].Name</code>.</p><p><b>Done when</b> it handles nested structs, maps, nil, small-letter fields and a structure that contains itself.</p></div>
-<div class="ex" data-ex="g22"><h4><span class="num">16.2</span>What does cgo cost? <span class="tag">hard</span></h4><p>Measure a call to an empty C function against an empty Go function.</p><p><b>Done when</b> you have numbers from <code>benchstat</code>, and a rule of your own for when C is worth it.</p></div>
+<div class="ex" data-ex="g21"><h4><span class="num">16.1</span>Compare anything <span class="tag">hard</span></h4><p>Write <code>Diff(a, b any) []string</code> with reflection. It lists the paths that differ, such as <code>Sites[2].Name</code>.</p><p><b>Done when</b> it handles nested structs, maps, nil, small-letter fields and a structure that contains itself.</p><details class="io" id="io-g21"><summary>3 samples</summary><p>Input: two values, as JSON. Print the paths that differ, sorted, or <code>equal</code>.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">{"Name":"a","Port":1}
+{"Name":"b","Port":1}</pre></td><td><pre>Name</pre></td></tr><tr><td><pre class="in">{"Sites":[{"Name":"x"},{"Name":"y"}]}
+{"Sites":[{"Name":"x"},{"Name":"z"},{"Name":"q"}]}</pre></td><td><pre>Sites[1].Name
+Sites[2]</pre></td></tr><tr><td><pre class="in">{"A":null,"B":[1,2]}
+{"A":null,"B":[1,2]}</pre></td><td><pre>equal</pre></td></tr></tbody></table></details></div>
+<div class="ex" data-ex="g22"><h4><span class="num">16.2</span>What does cgo cost? <span class="tag">hard</span></h4><p>Measure a call to an empty C function against an empty Go function.</p><p><b>Done when</b> you have numbers from <code>benchstat</code>, and a rule of your own for when C is worth it.</p><details class="io" id="io-g22"><summary>3 samples</summary><p>Input: how many loops, and how many calls in each. The C function adds 1 to a number. Print the number, then look at the time.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">10 100</pre></td><td><pre>1000</pre></td></tr><tr><td><pre class="in">1 1</pre></td><td><pre>1</pre></td></tr><tr><td><pre class="in">1000 1000</pre></td><td><pre>1000000</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="tool"><h2>17. Build with Go's own tools</h2>
@@ -1437,7 +1718,17 @@ func main() {
 <li><b>Compiler notes:</b> <code>//go:noinline</code>, <code>//go:embed</code>. <code>//go:linkname</code> reaches into other packages. Stay away from it.</li>
 </ul>
 <p><b>Read.</b> <a href="https://pkg.go.dev/go/ast">go/ast</a>, <a href="https://pkg.go.dev/go/types">go/types</a>, <a href="https://pkg.go.dev/cmd/go#hdr-Build_constraints">build constraints</a>, <a href="https://pkg.go.dev/cmd/go">the go command</a></p>
-<div class="ex" data-ex="g23"><h4><span class="num">17.1</span>Your own linter <span class="tag">hard</span></h4><p>Write an analyzer that finds a <code>resp.Body</code> that is never closed.</p><p><b>Done when</b> it has tests with <code>analysistest</code>, and it runs over your own code with no false alarm.</p></div>
+<div class="ex" data-ex="g23"><h4><span class="num">17.1</span>Your own linter <span class="tag">hard</span></h4><p>Write an analyzer that finds a <code>resp.Body</code> that is never closed.</p><p><b>Done when</b> it has tests with <code>analysistest</code>, and it runs over your own code with no false alarm.</p><details class="io" id="io-g23"><summary>3 samples</summary><p>Input: a Go function. Print the line of the request, or <code>ok</code>.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">resp, err := http.Get(url)
+if err != nil {
+	return err
+}
+fmt.Println(resp.Status)</pre></td><td><pre>line 1: the body is never closed</pre></td></tr><tr><td><pre class="in">resp, err := http.Get(url)
+if err != nil {
+	return err
+}
+defer resp.Body.Close()</pre></td><td><pre>ok</pre></td></tr><tr><td><pre class="in">x := 1
+resp, _ := http.Get(url)
+_, err := io.ReadAll(resp.Body)</pre></td><td><pre>line 2: the body is never closed</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="b4"><h2>18. Build pulse, level 4: from many places</h2>
@@ -1473,7 +1764,19 @@ func main() {
 <p><b>The idea.</b> <code>exec.Cmd.ExtraFiles</code> passes it, and <code>net.FileListener</code> makes it a listener again. The old one finishes its requests and goes.</p>
 <p><b>Check it.</b> A load test runs during ten updates and sees no error.</p>
 </li></ol>
-<div class="ex" data-ex="g24"><h4><span class="num">18.1</span>Improve it: page speed <span class="tag">hard</span></h4><p>Use <code>httptrace</code> to split each check into DNS, connection, TLS and first byte. Draw it on the page.</p><p><b>Done when</b> you can tell a slow name server from a slow program just by looking.</p></div>
+<div class="ex" data-ex="g24"><h4><span class="num">18.1</span>Improve it: page speed <span class="tag">hard</span></h4><p>Use <code>httptrace</code> to split each check into DNS, connection, TLS and first byte. Draw it on the page.</p><p><b>Done when</b> you can tell a slow name server from a slow program just by looking.</p><details class="io" id="io-g24"><summary>3 samples</summary><p>Input: five times in milliseconds: start, name found, connected, TLS ready, first byte. Print how long each part took, and the slowest.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">0 20 50 90 120</pre></td><td><pre>dns 20
+connect 30
+tls 40
+server 30
+slowest: tls</pre></td></tr><tr><td><pre class="in">0 400 410 430 450</pre></td><td><pre>dns 400
+connect 10
+tls 20
+server 20
+slowest: dns</pre></td></tr><tr><td><pre class="in">10 11 12 13 900</pre></td><td><pre>dns 1
+connect 1
+tls 1
+server 887
+slowest: server</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="c4"><h2>19. Level check 4: expert</h2>
@@ -1522,7 +1825,26 @@ func main() {
 <tr><td>Part B: a length of 1 GB in a message does not eat the memory</td><td><select id="s4-3" aria-label="Points for Part B: a length of 1 GB in a message does not eat the memory"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
 <tr><td>Part B: a profile, and one change with numbers that prove it helped</td><td><select id="s4-4" aria-label="Points for Part B: a profile, and one change with numbers that prove it helped"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
 <tr><td>Part C: cause and fix</td><td><select id="s4-5" aria-label="Points for Part C: cause and fix"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr></tbody></table></div><p class="note" aria-live="polite"><b>Score: <span class="got">0</span> of 15.</b> <span class="verdict"></span></p></div>
-<div class="ex" data-ex="gc4"><h4><span class="num">19.1</span>Pass the expert check <span class="tag">hard</span></h4><p>The pass mark is 12 of 15, with no Part B row at 0.</p></div>
+<div class="ex" data-ex="gc4"><h4><span class="num">19.1</span>Pass the expert check <span class="tag">hard</span></h4><p>The pass mark is 12 of 15, with no Part B row at 0.</p><details class="io" id="io-gc4"><summary>3 samples</summary><p>The samples show what <code>redis-cli</code> prints. <code>WAIT N</code> is not sent: wait N seconds.</p><table class="cmp"><thead><tr><th>Input</th><th>Expected output</th></tr></thead><tbody><tr><td><pre class="in">SET a 1
+GET a
+GET b
+DEL a b</pre></td><td><pre>OK
+"1"
+(nil)
+(integer) 1</pre></td></tr><tr><td><pre class="in">SET n 5
+INCR n
+INCR new
+SET s hi
+INCR s</pre></td><td><pre>OK
+(integer) 6
+(integer) 1
+OK
+(error) ERR value is not an integer or out of range</pre></td></tr><tr><td><pre class="in">SET a 1 EX 2
+GET a
+WAIT 3
+GET a</pre></td><td><pre>OK
+"1"
+(nil)</pre></td></tr></tbody></table></details></div>
 </section>
 
 <section id="cover"><h2>20. Is this really everything?</h2>
@@ -1560,6 +1882,7 @@ func main() {
 <p class="lede">You should not have to believe this page. Here is what was tested, and how you can test it yourself.</p>
 <ul><li><b>Every program runs.</b> Each one was built with the real compiler, and what it prints was compared with the page, ten times in a row. Programs that must crash were checked too, with the error shown.</li>
 <li><b>Every part has a place.</b> The three tables above were compared with the live spec, memory model and package list.</li>
+<li><b>Every sample is right.</b> Each expected output was compared with that of a <a href="https://github.com/wildtron/artifacts/tree/main/lang-tools/answers.py">reference answer</a>. The samples that are programs were run.</li>
 <li><b>Every link opens.</b></li>
 <li><b>The tool works.</b> <a href="https://github.com/wildtron/artifacts/tree/main/lang-tools/pulse">pulse</a> passes 12 acceptance checks against a real web server that goes up and down, and its own tests with the race detector on.</li>
 <li><b>The facts below</b> are in the sources, word for word.</li>
@@ -1575,7 +1898,9 @@ func main() {
 <tr><td><code>http.Client</code> has no time limit by default</td><td><a data-says="A Timeout of zero means no timeout." href="https://pkg.go.dev/net/http#Client">“A Timeout of zero means no timeout.”</a></td></tr>
 <tr><td>A goroutine leak profile exists since 1.27</td><td><a data-says="The new profile type, named goroutineleak" href="https://go.dev/doc/go1.27">“The new profile type, named goroutineleak”</a></td></tr></tbody></table></div>
 <h3>What is not proven</h3>
-<ul><li>The exercises, and levels 3 and 4 of <code>pulse</code>, are yours. The working version stops at level 2.</li>
+<ul><li>That your answer is good. The samples show that it is right for a few inputs. "Done when" asks for more, and only you can check that.</li>
+<li>The reference answers are in Python. They prove the expected output, not that a solution in this language is easy.</li>
+<li>Levels 3 and 4 of <code>pulse</code> are yours. The working version stops at level 2.</li>
 <li>Advice such as "accept interfaces, return concrete types" is judgement, not fact. The pass marks are my choice.</li>
 <li>Tests show that the programs do what the page says. They do not show that the guide suits you. The level checks are for that.</li>
 </ul>
@@ -1586,7 +1911,7 @@ func main() {
 <li><b>Read good Go:</b> <a href="https://github.com/golang/go/tree/master/src">the standard library</a>, <a href="https://github.com/caddyserver/caddy">Caddy</a>, <a href="https://github.com/prometheus/prometheus">Prometheus</a>.</li>
 <li><b>Style:</b> <a href="https://google.github.io/styleguide/go/">Google's Go style guide</a>, <a href="https://go.dev/wiki/CodeReviewComments">review comments</a>.</li>
 <li><b>Stay up to date:</b> <a href="https://go.dev/blog/">the Go blog</a>, and the <a href="https://go.dev/doc/devel/release">release notes</a> twice a year.</li>
-<li><b>Go deeper into the machine:</b> <a href="https://artifacts.sjf.gdn/systems-programming.html">Systems Programming from Scratch</a>, and the sister guides for <a href="https://artifacts.sjf.gdn/rust.html">Rust</a> and <a href="https://artifacts.sjf.gdn/cpp.html">C++</a>.</li>
+<li><b>Go deeper into the machine:</b> <a href="https://artifacts.sjf.gdn/systems-programming.html">Systems Programming from Scratch</a>, and the sister guides for <a href="https://artifacts.sjf.gdn/rust.html">Rust</a>, <a href="https://artifacts.sjf.gdn/cpp.html">C++</a> and <a href="https://artifacts.sjf.gdn/c.html">C</a>.</li>
 </ul>
 </section>
 </main>
@@ -1681,9 +2006,16 @@ func main() {
       types:set('any bool byte comparable complex64 complex128 error float32 float64 int int8 int16 int32 int64 rune string uint uint8 uint16 uint32 uint64 uintptr') },
     cpp:{ c:COMMENT, s:[/\b(?:u8|[uUL])?R"([^()\\\s]*)\([\s\S]*?\)\1"/, STRING, CHAR], k:/^[ \t]*#[ \t]*(?:include[ \t]*<[^>\n]+>|\w+)/, t:[],
       words:set('alignas alignof auto break case catch class co_await co_return co_yield concept const consteval constexpr constinit const_cast continue contract_assert decltype default delete do dynamic_cast else enum explicit export extern false final for friend goto if import inline module mutable namespace new noexcept nullptr operator override post pre private protected public reinterpret_cast requires return sizeof static static_assert static_cast struct switch template this thread_local throw true try typedef typename union using virtual volatile while'),
-      types:set('bool char char8_t double float int int32_t int64_t long short signed size_t uint8_t uint32_t uint64_t unsigned void'), capitals:true }
+      types:set('bool char char8_t double float int int32_t int64_t long short signed size_t uint8_t uint32_t uint64_t unsigned void'), capitals:true },
+    luau:{ c:/--\[(=*)\[[\s\S]*?\]\1\]|--[^\n]*/, s:[/\[(=*)\[[\s\S]*?\]\1\]/, /`(?:[^`\\]|\\[\s\S])*`/, STRING, /'(?:[^'\\\n]|\\[\s\S])*'/],
+      k:/\b(?:export[ \t]+)?type(?=[ \t]+[A-Za-z_])/, t:[/@\w+/],   // "type Name = ..." is a keyword, "type(x)" is a call
+      words:set('and break const continue do else elseif end false for function if in local nil not or repeat return self then true until while'),
+      types:set('any boolean buffer never number string thread unknown vector'), capitals:true }
   };
   LANGS.gotest=LANGS.go;
+  LANGS.c=Object.assign({},LANGS.cpp,{
+    words:set('alignas alignof auto break case const constexpr continue default do else enum extern false for goto if inline nullptr register restrict return sizeof static static_assert struct switch thread_local true typedef typeof typeof_unqual union volatile while _Alignas _Alignof _Atomic _Generic _Noreturn _Static_assert _Thread_local'),
+    types:set('bool char double float int int8_t int16_t int32_t int64_t intptr_t long ptrdiff_t short signed size_t ssize_t uint8_t uint16_t uint32_t uint64_t uintptr_t unsigned void FILE _BitInt') });
   var esc=function(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
   // Each language becomes a list of [class, pattern], tried in order at each place in the text.
   Object.keys(LANGS).forEach(function(name){
