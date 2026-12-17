@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.28)
+project(sift CXX)
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release)
+endif()
+add_executable(sift sift.cpp)
+target_compile_features(sift PRIVATE cxx_std_23)
+target_compile_options(sift PRIVATE -Wall -Wextra -Wconversion -Wshadow)

@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Proof for rust.html, go.html and cpp.html. Needs Linux, rustc, cargo, go, g++ 16, cmake, curl and the network.
+  python3 prove.py [--local] [rust|go|cpp ...]     --local leaves out everything that needs the network
+It runs every program on the page and compares what it prints, opens every link, looks up every quoted sentence,
+compares the coverage tables with the official tables of contents, and runs the acceptance tests of the three tools."""
+import concurrent.futures as cf, functools, html, pathlib, re, subprocess, sys, tempfile, threading, time
+HERE = pathlib.Path(__file__).parent
+TOOL = {'rust': 'hoard', 'go': 'pulse', 'cpp': 'sift'}
+fails = 0
+def note(ok, what, detail=''):
+    global fails
+    fails += not ok
+    if not ok: print('FAIL', what, '|', str(detail)[:1500])
+def sh(cmd, cwd, t=240): return subprocess.run(cmd, shell=True, cwd=cwd, capture_output=True, text=True, errors='replace', timeout=t)
+
+def build(lang, flags, d):
+    """Returns the command that builds the program in folder d; the program is ./p."""
+    if lang == 'rust' and 'deps' in flags:
+        (d / 'src').mkdir(); (d / 'p.rs').rename(d / 'src/main.rs')
+        (d / 'Cargo.toml').write_text('[package]\nname = "p"\nversion = "0.1.0"\nedition = "2024"\n[dependencies]\n' + flags.split('deps ')[1].replace(';', '\n'))
+        return 'cargo build -q && cp target/debug/p p'
+    return {'rust': f'rustc --edition 2024 {flags} p.rs -o p', 'go': f'go mod init p && go mod edit -go=1.27 && go build {flags} -o p .', 'gotest': f'go mod init p && go mod edit -go=1.27 && go vet . && go test -c {flags} -o p .',
+            'cpp': f'g++ -std=c++26 -Wall -Wextra -g {flags} p.cpp -o p -lstdc++exp'}[lang]
+def still(t): return re.sub(r'finished in [\d.]+s', '', t).strip()   # a test run prints how long it took
+def program(job):
+    page, n, lang, flags, want, text, code, out = job
+    with tempfile.TemporaryDirectory() as d:
+        d = pathlib.Path(d); (d / {'rust': 'p.rs', 'go': 'p.go', 'gotest': 'p_test.go', 'cpp': 'p.cpp'}[lang]).write_text(code + '\n')
+        b = sh(build(lang, flags, d), d); name = f'{page} program {n} ({lang}): {code.strip().splitlines()[0][:50]}'
+        if want == 'no-compile': return b.returncode != 0 and text in b.stdout + b.stderr, name, b.stderr or 'it compiled'
+        if b.returncode: return False, name, b.stderr
+        for _ in range(10):   # ten times: a mistake with threads does not show every time
+            try: r = sh('RUST_TEST_THREADS=1 ./p', d, 30)   # one test at a time: the order of the lines is fixed
+            except subprocess.TimeoutExpired: return False, name, 'it hangs'
+            if want == 'crash': good = r.returncode != 0 and text in r.stdout + r.stderr
+            elif lang == 'gotest': good = r.returncode == 0
+            else: good = r.returncode == 0 and out is not None and still(r.stdout) == still(out)
+            if not good: break
+        return good, name, f'exit {r.returncode}\n--- printed\n{r.stdout}{r.stderr}\n--- page says\n{out or text}'
+
+SLOW = threading.Semaphore(1)   # pkg.go.dev answers 429 to anyone in a hurry
+@functools.cache
+def fetch(url):
+    if 'pkg.go.dev' in url:
+        with SLOW: time.sleep(1.5); return get(url)
+    return get(url)
+def get(url):
+    for wait in (0, 5, 20, 60):
+        time.sleep(wait)
+        with tempfile.NamedTemporaryFile() as f:
+            r = subprocess.run(['curl', '-sL', '--compressed', '-m', '60', '-A', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/140 Safari/537.36', '-o', f.name, '-w', '%{http_code}', url], capture_output=True, text=True)
+            if r.stdout == '200': return pathlib.Path(f.name).read_bytes().decode('utf8', 'replace')
+            if r.stdout == '404': break
+    return 'HTTP ' + r.stdout
+norm = lambda t: re.sub(r'\s+', ' ', t.replace('’', "'").replace('“', '"').replace('”', '"')).strip()
+def text_of(page): return norm(html.unescape(re.sub(r'<[^>]+>', '', re.sub(r'<(script|style)[\s\S]*?</\1>', '', page))))
+
+def official(kind):
+    """The complete list of pages in the official table of contents."""
+    mdbook = lambda b: {h[:-5] for h in re.findall(r'href="([^"#:]+\.html)"', fetch(f'https://doc.rust-lang.org/{b}/toc.html'))}
+    heads = lambda u: set(re.findall(r'<h[23] id="([^"]+)"', fetch(u)))
+    if kind in ('book', 'ref', 'nom'): return mdbook({'book': 'book', 'ref': 'reference', 'nom': 'nomicon'}[kind])
+    if kind == 'spec': return heads('https://go.dev/ref/spec')
+    if kind == 'mem': return heads('https://go.dev/ref/mem')
+    if kind == 'gostd': return {p for p in re.findall(r'href="/([a-z0-9/]+)@go1', fetch('https://pkg.go.dev/std')) if 'internal' not in p and p != 'std'}
+    main = fetch('https://en.cppreference.com/w/cpp.html') if kind == 'cpplib' else fetch('https://en.cppreference.com/w/cpp/language.html')
+    if kind == 'cpplang': return set(re.findall(r'href="/cpp/language/([^"#]+)"', main))
+    return {p for p in re.findall(r'href="/cpp/([^"#]+)"', main) if not re.match(r'language|experimental|compiler_support|links|\d\d|index|symbol_index', p)}
+
+def main():
+    args = [a for a in sys.argv[1:] if a != '--local']; local = '--local' in sys.argv; jobs = []; links = {}; quotes = []
+    for page in args or TOOL:
+        s = (HERE.parent / f'{page}.html').read_text(); ids = set(re.findall(r'\bid="([^"]+)"', s)); n = 0
+        for m in re.finditer(r'<pre data-run="(\w+)"(?: data-flags="([^"]*)")?(?: data-want="([^"]*)" data-text="([^"]*)")?><code>([\s\S]*?)</code></pre>(?:\s*<p class="lang">It prints</p><pre class="out"><code>([\s\S]*?)</code></pre>)?', s):
+            n += 1; jobs.append((page, n, *(html.unescape(g) if g is not None else '' for g in m.groups()[:5]), html.unescape(m[6]) if m[6] is not None else None))
+        note(n == s.count('data-run='), f'{page}: every program was found', (n, s.count('data-run=')))
+        for a, u in re.findall(r'<a( data-says="[^"]*")? ?href="([^"]+)"', s):
+            u = html.unescape(u)
+            if u.startswith('#'): note(u[1:] in ids, f'{page}: link inside the page {u}')
+            elif u.startswith('http'): links.setdefault(u, page)
+            if a: quotes.append((page, html.unescape(a[12:-1]), u))
+        print(f'{page}: {n} programs, {len(quotes)} quotes so far, {len(links)} links so far')
+        if not local:
+            for kind, t in re.findall(r'data-cover="(\w+)"([\s\S]*?)</table>', s):
+                have = re.findall(r'href="([^"#][^"]*)"', t); want = official(kind)
+                cut = {'book': r'book/(.*)\.html', 'ref': r'reference/(.*)\.html', 'nom': r'nomicon/(.*)\.html', 'spec': '#(.*)', 'mem': '#(.*)', 'gostd': r'go\.dev/(.*)', 'cpplang': r'language/(.*)', 'cpplib': r'\.com/cpp/(.*)'}[kind]
+                got = [html.unescape(m[1]) for h in have if (m := re.search(cut, h))]
+                note(len(want) > 10 and want == set(got) and len(got) == len(set(got)), f'{page}: covers {kind}', f'missing {sorted(want - set(got))} extra {sorted(set(got) - want)} twice {sorted({g for g in got if got.count(g) > 1})}')
+                print(f'{page}: {kind} table of contents: {len(want)} parts, all placed' if want == set(got) else f'{page}: {kind} does not match')
+    with cf.ThreadPoolExecutor(6) as ex:
+        for r in ex.map(program, jobs): note(*r)
+    print(f'{len(jobs)} programs run')
+    if not local:
+        std = {'https://pkg.go.dev/' + p for p in official('gostd')} if 'go' in (args or TOOL) else set()   # listed there, so the page exists
+        links = {u: p for u, p in links.items() if u not in std}
+        with cf.ThreadPoolExecutor(8) as ex: list(ex.map(fetch, {u.split('#')[0] for u in links}))
+        for u, page in links.items():
+            b, _, frag = u.partition('#'); t = fetch(b)
+            if u.startswith('https://github.com/wildtron/artifacts/tree/main/'): note((HERE.parent / u.split('/main/')[1]).exists(), f'{page}: {u}'); continue
+            if u.startswith('https://artifacts.sjf.gdn/'): note((HERE.parent / u.split('.gdn/')[1]).exists(), f'{page}: {u}'); continue
+            note(not t.startswith('HTTP '), f'{page}: {u}', t[:20])
+            if frag and not t.startswith('HTTP '): note(re.search(r'\b(id|name)=["\']?' + re.escape(frag) + r'["\' >]', html.unescape(t)), f'{page}: no such part {u}')
+        for page, q, u in quotes: note(norm(q) in text_of(fetch(u.split('#')[0])), f'{page}: quote not found: {q}', u)
+        print(f'{len(links) + len(std)} links checked, {len(quotes)} quotes looked up')
+    for page in args or TOOL:
+        r = sh(f'python3 accept.py {TOOL[page]}', HERE, 600); note(r.returncode == 0, f'{TOOL[page]} acceptance', r.stdout + r.stderr); print(TOOL[page], 'acceptance:', r.stdout.count('ok   '), 'checks passed')
+        unit = {'rust': 'cargo test -q', 'go': 'go vet . && go test -race .'}.get(page)
+        if unit: r = sh(unit, HERE / TOOL[page], 600); note(r.returncode == 0, f'{TOOL[page]} unit tests', r.stdout + r.stderr)
+    print('ALL PROVEN' if not fails else f'{fails} FAILED'); return bool(fails)
+if __name__ == '__main__': sys.exit(main())

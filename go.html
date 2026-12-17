@@ -1,0 +1,1796 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Go from Beginner to Expert</title>
+<meta name="claude:search" content="A complete self-study course for the Go language, from first program to the scheduler, the garbage collector, reflection, unsafe and cgo. The reader builds pulse, a monitor for web sites, in four levels, with exercises, level checks, progress boxes and a map of the whole language spec and standard library. A long reading page with a side menu.">
+<meta name="description" content="Learn all of Go, from the first program to the scheduler, the garbage collector, reflection and cgo, while you build pulse, a monitor for your own web sites. Every program on the page is tested, and the whole spec and standard library have a place.">
+<meta name="category" content="Programming">
+<style>
+.uses{color:var(--ink)}
+.warn{background:var(--accent-soft);border-radius:8px;padding:10px 14px}
+ol.steps > li{margin:0 0 18px}
+ol.steps p{margin:4px 0}
+.lang{margin-bottom:0} pre.out{border-left:4px solid var(--md-sys-color-success);border-radius:0 12px 12px 0} pre.err{border-left:4px solid var(--md-sys-color-error);border-radius:0 12px 12px 0}
+.cover td:nth-child(2){min-width:240px} .cover td:first-child,.facts td:first-child{white-space:normal}
+.score table.cmp td:first-child{white-space:normal} .score table.cmp td:last-child{white-space:nowrap}
+.score select{font:inherit;min-height:40px;min-width:64px;padding:4px 8px;border-radius:8px;background:var(--md-sys-color-surface);color:inherit;border:1px solid var(--md-sys-color-outline)}
+</style>
+<style id="md3">
+/* Material Design 3 theme for every page on artifacts.sjf.gdn.
+   build.js copies this file into each page (as a style element with id md3), so edit it here, then
+   run `node build.js`. Colours are the M3 baseline scheme; each page's own variable names are
+   mapped onto the M3 colour roles at the bottom, so the pages keep their layouts. */
+@import url("https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..700&family=Roboto+Mono:wght@400;500&display=swap");
+
+:root{
+  --md-font:"Roboto Flex",Roboto,system-ui,sans-serif;
+  --md-mono:"Roboto Mono",ui-monospace,monospace;
+  --md-shape-xs:4px; --md-shape-s:8px; --md-shape-m:12px; --md-shape-l:16px; --md-shape-xl:28px;
+  --md-elev-1:0 1px 2px rgb(0 0 0/.3),0 1px 3px 1px rgb(0 0 0/.15);
+  --md-elev-2:0 1px 2px rgb(0 0 0/.3),0 2px 6px 2px rgb(0 0 0/.15);
+  color-scheme:light;
+  --md-sys-color-primary:#6750a4; --md-sys-color-on-primary:#fff;
+  --md-sys-color-primary-container:#eaddff; --md-sys-color-on-primary-container:#21005d;
+  --md-sys-color-secondary:#625b71; --md-sys-color-secondary-container:#e8def8; --md-sys-color-on-secondary-container:#1d192b;
+  --md-sys-color-tertiary:#7d5260; --md-sys-color-tertiary-container:#ffd8e4; --md-sys-color-on-tertiary-container:#31111d;
+  --md-sys-color-error:#b3261e; --md-sys-color-error-container:#f9dedc;
+  --md-sys-color-success:#386a20; --md-sys-color-success-container:#b8f397;
+  --md-sys-color-warning:#7c5800;
+  --md-sys-color-surface:#fef7ff; --md-sys-color-on-surface:#1d1b20; --md-sys-color-on-surface-variant:#49454f;
+  --md-sys-color-surface-container-lowest:#fff; --md-sys-color-surface-container-low:#f7f2fa;
+  --md-sys-color-surface-container:#f3edf7; --md-sys-color-surface-container-high:#ece6f0;
+  --md-sys-color-surface-container-highest:#e6e0e9;
+  --md-sys-color-outline:#79747e; --md-sys-color-outline-variant:#cac4d0;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --md-sys-color-primary:#d0bcff; --md-sys-color-on-primary:#381e72;
+    --md-sys-color-primary-container:#4f378b; --md-sys-color-on-primary-container:#eaddff;
+    --md-sys-color-secondary:#ccc2dc; --md-sys-color-secondary-container:#4a4458; --md-sys-color-on-secondary-container:#e8def8;
+    --md-sys-color-tertiary:#efb8c8; --md-sys-color-tertiary-container:#633b48; --md-sys-color-on-tertiary-container:#ffd8e4;
+    --md-sys-color-error:#f2b8b5; --md-sys-color-error-container:#8c1d18;
+    --md-sys-color-success:#9dd67d; --md-sys-color-success-container:#205107;
+    --md-sys-color-warning:#f6be48;
+    --md-sys-color-surface:#141218; --md-sys-color-on-surface:#e6e0e9; --md-sys-color-on-surface-variant:#cac4d0;
+    --md-sys-color-surface-container-lowest:#0f0d13; --md-sys-color-surface-container-low:#1d1b20;
+    --md-sys-color-surface-container:#211f26; --md-sys-color-surface-container-high:#2b2930;
+    --md-sys-color-surface-container-highest:#36343b;
+    --md-sys-color-outline:#938f99; --md-sys-color-outline-variant:#49454f;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --md-sys-color-primary:#d0bcff; --md-sys-color-on-primary:#381e72;
+  --md-sys-color-primary-container:#4f378b; --md-sys-color-on-primary-container:#eaddff;
+  --md-sys-color-secondary:#ccc2dc; --md-sys-color-secondary-container:#4a4458; --md-sys-color-on-secondary-container:#e8def8;
+  --md-sys-color-tertiary:#efb8c8; --md-sys-color-tertiary-container:#633b48; --md-sys-color-on-tertiary-container:#ffd8e4;
+  --md-sys-color-error:#f2b8b5; --md-sys-color-error-container:#8c1d18;
+  --md-sys-color-success:#9dd67d; --md-sys-color-success-container:#205107;
+  --md-sys-color-warning:#f6be48;
+  --md-sys-color-surface:#141218; --md-sys-color-on-surface:#e6e0e9; --md-sys-color-on-surface-variant:#cac4d0;
+  --md-sys-color-surface-container-lowest:#0f0d13; --md-sys-color-surface-container-low:#1d1b20;
+  --md-sys-color-surface-container:#211f26; --md-sys-color-surface-container-high:#2b2930;
+  --md-sys-color-surface-container-highest:#36343b;
+  --md-sys-color-outline:#938f99; --md-sys-color-outline-variant:#49454f;
+}
+
+/* Each page family's own variables -> M3 roles. Triple :root beats the pages' own
+   light and dark rules, whatever order they come in. */
+:root:root:root{
+  --bg:var(--md-sys-color-surface);
+  --surface:var(--md-sys-color-surface-container-low);
+  --card:var(--md-sys-color-surface-container-low);
+  --side:var(--md-sys-color-surface-container-low);
+  --node:var(--md-sys-color-surface-container-lowest);
+  --row:var(--md-sys-color-surface-container);
+  --ink:var(--md-sys-color-on-surface);
+  --fg:var(--md-sys-color-on-surface);
+  --muted:var(--md-sys-color-on-surface-variant);
+  --line:var(--md-sys-color-outline-variant);
+  --accent:var(--md-sys-color-primary);
+  --accent-soft:var(--md-sys-color-primary-container);
+  --chip:var(--md-sys-color-secondary-container);
+  --code-bg:var(--md-sys-color-surface-container-highest);
+  --code:var(--md-sys-color-surface-container-highest);
+  --track-a:var(--md-sys-color-secondary);
+  --track-b:var(--md-sys-color-success);
+  --ok:var(--md-sys-color-success);
+  --ok-soft:var(--md-sys-color-success-container);
+  --danger:var(--md-sys-color-error);
+  --danger-soft:var(--md-sys-color-error-container);
+  --warn:var(--md-sys-color-warning);
+  --font:var(--md-font);
+  --mono:var(--md-mono);
+}
+
+/* Colours that only some pages use, as M3 roles or extended colours. */
+:root:root:root{
+  --pg:var(--md-sys-color-primary); --my:var(--md-sys-color-warning); --ora:var(--md-sys-color-error);
+  --blue:#0b57d0; --blue-bg:#d3e3fd; --red:var(--md-sys-color-error); --red-bg:var(--md-sys-color-error-container);
+  --purple:var(--md-sys-color-primary); --purple-bg:var(--md-sys-color-primary-container); --on-team:#fff;
+}
+@media (prefers-color-scheme:dark){:root:root:root:not([data-theme="light"]){--blue:#a8c7fa;--blue-bg:#0842a0;--on-team:#1d1b20}}
+:root:root:root[data-theme="dark"]{--blue:#a8c7fa;--blue-bg:#0842a0;--on-team:#1d1b20}
+
+/* ---------- The shared shell: every page gets this layout, type scale and set of components. ---------- */
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--md-bar-h)}
+body{margin:0;background:var(--md-sys-color-surface);color:var(--md-sys-color-on-surface);font:400 16px/1.6 var(--md-font)}
+a{color:var(--md-sys-color-primary);text-underline-offset:2px;overflow-wrap:anywhere}
+code{font:400 .88em var(--md-mono);background:var(--md-sys-color-surface-container-highest);padding:1px 6px;border-radius:var(--md-shape-xs)}
+h1,h2,h3,h4{font-family:var(--md-font);letter-spacing:0;text-wrap:balance}
+h1{font:400 36px/44px var(--md-font);margin:0 0 8px}
+h2{font:400 28px/36px var(--md-font);margin:0 0 12px;scroll-margin-top:16px}
+h3{font:500 20px/28px var(--md-font);margin:28px 0 10px;scroll-margin-top:16px}
+h4{font:500 16px/24px var(--md-font);margin:20px 0 6px}
+button{font:500 14px/20px var(--md-font);letter-spacing:.1px;height:32px;padding:0 14px;border-radius:var(--md-shape-s);cursor:pointer;
+  background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);border:0}
+button:hover{box-shadow:var(--md-elev-1)}
+
+/* page frame: navigation drawer + content column */
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr);max-width:1320px;margin:0 auto}
+nav{position:sticky;top:var(--md-bar-h);height:calc(100vh - var(--md-bar-h));overflow-y:auto;padding:20px 12px 24px;
+  background:none;border:0;border-right:1px solid var(--md-sys-color-outline-variant)}
+nav .brand{font:500 22px/28px var(--md-font);padding:0 12px;margin-bottom:4px}
+nav .overall{font:400 12px/16px var(--md-font);color:var(--md-sys-color-on-surface-variant);padding:0 12px;margin-bottom:8px}
+nav .bar,.pbar{height:4px;margin:0 12px 16px;border-radius:2px;overflow:hidden;background:var(--md-sys-color-secondary-container)}
+nav .bar span,.pbar i{display:block;height:100%;width:0;background:var(--md-sys-color-primary);transition:width .3s}
+nav ul{list-style:none;margin:0;padding:0}
+nav li a,nav .links a{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border-radius:20px;
+  color:var(--md-sys-color-on-surface-variant);text-decoration:none;font:500 14px/20px var(--md-font);letter-spacing:.1px}
+nav li a:hover,nav .links a:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent);color:var(--md-sys-color-on-surface)}
+nav li a:focus-visible{background:var(--md-sys-color-secondary-container)}
+nav li.part{font:500 12px/16px var(--md-font);letter-spacing:.5px;text-transform:uppercase;color:var(--md-sys-color-on-surface-variant);padding:16px 12px 4px}
+.prog{font-size:12px;color:var(--md-sys-color-on-surface-variant);font-variant-numeric:tabular-nums;white-space:nowrap}
+.prog.done{color:var(--md-sys-color-success);font-weight:500}
+nav .tools{margin:16px 12px 0;display:flex;gap:8px;flex-wrap:wrap}
+main{padding:32px 48px 80px;min-width:0}
+header.hero{margin-bottom:24px}
+header.hero h1{font:400 36px/44px var(--md-font);margin:0 0 8px}
+header.hero p{color:var(--md-sys-color-on-surface-variant);margin:0 0 6px}
+.uses{color:var(--md-sys-color-on-surface)}
+.lede{font-size:18px;line-height:28px;color:var(--md-sys-color-on-surface-variant);margin-top:0}
+
+/* content cards */
+main > section,section.module,section.block{background:var(--md-sys-color-surface-container-low);border:0;border-radius:var(--md-shape-l);
+  padding:24px 28px;margin:16px 0;scroll-margin-top:12px}
+main > section > h2:first-child,section.module > h2:first-child,section.block > h2:first-child{margin-top:0}
+pre{background:var(--md-sys-color-surface-container-highest);padding:12px 16px;border-radius:var(--md-shape-m);overflow-x:auto;font-size:13px;line-height:1.5;margin:8px 0}
+pre code{background:none;padding:0;word-break:normal}
+main p code,main li code,main td code{overflow-wrap:anywhere;word-break:break-word}
+code,pre{font-variant-ligatures:none}
+.tbl{overflow-x:auto;margin:10px 0 16px;border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-shape-m)}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:20px}
+th,td{text-align:left;padding:10px 14px;vertical-align:top;border-bottom:1px solid var(--md-sys-color-outline-variant)}
+th{background:var(--md-sys-color-surface-container-high);font-weight:500;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:first-child code,table.cmp td:first-child,table.cmp th:first-child{white-space:nowrap}
+.note{background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container);border-radius:var(--md-shape-m);padding:12px 16px}
+.note a,.note code{color:inherit}
+details{border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-shape-m);padding:8px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:500}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0}
+.flow span{position:relative;border:1px solid var(--md-sys-color-outline);border-radius:var(--md-shape-s);padding:4px 12px;font:500 14px/24px var(--md-font)}
+.flow span:not(:last-child)::after{content:"→";position:absolute;left:100%;margin-left:5px;color:var(--md-sys-color-primary)}
+.flow span:not(:last-child){margin-right:22px}
+.src{margin:14px 0 -4px;font:500 12px/16px var(--md-mono);color:var(--md-sys-color-on-surface-variant)}
+main li{margin:3px 0}
+dl div{padding:8px 0;border-bottom:1px solid var(--md-sys-color-outline-variant)}
+dt{font-weight:500}dd{margin:0;color:var(--md-sys-color-on-surface-variant)}
+ul.checklist{list-style:none;padding:0;margin:8px 0 16px}
+li.task label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:var(--md-shape-s);cursor:pointer}
+li.task label:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent)}
+li.task input{margin-top:4px;width:18px;height:18px;flex:none}
+li.task input:checked + span{color:var(--md-sys-color-on-surface-variant);text-decoration:line-through}
+
+/* exercises */
+.exhead{margin-top:28px;padding-top:12px;border-top:1px solid var(--md-sys-color-outline-variant);font:500 20px/28px var(--md-font)}
+.ex{border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-shape-m);padding:16px 20px;margin:14px 0;background:var(--md-sys-color-surface)}
+.ex.done{opacity:.65}
+.ex h4{display:flex;align-items:center;gap:10px;margin:0 0 6px;font:500 16px/24px var(--md-font)}
+.ex h4 input{width:18px;height:18px;flex:none;margin:0}
+.ex .num{font:500 12px/20px var(--md-mono);background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container);border-radius:var(--md-shape-xs);padding:0 8px}
+.ex .tag{font:500 12px/20px var(--md-font);color:var(--md-sys-color-on-surface-variant);border:1px solid var(--md-sys-color-outline);border-radius:var(--md-shape-s);padding:0 8px}
+.ex > p{margin:4px 0 8px}
+.ex details{background:var(--md-sys-color-surface-container-low)}
+.expect .lbl{font:500 12px/16px var(--md-font);text-transform:uppercase;letter-spacing:.5px;color:var(--md-sys-color-on-surface-variant);margin-top:10px}
+.out td{font:400 13px var(--md-mono);white-space:pre}
+.out th{font:500 12px var(--md-mono)}
+.rows,.more{font-size:12px;color:var(--md-sys-color-on-surface-variant);margin:-8px 0 6px}
+.lang{font:500 12px/16px var(--md-font);color:var(--md-sys-color-on-surface-variant);margin-top:8px}
+pre.err{color:var(--md-sys-color-error);white-space:pre-wrap}
+.why{font-size:14px;color:var(--md-sys-color-on-surface-variant);margin:8px 0 0}
+details .why{margin:0}
+.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.vs > div > b{display:block;font-size:13px;margin-top:6px}
+
+/* filters and project cards used by the roadmap and curriculum pages */
+nav .barrow{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:0 12px 12px;font-size:14px}
+nav .links{display:flex;flex-direction:column;margin-top:8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:32px;padding:0 12px;border:1px solid var(--md-sys-color-outline);background:none;color:var(--md-sys-color-on-surface-variant);border-radius:var(--md-shape-s);font:500 14px/30px var(--md-font);box-shadow:none}
+.chip:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent);box-shadow:none}
+.chip.on{background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);border-color:transparent}
+button.link{background:none;color:var(--md-sys-color-primary);padding:0 10px;border-radius:20px}
+button.link:hover{background:color-mix(in srgb,var(--md-sys-color-primary) 8%,transparent);box-shadow:none}
+.phase{background:var(--md-sys-color-surface-container-low);border-radius:var(--md-shape-l);padding:24px 28px;margin:16px 0}
+main > #pre:not(:empty),main > #post:not(:empty){background:var(--md-sys-color-surface-container-low);border-radius:var(--md-shape-l);padding:24px 28px;margin:16px 0}
+.phase > h2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:0}
+.phase details.proj{background:var(--md-sys-color-surface)}
+footer{color:var(--md-sys-color-on-surface-variant);font-size:14px;margin-top:24px}
+
+/* "Plan in pseudocode", with the real code behind a hint that opens one line at a time */
+.plan{margin:8px 0 0}
+.plan-t{font:500 12px/16px var(--md-font);text-transform:uppercase;letter-spacing:.5px;color:var(--md-sys-color-on-surface-variant);margin:8px 0 2px}
+pre.pseudo{background:var(--md-sys-color-surface-container-high);border-left:4px solid var(--md-sys-color-primary);border-radius:0 var(--md-shape-m) var(--md-shape-m) 0}
+details.hint{border-style:dashed;margin:6px 0 12px}
+details.hint pre{margin:4px 0}
+.hintbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 2px}
+.hintbar button:disabled{opacity:.45;cursor:default;box-shadow:none}
+.h-count{font-size:12px;color:var(--md-sys-color-on-surface-variant)}
+.hint .ln.off{display:none}
+
+@media (max-width:860px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--md-sys-color-outline-variant);padding:16px 12px}
+  main{padding:20px 12px 60px}
+  main > section,section.module,section.block{padding:18px 16px}
+  .ex{padding:12px 14px}
+  h1,header.hero h1{font-size:30px;line-height:38px}
+}
+@media print{
+  nav{display:none}.layout{display:block}main{padding:0}
+  details{border:0;padding:0}details > *{display:block}
+  main > section,section.module,section.block{break-inside:auto}
+  a{color:inherit}
+}
+
+/* Top app bar with the way back to the index (added by build.js). */
+.md3-bar{position:sticky;top:0;z-index:50;box-sizing:border-box;height:64px;display:flex;align-items:center;gap:8px;padding:8px max(16px,env(safe-area-inset-left));
+  background:var(--md-sys-color-surface-container);color:var(--md-sys-color-on-surface);font-family:var(--md-font)}
+/* The bar stays put, so everything else that sticks or jumps must start below it. */
+:root{--md-bar-h:64px}
+.md3-home{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 12px;border-radius:20px;
+  color:var(--md-sys-color-on-secondary-container);background:var(--md-sys-color-secondary-container);
+  font:500 14px/20px var(--md-font);letter-spacing:.1px;text-decoration:none}
+.md3-home:hover{box-shadow:var(--md-elev-1)}
+.md3-home svg{width:20px;height:20px;fill:currentColor}
+.md3-bar .md3-title{font:400 22px/28px var(--md-font);margin-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:600px){.md3-bar .md3-title{display:none}}
+@media print{.md3-bar{display:none}}
+
+/* algorithm study: definition boxes and the ratio explorer */
+.def{background:var(--md-sys-color-surface-container-high);border-left:4px solid var(--md-sys-color-primary);border-radius:0 var(--md-shape-m) var(--md-shape-m) 0;padding:12px 16px;margin:10px 0}
+.explorer{border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-shape-m);padding:12px 16px;margin:14px 0}
+.explorer select{font:inherit;padding:4px 8px;border-radius:8px;background:var(--md-sys-color-surface);color:inherit;border:1px solid var(--md-sys-color-outline)}
+.exrow label{margin-right:12px}
+
+/* XP, level and badges (theme/game.js) */
+.md3-bar .xp,.hero .xp,.xp{margin:0 0 0 auto;padding:0;border:0;background:none;box-shadow:none;position:relative;font:500 14px/20px var(--md-font)}
+.xp summary{cursor:pointer;list-style:none;white-space:nowrap;padding:6px 14px;border-radius:16px;background:var(--md-sys-color-secondary-container,var(--md-sys-color-surface-container-high));color:var(--md-sys-color-on-surface)}
+.xp summary::-webkit-details-marker{display:none}
+.xp-panel{position:absolute;right:0;top:calc(100% + 8px);width:min(320px,90vw);z-index:40;padding:12px 16px;border-radius:var(--md-shape-m);background:var(--md-sys-color-surface-container-high);color:var(--md-sys-color-on-surface);box-shadow:var(--md-elev-2);font-weight:400}
+.xp-panel ul{list-style:none;margin:8px 0 0;padding:0}
+.xp-panel li{margin:4px 0;opacity:.6}.xp-panel li.got{opacity:1}
+.xp-panel p{margin:6px 0;font-size:12px}
+.xp-bar{height:8px;border-radius:4px;overflow:hidden;background:var(--md-sys-color-outline-variant)}
+.xp-bar span{display:block;height:100%;background:var(--md-sys-color-primary);transition:width .4s}
+.hero .xp{display:inline-block;margin:0 0 0 16px}
+.hero .xp-panel{left:0;right:auto}
+.card .xp-card{font:500 12px/16px var(--md-font);color:var(--md-sys-color-primary)}
+.xp-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:50;padding:12px 20px;border-radius:12px;background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary);font:500 14px/20px var(--md-font);transition:opacity .3s,transform .3s}
+.xp-toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.xp-toast,.xp-bar span{transition:none}}
+.xp summary{margin:0}
+</style>
+</head>
+<body><!--md3-bar--><header class="md3-bar"><a class="md3-home" href="https://artifacts.sjf.gdn/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg>All pages</a><span class="md3-title">Go from Beginner to Expert</span></header><!--/md3-bar-->
+<div class="layout">
+<nav aria-label="Contents">
+  <div class="brand">Go from Beginner to Expert</div>
+  <div class="overall"><span id="doneCount">0</span> of <span id="totalCount">0</span> exercises done</div>
+  <div class="bar"><span id="overallBar"></span></div>
+  <ul id="toc"></ul>
+  <div class="tools"><button id="themeBtn" type="button">Light / dark</button><button id="resetBtn" type="button">Reset progress</button></div>
+</nav>
+<main>
+<header class="hero">
+<h1>Go from Beginner to Expert</h1>
+<p>One language, one tool, four levels. You build <code>pulse</code>, which watches your web sites, shows a status page and tells you when one goes down. Each level ends with a check that shows whether you are ready for the next one.</p>
+<p class="uses"><b>Checked with:</b> Go 1.27 on Linux x86-64. Generic methods and <code>encoding/json/v2</code> need 1.27.</p>
+</header>
+
+<section id="start"><h2>0. How to use this</h2>
+<p class="lede">Go is small. You can learn the language in a week. This guide is about the rest: using it well.</p>
+<h3>Is there one tutorial that covers everything?</h3>
+<p>No. The official material is very good, but it is spread over a tour, a spec, a memory model and many blog posts. This guide puts it in one order, adds tested examples, and gives you one project that needs all of it.</p>
+<div class="tbl"><table class="cmp"><thead><tr><th>Stage</th><th>Best free source</th><th>What it leaves out</th></tr></thead><tbody><tr><td>Beginner</td><td><a href="https://go.dev/tour/">A Tour of Go</a>, <a href="https://gobyexample.com/">Go by Example</a></td><td>Testing, project layout, why things are as they are</td></tr>
+<tr><td>Intermediate</td><td><a href="https://quii.gitbook.io/learn-go-with-tests">Learn Go with Tests</a>, <a href="https://go.dev/doc/effective_go">Effective Go</a></td><td>Effective Go is from before modules and generics</td></tr>
+<tr><td>Advanced</td><td><a href="https://100go.co/">100 Go Mistakes</a>, <a href="https://go.dev/ref/mem#introduction">the memory model</a></td><td>Each covers a part</td></tr>
+<tr><td>Expert</td><td><a href="https://go.dev/ref/spec#Introduction">The spec</a>, <a href="https://go.dev/doc/gc-guide">the GC guide</a>, <a href="https://go.dev/doc/diagnostics">diagnostics</a></td><td>They explain, they do not teach in order</td></tr></tbody></table></div>
+<h3>What you build</h3>
+<div class="tbl"><table class="cmp"><thead><tr><th>Level</th><th><code>pulse</code> can now</th><th>You learn</th></tr></thead><tbody><tr><td>Beginner</td><td>Check addresses once: <code>pulse check URL...</code></td><td>Types, errors, structs, interfaces, HTTP</td></tr>
+<tr><td>Intermediate</td><td>Keep watching, with a status page, a history and alerts</td><td>Goroutines, channels, context, testing, templates</td></tr>
+<tr><td>Advanced</td><td>Serve live updates, survive trouble, show where its time goes</td><td>Memory model, generics, iterators, profiling, shutdown</td></tr>
+<tr><td>Expert</td><td>Run on several machines, and check its own code</td><td>Runtime, reflection, unsafe, cgo, your own linter, TLS</td></tr></tbody></table></div>
+<p class="warn"><b>You write it.</b> The page gives steps, ideas and checks, not the finished code. A small working version is in <a href="https://github.com/wildtron/artifacts/tree/main/lang-tools/pulse">lang-tools/pulse</a>. Use it today to watch your sites, compare with it after each level, or improve it.</p>
+<p>The same tests run on both. Download <a href="https://github.com/wildtron/artifacts/tree/main/lang-tools/accept.py">accept.py</a>, then <code>python3 accept.py pulse path/to/your/pulse</code>. At the end of level 2, all 12 checks pass.</p>
+<h3>How each part works</h3>
+<ul><li><b>Read the idea, then run the program.</b> Change it and guess the result before you run it again.</li>
+<li><b>Read</b> the linked page. It has the detail that this page leaves out.</li>
+<li><b>Do the exercises.</b> Each has a clear finish. Tick it when you reach it.</li>
+<li><b>Pass the level check</b> before you go on. You score yourself.</li>
+</ul>
+<h3>What you need</h3>
+<p>Install <a href="https://go.dev/dl/">Go</a> and an editor with <a href="https://go.dev/gopls/">gopls</a>. You should know what a variable, a loop and a function are.</p>
+</section>
+
+<section id="basics"><h2>1. First programs</h2>
+<p class="lede">Packages, variables, functions and control flow.</p>
+<h3>Start a module</h3>
+<p><code>mkdir hello &amp;&amp; cd hello &amp;&amp; go mod init hello</code>. Write <code>main.go</code>, then <code>go run .</code>. Run <code>gofmt</code> on every save: all Go code in the world has one layout, so nobody argues about it.</p>
+<pre data-run="go"><code>package main
+
+import "fmt"
+
+func sizeName(bytes int) string {
+	if bytes &lt; 1024 {
+		return "small"
+	}
+	return "big"
+}
+
+func main() {
+	total := 0 // := makes a new variable and works out its type
+	for i := range 5 {
+		total += i
+	}
+	var name string // no value given, so it is the zero value: ""
+	fmt.Printf("%d %q %s\n", total, name, sizeName(4096))
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>10 "" big</code></pre>
+<p>Every type has a <b>zero value</b>: <code>0</code>, <code>""</code>, <code>false</code>, <code>nil</code>. Good types are useful in that state, with no setup.</p>
+<h3>One loop, and a switch that does not fall through</h3>
+<p><code>for</code> is the only loop: <code>for i := 0; i &lt; n; i++</code>, <code>for cond</code>, <code>for</code>, <code>for i, v := range list</code>. A <code>switch</code> case ends by itself. A switch with no value is a clean chain of ifs.</p>
+<h3>Constants have no size until you use them</h3>
+<pre data-run="go"><code>package main
+
+import "fmt"
+
+const (
+	KB = 1 &lt;&lt; (10 * (iota + 1)) // iota counts the lines: 0, 1, 2
+	MB
+	GB
+)
+
+func main() {
+	const big = 1 &lt;&lt; 40 // fine as a constant
+	var b byte = 250
+	b += 10 // numbers wrap around without a word
+	fmt.Println(MB, big/GB, b, 7/2, -7/2, 7/2.0)
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>1048576 1024 4 3 -3 3.5</code></pre>
+<h3>defer runs at the end</h3>
+<p><code>defer f.Close()</code> runs when the function returns, in every case. Deferred calls run in reverse order, and their arguments are worked out at once.</p>
+<pre data-run="go"><code>package main
+
+import "fmt"
+
+func work() (err error) {
+	defer func() { err = fmt.Errorf("closing: %w", err) }() // may change a named result
+	for i := range 3 {
+		defer fmt.Println("undo", i)
+	}
+	return fmt.Errorf("disk full")
+}
+
+func main() { fmt.Println(work()) }</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>undo 2
+undo 1
+undo 0
+closing: disk full</code></pre>
+<p><b>Read.</b> <a href="https://go.dev/tour/">A Tour of Go</a>, the basics part, <a href="https://go.dev/doc/code">How to write Go code</a>, <a href="https://go.dev/ref/spec#Defer_statements">defer statements</a></p>
+<h3>Traps</h3>
+<ul><li><code>:=</code> inside an <code>if</code> makes a <b>new</b> variable, and the outer one keeps its old value.</li>
+<li>An unused variable or import is an error, not a warning.</li>
+<li><code>defer</code> in a long loop holds everything until the function ends. Put the body in its own function.</li>
+</ul>
+<div class="ex" data-ex="g1"><h4><span class="num">1.1</span>Temperature table <span class="tag">beginner</span></h4><p>Print a table from -10 to 40 degrees Celsius in steps of 5, with Fahrenheit beside it, lined up.</p><p><b>Done when</b> -10 gives 14.0 and 40 gives 104.0. Look up width in <a href="https://pkg.go.dev/fmt">fmt</a>.</p></div>
+<div class="ex" data-ex="g2"><h4><span class="num">1.2</span>Safe average <span class="tag">beginner</span></h4><p>Write <code>average(a, b int64) int64</code> that is right for the two biggest numbers too.</p><p><b>Done when</b> a table of eight cases passes, with negative numbers among them.</p></div>
+</section>
+
+<section id="data"><h2>2. Slices, maps, strings and structs</h2>
+<p class="lede">Know what is shared and what is copied. Most Go surprises come from here.</p>
+<h3>A slice is a small window on an array</h3>
+<p>It holds an address, a length and a capacity. Copy the slice, and both copies look at the same array.</p>
+<pre data-run="go"><code>package main
+
+import (
+	"fmt"
+	"slices"
+)
+
+func main() {
+	a := []int{1, 2, 3, 4}
+	b := a[:2]
+	b = append(b, 99) // there is room behind b, so this writes into a
+	fmt.Println(a, len(b), cap(b))
+
+	c := a[:2:2] // the third number limits the capacity
+	c = append(c, 7) // no room: a new array
+	fmt.Println(a, c)
+
+	d := slices.Clone(a)
+	d[0] = -1
+	fmt.Println(a[0], d[0])
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>[1 2 99 4] 3 4
+[1 2 99 4] [1 2 7]
+1 -1</code></pre>
+<p>Always write <code>s = append(s, x)</code>. After an append, forget the old slice.</p>
+<h3>Maps</h3>
+<pre data-run="go"><code>package main
+
+import (
+	"fmt"
+	"maps"
+	"slices"
+)
+
+func main() {
+	count := map[string]int{}
+	for _, w := range []string{"b", "a", "b"} {
+		count[w]++ // a missing key gives the zero value
+	}
+	_, known := count["zzz"]
+	fmt.Println(known, len(count))
+	for _, k := range slices.Sorted(maps.Keys(count)) { // a map has no order
+		fmt.Println(k, count[k])
+	}
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>false 2
+a 1
+b 2</code></pre>
+<p>Reading a nil map is fine. Writing to one panics.</p>
+<h3>Strings are bytes, often UTF-8</h3>
+<pre data-run="go"><code>package main
+
+import "fmt"
+
+func main() {
+	s := "né"
+	fmt.Println(len(s), len([]rune(s)), s[1])
+	for i, r := range s { // range goes by character; i is the byte position
+		fmt.Printf("%d:%c ", i, r)
+	}
+	fmt.Println()
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>3 2 195
+0:n 1:é </code></pre>
+<h3>Structs, methods and pointers</h3>
+<p>Everything is passed as a copy. A method with a value receiver works on a copy. Use a pointer receiver if the method changes the value, if it holds a lock, or if it is big. Do not mix both kinds on one type.</p>
+<pre data-run="go"><code>package main
+
+import "fmt"
+
+type Site struct {
+	Name  string
+	fails int // small letter: only this package sees it
+}
+
+func (s Site) Wrong() { s.fails++ } // changes a copy
+func (s *Site) Right() { s.fails++ }
+
+type Page struct {
+	Site // embedded: Page gets its fields and methods
+	Path string
+}
+
+func main() {
+	p := Page{Site: Site{Name: "home"}, Path: "/"}
+	p.Wrong()
+	p.Right()
+	fmt.Println(p.Name, p.fails, p == Page{Site{"home", 1}, "/"})
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>home 1 true</code></pre>
+<p>Embedding is not inheritance. A <code>Page</code> is not a <code>Site</code>, it only has one.</p>
+<p><b>Read.</b> <a href="https://go.dev/blog/slices-intro">Slices: usage and internals</a>, <a href="https://go.dev/blog/strings">strings, bytes, runes</a>, <a href="https://go.dev/ref/spec#Slice_types">slice types</a>, <a href="https://go.dev/ref/spec#Method_sets">method sets</a></p>
+<div class="ex" data-ex="g3"><h4><span class="num">2.1</span>Predict the append <span class="tag">beginner</span></h4><p>Write eight small programs with two slices of one array and an <code>append</code>. Guess the output of each before you run it.</p><p><b>Done when</b> your last four guesses are right, and you can draw the array for each.</p></div>
+<div class="ex" data-ex="g4"><h4><span class="num">2.2</span>Word count <span class="tag">beginner</span></h4><p>Read standard input. Print the ten most common words, with ties in alphabetical order.</p><p><b>Done when</b> two runs always print the same, and a file with one huge line works. Read about the limit of <a href="https://pkg.go.dev/bufio#Scanner">bufio.Scanner</a>.</p></div>
+</section>
+
+<section id="iface"><h2>3. Interfaces and errors</h2>
+<p class="lede">An interface is a short list of methods. A type fits it without saying so.</p>
+<h3>Small interfaces, defined where they are used</h3>
+<pre data-run="go"><code>package main
+
+import (
+	"fmt"
+	"io"
+	"strings"
+)
+
+type countReader struct {
+	r io.Reader
+	n int
+}
+
+func (c *countReader) Read(p []byte) (int, error) {
+	n, err := c.r.Read(p)
+	c.n += n
+	return n, err
+}
+
+func main() {
+	c := &amp;countReader{r: io.LimitReader(strings.NewReader("hello world"), 5)}
+	b, err := io.ReadAll(c) // works with a file, a socket or this
+	fmt.Printf("%s %d %v\n", b, c.n, err)
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>hello 5 &lt;nil&gt;</code></pre>
+<p>Accept interfaces, return concrete types. Do not write an interface before you have two things that fit it, or a test that needs one.</p>
+<h3>The nil that is not nil</h3>
+<p>An interface holds a type and a value. It is <code>nil</code> only if both are missing.</p>
+<pre data-run="go"><code>package main
+
+import "fmt"
+
+type MyErr struct{}
+
+func (*MyErr) Error() string { return "mine" }
+
+func find() error {
+	var e *MyErr // a nil pointer
+	return e     // but the interface now holds the type *MyErr
+}
+
+func main() { fmt.Println(find() == nil) }</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>false</code></pre>
+<p>So write <code>return nil</code>, never a typed nil pointer.</p>
+<h3>Errors are values that you return</h3>
+<pre data-run="go"><code>package main
+
+import (
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+)
+
+type LineError struct {
+	Line int
+	Err  error
+}
+
+func (e *LineError) Error() string { return fmt.Sprintf("line %d: %v", e.Line, e.Err) }
+func (e *LineError) Unwrap() error { return e.Err }
+
+var ErrEmpty = errors.New("empty value")
+
+func main() {
+	err := fmt.Errorf("reading config: %w", &amp;LineError{3, ErrEmpty}) // %w keeps the cause
+	fmt.Println(err)
+	fmt.Println(errors.Is(err, ErrEmpty)) // is this error somewhere in the chain?
+	if le, ok := errors.AsType[*LineError](err); ok { // get the one with this type
+		fmt.Println(le.Line)
+	}
+	_, err = os.Open("/no/such/file")
+	fmt.Println(errors.Is(err, fs.ErrNotExist))
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>reading config: line 3: empty value
+true
+3
+true</code></pre>
+<p>Add what you were doing, once, at each step: <code>reading config: line 3: empty value</code>. Either handle an error or return it. Do not log it <b>and</b> return it. <code>panic</code> is for bugs.</p>
+<p><b>Read.</b> <a href="https://go.dev/blog/go1.13-errors">Errors in Go 1.13</a>, <a href="https://go.dev/ref/spec#Interface_types">interface types</a>, <a href="https://go.dev/doc/effective_go#interfaces">Effective Go on interfaces</a>, <a href="https://pkg.go.dev/io">package io</a></p>
+<div class="ex" data-ex="g5"><h4><span class="num">3.1</span>A reader that counts lines <span class="tag">beginner</span></h4><p>Write an <code>io.Writer</code> that counts lines and passes everything on to another writer.</p><p><b>Done when</b> it is right whatever the size of each write, and it returns an error from the inner writer correctly.</p></div>
+<div class="ex" data-ex="g6"><h4><span class="num">3.2</span>Errors a person can use <span class="tag">beginner</span></h4><p>Read a file of <code>key=value</code> lines. Report <b>all</b> bad lines at once, with <code>errors.Join</code>.</p><p><b>Done when</b> each message has the file name and line number, and a caller can still find each <code>*LineError</code>.</p></div>
+</section>
+
+<section id="b1"><h2>4. Build pulse, level 1: check once</h2>
+<p class="lede"><code>pulse check URL...</code> prints one line for each address, and exits with 1 if any is down.</p>
+<p>Start with <code>go mod init pulse</code>. Run <code>git init</code> too, and commit after every step.</p>
+<ol class="steps">
+<li><b>Step 1: the command line</b>
+<p>Look at <code>os.Args[1]</code> for the command. Print how to use it when it makes no sense, to standard error.</p>
+<p><b>The idea.</b> Let <code>main</code> only print the error and call <code>os.Exit</code>. The work is in functions that return an <code>error</code>. <code>os.Exit</code> skips every <code>defer</code>, so call it in one place only.</p>
+<p><b>Check it.</b> <code>go run . nonsense; echo $?</code> prints the help and 1.</p>
+</li>
+<li><b>Step 2: ask for one page</b>
+<p>Use <code>http.NewRequestWithContext</code> and <code>client.Do</code>. Close the body.</p>
+<p><b>The idea.</b> <code>http.Get</code> has no time limit at all. A server that never answers would hold you for ever. Put a limit on the context, and it covers the connection, the headers and the body.</p>
+<p><b>Read.</b> <a href="https://pkg.go.dev/net/http#Client">net/http</a>, <a href="https://pkg.go.dev/context#WithTimeout">context.WithTimeout</a></p>
+<p><b>Check it.</b> Run <code>nc -l 9999</code>, which accepts and says nothing, then <code>pulse check http://127.0.0.1:9999</code>. It gives up after your limit.</p>
+</li>
+<li><b>Step 3: describe the result</b>
+<p>Make a <code>Result</code> struct: name, time, up or not, code, milliseconds, error text. Give it a <code>String</code> method.</p>
+<p><b>The idea.</b> Separate finding out from showing. The status page will need the same data.</p>
+<p><b>Check it.</b> <code>fmt.Println(result)</code> uses your <code>String</code> method.</p>
+</li>
+<li><b>Step 4: check the addresses first</b>
+<p>Only <code>http</code> and <code>https</code>, and there must be a host.</p>
+<p><b>The idea.</b> <code>url.Parse</code> accepts nearly any text, also <code>file:///etc/passwd</code> and the empty string. So look at the scheme and the host yourself.</p>
+<p><b>Check it.</b> <code>pulse check file:///etc/passwd</code> gives a clear error.</p>
+</li>
+<li><b>Step 5: the certificate</b>
+<p>When <code>resp.TLS</code> is set, the first certificate tells you when it runs out. Show the days left.</p>
+<p><b>Read.</b> <a href="https://pkg.go.dev/crypto/tls#ConnectionState">tls.ConnectionState</a></p>
+<p><b>Check it.</b> Compare with <code>openssl s_client -connect HOST:443 &lt;/dev/null | openssl x509 -noout -enddate</code>.</p>
+</li>
+<li><b>Step 6: many at once</b>
+<p>Check all addresses at the same time, but print them in the order given.</p>
+<p><b>The idea.</b> Give each goroutine its own place in a slice: <code>results[i] = check(...)</code>. Different places need no lock. Wait for all with a <code>sync.WaitGroup</code>, then print.</p>
+<p><b>Check it.</b> Ten slow sites take as long as one. <code>python3 accept.py pulse path/to/pulse</code>: the first three checks pass.</p>
+</li></ol>
+<div class="ex" data-ex="g7"><h4><span class="num">4.1</span>Improve it: more than a code <span class="tag">beginner</span></h4><p>Add <code>-contains TEXT</code>: the page must hold this text to count as up.</p><p><b>Done when</b> it also finds text that lies across two reads, without reading more than 10 MB.</p></div>
+</section>
+
+<section id="c1"><h2>5. Level check 1: beginner</h2>
+<p class="lede">Work without this page, your old code or an AI tool. The compiler and the package docs are allowed.</p>
+<h3>Part A: say it from memory</h3>
+<details><summary>A1. What three things are in a slice, and why must you write <code>s = append(s, x)</code>?</summary><p>An address, a length and a capacity. Append may need a new array, and it returns the new window. The old <code>s</code> does not change.</p></details>
+<details><summary>A2. What happens when you read and when you write a nil map?</summary><p>Reading gives the zero value. Writing panics.</p></details>
+<details><summary>A3. When does an interface equal <code>nil</code>?</summary><p>Only if it holds no type and no value. A nil pointer of some type in it is not nil.</p></details>
+<details><summary>A4. What is <code>%w</code> for?</summary><p>It wraps an error, so <code>errors.Is</code> and <code>errors.AsType</code> can still find the cause.</p></details>
+<details><summary>A5. When are the arguments of a deferred call worked out?</summary><p>At once, at the <code>defer</code> line. The call itself runs when the function returns.</p></details>
+<h3>Part B: build from an empty file</h3>
+<p>Write <code>logsum</code>: it reads log lines such as <code>2026-01-02 ERROR disk full</code> from files or standard input, and prints the count for each level, in order of count. Lines that do not fit are counted as <code>unreadable</code>. <code>-level ERROR</code> prints only those lines.</p>
+<h3>Part C: find the bug</h3>
+<p>What does this print, what was meant, and how do you fix it?</p>
+<pre data-run="go"><code>package main
+
+import "fmt"
+
+func without(list []string, bad string) []string {
+	out := list[:0]
+	for _, v := range list {
+		if v != bad {
+			out = append(out, v)
+		}
+	}
+	return out
+}
+
+func main() {
+	all := []string{"a", "x", "b"}
+	good := without(all, "x")
+	fmt.Println(good, all)
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>[a b] [a b b]</code></pre>
+<details><summary>Answer to C</summary><p><code>list[:0]</code> uses the same array, so the function writes over the list of the caller. Use <code>slices.DeleteFunc(slices.Clone(list), ...)</code>, or start from a nil slice. Proof: print <code>all</code> before and after.</p></details>
+<h3>Score yourself</h3>
+<div class="score" data-need="11" data-gate="1"><div class="tbl"><table class="cmp"><thead><tr><th>What</th><th>Points</th></tr></thead><tbody><tr><td>Part A: correct answers</td><td><select id="s1-0" aria-label="Points for Part A: correct answers"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select> / 5</td></tr>
+<tr><td>Part B: the counts are right, and so is the order when two counts are equal</td><td><select id="s1-1" aria-label="Points for Part B: the counts are right, and so is the order when two counts are equal"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: a line of 1 MB works, or gives a clear error</td><td><select id="s1-2" aria-label="Points for Part B: a line of 1 MB works, or gives a clear error"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: a missing file gives an error with its name, and exit code 1, and the other files are still read</td><td><select id="s1-3" aria-label="Points for Part B: a missing file gives an error with its name, and exit code 1, and the other files are still read"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part C: the cause, the fix and the proof</td><td><select id="s1-4" aria-label="Points for Part C: the cause, the fix and the proof"><option>0</option><option>1</option><option>2</option><option>3</option></select> / 3</td></tr></tbody></table></div><p class="note" aria-live="polite"><b>Score: <span class="got">0</span> of 14.</b> <span class="verdict"></span></p></div>
+<div class="ex" data-ex="gc1"><h4><span class="num">5.1</span>Pass the beginner check <span class="tag">beginner</span></h4><p>The pass mark is 11 of 14, with no Part B row at 0. If you fall short, go back to the section of your lowest row and try again with a new file.</p></div>
+</section>
+
+<section id="conc"><h2>6. Goroutines, channels and context</h2>
+<p class="lede">Starting work is easy. Knowing when it ends is the skill.</p>
+<h3>Wait for what you start</h3>
+<pre data-run="go"><code>package main
+
+import (
+	"fmt"
+	"sync"
+)
+
+func main() {
+	var (
+		wg sync.WaitGroup
+		mu sync.Mutex
+		n  int
+	)
+	for i := range 100 {
+		wg.Go(func() { // Go 1.25 and later; before: Add(1), go, defer Done()
+			mu.Lock()
+			defer mu.Unlock()
+			n += i
+		})
+	}
+	wg.Wait()
+	fmt.Println(n)
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>4950</code></pre>
+<p>Run your tests with <code>-race</code>. It reports two goroutines that use the same memory at the same time, when at least one writes.</p>
+<h3>Channels hand things over</h3>
+<div class="tbl"><table class="cmp"><thead><tr><th></th><th>nil channel</th><th>open</th><th>closed</th></tr></thead><tbody><tr><td>Send</td><td>Waits for ever</td><td>Waits for a reader or for room</td><td>Panics</td></tr>
+<tr><td>Receive</td><td>Waits for ever</td><td>Waits for a value</td><td>Gives the zero value at once, and <code>false</code></td></tr>
+<tr><td>Close</td><td>Panics</td><td>Fine</td><td>Panics</td></tr></tbody></table></div>
+<p>Only the <b>sender</b> closes, and only to say "no more". You need not close a channel just to free it.</p>
+<pre data-run="go"><code>package main
+
+import (
+	"fmt"
+	"sync"
+)
+
+func main() {
+	jobs, results := make(chan int), make(chan int)
+	var wg sync.WaitGroup
+	for range 3 { // three workers
+		wg.Go(func() {
+			for j := range jobs { // until jobs is closed and empty
+				results &lt;- j * j
+			}
+		})
+	}
+	go func() {
+		for i := range 5 {
+			jobs &lt;- i
+		}
+		close(jobs)
+	}()
+	go func() { wg.Wait(); close(results) }()
+	sum := 0
+	for r := range results {
+		sum += r
+	}
+	fmt.Println(sum)
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>30</code></pre>
+<h3>Context carries the word "stop"</h3>
+<p>Pass <code>ctx</code> as the first argument to everything that waits. Look at <code>ctx.Done()</code> wherever you wait.</p>
+<pre data-run="go"><code>package main
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"time"
+)
+
+func wait(ctx context.Context, d time.Duration) error {
+	select {
+	case &lt;-time.After(d):
+		return nil
+	case &lt;-ctx.Done():
+		return context.Cause(ctx)
+	}
+}
+
+func main() {
+	ctx, cancel := context.WithTimeoutCause(context.Background(), 10*time.Millisecond, errors.New("site too slow"))
+	defer cancel()
+	fmt.Println(wait(ctx, time.Hour))
+	fmt.Println(wait(context.Background(), time.Millisecond))
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>site too slow
+&lt;nil&gt;</code></pre>
+<h3>A leaked goroutine never goes away</h3>
+<p>A goroutine that waits on a channel that nobody uses any more stays until the program ends. Before you write <code>go</code>, answer: how does this one end?</p>
+<p><b>Read.</b> <a href="https://go.dev/blog/pipelines">Pipelines and cancellation</a>, <a href="https://go.dev/blog/context">the context package</a>, <a href="https://pkg.go.dev/sync">package sync</a>, <a href="https://go.dev/doc/articles/race_detector">the race detector</a>, <a href="https://go.dev/ref/spec#Select_statements">select</a></p>
+<h3>Traps</h3>
+<ul><li>A <code>select</code> with several ready cases picks one at <b>random</b>.</li>
+<li>Copying a struct that holds a <code>sync.Mutex</code> copies the lock. <code>go vet</code> finds it.</li>
+<li>Channel or mutex? Use a mutex to protect data. Use a channel to hand over work or to signal.</li>
+</ul>
+<div class="ex" data-ex="g8"><h4><span class="num">6.1</span>First answer wins <span class="tag">intermediate</span></h4><p>Ask three mirrors at once, return the first good answer, and stop the others.</p><p><b>Done when</b> no goroutine is left after it returns, and a test proves it.</p></div>
+<div class="ex" data-ex="g9"><h4><span class="num">6.2</span>A limit on work <span class="tag">intermediate</span></h4><p>Write <code>ForEach(ctx, n, items, f)</code>: at most <code>n</code> at a time, stop at the first error, return that error.</p><p><b>Done when</b> it passes with <code>-race</code>, and a test counts the most calls that ran at one time. Compare with <a href="https://pkg.go.dev/golang.org/x/sync/errgroup">errgroup</a>.</p></div>
+</section>
+
+<section id="test"><h2>7. Tests, tools and modules</h2>
+<p class="lede">Go comes with its test tools. A good test says what is wrong without a debugger.</p>
+<h3>Table tests</h3>
+<pre data-run="gotest"><code>package main
+
+import "testing"
+
+func size(text string) (int, bool) {
+	n, unit := 0, 1
+	if l := len(text); l &gt; 0 &amp;&amp; text[l-1] == 'k' {
+		text, unit = text[:l-1], 1024
+	}
+	for _, c := range text {
+		if c &lt; '0' || c &gt; '9' || n &gt; 1&lt;&lt;40 {
+			return 0, false
+		}
+		n = n*10 + int(c-'0')
+	}
+	return n * unit, text != ""
+}
+
+func TestSize(t *testing.T) {
+	for _, tc := range []struct {
+		in   string
+		want int
+		ok   bool
+	}{
+		{"12k", 12288, true},
+		{"", 0, false},
+		{"k", 0, false},
+		{"-1", 0, false},
+		{"99999999999999999999", 0, false},
+	} {
+		t.Run(tc.in, func(t *testing.T) {
+			if got, ok := size(tc.in); got != tc.want || ok != tc.ok {
+				t.Errorf("size(%q) = %d, %v; want %d, %v", tc.in, got, ok, tc.want, tc.ok)
+			}
+		})
+	}
+}
+
+func FuzzSize(f *testing.F) { // go test -fuzz=FuzzSize
+	f.Add("12k")
+	f.Fuzz(func(t *testing.T, s string) {
+		if n, _ := size(s); n &lt; 0 {
+			t.Errorf("size(%q) = %d", s, n)
+		}
+	})
+}</code></pre>
+<h3>Test time without waiting</h3>
+<p><code>testing/synctest</code> runs a test with its own clock. When every goroutine in it waits, the clock jumps ahead. An hour takes no time.</p>
+<pre data-run="gotest"><code>package main
+
+import (
+	"context"
+	"testing"
+	"testing/synctest"
+	"time"
+)
+
+func TestOneHour(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		ctx, cancel := context.WithTimeout(t.Context(), time.Hour)
+		defer cancel()
+		ticks := 0
+		tick := time.NewTicker(10 * time.Minute)
+		defer tick.Stop()
+		for ctx.Err() == nil {
+			select {
+			case &lt;-tick.C:
+				ticks++
+			case &lt;-ctx.Done():
+			}
+		}
+		if ticks &lt; 5 || ticks &gt; 6 { // the sixth tick and the end come together
+			t.Errorf("%d ticks", ticks)
+		}
+	})
+}</code></pre>
+<p>For HTTP, use <a href="https://pkg.go.dev/net/http/httptest">httptest</a>: a real server in the test. For files, <code>t.TempDir()</code>. Prefer these to mocks.</p>
+<h3>The tools to run every time</h3>
+<p><code>go vet ./...</code>, <code>go test -race ./...</code>, <code>go test -cover ./...</code>, <a href="https://staticcheck.dev/">staticcheck</a>, <a href="https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck">govulncheck</a>. Since 1.26, <code>go fix</code> also updates old code to the newer ways.</p>
+<h3>Modules</h3>
+<ul><li><code>go get pkg@v1.2.3</code> adds, <code>go mod tidy</code> cleans. Commit <code>go.mod</code> and <code>go.sum</code>.</li>
+<li>Go uses the <b>lowest</b> version that satisfies everyone, so a build does not change by itself.</li>
+<li>Version 2 and up has <code>/v2</code> in its import path.</li>
+<li>Put packages that others must not import under <code>internal/</code>. Start with one package, and split it when it hurts.</li>
+</ul>
+<p><b>Read.</b> <a href="https://pkg.go.dev/testing">Package testing</a>, <a href="https://go.dev/blog/synctest">testing time</a>, <a href="https://go.dev/doc/fuzz/">fuzzing</a>, <a href="https://go.dev/doc/modules/managing-dependencies">managing dependencies</a>, <a href="https://go.dev/doc/modules/layout">module layout</a>, <a href="https://go.dev/doc/comment">doc comments</a></p>
+<div class="ex" data-ex="g10"><h4><span class="num">7.1</span>Prove that a test can fail <span class="tag">intermediate</span></h4><p>Take five of your tests. Break the code on purpose, in one line each time, and see whether the test notices.</p><p><b>Done when</b> every break is caught, or you wrote the missing test.</p></div>
+<div class="ex" data-ex="g11"><h4><span class="num">7.2</span>Retry with patience <span class="tag">intermediate</span></h4><p>Write <code>Retry(ctx, n, f)</code> that waits 1, 2, 4... seconds, with a random part. Test it with <code>synctest</code>.</p><p><b>Done when</b> the test checks the exact waits, runs in milliseconds, and shows that a cancelled context ends the wait at once.</p></div>
+</section>
+
+<section id="web"><h2>8. HTTP, JSON and templates</h2>
+<p class="lede">The standard library is enough for a real web service.</p>
+<h3>Routes and handlers</h3>
+<pre data-run="go"><code>package main
+
+import (
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+)
+
+func logged(next http.Handler) http.Handler { // middleware: a handler around a handler
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Println(r.Method, r.URL.Path)
+		next.ServeHTTP(w, r)
+	})
+}
+
+func main() {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /sites/{name}", func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprintf(w, "site %s", r.PathValue("name"))
+	})
+	s := httptest.NewServer(logged(mux))
+	defer s.Close()
+	for _, try := range []string{"GET /sites/home", "POST /sites/home", "GET /nope"} {
+		method, path, _ := strings.Cut(try, " ")
+		req, _ := http.NewRequest(method, s.URL+path, nil)
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			panic(err)
+		}
+		b, _ := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		fmt.Println(resp.StatusCode, strings.TrimSpace(string(b)))
+	}
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>GET /sites/home
+200 site home
+POST /sites/home
+405 Method Not Allowed
+GET /nope
+404 404 page not found</code></pre>
+<h3>JSON</h3>
+<pre data-run="go"><code>package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"strings"
+)
+
+type Site struct {
+	Name  string `json:"name"`
+	Every *int   `json:"every,omitempty"` // a pointer tells "missing" from 0
+}
+
+func main() {
+	d := json.NewDecoder(strings.NewReader(`{"name":"home","evry":5}`))
+	d.DisallowUnknownFields() // finds typing mistakes in a config
+	var s Site
+	fmt.Println(d.Decode(&amp;s))
+	b, _ := json.Marshal(Site{Name: "a", Every: new(5)}) // new with a value: Go 1.26
+	fmt.Println(string(b))
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>json: unknown field "evry"
+{"name":"a","every":5}</code></pre>
+<p>Go 1.27 adds <a href="https://pkg.go.dev/encoding/json/v2">encoding/json/v2</a>, which is stricter. Read its notes on what changed before you switch.</p>
+<h3>HTML that cannot be attacked</h3>
+<p><code>html/template</code> escapes each value for the place where it stands: text, attribute, address or script. <code>text/template</code> does not. Never use that one for a web page.</p>
+<h3>Servers need limits</h3>
+<p>Set <code>ReadHeaderTimeout</code> on <code>http.Server</code>, put <code>http.MaxBytesReader</code> around a body that you read, and stop with <code>Shutdown</code>, which lets running requests finish.</p>
+<p><b>Read.</b> <a href="https://pkg.go.dev/net/http">net/http</a>, <a href="https://go.dev/blog/routing-enhancements">better routes</a>, <a href="https://pkg.go.dev/html/template">html/template</a>, <a href="https://pkg.go.dev/database/sql">database/sql</a>, <a href="https://pkg.go.dev/log/slog">log/slog</a></p>
+<h3>Traps</h3>
+<ul><li>If you do not close <code>resp.Body</code>, the connection is never used again, and you run out of them.</li>
+<li>A panic in a handler is caught by the server. A panic in a goroutine that a handler started ends the whole program.</li>
+</ul>
+<div class="ex" data-ex="g12"><h4><span class="num">8.1</span>A small paste service <span class="tag">intermediate</span></h4><p><code>POST /</code> stores up to 64 KB of text and returns an address. <code>GET /{id}</code> gives it back, as plain text.</p><p><b>Done when</b> too much text gives a 413, a stored <code>&lt;script&gt;</code> never runs, and tests with <code>httptest</code> cover each route.</p></div>
+</section>
+
+<section id="b2"><h2>9. Build pulse, level 2: keep watching</h2>
+<p class="lede"><code>pulse serve</code> checks each site on its own timer, keeps a history, shows a page and raises an alarm.</p>
+<ol class="steps">
+<li><b>Step 1: read the config</b>
+<p>A JSON list of <code>name</code>, <code>url</code>, <code>every</code> and <code>timeout</code>. Times are text, such as <code>"30s"</code>.</p>
+<p><b>The idea.</b> Give your own <code>Duration</code> type an <code>UnmarshalText</code> method. Check everything at the start: no sites, two with one name, an address that is not http, a negative time. A bad config must stop the program at once, not at three in the morning.</p>
+<p><b>Check it.</b> Each of these four mistakes gives a message that names the file and the site.</p>
+</li>
+<li><b>Step 2: one goroutine for each site</b>
+<p>Each has its own <code>time.Ticker</code>, and they all end when the context ends.</p>
+<p><b>The idea.</b> So a slow site never holds up a fast one. Check once right away, do not wait for the first tick.</p>
+<p><b>Check it.</b> A test with <code>synctest</code>: in one hour with <code>every: 1m</code> there are about 60 checks.</p>
+</li>
+<li><b>Step 3: up, down and the first time</b>
+<p>Write <code>apply(result)</code>, with no goroutines and no network in it. It counts, and it says whether the state changed.</p>
+<p><b>The idea.</b> One failure may be a lost packet, so a site is down only after two in a row. The first good answer is not news. Pure logic is easy to test: feed it <code>up down up down down down up</code> and expect two alerts.</p>
+<p><b>Check it.</b> That test passes, and it fails when you change the 2 to a 1.</p>
+</li>
+<li><b>Step 4: keep the history</b>
+<p>Add one JSON line for each result to a file. When you start, read it back.</p>
+<p><b>The idea.</b> A restart must not forget the past, or repeat an old alert. A crash can cut the last line in half, so skip a line that does not parse, and say so in the log.</p>
+<p><b>Check it.</b> Run it, stop it, add <code>{"site":"x</code> to the end of the file, start it again. It works.</p>
+</li>
+<li><b>Step 5: page and API</b>
+<p><code>GET /</code> gives the page, <code>GET /api/status</code> gives JSON. Copy the data while you hold the lock, then build the page without it.</p>
+<p><b>The idea.</b> A slow reader must not stop the checks.</p>
+<p><b>Check it.</b> Call a site <code>&lt;b&gt;web</code>. The page shows those letters, not bold text.</p>
+</li>
+<li><b>Step 6: alerts</b>
+<p>Run a program that the user chose, with the site and its state as arguments.</p>
+<p><b>The idea.</b> Use <code>exec.CommandContext</code> with a time limit, and never build a shell line from a name. Call it outside the lock. From there the user can send mail, or use <code>notify-send</code> or a chat webhook.</p>
+<p><b>Check it.</b> A site called <code>; rm -rf /</code> is harmless.</p>
+</li>
+<li><b>Step 7: stop cleanly</b>
+<p><code>signal.NotifyContext</code> turns Ctrl-C and SIGTERM into a cancelled context. Then: stop the server, wait for the checkers, close the file.</p>
+<p><b>The idea.</b> A check that was cut short by the shutdown says nothing about the site. Do not write it down.</p>
+<p><b>Check it.</b> <code>python3 accept.py pulse path/to/pulse</code> ends with <code>ALL OK</code>.</p>
+</li></ol>
+<div class="ex" data-ex="g13"><h4><span class="num">9.1</span>Improve it: tell me when it was <span class="tag">intermediate</span></h4><p>Add a page for each site with its last 20 changes, and how long each down time was.</p><p><b>Done when</b> a down time that goes over a restart is counted right.</p></div>
+</section>
+
+<section id="c2"><h2>10. Level check 2: intermediate</h2>
+<h3>Part A: say it from memory</h3>
+<details><summary>A1. What happens when you receive from a closed channel, and when you send to one?</summary><p>Receive gives the zero value at once, and <code>false</code>. Send panics.</p></details>
+<details><summary>A2. Who closes a channel?</summary><p>The sender, or one goroutine that waits for all senders.</p></details>
+<details><summary>A3. What does a context do, and who looks at it?</summary><p>It carries a stop signal, a deadline and a few request values. The code that waits must look at <code>ctx.Done()</code> or pass it on.</p></details>
+<details><summary>A4. Why can <code>http.Get</code> hang for ever?</summary><p>The default client has no time limit. Use a context with a timeout, or <code>Client.Timeout</code>.</p></details>
+<details><summary>A5. What is the difference between <code>html/template</code> and <code>text/template</code>?</summary><p>The first escapes values for the place they stand in. The second does not, so a name can become a script.</p></details>
+<h3>Part B: build from an empty file</h3>
+<p>Write <code>crawl URL</code>: it follows links on one host only, at most 8 requests at a time, each page once, and prints broken links with the page where it found them. Ctrl-C prints what it has so far.</p>
+<h3>Part C: find the bug</h3>
+<p>A function that times out leaves something behind. What, and why?</p>
+<pre data-run="go"><code>package main
+
+import (
+	"fmt"
+	"runtime"
+	"time"
+)
+
+func ask() string {
+	ch := make(chan string)
+	go func() {
+		time.Sleep(20 * time.Millisecond)
+		ch &lt;- "answer"
+	}()
+	select {
+	case a := &lt;-ch:
+		return a
+	case &lt;-time.After(time.Millisecond):
+		return "too slow"
+	}
+}
+
+func main() {
+	for range 10 {
+		ask()
+	}
+	time.Sleep(100 * time.Millisecond)
+	fmt.Println(runtime.NumGoroutine())
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>11</code></pre>
+<details><summary>Answer to C</summary><p>After the timeout nobody receives, so each goroutine waits on its send for ever. Use <code>make(chan string, 1)</code>, so that the send always has room, or pass a context. Proof: the number of goroutines above, or the <code>goroutineleak</code> profile in Go 1.27.</p></details>
+<h3>Score yourself</h3>
+<div class="score" data-need="12" data-gate="2"><div class="tbl"><table class="cmp"><thead><tr><th>What</th><th>Points</th></tr></thead><tbody><tr><td>Part A: correct answers</td><td><select id="s2-0" aria-label="Points for Part A: correct answers"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select> / 5</td></tr>
+<tr><td>Part B: pages that link to each other do not make it run for ever</td><td><select id="s2-1" aria-label="Points for Part B: pages that link to each other do not make it run for ever"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: the limit of 8 holds, and a test counts it</td><td><select id="s2-2" aria-label="Points for Part B: the limit of 8 holds, and a test counts it"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: it knows when it is finished, and no goroutine is left</td><td><select id="s2-3" aria-label="Points for Part B: it knows when it is finished, and no goroutine is left"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: no report from <code>-race</code></td><td><select id="s2-4" aria-label="Points for Part B: no report from -race"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part C: cause and fix</td><td><select id="s2-5" aria-label="Points for Part C: cause and fix"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr></tbody></table></div><p class="note" aria-live="polite"><b>Score: <span class="got">0</span> of 15.</b> <span class="verdict"></span></p></div>
+<div class="ex" data-ex="gc2"><h4><span class="num">10.1</span>Pass the intermediate check <span class="tag">intermediate</span></h4><p>The pass mark is 12 of 15, with no Part B row at 0.</p></div>
+</section>
+
+<section id="gen"><h2>11. Generics and iterators</h2>
+<p class="lede">Write it once for many types, when that is simpler than writing it twice.</p>
+<pre data-run="go"><code>package main
+
+import (
+	"cmp"
+	"fmt"
+	"iter"
+	"slices"
+)
+
+type Number interface{ ~int | ~int64 | ~float64 } // ~int: any type built on int
+
+func Sum[T Number](list ...T) (total T) {
+	for _, v := range list {
+		total += v
+	}
+	return total
+}
+
+type Set[T comparable] struct{ m map[T]struct{} }
+
+func (s *Set[T]) Add(v T) {
+	if s.m == nil {
+		s.m = map[T]struct{}{}
+	}
+	s.m[v] = struct{}{}
+}
+
+// All gives an iterator: a function that calls yield for each value, until yield says false.
+func (s *Set[T]) All() iter.Seq[T] {
+	return func(yield func(T) bool) {
+		for v := range s.m {
+			if !yield(v) {
+				return // the caller used break
+			}
+		}
+	}
+}
+
+// MapTo has a type parameter of its own: generic methods came with Go 1.27.
+func (s *Set[T]) MapTo[U cmp.Ordered](f func(T) U) []U {
+	var out []U
+	for v := range s.All() {
+		out = append(out, f(v))
+	}
+	slices.Sort(out)
+	return out
+}
+
+type Millis int
+
+func main() {
+	fmt.Println(Sum(1.5, 2), Sum[Millis](3, 4))
+	var s Set[string]
+	s.Add("bb")
+	s.Add("a")
+	fmt.Println(s.MapTo(func(v string) int { return len(v) }))
+	next, stop := iter.Pull(slices.Values([]int{7, 8})) // ask for values yourself
+	defer stop()
+	v, ok := next()
+	fmt.Println(v, ok)
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>3.5 7
+[1 2]
+7 true</code></pre>
+<ul><li>Use generics for containers and for functions over any slice, map or channel.</li>
+<li>Use an interface when the types <b>do</b> different things.</li>
+<li>A method of an <b>interface</b> cannot have type parameters.</li>
+</ul>
+<p><b>Read.</b> <a href="https://go.dev/doc/tutorial/generics">Tutorial: generics</a>, <a href="https://go.dev/ref/spec#Type_parameter_declarations">type parameters</a>, <a href="https://go.dev/ref/spec#Type_inference">type inference</a>, <a href="https://go.dev/blog/range-functions">range over functions</a>, <a href="https://pkg.go.dev/iter">package iter</a></p>
+<div class="ex" data-ex="g14"><h4><span class="num">11.1</span>A cache that forgets <span class="tag">hard</span></h4><p>Write <code>Cache[K comparable, V any]</code> that holds <code>n</code> items and drops the one used longest ago.</p><p><b>Done when</b> <code>Get</code> and <code>Put</code> take the same time for 100 and 100,000 items, <code>All()</code> gives an iterator, and a fuzz test compares it with a simple slow version.</p></div>
+<div class="ex" data-ex="g15"><h4><span class="num">11.2</span>Iterators in a chain <span class="tag">hard</span></h4><p>Write <code>Filter</code>, <code>Map</code>, <code>Take</code> and <code>Batch</code> for <code>iter.Seq</code>. Stop early without doing extra work.</p><p><b>Done when</b> <code>Take(3)</code> on an endless sequence reads exactly 3 values.</p></div>
+</section>
+
+<section id="mem"><h2>12. The memory model</h2>
+<p class="lede">Without synchronization, one goroutine may never see what another one wrote, or may see it in a strange order.</p>
+<h3>Happens before</h3>
+<p>A read is sure to see a write only if the write <b>happens before</b> it. These make that order:</p>
+<ul><li>The <code>go</code> statement happens before the goroutine starts. The <b>end</b> of a goroutine gives no order at all.</li>
+<li>A send happens before the matching receive completes. <code>close</code> happens before a receive that sees it.</li>
+<li>With an unbuffered channel, the receive happens before the send completes.</li>
+<li><code>Unlock</code> happens before the next <code>Lock</code>.</li>
+<li>The call in <code>once.Do</code> happens before every <code>Do</code> returns.</li>
+<li>An atomic operation happens before another that sees its effect.</li>
+</ul>
+<pre data-run="go" data-flags="-race"><code>package main
+
+import (
+	"fmt"
+	"sync/atomic"
+)
+
+type Config struct{ Limit int }
+
+func main() {
+	var current atomic.Pointer[Config] // many readers, no lock
+	current.Store(&amp;Config{Limit: 1})
+	done := make(chan int)
+	go func() {
+		for current.Load().Limit != 2 {
+		}
+		done &lt;- current.Load().Limit
+	}()
+	current.Store(&amp;Config{Limit: 2}) // replace it whole, never change it
+	fmt.Println(&lt;-done)
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>2</code></pre>
+<p>The same loop on a plain variable is a data race. It may run for ever, and the race detector reports it:</p>
+<pre data-run="go" data-flags="-race" data-want="crash" data-text="DATA RACE"><code>package main
+
+import "time"
+
+func main() {
+	ready := false
+	go func() { ready = true }()
+	time.Sleep(10 * time.Millisecond) // sleeping is not synchronization
+	if !ready {
+		println("not yet")
+	}
+}</code></pre>
+<p class="lang">It stops with</p><pre class="err">DATA RACE</pre>
+<p><b>Read.</b> <a href="https://go.dev/ref/mem#model">The whole memory model</a>. It is short. Also <a href="https://go.dev/ref/mem#badsync">incorrect synchronization</a>, <a href="https://pkg.go.dev/sync/atomic">sync/atomic</a></p>
+<h3>More tools</h3>
+<p><code>sync.Once</code> and <code>sync.OnceValue</code> for "set up once". <code>sync.RWMutex</code> only when a profile shows that readers wait. <code>sync.Pool</code> for big buffers that you use often. <code>sync.Map</code> for keys that are written once and read by many. <code>sync.Cond</code> almost never.</p>
+<div class="ex" data-ex="g16"><h4><span class="num">12.1</span>Find three races <span class="tag">hard</span></h4><p>Write three programs with a data race that look harmless: a lazy setup, a map, a slice header. Explain how each could go wrong.</p><p><b>Done when</b> <code>-race</code> reports each one, and it is quiet about your fixed versions.</p></div>
+<div class="ex" data-ex="g17"><h4><span class="num">12.2</span>One call for many <span class="tag">hard</span></h4><p>Many goroutines ask for the same key at once. Do the slow work once, and give all of them the result.</p><p><b>Done when</b> it works with <code>-race</code>, an error does not stick for ever, and one caller who gives up does not cancel it for the rest. Then compare with <a href="https://pkg.go.dev/golang.org/x/sync/singleflight">singleflight</a>.</p></div>
+</section>
+
+<section id="perf"><h2>13. Runtime, memory and speed</h2>
+<p class="lede">Look inside: how goroutines get a processor, where values live, and where the time goes.</p>
+<h3>The scheduler in four lines</h3>
+<ul><li><b>G</b> is a goroutine, <b>M</b> a thread, <b>P</b> a right to run Go code. There are <code>GOMAXPROCS</code> Ps.</li>
+<li>Each P has a queue. One with nothing to do steals from another.</li>
+<li>A goroutine that waits for the network leaves its thread. One call into the kernel that blocks takes its thread with it, and the P moves on.</li>
+<li>A goroutine starts with a small stack that grows. So 100,000 of them are fine.</li>
+</ul>
+<h3>Stack or heap?</h3>
+<p>The compiler keeps a value on the stack when it can prove that nothing points to it later. Otherwise it <b>escapes</b> to the heap, and the garbage collector must deal with it. Ask with <code>go build -gcflags=-m</code>.</p>
+<pre data-run="go"><code>package main
+
+import (
+	"fmt"
+	"testing"
+)
+
+type Point struct{ X, Y int }
+
+var keep *Point
+
+//go:noinline
+func onStack() int { p := Point{1, 2}; return p.X + p.Y }
+
+//go:noinline
+func onHeap() { keep = &amp;Point{1, 2} } // it outlives the call
+
+func main() {
+	fmt.Println(testing.AllocsPerRun(100, func() { onStack() }), testing.AllocsPerRun(100, onHeap))
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>0 1</code></pre>
+<h3>The garbage collector</h3>
+<p>It runs while your program runs, with two very short stops. Its work depends on how much is <b>alive</b>, not on how much you threw away. <code>GOGC=100</code> means: start again when the heap has doubled. In a container, set <code>GOMEMLIMIT</code> a little below the real limit.</p>
+<h3>Measure</h3>
+<ol><li>Write a benchmark with <code>for b.Loop()</code>, and run it with <code>go test -bench . -benchmem -count 10</code>.</li>
+<li>Compare before and after with <a href="https://pkg.go.dev/golang.org/x/perf/cmd/benchstat">benchstat</a>. One run proves nothing.</li>
+<li>Profile: <code>-cpuprofile</code>, <code>-memprofile</code>, or <code>net/http/pprof</code> in a running server. Then <code>go tool pprof -http=: file</code>.</li>
+<li>Waiting, not working? Use the block and mutex profiles, or <code>go tool trace</code>.</li>
+<li>Feed a real profile back with <a href="https://go.dev/doc/pgo">PGO</a>: put <code>default.pgo</code> beside <code>main.go</code>.</li>
+</ol>
+<p>The usual wins: give <code>make</code> a capacity, use <code>strings.Builder</code>, reuse buffers, and do less conversion between <code>string</code> and <code>[]byte</code>.</p>
+<p><b>Read.</b> <a href="https://go.dev/doc/gc-guide">The GC guide</a>, <a href="https://go.dev/doc/diagnostics">diagnostics</a>, <a href="https://go.dev/blog/execution-traces-2024">execution traces</a>, <a href="https://pkg.go.dev/runtime/pprof">runtime/pprof</a></p>
+<p class="warn">Never open <code>net/http/pprof</code> to the internet. Importing it adds routes to the default mux. Give it its own address on localhost.</p>
+<div class="ex" data-ex="g18"><h4><span class="num">13.1</span>Make one thing twice as fast <span class="tag">hard</span></h4><p>Profile your word count on a file of 100 MB. Change one thing at a time, and write down each result.</p><p><b>Done when</b> <code>benchstat</code> says it is twice as fast, with the same output and at least half as many allocations.</p></div>
+<div class="ex" data-ex="g19"><h4><span class="num">13.2</span>Read a trace <span class="tag">hard</span></h4><p>Record an execution trace of your crawler. Find one moment when goroutines wait for each other.</p><p><b>Done when</b> you can show it on the time line, and it is gone after your change.</p></div>
+</section>
+
+<section id="b3"><h2>14. Build pulse, level 3: ready for real use</h2>
+<p class="lede">Live updates, good behaviour under trouble, and numbers about itself.</p>
+<ol class="steps">
+<li><b>Step 1: live page</b>
+<p>Send changes to the browser with Server-Sent Events: <code>GET /events</code>, with <code>Content-Type: text/event-stream</code>.</p>
+<p><b>The idea.</b> Each browser gets a channel with a little room. If it is full, drop that browser. One phone on a bad line must never hold up the monitor. Use <code>http.ResponseController</code> to flush and to set a write deadline.</p>
+<p><b>Check it.</b> 200 times <code>curl -N</code> at once, then stop half of them with Ctrl-Z. Checks go on in time, and the memory stays flat.</p>
+</li>
+<li><b>Step 2: spread the load</b>
+<p>Give each site a random first delay. After a failure, check sooner, then slower and slower.</p>
+<p><b>The idea.</b> 500 sites with <code>every: 1m</code> must not all start in the same second.</p>
+<p><b>Check it.</b> With <code>synctest</code>: no second of the first minute has more than 30 checks.</p>
+</li>
+<li><b>Step 3: is it me?</b>
+<p>If <b>all</b> sites fail at once, the trouble is probably your own network. Check one address that should always work, and then say "I am offline" once.</p>
+<p><b>Check it.</b> Pull the cable. You get one message, not fifty. The uptime numbers do not suffer.</p>
+</li>
+<li><b>Step 4: a history that stays small</b>
+<p>Keep every result for one day, then one line per hour with count, ups, and the 50th, 95th and 99th percentile of the time.</p>
+<p><b>The idea.</b> An average hides the slow ones. And you cannot average percentiles, so keep a small histogram for each hour and add those.</p>
+<p><b>Check it.</b> A year of 50 sites fits in 100 MB, and the program starts in less than a second.</p>
+</li>
+<li><b>Step 5: numbers about itself</b>
+<p>Offer <code>/metrics</code>: checks made, checks that started late, goroutines, alerts that failed. Add <code>pprof</code> on localhost only.</p>
+<p><b>Check it.</b> Make a checker slow on purpose, and find it in the profile in under a minute.</p>
+</li>
+<li><b>Step 6: a login for the page</b>
+<p>Session cookies with <code>HttpOnly</code>, <code>Secure</code> and <code>SameSite=Lax</code>. Store the password with <a href="https://pkg.go.dev/golang.org/x/crypto/bcrypt">bcrypt</a> or argon2.</p>
+<p><b>The idea.</b> Compare secrets with <code>crypto/subtle</code>, make tokens with <code>crypto/rand</code>, and slow down guessing. <a href="https://pkg.go.dev/net/http#CrossOriginProtection">http.CrossOriginProtection</a> stops forms from other sites.</p>
+<p><b>Check it.</b> A request without a cookie gets nothing, and neither does an old cookie after a logout.</p>
+</li>
+<li><b>Step 7: one file to install</b>
+<p>Put the page and its styles in the program with <code>//go:embed</code>. Build with <code>CGO_ENABLED=0 go build -trimpath</code>.</p>
+<p><b>Check it.</b> Copy it to an empty container (<code>FROM scratch</code>). What is missing? (Certificates and time zones: think about <code>time/tzdata</code>.)</p>
+</li></ol>
+<div class="ex" data-ex="g20"><h4><span class="num">14.1</span>Improve it: other kinds of checks <span class="tag">hard</span></h4><p>Add TCP ports, DNS names and "this cron job must call me every day".</p><p><b>Done when</b> a new kind is one type that fits one small interface, and the rest of the program did not change.</p></div>
+</section>
+
+<section id="c3"><h2>15. Level check 3: advanced</h2>
+<h3>Part A: say it from memory</h3>
+<details><summary>A1. Does the end of a goroutine make its writes visible to others?</summary><p>No. You need a channel, a <code>WaitGroup</code>, a lock or an atomic.</p></details>
+<details><summary>A2. What does <code>GOGC=100</code> mean?</summary><p>The next collection starts when the heap has grown by 100% over what was alive after the last one.</p></details>
+<details><summary>A3. Why does a value escape to the heap?</summary><p>The compiler cannot prove that nothing uses it after the function returns, or it is too big for the stack. Look with <code>-gcflags=-m</code>.</p></details>
+<details><summary>A4. When are generics worse than an interface?</summary><p>When the types behave differently. Then you want a method, not a type parameter.</p></details>
+<details><summary>A5. Your server is slow but the CPU is idle. What do you look at?</summary><p>Goroutines wait. The block and mutex profiles, the goroutine profile, and the execution trace.</p></details>
+<h3>Part B: build from an empty file</h3>
+<p>Write a proxy that shares requests between several servers. It takes a server out after three failures, tests it again later, tries another server for a GET that failed, and lets running requests finish on SIGTERM.</p>
+<h3>Part C: find the bug</h3>
+<p>This program crashes. Why does a <code>recover</code> in <code>main</code> not help?</p>
+<pre data-run="go" data-want="crash" data-text="concurrent map writes"><code>package main
+
+import "sync"
+
+func main() {
+	defer func() { recover() }()
+	hits := map[int]int{}
+	var wg sync.WaitGroup
+	for range 8 {
+		wg.Go(func() {
+			for i := range 1_000_000 {
+				hits[i%10]++
+			}
+		})
+	}
+	wg.Wait()
+}</code></pre>
+<p class="lang">It stops with</p><pre class="err">concurrent map writes</pre>
+<details><summary>Answer to C</summary><p>Eight goroutines write one map with no lock. The runtime notices and ends the program. This is a fatal error, not a panic, so no <code>recover</code> can catch it. (And <code>recover</code> only works for its own goroutine anyway.) Use a lock, or count in each goroutine and add up at the end. <code>-race</code> shows both places.</p></details>
+<h3>Score yourself</h3>
+<div class="score" data-need="12" data-gate="3"><div class="tbl"><table class="cmp"><thead><tr><th>What</th><th>Points</th></tr></thead><tbody><tr><td>Part A: correct answers</td><td><select id="s3-0" aria-label="Points for Part A: correct answers"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select> / 5</td></tr>
+<tr><td>Part B: a dead server costs at most a few slow requests</td><td><select id="s3-1" aria-label="Points for Part B: a dead server costs at most a few slow requests"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: a POST is never sent twice</td><td><select id="s3-2" aria-label="Points for Part B: a POST is never sent twice"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: a client that leaves also ends the request behind the proxy</td><td><select id="s3-3" aria-label="Points for Part B: a client that leaves also ends the request behind the proxy"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: SIGTERM under load loses no request (show it with a load tool)</td><td><select id="s3-4" aria-label="Points for Part B: SIGTERM under load loses no request (show it with a load tool)"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part C: both reasons</td><td><select id="s3-5" aria-label="Points for Part C: both reasons"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr></tbody></table></div><p class="note" aria-live="polite"><b>Score: <span class="got">0</span> of 15.</b> <span class="verdict"></span></p></div>
+<div class="ex" data-ex="gc3"><h4><span class="num">15.1</span>Pass the advanced check <span class="tag">hard</span></h4><p>The pass mark is 12 of 15, with no Part B row at 0.</p></div>
+</section>
+
+<section id="deep"><h2>16. Reflection, unsafe and cgo</h2>
+<p class="lede">The tools under the tools. Learn how they work, and then use them rarely.</p>
+<h3>Reflection reads types at run time</h3>
+<p>This is how <code>encoding/json</code> finds your fields.</p>
+<pre data-run="go"><code>package main
+
+import (
+	"fmt"
+	"os"
+	"reflect"
+	"strconv"
+)
+
+type Config struct {
+	Port int    `env:"PORT"`
+	Host string `env:"HOST"`
+	note string
+}
+
+func fromEnv(target any) error {
+	v := reflect.ValueOf(target)
+	if v.Kind() != reflect.Pointer || v.IsNil() || v.Elem().Kind() != reflect.Struct {
+		return fmt.Errorf("want a pointer to a struct, got %T", target)
+	}
+	v = v.Elem()
+	for f, field := range v.Fields() {
+		text, ok := os.LookupEnv(f.Tag.Get("env"))
+		if !ok || !field.CanSet() { // small-letter fields cannot be set
+			continue
+		}
+		switch field.Kind() {
+		case reflect.String:
+			field.SetString(text)
+		case reflect.Int:
+			n, err := strconv.ParseInt(text, 10, field.Type().Bits())
+			if err != nil {
+				return fmt.Errorf("%s: %w", f.Name, err)
+			}
+			field.SetInt(n)
+		default:
+			return fmt.Errorf("%s: cannot fill a %s", f.Name, field.Type())
+		}
+	}
+	return nil
+}
+
+func main() {
+	os.Setenv("PORT", "8090")
+	os.Setenv("HOST", "localhost")
+	var c Config
+	fmt.Println(fromEnv(&amp;c), c.Port, c.Host, c.note == "")
+	fmt.Println(fromEnv(c))
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>&lt;nil&gt; 8090 localhost true
+want a pointer to a struct, got main.Config</code></pre>
+<h3>unsafe looks at memory</h3>
+<pre data-run="go"><code>package main
+
+import (
+	"fmt"
+	"unsafe"
+)
+
+type Loose struct {
+	a bool
+	b int64
+	c bool
+}
+type Tight struct {
+	b    int64
+	a, c bool
+}
+
+func main() {
+	fmt.Println(unsafe.Sizeof(Loose{}), unsafe.Sizeof(Tight{})) // field order matters
+	b := []byte("no copy")
+	s := unsafe.String(unsafe.SliceData(b), len(b)) // only right if nobody changes b any more
+	fmt.Println(s)
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>24 16
+no copy</code></pre>
+<p>Only the patterns listed in <a href="https://pkg.go.dev/unsafe#Pointer">package unsafe</a> are allowed. A <code>uintptr</code> is just a number: the collector does not follow it.</p>
+<h3>cgo calls C</h3>
+<pre data-run="go"><code>package main
+
+/*
+#include &lt;stdint.h&gt;
+static uint32_t add(uint32_t a, uint32_t b) { return a + b; }
+*/
+import "C"
+import "fmt"
+
+func main() { fmt.Println(C.add(2, 40)) }</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>42</code></pre>
+<p>The price: slower builds, no simple cross-compiling, and each call costs more than a Go call. C must not keep a Go pointer after the call, unless you pin it with <code>runtime.Pinner</code>. Often a pure Go library is the better way.</p>
+<h3>Read the machine code</h3>
+<p><code>go build -gcflags=-S</code> or <code>go tool objdump</code> show the assembly. You can write your own in <code>.s</code> files. First ask whether <a href="https://pkg.go.dev/math/bits">math/bits</a> or the new <a href="https://pkg.go.dev/simd">simd</a> package already does it.</p>
+<p><b>Read.</b> <a href="https://go.dev/blog/laws-of-reflection">The laws of reflection</a>, <a href="https://pkg.go.dev/reflect">package reflect</a>, <a href="https://pkg.go.dev/cmd/cgo">cgo</a>, <a href="https://go.dev/doc/asm">Go's assembler</a>, <a href="https://pkg.go.dev/unique">unique</a>, <a href="https://pkg.go.dev/weak">weak</a></p>
+<div class="ex" data-ex="g21"><h4><span class="num">16.1</span>Compare anything <span class="tag">hard</span></h4><p>Write <code>Diff(a, b any) []string</code> with reflection. It lists the paths that differ, such as <code>Sites[2].Name</code>.</p><p><b>Done when</b> it handles nested structs, maps, nil, small-letter fields and a structure that contains itself.</p></div>
+<div class="ex" data-ex="g22"><h4><span class="num">16.2</span>What does cgo cost? <span class="tag">hard</span></h4><p>Measure a call to an empty C function against an empty Go function.</p><p><b>Done when</b> you have numbers from <code>benchstat</code>, and a rule of your own for when C is worth it.</p></div>
+</section>
+
+<section id="tool"><h2>17. Build with Go's own tools</h2>
+<p class="lede">Go can read Go. So you can write your own checks and write code that writes code.</p>
+<pre data-run="go"><code>package main
+
+import (
+	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/token"
+)
+
+const src = `package p
+import "net/http"
+func a() { http.Get("x") }
+func b() { http.NewRequest("GET", "x", nil) }
+`
+
+func main() {
+	files := token.NewFileSet()
+	f, err := parser.ParseFile(files, "p.go", src, 0)
+	if err != nil {
+		panic(err)
+	}
+	for n := range ast.Preorder(f) {
+		sel, ok := n.(*ast.SelectorExpr)
+		if !ok {
+			continue
+		}
+		if pkg, ok := sel.X.(*ast.Ident); ok &amp;&amp; pkg.Name == "http" &amp;&amp; sel.Sel.Name == "Get" {
+			fmt.Println(files.Position(n.Pos()), "http.Get has no time limit")
+		}
+	}
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>p.go:3:12 http.Get has no time limit</code></pre>
+<p>For real checks use <a href="https://pkg.go.dev/golang.org/x/tools/go/analysis">go/analysis</a>. It knows types, so it also finds <code>http</code> under another name, and it works with <code>go vet -vettool</code>.</p>
+<ul><li><b>Generate:</b> <code>//go:generate stringer -type=State</code>, then <code>go generate ./...</code>. Commit the result.</li>
+<li><b>Build tags:</b> <code>//go:build linux</code> at the top, or a name such as <code>poll_linux.go</code>.</li>
+<li><b>Compiler notes:</b> <code>//go:noinline</code>, <code>//go:embed</code>. <code>//go:linkname</code> reaches into other packages. Stay away from it.</li>
+</ul>
+<p><b>Read.</b> <a href="https://pkg.go.dev/go/ast">go/ast</a>, <a href="https://pkg.go.dev/go/types">go/types</a>, <a href="https://pkg.go.dev/cmd/go#hdr-Build_constraints">build constraints</a>, <a href="https://pkg.go.dev/cmd/go">the go command</a></p>
+<div class="ex" data-ex="g23"><h4><span class="num">17.1</span>Your own linter <span class="tag">hard</span></h4><p>Write an analyzer that finds a <code>resp.Body</code> that is never closed.</p><p><b>Done when</b> it has tests with <code>analysistest</code>, and it runs over your own code with no false alarm.</p></div>
+</section>
+
+<section id="b4"><h2>18. Build pulse, level 4: from many places</h2>
+<p class="lede">One view from several machines, over connections that prove who they are.</p>
+<ol class="steps">
+<li><b>Step 1: agents</b>
+<p><code>pulse agent</code> runs on another machine, checks the sites from there, and sends its results to the center.</p>
+<p><b>The idea.</b> The agent calls the center, not the other way round. Then it works behind a home router. If the center is away, the agent keeps its results, up to a limit, and sends them later.</p>
+<p><b>Check it.</b> Stop the center for ten minutes. No result is lost, and none is counted twice. (Give each result a number.)</p>
+</li>
+<li><b>Step 2: prove who you are</b>
+<p>Both sides show a certificate: mutual TLS, with your own small authority made with <code>crypto/x509</code>.</p>
+<p><b>The idea.</b> <code>pulse invite</code> makes a token that works once. The agent trades it for a certificate that runs out after 30 days, and gets a new one in time.</p>
+<p><b>Read.</b> <a href="https://pkg.go.dev/crypto/tls">crypto/tls</a>, <a href="https://pkg.go.dev/crypto/x509">crypto/x509</a></p>
+<p><b>Check it.</b> An agent with a certificate from someone else is refused. So is one that you have removed.</p>
+</li>
+<li><b>Step 3: decide together</b>
+<p>A site is down if most agents say so. Show "down from Berlin only" as something else.</p>
+<p><b>The idea.</b> The clocks of the machines differ. Use the time of the center for decisions, and the time of the agent only to show.</p>
+<p><b>Check it.</b> Set one agent's clock a day back. Nothing breaks.</p>
+</li>
+<li><b>Step 4: no waste in the hot path</b>
+<p>Make your own binary format for results, and compare it with JSON. Get the decoder to zero allocations for each result.</p>
+<p><b>The idea.</b> Reuse one buffer, use <code>binary.BigEndian</code>, and turn names into numbers once. Fuzz the decoder: it reads data from outside.</p>
+<p><b>Check it.</b> <code>AllocsPerRun</code> in a test says 0. An hour of fuzzing finds nothing.</p>
+</li>
+<li><b>Step 5: your own rules</b>
+<p>Run your linter from the last section, <code>go vet</code>, <code>-race</code>, the fuzz tests for a minute, and <code>govulncheck</code>, on every push.</p>
+<p><b>Check it.</b> Put back an old bug. The push fails.</p>
+</li>
+<li><b>Step 6: update without a gap</b>
+<p>On SIGHUP, start the new program and hand it the listening socket.</p>
+<p><b>The idea.</b> <code>exec.Cmd.ExtraFiles</code> passes it, and <code>net.FileListener</code> makes it a listener again. The old one finishes its requests and goes.</p>
+<p><b>Check it.</b> A load test runs during ten updates and sees no error.</p>
+</li></ol>
+<div class="ex" data-ex="g24"><h4><span class="num">18.1</span>Improve it: page speed <span class="tag">hard</span></h4><p>Use <code>httptrace</code> to split each check into DNS, connection, TLS and first byte. Draw it on the page.</p><p><b>Done when</b> you can tell a slow name server from a slow program just by looking.</p></div>
+</section>
+
+<section id="c4"><h2>19. Level check 4: expert</h2>
+<h3>Part A: say it from memory</h3>
+<details><summary>A1. What are G, M and P?</summary><p>A goroutine, a thread of the system, and a right to run Go code. An M needs a P to run Gs.</p></details>
+<details><summary>A2. Why must you not keep an address in a <code>uintptr</code>?</summary><p>It is only a number. The collector may free the object, and a stack may move.</p></details>
+<details><summary>A3. Which fields can reflection set?</summary><p>Exported fields of a value that you reached through a pointer. Look with <code>CanSet</code>.</p></details>
+<details><summary>A4. What does the garbage collector cost, and when?</summary><p>It marks what is alive, at the same time as your code, and goroutines that allocate a lot must help. Fewer pointers and fewer allocations make it cheaper.</p></details>
+<details><summary>A5. Why does Go choose the lowest version that works?</summary><p>Then a build is the same tomorrow without a solver, and nobody gets a new version without asking.</p></details>
+<h3>Part B: build from an empty file</h3>
+<p>Write a small key-value server that speaks enough of the <a href="https://redis.io/docs/latest/develop/reference/protocol-spec/">Redis protocol</a> for <code>redis-cli</code>: GET, SET with EX, DEL, INCR. It saves to disk, and starts again with its data after <code>kill -9</code>.</p>
+<h3>Part C: find the bug</h3>
+<p>The buffer comes from a pool. Why is the answer wrong?</p>
+<pre data-run="go"><code>package main
+
+import (
+	"bytes"
+	"fmt"
+	"sync"
+)
+
+var pool = sync.Pool{New: func() any { return new(bytes.Buffer) }}
+
+func render(name string) []byte {
+	b := pool.Get().(*bytes.Buffer)
+	defer pool.Put(b)
+	b.Reset()
+	fmt.Fprintf(b, "hello %s", name)
+	return b.Bytes()
+}
+
+func main() {
+	var b bytes.Buffer // stands for the one buffer in the pool
+	pool.New = func() any { return &amp;b }
+	first := render("ann")
+	b.Reset()
+	fmt.Fprintf(&amp;b, "hello %s", "bob") // the next request gets the same buffer
+	fmt.Println(string(first))
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>hello bob</code></pre>
+<details><summary>Answer to C</summary><p><code>Bytes()</code> gives a window on the buffer, not a copy. After <code>Put</code>, another request writes over it. Copy it before <code>Put</code> (<code>bytes.Clone</code>), or write straight to the response. Here the second user is played by <code>main</code>, so that it always happens.</p></details>
+<h3>Score yourself</h3>
+<div class="score" data-need="12" data-gate="4"><div class="tbl"><table class="cmp"><thead><tr><th>What</th><th>Points</th></tr></thead><tbody><tr><td>Part A: correct answers</td><td><select id="s4-0" aria-label="Points for Part A: correct answers"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select> / 5</td></tr>
+<tr><td>Part B: <code>redis-cli</code> and <code>redis-benchmark</code> work with it</td><td><select id="s4-1" aria-label="Points for Part B: redis-cli and redis-benchmark work with it"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: no answered write is lost after <code>kill -9</code> (test it in a loop)</td><td><select id="s4-2" aria-label="Points for Part B: no answered write is lost after kill -9 (test it in a loop)"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: a length of 1 GB in a message does not eat the memory</td><td><select id="s4-3" aria-label="Points for Part B: a length of 1 GB in a message does not eat the memory"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: a profile, and one change with numbers that prove it helped</td><td><select id="s4-4" aria-label="Points for Part B: a profile, and one change with numbers that prove it helped"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part C: cause and fix</td><td><select id="s4-5" aria-label="Points for Part C: cause and fix"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr></tbody></table></div><p class="note" aria-live="polite"><b>Score: <span class="got">0</span> of 15.</b> <span class="verdict"></span></p></div>
+<div class="ex" data-ex="gc4"><h4><span class="num">19.1</span>Pass the expert check <span class="tag">hard</span></h4><p>The pass mark is 12 of 15, with no Part B row at 0.</p></div>
+</section>
+
+<section id="cover"><h2>20. Is this really everything?</h2>
+<p class="lede">Here is the whole spec, the whole memory model and the whole standard library, and where each part belongs in this guide.</p>
+<p>Go has a fixed edge: one spec and one standard library. These tables list every part of them. A test compares the tables with the live pages, so a new part shows up as a failure. To know all of Go, read each part when you reach its section.</p>
+<details><summary>The Go spec: every part</summary><div class="tbl"><table class="cmp cover" data-cover="spec"><thead><tr><th>Here</th><th>Official pages</th></tr></thead><tbody><tr><td><a href="#basics">First programs</a></td><td><a href="https://go.dev/ref/spec#Introduction">Introduction</a>, <a href="https://go.dev/ref/spec#Notation">Notation</a>, <a href="https://go.dev/ref/spec#Source_code_representation">Source code representation</a>, <a href="https://go.dev/ref/spec#Characters">Characters</a>, <a href="https://go.dev/ref/spec#Letters_and_digits">Letters and digits</a>, <a href="https://go.dev/ref/spec#Lexical_elements">Lexical elements</a>, <a href="https://go.dev/ref/spec#Comments">Comments</a>, <a href="https://go.dev/ref/spec#Tokens">Tokens</a>, <a href="https://go.dev/ref/spec#Semicolons">Semicolons</a>, <a href="https://go.dev/ref/spec#Identifiers">Identifiers</a>, <a href="https://go.dev/ref/spec#Keywords">Keywords</a>, <a href="https://go.dev/ref/spec#Operators_and_punctuation">Operators and punctuation</a>, <a href="https://go.dev/ref/spec#Integer_literals">Integer literals</a>, <a href="https://go.dev/ref/spec#Floating-point_literals">Floating-point literals</a>, <a href="https://go.dev/ref/spec#Imaginary_literals">Imaginary literals</a>, <a href="https://go.dev/ref/spec#Rune_literals">Rune literals</a>, <a href="https://go.dev/ref/spec#Constants">Constants</a>, <a href="https://go.dev/ref/spec#Variables">Variables</a>, <a href="https://go.dev/ref/spec#Types">Types</a>, <a href="https://go.dev/ref/spec#Boolean_types">Boolean types</a>, <a href="https://go.dev/ref/spec#Numeric_types">Numeric types</a>, <a href="https://go.dev/ref/spec#Blocks">Blocks</a>, <a href="https://go.dev/ref/spec#Declarations_and_scope">Declarations and scope</a>, <a href="https://go.dev/ref/spec#Label_scopes">Label scopes</a>, <a href="https://go.dev/ref/spec#Blank_identifier">Blank identifier</a>, <a href="https://go.dev/ref/spec#Predeclared_identifiers">Predeclared identifiers</a>, <a href="https://go.dev/ref/spec#Exported_identifiers">Exported identifiers</a>, <a href="https://go.dev/ref/spec#Uniqueness_of_identifiers">Uniqueness of identifiers</a>, <a href="https://go.dev/ref/spec#Constant_declarations">Constant declarations</a>, <a href="https://go.dev/ref/spec#Iota">Iota</a>, <a href="https://go.dev/ref/spec#Variable_declarations">Variable declarations</a>, <a href="https://go.dev/ref/spec#Short_variable_declarations">Short variable declarations</a>, <a href="https://go.dev/ref/spec#Function_declarations">Function declarations</a>, <a href="https://go.dev/ref/spec#Expressions">Expressions</a>, <a href="https://go.dev/ref/spec#Operands">Operands</a>, <a href="https://go.dev/ref/spec#Qualified_identifiers">Qualified identifiers</a>, <a href="https://go.dev/ref/spec#Primary_expressions">Primary expressions</a>, <a href="https://go.dev/ref/spec#Calls">Calls</a>, <a href="https://go.dev/ref/spec#Operators">Operators</a>, <a href="https://go.dev/ref/spec#Arithmetic_operators">Arithmetic operators</a>, <a href="https://go.dev/ref/spec#Comparison_operators">Comparison operators</a>, <a href="https://go.dev/ref/spec#Logical_operators">Logical operators</a>, <a href="https://go.dev/ref/spec#Constant_expressions">Constant expressions</a>, <a href="https://go.dev/ref/spec#Statements">Statements</a>, <a href="https://go.dev/ref/spec#Terminating_statements">Terminating statements</a>, <a href="https://go.dev/ref/spec#Empty_statements">Empty statements</a>, <a href="https://go.dev/ref/spec#Labeled_statements">Labeled statements</a>, <a href="https://go.dev/ref/spec#Expression_statements">Expression statements</a>, <a href="https://go.dev/ref/spec#IncDec_statements">IncDec statements</a>, <a href="https://go.dev/ref/spec#Assignment_statements">Assignment statements</a>, <a href="https://go.dev/ref/spec#If_statements">If statements</a>, <a href="https://go.dev/ref/spec#Switch_statements">Switch statements</a>, <a href="https://go.dev/ref/spec#For_statements">For statements</a>, <a href="https://go.dev/ref/spec#Return_statements">Return statements</a>, <a href="https://go.dev/ref/spec#Break_statements">Break statements</a>, <a href="https://go.dev/ref/spec#Continue_statements">Continue statements</a>, <a href="https://go.dev/ref/spec#Goto_statements">Goto statements</a>, <a href="https://go.dev/ref/spec#Fallthrough_statements">Fallthrough statements</a>, <a href="https://go.dev/ref/spec#Defer_statements">Defer statements</a>, <a href="https://go.dev/ref/spec#Built-in_functions">Built-in functions</a>, <a href="https://go.dev/ref/spec#Min_and_max">Min and max</a>, <a href="https://go.dev/ref/spec#Complex_numbers">Complex numbers</a>, <a href="https://go.dev/ref/spec#The_zero_value">The zero value</a>, <a href="https://go.dev/ref/spec#Bootstrapping">Bootstrapping</a></td></tr>
+<tr><td><a href="#data">Slices, maps, strings and structs</a></td><td><a href="https://go.dev/ref/spec#String_literals">String literals</a>, <a href="https://go.dev/ref/spec#String_types">String types</a>, <a href="https://go.dev/ref/spec#Array_types">Array types</a>, <a href="https://go.dev/ref/spec#Slice_types">Slice types</a>, <a href="https://go.dev/ref/spec#Struct_types">Struct types</a>, <a href="https://go.dev/ref/spec#Pointer_types">Pointer types</a>, <a href="https://go.dev/ref/spec#Map_types">Map types</a>, <a href="https://go.dev/ref/spec#Type_declarations">Type declarations</a>, <a href="https://go.dev/ref/spec#Method_declarations">Method declarations</a>, <a href="https://go.dev/ref/spec#Method_sets">Method sets</a>, <a href="https://go.dev/ref/spec#Composite_literals">Composite literals</a>, <a href="https://go.dev/ref/spec#Selectors">Selectors</a>, <a href="https://go.dev/ref/spec#Index_expressions">Index expressions</a>, <a href="https://go.dev/ref/spec#Slice_expressions">Slice expressions</a>, <a href="https://go.dev/ref/spec#Address_operators">Address operators</a>, <a href="https://go.dev/ref/spec#Conversions">Conversions</a>, <a href="https://go.dev/ref/spec#Appending_and_copying_slices">Appending and copying slices</a>, <a href="https://go.dev/ref/spec#Clear">Clear</a>, <a href="https://go.dev/ref/spec#Deletion_of_map_elements">Deletion of map elements</a>, <a href="https://go.dev/ref/spec#Length_and_capacity">Length and capacity</a>, <a href="https://go.dev/ref/spec#Making_slices_maps_and_channels">Making slices maps and channels</a>, <a href="https://go.dev/ref/spec#Allocation">Allocation</a></td></tr>
+<tr><td><a href="#iface">Interfaces and errors</a></td><td><a href="https://go.dev/ref/spec#Interface_types">Interface types</a>, <a href="https://go.dev/ref/spec#Type_assertions">Type assertions</a>, <a href="https://go.dev/ref/spec#Function_types">Function types</a>, <a href="https://go.dev/ref/spec#Function_literals">Function literals</a>, <a href="https://go.dev/ref/spec#Method_expressions">Method expressions</a>, <a href="https://go.dev/ref/spec#Method_values">Method values</a>, <a href="https://go.dev/ref/spec#Errors">Errors</a>, <a href="https://go.dev/ref/spec#Handling_panics">Handling panics</a>, <a href="https://go.dev/ref/spec#Run_time_panics">Run time panics</a>, <a href="https://go.dev/ref/spec#Passing_arguments_to_..._parameters">Passing arguments to ... parameters</a>, <a href="https://go.dev/ref/spec#Assignability">Assignability</a></td></tr>
+<tr><td><a href="#conc">Goroutines, channels and context</a></td><td><a href="https://go.dev/ref/spec#Channel_types">Channel types</a>, <a href="https://go.dev/ref/spec#Receive_operator">Receive operator</a>, <a href="https://go.dev/ref/spec#Send_statements">Send statements</a>, <a href="https://go.dev/ref/spec#Go_statements">Go statements</a>, <a href="https://go.dev/ref/spec#Select_statements">Select statements</a>, <a href="https://go.dev/ref/spec#Close">Close</a></td></tr>
+<tr><td><a href="#test">Tests, tools and modules</a></td><td><a href="https://go.dev/ref/spec#Packages">Packages</a>, <a href="https://go.dev/ref/spec#Source_file_organization">Source file organization</a>, <a href="https://go.dev/ref/spec#Package_clause">Package clause</a>, <a href="https://go.dev/ref/spec#Import_declarations">Import declarations</a>, <a href="https://go.dev/ref/spec#An_example_package">An example package</a>, <a href="https://go.dev/ref/spec#Program_initialization_and_execution">Program initialization and execution</a>, <a href="https://go.dev/ref/spec#Package_initialization">Package initialization</a>, <a href="https://go.dev/ref/spec#Program_initialization">Program initialization</a>, <a href="https://go.dev/ref/spec#Program_execution">Program execution</a>, <a href="https://go.dev/ref/spec#Language_versions">Language versions</a></td></tr>
+<tr><td><a href="#gen">Generics and iterators</a></td><td><a href="https://go.dev/ref/spec#Type_parameter_declarations">Type parameter declarations</a>, <a href="https://go.dev/ref/spec#Instantiations">Instantiations</a>, <a href="https://go.dev/ref/spec#Type_inference">Type inference</a>, <a href="https://go.dev/ref/spec#Type_unification_rules">Type unification rules</a></td></tr>
+<tr><td><a href="#deep">Reflection, unsafe and cgo</a></td><td><a href="https://go.dev/ref/spec#Properties_of_types_and_values">Properties of types and values</a>, <a href="https://go.dev/ref/spec#Representation_of_values">Representation of values</a>, <a href="https://go.dev/ref/spec#Underlying_types">Underlying types</a>, <a href="https://go.dev/ref/spec#Type_identity">Type identity</a>, <a href="https://go.dev/ref/spec#Representability">Representability</a>, <a href="https://go.dev/ref/spec#Order_of_evaluation">Order of evaluation</a>, <a href="https://go.dev/ref/spec#System_considerations">System considerations</a>, <a href="https://go.dev/ref/spec#Package_unsafe">Package unsafe</a>, <a href="https://go.dev/ref/spec#Size_and_alignment_guarantees">Size and alignment guarantees</a>, <a href="https://go.dev/ref/spec#Appendix">Appendix</a></td></tr></tbody></table></div></details>
+<details><summary>The memory model: every part</summary><div class="tbl"><table class="cmp cover" data-cover="mem"><thead><tr><th>Here</th><th>Official pages</th></tr></thead><tbody><tr><td><a href="#mem">The memory model</a></td><td><a href="https://go.dev/ref/mem#introduction">introduction</a>, <a href="https://go.dev/ref/mem#advice">advice</a>, <a href="https://go.dev/ref/mem#overview">overview</a>, <a href="https://go.dev/ref/mem#model">model</a>, <a href="https://go.dev/ref/mem#restrictions">restrictions</a>, <a href="https://go.dev/ref/mem#synchronization">synchronization</a>, <a href="https://go.dev/ref/mem#init">init</a>, <a href="https://go.dev/ref/mem#go">go</a>, <a href="https://go.dev/ref/mem#goexit">goexit</a>, <a href="https://go.dev/ref/mem#chan">chan</a>, <a href="https://go.dev/ref/mem#locks">locks</a>, <a href="https://go.dev/ref/mem#once">once</a>, <a href="https://go.dev/ref/mem#atomic">atomic</a>, <a href="https://go.dev/ref/mem#finalizer">finalizer</a>, <a href="https://go.dev/ref/mem#more">more</a>, <a href="https://go.dev/ref/mem#badsync">badsync</a>, <a href="https://go.dev/ref/mem#badcompiler">badcompiler</a>, <a href="https://go.dev/ref/mem#conclusion">conclusion</a></td></tr></tbody></table></div></details>
+<details><summary>The standard library: every package</summary><div class="tbl"><table class="cmp cover" data-cover="gostd"><thead><tr><th>Here</th><th>Official pages</th></tr></thead><tbody><tr><td><a href="#basics">First programs</a></td><td><a href="https://pkg.go.dev/builtin">builtin</a>, <a href="https://pkg.go.dev/fmt">fmt</a>, <a href="https://pkg.go.dev/math">math</a>, <a href="https://pkg.go.dev/math/rand">math/rand</a>, <a href="https://pkg.go.dev/math/rand/v2">math/rand/v2</a>, <a href="https://pkg.go.dev/math/big">math/big</a>, <a href="https://pkg.go.dev/math/cmplx">math/cmplx</a>, <a href="https://pkg.go.dev/time">time</a></td></tr>
+<tr><td><a href="#data">Slices, maps, strings and structs</a></td><td><a href="https://pkg.go.dev/bufio">bufio</a>, <a href="https://pkg.go.dev/bytes">bytes</a>, <a href="https://pkg.go.dev/strings">strings</a>, <a href="https://pkg.go.dev/strconv">strconv</a>, <a href="https://pkg.go.dev/slices">slices</a>, <a href="https://pkg.go.dev/maps">maps</a>, <a href="https://pkg.go.dev/cmp">cmp</a>, <a href="https://pkg.go.dev/sort">sort</a>, <a href="https://pkg.go.dev/unicode">unicode</a>, <a href="https://pkg.go.dev/unicode/utf8">unicode/utf8</a>, <a href="https://pkg.go.dev/unicode/utf16">unicode/utf16</a>, <a href="https://pkg.go.dev/container/heap">container/heap</a>, <a href="https://pkg.go.dev/container/list">container/list</a>, <a href="https://pkg.go.dev/container/ring">container/ring</a></td></tr>
+<tr><td><a href="#iface">Interfaces and errors</a></td><td><a href="https://pkg.go.dev/errors">errors</a>, <a href="https://pkg.go.dev/io">io</a>, <a href="https://pkg.go.dev/io/fs">io/fs</a>, <a href="https://pkg.go.dev/io/ioutil">io/ioutil</a>, <a href="https://pkg.go.dev/os">os</a>, <a href="https://pkg.go.dev/path">path</a>, <a href="https://pkg.go.dev/path/filepath">path/filepath</a></td></tr>
+<tr><td><a href="#b1">Build pulse, level 1: check once</a></td><td><a href="https://pkg.go.dev/flag">flag</a>, <a href="https://pkg.go.dev/net/url">net/url</a>, <a href="https://pkg.go.dev/net/http">net/http</a></td></tr>
+<tr><td><a href="#conc">Goroutines, channels and context</a></td><td><a href="https://pkg.go.dev/context">context</a>, <a href="https://pkg.go.dev/sync">sync</a></td></tr>
+<tr><td><a href="#test">Tests, tools and modules</a></td><td><a href="https://pkg.go.dev/testing">testing</a>, <a href="https://pkg.go.dev/testing/fstest">testing/fstest</a>, <a href="https://pkg.go.dev/testing/iotest">testing/iotest</a>, <a href="https://pkg.go.dev/testing/quick">testing/quick</a>, <a href="https://pkg.go.dev/testing/slogtest">testing/slogtest</a>, <a href="https://pkg.go.dev/testing/synctest">testing/synctest</a>, <a href="https://pkg.go.dev/testing/cryptotest">testing/cryptotest</a>, <a href="https://pkg.go.dev/net/http/httptest">net/http/httptest</a></td></tr>
+<tr><td><a href="#web">HTTP, JSON and templates</a></td><td><a href="https://pkg.go.dev/encoding">encoding</a>, <a href="https://pkg.go.dev/encoding/json">encoding/json</a>, <a href="https://pkg.go.dev/encoding/json/v2">encoding/json/v2</a>, <a href="https://pkg.go.dev/encoding/json/jsontext">encoding/json/jsontext</a>, <a href="https://pkg.go.dev/html">html</a>, <a href="https://pkg.go.dev/html/template">html/template</a>, <a href="https://pkg.go.dev/text/template">text/template</a>, <a href="https://pkg.go.dev/log">log</a>, <a href="https://pkg.go.dev/log/slog">log/slog</a>, <a href="https://pkg.go.dev/net/http/cookiejar">net/http/cookiejar</a>, <a href="https://pkg.go.dev/net/http/httputil">net/http/httputil</a>, <a href="https://pkg.go.dev/mime">mime</a>, <a href="https://pkg.go.dev/mime/multipart">mime/multipart</a>, <a href="https://pkg.go.dev/database/sql">database/sql</a>, <a href="https://pkg.go.dev/database/sql/driver">database/sql/driver</a>, <a href="https://pkg.go.dev/regexp">regexp</a>, <a href="https://pkg.go.dev/encoding/csv">encoding/csv</a>, <a href="https://pkg.go.dev/encoding/xml">encoding/xml</a></td></tr>
+<tr><td><a href="#b2">Build pulse, level 2: keep watching</a></td><td><a href="https://pkg.go.dev/os/exec">os/exec</a>, <a href="https://pkg.go.dev/os/signal">os/signal</a></td></tr>
+<tr><td><a href="#gen">Generics and iterators</a></td><td><a href="https://pkg.go.dev/iter">iter</a></td></tr>
+<tr><td><a href="#mem">The memory model</a></td><td><a href="https://pkg.go.dev/sync/atomic">sync/atomic</a></td></tr>
+<tr><td><a href="#perf">Runtime, memory and speed</a></td><td><a href="https://pkg.go.dev/runtime">runtime</a>, <a href="https://pkg.go.dev/runtime/debug">runtime/debug</a>, <a href="https://pkg.go.dev/runtime/metrics">runtime/metrics</a>, <a href="https://pkg.go.dev/runtime/pprof">runtime/pprof</a>, <a href="https://pkg.go.dev/runtime/trace">runtime/trace</a>, <a href="https://pkg.go.dev/runtime/race">runtime/race</a>, <a href="https://pkg.go.dev/runtime/coverage">runtime/coverage</a>, <a href="https://pkg.go.dev/net/http/pprof">net/http/pprof</a>, <a href="https://pkg.go.dev/expvar">expvar</a></td></tr>
+<tr><td><a href="#b3">Build pulse, level 3: ready for real use</a></td><td><a href="https://pkg.go.dev/embed">embed</a>, <a href="https://pkg.go.dev/crypto">crypto</a>, <a href="https://pkg.go.dev/crypto/rand">crypto/rand</a>, <a href="https://pkg.go.dev/crypto/subtle">crypto/subtle</a>, <a href="https://pkg.go.dev/crypto/sha256">crypto/sha256</a>, <a href="https://pkg.go.dev/crypto/hmac">crypto/hmac</a>, <a href="https://pkg.go.dev/crypto/pbkdf2">crypto/pbkdf2</a>, <a href="https://pkg.go.dev/time/tzdata">time/tzdata</a>, <a href="https://pkg.go.dev/compress/gzip">compress/gzip</a>, <a href="https://pkg.go.dev/uuid">uuid</a></td></tr>
+<tr><td><a href="#deep">Reflection, unsafe and cgo</a></td><td><a href="https://pkg.go.dev/reflect">reflect</a>, <a href="https://pkg.go.dev/unsafe">unsafe</a>, <a href="https://pkg.go.dev/runtime/cgo">runtime/cgo</a>, <a href="https://pkg.go.dev/unique">unique</a>, <a href="https://pkg.go.dev/weak">weak</a>, <a href="https://pkg.go.dev/structs">structs</a>, <a href="https://pkg.go.dev/math/bits">math/bits</a>, <a href="https://pkg.go.dev/simd">simd</a>, <a href="https://pkg.go.dev/simd/archsimd">simd/archsimd</a>, <a href="https://pkg.go.dev/syscall">syscall</a>, <a href="https://pkg.go.dev/syscall/js">syscall/js</a>, <a href="https://pkg.go.dev/plugin">plugin</a>, <a href="https://pkg.go.dev/hash/maphash">hash/maphash</a></td></tr>
+<tr><td><a href="#tool">Build with Go's own tools</a></td><td><a href="https://pkg.go.dev/go/ast">go/ast</a>, <a href="https://pkg.go.dev/go/build">go/build</a>, <a href="https://pkg.go.dev/go/build/constraint">go/build/constraint</a>, <a href="https://pkg.go.dev/go/constant">go/constant</a>, <a href="https://pkg.go.dev/go/doc">go/doc</a>, <a href="https://pkg.go.dev/go/doc/comment">go/doc/comment</a>, <a href="https://pkg.go.dev/go/format">go/format</a>, <a href="https://pkg.go.dev/go/importer">go/importer</a>, <a href="https://pkg.go.dev/go/parser">go/parser</a>, <a href="https://pkg.go.dev/go/printer">go/printer</a>, <a href="https://pkg.go.dev/go/scanner">go/scanner</a>, <a href="https://pkg.go.dev/go/token">go/token</a>, <a href="https://pkg.go.dev/go/types">go/types</a>, <a href="https://pkg.go.dev/go/version">go/version</a>, <a href="https://pkg.go.dev/text/template/parse">text/template/parse</a>, <a href="https://pkg.go.dev/text/scanner">text/scanner</a>, <a href="https://pkg.go.dev/regexp/syntax">regexp/syntax</a></td></tr>
+<tr><td><a href="#b4">Build pulse, level 4: from many places</a></td><td><a href="https://pkg.go.dev/net">net</a>, <a href="https://pkg.go.dev/net/netip">net/netip</a>, <a href="https://pkg.go.dev/net/http/httptrace">net/http/httptrace</a>, <a href="https://pkg.go.dev/crypto/tls">crypto/tls</a>, <a href="https://pkg.go.dev/crypto/x509">crypto/x509</a>, <a href="https://pkg.go.dev/crypto/x509/pkix">crypto/x509/pkix</a>, <a href="https://pkg.go.dev/crypto/ecdsa">crypto/ecdsa</a>, <a href="https://pkg.go.dev/crypto/ed25519">crypto/ed25519</a>, <a href="https://pkg.go.dev/encoding/binary">encoding/binary</a>, <a href="https://pkg.go.dev/encoding/pem">encoding/pem</a>, <a href="https://pkg.go.dev/encoding/asn1">encoding/asn1</a>, <a href="https://pkg.go.dev/encoding/hex">encoding/hex</a>, <a href="https://pkg.go.dev/encoding/base64">encoding/base64</a></td></tr>
+<tr><td>Look these up when a job needs them</td><td><a href="https://pkg.go.dev/archive/tar">archive/tar</a>, <a href="https://pkg.go.dev/archive/zip">archive/zip</a>, <a href="https://pkg.go.dev/compress/bzip2">compress/bzip2</a>, <a href="https://pkg.go.dev/compress/flate">compress/flate</a>, <a href="https://pkg.go.dev/compress/lzw">compress/lzw</a>, <a href="https://pkg.go.dev/compress/zlib">compress/zlib</a>, <a href="https://pkg.go.dev/encoding/ascii85">encoding/ascii85</a>, <a href="https://pkg.go.dev/encoding/base32">encoding/base32</a>, <a href="https://pkg.go.dev/encoding/gob">encoding/gob</a>, <a href="https://pkg.go.dev/hash">hash</a>, <a href="https://pkg.go.dev/hash/adler32">hash/adler32</a>, <a href="https://pkg.go.dev/hash/crc32">hash/crc32</a>, <a href="https://pkg.go.dev/hash/crc64">hash/crc64</a>, <a href="https://pkg.go.dev/hash/fnv">hash/fnv</a>, <a href="https://pkg.go.dev/image">image</a>, <a href="https://pkg.go.dev/image/color">image/color</a>, <a href="https://pkg.go.dev/image/color/palette">image/color/palette</a>, <a href="https://pkg.go.dev/image/draw">image/draw</a>, <a href="https://pkg.go.dev/image/gif">image/gif</a>, <a href="https://pkg.go.dev/image/jpeg">image/jpeg</a>, <a href="https://pkg.go.dev/image/png">image/png</a>, <a href="https://pkg.go.dev/index/suffixarray">index/suffixarray</a>, <a href="https://pkg.go.dev/mime/quotedprintable">mime/quotedprintable</a>, <a href="https://pkg.go.dev/net/mail">net/mail</a>, <a href="https://pkg.go.dev/net/smtp">net/smtp</a>, <a href="https://pkg.go.dev/net/textproto">net/textproto</a>, <a href="https://pkg.go.dev/net/rpc">net/rpc</a>, <a href="https://pkg.go.dev/net/rpc/jsonrpc">net/rpc/jsonrpc</a>, <a href="https://pkg.go.dev/net/http/cgi">net/http/cgi</a>, <a href="https://pkg.go.dev/net/http/fcgi">net/http/fcgi</a>, <a href="https://pkg.go.dev/log/syslog">log/syslog</a>, <a href="https://pkg.go.dev/os/user">os/user</a>, <a href="https://pkg.go.dev/text/tabwriter">text/tabwriter</a>, <a href="https://pkg.go.dev/debug/buildinfo">debug/buildinfo</a>, <a href="https://pkg.go.dev/debug/dwarf">debug/dwarf</a>, <a href="https://pkg.go.dev/debug/elf">debug/elf</a>, <a href="https://pkg.go.dev/debug/gosym">debug/gosym</a>, <a href="https://pkg.go.dev/debug/macho">debug/macho</a>, <a href="https://pkg.go.dev/debug/pe">debug/pe</a>, <a href="https://pkg.go.dev/debug/plan9obj">debug/plan9obj</a></td></tr>
+<tr><td>Cryptography. Use TLS unless you know why you need these</td><td><a href="https://pkg.go.dev/crypto/aes">crypto/aes</a>, <a href="https://pkg.go.dev/crypto/cipher">crypto/cipher</a>, <a href="https://pkg.go.dev/crypto/ecdh">crypto/ecdh</a>, <a href="https://pkg.go.dev/crypto/elliptic">crypto/elliptic</a>, <a href="https://pkg.go.dev/crypto/fips140">crypto/fips140</a>, <a href="https://pkg.go.dev/crypto/hkdf">crypto/hkdf</a>, <a href="https://pkg.go.dev/crypto/hpke">crypto/hpke</a>, <a href="https://pkg.go.dev/crypto/mldsa">crypto/mldsa</a>, <a href="https://pkg.go.dev/crypto/mlkem">crypto/mlkem</a>, <a href="https://pkg.go.dev/crypto/mlkem/mlkemtest">crypto/mlkem/mlkemtest</a>, <a href="https://pkg.go.dev/crypto/rsa">crypto/rsa</a>, <a href="https://pkg.go.dev/crypto/sha3">crypto/sha3</a>, <a href="https://pkg.go.dev/crypto/sha512">crypto/sha512</a>, <a href="https://pkg.go.dev/runtime/secret">runtime/secret</a></td></tr>
+<tr><td>Old, broken or replaced. Do not use them in new code</td><td><a href="https://pkg.go.dev/crypto/des">crypto/des</a>, <a href="https://pkg.go.dev/crypto/dsa">crypto/dsa</a>, <a href="https://pkg.go.dev/crypto/md5">crypto/md5</a>, <a href="https://pkg.go.dev/crypto/rc4">crypto/rc4</a>, <a href="https://pkg.go.dev/crypto/sha1">crypto/sha1</a></td></tr></tbody></table></div></details>
+</section>
+
+<section id="proof"><h2>21. Proof</h2>
+<p class="lede">You should not have to believe this page. Here is what was tested, and how you can test it yourself.</p>
+<ul><li><b>Every program runs.</b> Each one was built with the real compiler, and what it prints was compared with the page, ten times in a row. Programs that must crash were checked too, with the error shown.</li>
+<li><b>Every part has a place.</b> The three tables above were compared with the live spec, memory model and package list.</li>
+<li><b>Every link opens.</b></li>
+<li><b>The tool works.</b> <a href="https://github.com/wildtron/artifacts/tree/main/lang-tools/pulse">pulse</a> passes 12 acceptance checks against a real web server that goes up and down, and its own tests with the race detector on.</li>
+<li><b>The facts below</b> are in the sources, word for word.</li>
+</ul>
+<p>Run it: <code>git clone https://github.com/wildtron/artifacts &amp;&amp; cd artifacts/lang-tools &amp;&amp; python3 prove.py go</code></p>
+<div class="tbl"><table class="cmp facts"><thead><tr><th>Fact</th><th>The words in the source</th></tr></thead><tbody><tr><td>Deferred arguments are worked out at once</td><td><a data-says="Each time a &quot;defer&quot; statement executes, the function value and parameters to the call are evaluated as usual and saved anew but the actual function is not invoked." href="https://go.dev/ref/spec#Defer_statements">“Each time a "defer" statement executes, the function value and parameters to the call are evaluated as usual and saved anew but the actual function is not invoked.”</a></td></tr>
+<tr><td>A <code>select</code> with several ready cases picks at random</td><td><a data-says="a single one that can proceed is chosen via a uniform pseudo-random selection" href="https://go.dev/ref/spec#Select_statements">“a single one that can proceed is chosen via a uniform pseudo-random selection”</a></td></tr>
+<tr><td>A map has no order</td><td><a data-says="The iteration order over maps is not specified" href="https://go.dev/ref/spec#For_statements">“The iteration order over maps is not specified”</a></td></tr>
+<tr><td>The end of a goroutine gives no order</td><td><a data-says="The exit of a goroutine is not guaranteed to be synchronized before any event in the program." href="https://go.dev/ref/mem#goexit">“The exit of a goroutine is not guaranteed to be synchronized before any event in the program.”</a></td></tr>
+<tr><td>Do not be clever</td><td><a data-says="Don&#x27;t be clever." href="https://go.dev/ref/mem#advice">“Don't be clever.”</a></td></tr>
+<tr><td>Go 1.27 has generic methods</td><td><a data-says="Go 1.27 now supports generic methods" href="https://go.dev/doc/go1.27">“Go 1.27 now supports generic methods”</a></td></tr>
+<tr><td>But interface methods cannot have type parameters</td><td><a data-says="methods of interfaces may not declare type parameters" href="https://go.dev/doc/go1.27">“methods of interfaces may not declare type parameters”</a></td></tr>
+<tr><td><code>http.Client</code> has no time limit by default</td><td><a data-says="A Timeout of zero means no timeout." href="https://pkg.go.dev/net/http#Client">“A Timeout of zero means no timeout.”</a></td></tr>
+<tr><td>A goroutine leak profile exists since 1.27</td><td><a data-says="The new profile type, named goroutineleak" href="https://go.dev/doc/go1.27">“The new profile type, named goroutineleak”</a></td></tr></tbody></table></div>
+<h3>What is not proven</h3>
+<ul><li>The exercises, and levels 3 and 4 of <code>pulse</code>, are yours. The working version stops at level 2.</li>
+<li>Advice such as "accept interfaces, return concrete types" is judgement, not fact. The pass marks are my choice.</li>
+<li>Tests show that the programs do what the page says. They do not show that the guide suits you. The level checks are for that.</li>
+</ul>
+</section>
+
+<section id="next"><h2>22. Where to go next</h2>
+<ul><li><b>Keep using <code>pulse</code>.</b> Point it at your own sites today. Good next steps: an email sender, a terminal view (<a href="https://artifacts.sjf.gdn/tui-development.html">build one from scratch</a>), a public status page.</li>
+<li><b>Read good Go:</b> <a href="https://github.com/golang/go/tree/master/src">the standard library</a>, <a href="https://github.com/caddyserver/caddy">Caddy</a>, <a href="https://github.com/prometheus/prometheus">Prometheus</a>.</li>
+<li><b>Style:</b> <a href="https://google.github.io/styleguide/go/">Google's Go style guide</a>, <a href="https://go.dev/wiki/CodeReviewComments">review comments</a>.</li>
+<li><b>Stay up to date:</b> <a href="https://go.dev/blog/">the Go blog</a>, and the <a href="https://go.dev/doc/devel/release">release notes</a> twice a year.</li>
+<li><b>Go deeper into the machine:</b> <a href="https://artifacts.sjf.gdn/systems-programming.html">Systems Programming from Scratch</a>, and the sister guides for <a href="https://artifacts.sjf.gdn/rust.html">Rust</a> and <a href="https://artifacts.sjf.gdn/cpp.html">C++</a>.</li>
+</ul>
+</section>
+</main>
+</div>
+<script>
+(function(){
+  var KEY='go-guide-progress';
+  var state={};
+  try{state=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){state={};}
+  function save(){ try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){} }
+  var toc=document.getElementById('toc'), progs=[];
+  document.querySelectorAll('main > section').forEach(function(sec){
+    var a=document.createElement('a'), span=document.createElement('span'), li=document.createElement('li');
+    a.href='#'+sec.id; a.textContent=sec.querySelector('h2').textContent;
+    span.className='prog'; a.appendChild(span); li.appendChild(a); toc.appendChild(li);
+    sec.querySelectorAll('.ex[data-ex]').forEach(function(ex){
+      var box=document.createElement('input'), id=ex.getAttribute('data-ex');
+      box.type='checkbox'; box.dataset.id=id; box.checked=!!state[id];
+      box.setAttribute('aria-label','Done');
+      ex.classList.toggle('done',box.checked);
+      ex.querySelector('h4').prepend(box);
+      box.addEventListener('change',function(){ state[id]=box.checked; ex.classList.toggle('done',box.checked); save(); update(); });
+    });
+    progs.push([sec,span]);
+  });
+  function update(){
+    progs.forEach(function(p){
+      var all=p[0].querySelectorAll('input[data-id]'), done=p[0].querySelectorAll('input[data-id]:checked');
+      p[1].textContent=all.length?done.length+'/'+all.length:'';
+      p[1].classList.toggle('done',all.length>0&&done.length===all.length);
+    });
+    var all=document.querySelectorAll('input[data-id]').length, done=document.querySelectorAll('input[data-id]:checked').length;
+    document.getElementById('doneCount').textContent=done;
+    document.getElementById('totalCount').textContent=all;
+    document.getElementById('overallBar').style.width=(all?100*done/all:0)+'%';
+  }
+  var resetBtn=document.getElementById('resetBtn'), armed=null;
+  resetBtn.addEventListener('click',function(){
+    if(!armed){ resetBtn.textContent='Click again to clear'; armed=setTimeout(function(){ armed=null; resetBtn.textContent='Reset progress'; },3000); return; }
+    clearTimeout(armed); armed=null; resetBtn.textContent='Reset progress';
+    state={}; save();
+    document.querySelectorAll('input[data-id]').forEach(function(b){b.checked=false;});
+    document.querySelectorAll('.ex.done').forEach(function(e){e.classList.remove('done');});
+    update(); });
+  document.getElementById('themeBtn').addEventListener('click',function(){
+    var r=document.documentElement, cur=r.getAttribute('data-theme');
+    var dark=cur?cur==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    r.setAttribute('data-theme',dark?'light':'dark'); });
+  update();
+})();
+</script>
+<script>
+// Level checks: add up the points, remember them, and say whether it is a pass.
+(function(){
+  var KEY='go-guide-scores', saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  document.querySelectorAll('.score').forEach(function(box){
+    var id=box.dataset.gate, need=+box.dataset.need, sel=[].slice.call(box.querySelectorAll('select'));
+    (saved[id]||[]).forEach(function(v,i){ if(sel[i]) sel[i].value=v; });
+    function show(){
+      var v=sel.map(function(s){return +s.value;}), sum=v.reduce(function(a,b){return a+b;},0);
+      var zero=v.slice(1,-1).some(function(x){return x===0;});
+      box.querySelector('.got').textContent=sum;
+      box.querySelector('.verdict').textContent= sum===0?'Pass mark: '+need+', with no Part B row at 0.'
+        : sum<need?'Not yet: '+(need-sum)+' more to pass. Go back to your lowest row.'
+        : zero?'Enough points, but a Part B row is at 0, so this is not a pass yet.' : 'Pass. Tick the box below and go on.';
+      saved[id]=v;
+    }
+    sel.forEach(function(s){ s.addEventListener('change',function(){ show(); try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){} }); });
+    show();
+    document.getElementById('resetBtn').addEventListener('click',function(){ setTimeout(function(){
+      if(document.getElementById('resetBtn').textContent!=='Reset progress') return;   // first click only arms it
+      sel.forEach(function(s){s.value='0';}); show(); try{localStorage.removeItem(KEY);}catch(e){} },0); });
+  });
+})();
+</script>
+<script id="md3-game" data-page="go.html">
+// XP, levels, streak and badges for every page. It only reads the checkboxes each page already has
+// and keeps its own tally in localStorage 'game'; the pages keep saving their ticks as before.
+(function (root) {
+    'use strict';
+    const PTS = { beginner: 10, intermediate: 20, hard: 30 };
+
+    // Page tally: done = ticked id -> points, seen = every id ever shown. Ids not on screen (a filtered list) are kept.
+    function merge(page, boxes, sections = (page && page.sections) || 0) {
+        const done = { ...(page && page.done) }, seen = { ...(page && page.seen) };
+        for (const b of boxes) {
+            seen[b.id] = 1;
+            if (b.on) done[b.id] = b.pts; else delete done[b.id];
+        }
+        return { done, seen, sections };
+    }
+    const level = (xp) => Math.floor((1 + Math.sqrt(1 + xp / 12.5)) / 2);
+    const floorXp = (l) => 50 * l * (l - 1);
+    const dayBefore = (d) => new Date(Date.parse(d + 'T00:00:00Z') - 864e5).toISOString().slice(0, 10);
+    function streak(days, today) {
+        const has = new Set(days);
+        let d = has.has(today) ? today : dayBefore(today), n = 0;
+        while (has.has(d)) { n++; d = dayBefore(d); }
+        return n;
+    }
+    function stats(store, today) {
+        const pages = Object.values(store.pages || {});
+        let xp = 0, ticks = 0, sections = 0, started = 0, cleared = 0;
+        for (const p of pages) {
+            const got = Object.values(p.done);
+            xp += got.reduce((a, b) => a + b, 0);
+            ticks += got.length;
+            sections += p.sections || 0;
+            if (got.length) started++;
+            if (got.length && got.length >= Object.keys(p.seen).length) cleared++;
+        }
+        const run = streak(store.days || [], today);
+        const badges = [
+            ['First step', 'Tick your first item', ticks >= 1],
+            ['Ten down', '10 items', ticks >= 10],
+            ['Fifty', '50 items', ticks >= 50],
+            ['Century', '100 items', ticks >= 100],
+            ['On a roll', '3 days in a row', run >= 3],
+            ['Full week', '7 days in a row', run >= 7],
+            ['Explorer', 'Ticks on 3 different guides', started >= 3],
+            ['Chapter closed', 'Every item in one section', sections >= 1],
+            ['Page cleared', 'Every item on one page', cleared >= 1],
+        ].map(([name, how, got]) => ({ name, how, got }));
+        const l = level(xp);
+        return { xp, ticks, level: l, into: xp - floorXp(l), span: floorXp(l + 1) - floorXp(l), streak: run, badges };
+    }
+    root.Game = { merge, stats, streak, level };
+    if (typeof document === 'undefined') return;
+
+    // --- page side ---
+    const KEY = 'game';
+    const me = document.getElementById('md3-game').dataset.page;   // set by build.js
+    const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+    const save = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* private mode: XP lasts until reload */ } };
+    const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+    const boxes = () => [...document.querySelectorAll('input[type=checkbox]')];
+    let last = null;
+
+    const hud = document.createElement('details');
+    hud.className = 'xp';
+    hud.innerHTML = '<summary></summary><div class="xp-panel"><div class="xp-bar"><span></span></div><p class="xp-next"></p><ul></ul></div>';
+    const toast = document.createElement('div');
+    toast.className = 'xp-toast';
+    toast.setAttribute('role', 'status');
+
+    function paint(store) {
+        const s = stats(store, today());
+        hud.querySelector('summary').textContent = `Lv ${s.level} · ${s.xp} XP` + (s.streak ? ` · 🔥 ${s.streak}` : '');
+        hud.querySelector('.xp-bar span').style.width = (100 * s.into / s.span) + '%';
+        hud.querySelector('.xp-next').textContent = `${s.span - s.into} XP to level ${s.level + 1}`;
+        hud.querySelector('ul').innerHTML = s.badges.map((b) => `<li class="${b.got ? 'got' : ''}">${b.got ? '★' : '☆'} <b>${b.name}</b> — ${b.how}</li>`).join('');
+        document.querySelectorAll('.card[href]').forEach((card) => {
+            const p = (store.pages || {})[card.getAttribute('href')];
+            let tag = card.querySelector('.xp-card');
+            if (!p || !Object.keys(p.done).length) { if (tag) tag.remove(); return; }
+            if (!tag) { tag = document.createElement('span'); tag.className = 'xp-card'; card.querySelector('.open').before(tag); }
+            tag.textContent = `★ ${Object.keys(p.done).length} of ${Object.keys(p.seen).length} done`;
+        });
+        if (last) {
+            const news = s.badges.filter((b, i) => b.got && !last.badges[i].got).map((b) => `Badge: ${b.name}`);
+            if (s.level > last.level) news.unshift(`Level ${s.level}!`);
+            if (news.length) { toast.textContent = news.join(' · '); toast.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => toast.classList.remove('on'), 3500); }
+        }
+        last = s;
+    }
+
+    function sync(ticked) {
+        const store = load();
+        store.pages = store.pages || {};
+        const all = boxes();
+        if (all.length) {
+            const list = all.map((el, i) => {
+                const tag = el.closest('.ex') && el.closest('.ex').querySelector('.tag');
+                return { id: el.dataset.id || el.id || 'n' + i, on: el.checked, pts: PTS[tag && tag.textContent.trim()] || 10 };
+            });
+            const sections = [...document.querySelectorAll('main section')].filter((sec) => {
+                const own = sec.querySelectorAll('input[type=checkbox]');
+                return own.length > 1 && [...own].every((b) => b.checked);
+            }).length;
+            store.pages[me] = merge(store.pages[me], list, sections);
+        }
+        if (ticked) store.days = [...new Set([...(store.days || []), today()])].slice(-60);
+        save(store);
+        paint(store);
+    }
+
+    const bar = document.querySelector('.md3-bar') || document.querySelector('.hero') || document.body;
+    bar.append(hud);
+    document.body.append(toast);
+    sync(false);
+    // After the page's own handlers have run (they may redraw the list).
+    document.addEventListener('change', (e) => { if (e.target.type === 'checkbox') setTimeout(sync, 0, e.target.checked); });
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest || !e.target.closest('button')) return;
+        const reset = /^reset/i.test(e.target.closest('button').id);
+        setTimeout(() => {
+            // Reset leaves nothing ticked: forget the whole page, including items a filter is hiding.
+            if (reset && boxes().length && !boxes().some((b) => b.checked)) { const s = load(); if (s.pages) delete s.pages[me]; save(s); }
+            sync(false);
+        }, 0);
+    });
+    root.addEventListener('pageshow', () => sync(false));    // back button: the index shows fresh numbers
+})(this);
+</script>
+</body>
+</html>

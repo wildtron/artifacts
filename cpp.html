@@ -1,0 +1,1663 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C++ from Beginner to Expert</title>
+<meta name="claude:search" content="A complete self-study course for modern C++, from first program to templates, coroutines, atomics, SIMD, modules and C++26 reflection. The reader builds sift, a fast query tool for CSV and log files, in four levels, with exercises, level checks, progress boxes and a map of the whole language reference. A long reading page with a side menu.">
+<meta name="description" content="Learn modern C++, from the first program to templates, coroutines, atomics, SIMD and C++26 reflection, while you build sift, a fast query tool for big CSV and log files. Every program on the page is tested, and the whole language reference has a place.">
+<meta name="category" content="Programming">
+<style>
+.uses{color:var(--ink)}
+.warn{background:var(--accent-soft);border-radius:8px;padding:10px 14px}
+ol.steps > li{margin:0 0 18px}
+ol.steps p{margin:4px 0}
+.lang{margin-bottom:0} pre.out{border-left:4px solid var(--md-sys-color-success);border-radius:0 12px 12px 0} pre.err{border-left:4px solid var(--md-sys-color-error);border-radius:0 12px 12px 0}
+.cover td:nth-child(2){min-width:240px} .cover td:first-child,.facts td:first-child{white-space:normal}
+.score table.cmp td:first-child{white-space:normal} .score table.cmp td:last-child{white-space:nowrap}
+.score select{font:inherit;min-height:40px;min-width:64px;padding:4px 8px;border-radius:8px;background:var(--md-sys-color-surface);color:inherit;border:1px solid var(--md-sys-color-outline)}
+</style>
+<style id="md3">
+/* Material Design 3 theme for every page on artifacts.sjf.gdn.
+   build.js copies this file into each page (as a style element with id md3), so edit it here, then
+   run `node build.js`. Colours are the M3 baseline scheme; each page's own variable names are
+   mapped onto the M3 colour roles at the bottom, so the pages keep their layouts. */
+@import url("https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..700&family=Roboto+Mono:wght@400;500&display=swap");
+
+:root{
+  --md-font:"Roboto Flex",Roboto,system-ui,sans-serif;
+  --md-mono:"Roboto Mono",ui-monospace,monospace;
+  --md-shape-xs:4px; --md-shape-s:8px; --md-shape-m:12px; --md-shape-l:16px; --md-shape-xl:28px;
+  --md-elev-1:0 1px 2px rgb(0 0 0/.3),0 1px 3px 1px rgb(0 0 0/.15);
+  --md-elev-2:0 1px 2px rgb(0 0 0/.3),0 2px 6px 2px rgb(0 0 0/.15);
+  color-scheme:light;
+  --md-sys-color-primary:#6750a4; --md-sys-color-on-primary:#fff;
+  --md-sys-color-primary-container:#eaddff; --md-sys-color-on-primary-container:#21005d;
+  --md-sys-color-secondary:#625b71; --md-sys-color-secondary-container:#e8def8; --md-sys-color-on-secondary-container:#1d192b;
+  --md-sys-color-tertiary:#7d5260; --md-sys-color-tertiary-container:#ffd8e4; --md-sys-color-on-tertiary-container:#31111d;
+  --md-sys-color-error:#b3261e; --md-sys-color-error-container:#f9dedc;
+  --md-sys-color-success:#386a20; --md-sys-color-success-container:#b8f397;
+  --md-sys-color-warning:#7c5800;
+  --md-sys-color-surface:#fef7ff; --md-sys-color-on-surface:#1d1b20; --md-sys-color-on-surface-variant:#49454f;
+  --md-sys-color-surface-container-lowest:#fff; --md-sys-color-surface-container-low:#f7f2fa;
+  --md-sys-color-surface-container:#f3edf7; --md-sys-color-surface-container-high:#ece6f0;
+  --md-sys-color-surface-container-highest:#e6e0e9;
+  --md-sys-color-outline:#79747e; --md-sys-color-outline-variant:#cac4d0;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --md-sys-color-primary:#d0bcff; --md-sys-color-on-primary:#381e72;
+    --md-sys-color-primary-container:#4f378b; --md-sys-color-on-primary-container:#eaddff;
+    --md-sys-color-secondary:#ccc2dc; --md-sys-color-secondary-container:#4a4458; --md-sys-color-on-secondary-container:#e8def8;
+    --md-sys-color-tertiary:#efb8c8; --md-sys-color-tertiary-container:#633b48; --md-sys-color-on-tertiary-container:#ffd8e4;
+    --md-sys-color-error:#f2b8b5; --md-sys-color-error-container:#8c1d18;
+    --md-sys-color-success:#9dd67d; --md-sys-color-success-container:#205107;
+    --md-sys-color-warning:#f6be48;
+    --md-sys-color-surface:#141218; --md-sys-color-on-surface:#e6e0e9; --md-sys-color-on-surface-variant:#cac4d0;
+    --md-sys-color-surface-container-lowest:#0f0d13; --md-sys-color-surface-container-low:#1d1b20;
+    --md-sys-color-surface-container:#211f26; --md-sys-color-surface-container-high:#2b2930;
+    --md-sys-color-surface-container-highest:#36343b;
+    --md-sys-color-outline:#938f99; --md-sys-color-outline-variant:#49454f;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --md-sys-color-primary:#d0bcff; --md-sys-color-on-primary:#381e72;
+  --md-sys-color-primary-container:#4f378b; --md-sys-color-on-primary-container:#eaddff;
+  --md-sys-color-secondary:#ccc2dc; --md-sys-color-secondary-container:#4a4458; --md-sys-color-on-secondary-container:#e8def8;
+  --md-sys-color-tertiary:#efb8c8; --md-sys-color-tertiary-container:#633b48; --md-sys-color-on-tertiary-container:#ffd8e4;
+  --md-sys-color-error:#f2b8b5; --md-sys-color-error-container:#8c1d18;
+  --md-sys-color-success:#9dd67d; --md-sys-color-success-container:#205107;
+  --md-sys-color-warning:#f6be48;
+  --md-sys-color-surface:#141218; --md-sys-color-on-surface:#e6e0e9; --md-sys-color-on-surface-variant:#cac4d0;
+  --md-sys-color-surface-container-lowest:#0f0d13; --md-sys-color-surface-container-low:#1d1b20;
+  --md-sys-color-surface-container:#211f26; --md-sys-color-surface-container-high:#2b2930;
+  --md-sys-color-surface-container-highest:#36343b;
+  --md-sys-color-outline:#938f99; --md-sys-color-outline-variant:#49454f;
+}
+
+/* Each page family's own variables -> M3 roles. Triple :root beats the pages' own
+   light and dark rules, whatever order they come in. */
+:root:root:root{
+  --bg:var(--md-sys-color-surface);
+  --surface:var(--md-sys-color-surface-container-low);
+  --card:var(--md-sys-color-surface-container-low);
+  --side:var(--md-sys-color-surface-container-low);
+  --node:var(--md-sys-color-surface-container-lowest);
+  --row:var(--md-sys-color-surface-container);
+  --ink:var(--md-sys-color-on-surface);
+  --fg:var(--md-sys-color-on-surface);
+  --muted:var(--md-sys-color-on-surface-variant);
+  --line:var(--md-sys-color-outline-variant);
+  --accent:var(--md-sys-color-primary);
+  --accent-soft:var(--md-sys-color-primary-container);
+  --chip:var(--md-sys-color-secondary-container);
+  --code-bg:var(--md-sys-color-surface-container-highest);
+  --code:var(--md-sys-color-surface-container-highest);
+  --track-a:var(--md-sys-color-secondary);
+  --track-b:var(--md-sys-color-success);
+  --ok:var(--md-sys-color-success);
+  --ok-soft:var(--md-sys-color-success-container);
+  --danger:var(--md-sys-color-error);
+  --danger-soft:var(--md-sys-color-error-container);
+  --warn:var(--md-sys-color-warning);
+  --font:var(--md-font);
+  --mono:var(--md-mono);
+}
+
+/* Colours that only some pages use, as M3 roles or extended colours. */
+:root:root:root{
+  --pg:var(--md-sys-color-primary); --my:var(--md-sys-color-warning); --ora:var(--md-sys-color-error);
+  --blue:#0b57d0; --blue-bg:#d3e3fd; --red:var(--md-sys-color-error); --red-bg:var(--md-sys-color-error-container);
+  --purple:var(--md-sys-color-primary); --purple-bg:var(--md-sys-color-primary-container); --on-team:#fff;
+}
+@media (prefers-color-scheme:dark){:root:root:root:not([data-theme="light"]){--blue:#a8c7fa;--blue-bg:#0842a0;--on-team:#1d1b20}}
+:root:root:root[data-theme="dark"]{--blue:#a8c7fa;--blue-bg:#0842a0;--on-team:#1d1b20}
+
+/* ---------- The shared shell: every page gets this layout, type scale and set of components. ---------- */
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--md-bar-h)}
+body{margin:0;background:var(--md-sys-color-surface);color:var(--md-sys-color-on-surface);font:400 16px/1.6 var(--md-font)}
+a{color:var(--md-sys-color-primary);text-underline-offset:2px;overflow-wrap:anywhere}
+code{font:400 .88em var(--md-mono);background:var(--md-sys-color-surface-container-highest);padding:1px 6px;border-radius:var(--md-shape-xs)}
+h1,h2,h3,h4{font-family:var(--md-font);letter-spacing:0;text-wrap:balance}
+h1{font:400 36px/44px var(--md-font);margin:0 0 8px}
+h2{font:400 28px/36px var(--md-font);margin:0 0 12px;scroll-margin-top:16px}
+h3{font:500 20px/28px var(--md-font);margin:28px 0 10px;scroll-margin-top:16px}
+h4{font:500 16px/24px var(--md-font);margin:20px 0 6px}
+button{font:500 14px/20px var(--md-font);letter-spacing:.1px;height:32px;padding:0 14px;border-radius:var(--md-shape-s);cursor:pointer;
+  background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);border:0}
+button:hover{box-shadow:var(--md-elev-1)}
+
+/* page frame: navigation drawer + content column */
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr);max-width:1320px;margin:0 auto}
+nav{position:sticky;top:var(--md-bar-h);height:calc(100vh - var(--md-bar-h));overflow-y:auto;padding:20px 12px 24px;
+  background:none;border:0;border-right:1px solid var(--md-sys-color-outline-variant)}
+nav .brand{font:500 22px/28px var(--md-font);padding:0 12px;margin-bottom:4px}
+nav .overall{font:400 12px/16px var(--md-font);color:var(--md-sys-color-on-surface-variant);padding:0 12px;margin-bottom:8px}
+nav .bar,.pbar{height:4px;margin:0 12px 16px;border-radius:2px;overflow:hidden;background:var(--md-sys-color-secondary-container)}
+nav .bar span,.pbar i{display:block;height:100%;width:0;background:var(--md-sys-color-primary);transition:width .3s}
+nav ul{list-style:none;margin:0;padding:0}
+nav li a,nav .links a{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border-radius:20px;
+  color:var(--md-sys-color-on-surface-variant);text-decoration:none;font:500 14px/20px var(--md-font);letter-spacing:.1px}
+nav li a:hover,nav .links a:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent);color:var(--md-sys-color-on-surface)}
+nav li a:focus-visible{background:var(--md-sys-color-secondary-container)}
+nav li.part{font:500 12px/16px var(--md-font);letter-spacing:.5px;text-transform:uppercase;color:var(--md-sys-color-on-surface-variant);padding:16px 12px 4px}
+.prog{font-size:12px;color:var(--md-sys-color-on-surface-variant);font-variant-numeric:tabular-nums;white-space:nowrap}
+.prog.done{color:var(--md-sys-color-success);font-weight:500}
+nav .tools{margin:16px 12px 0;display:flex;gap:8px;flex-wrap:wrap}
+main{padding:32px 48px 80px;min-width:0}
+header.hero{margin-bottom:24px}
+header.hero h1{font:400 36px/44px var(--md-font);margin:0 0 8px}
+header.hero p{color:var(--md-sys-color-on-surface-variant);margin:0 0 6px}
+.uses{color:var(--md-sys-color-on-surface)}
+.lede{font-size:18px;line-height:28px;color:var(--md-sys-color-on-surface-variant);margin-top:0}
+
+/* content cards */
+main > section,section.module,section.block{background:var(--md-sys-color-surface-container-low);border:0;border-radius:var(--md-shape-l);
+  padding:24px 28px;margin:16px 0;scroll-margin-top:12px}
+main > section > h2:first-child,section.module > h2:first-child,section.block > h2:first-child{margin-top:0}
+pre{background:var(--md-sys-color-surface-container-highest);padding:12px 16px;border-radius:var(--md-shape-m);overflow-x:auto;font-size:13px;line-height:1.5;margin:8px 0}
+pre code{background:none;padding:0;word-break:normal}
+main p code,main li code,main td code{overflow-wrap:anywhere;word-break:break-word}
+code,pre{font-variant-ligatures:none}
+.tbl{overflow-x:auto;margin:10px 0 16px;border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-shape-m)}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:20px}
+th,td{text-align:left;padding:10px 14px;vertical-align:top;border-bottom:1px solid var(--md-sys-color-outline-variant)}
+th{background:var(--md-sys-color-surface-container-high);font-weight:500;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:first-child code,table.cmp td:first-child,table.cmp th:first-child{white-space:nowrap}
+.note{background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container);border-radius:var(--md-shape-m);padding:12px 16px}
+.note a,.note code{color:inherit}
+details{border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-shape-m);padding:8px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:500}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0}
+.flow span{position:relative;border:1px solid var(--md-sys-color-outline);border-radius:var(--md-shape-s);padding:4px 12px;font:500 14px/24px var(--md-font)}
+.flow span:not(:last-child)::after{content:"→";position:absolute;left:100%;margin-left:5px;color:var(--md-sys-color-primary)}
+.flow span:not(:last-child){margin-right:22px}
+.src{margin:14px 0 -4px;font:500 12px/16px var(--md-mono);color:var(--md-sys-color-on-surface-variant)}
+main li{margin:3px 0}
+dl div{padding:8px 0;border-bottom:1px solid var(--md-sys-color-outline-variant)}
+dt{font-weight:500}dd{margin:0;color:var(--md-sys-color-on-surface-variant)}
+ul.checklist{list-style:none;padding:0;margin:8px 0 16px}
+li.task label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:var(--md-shape-s);cursor:pointer}
+li.task label:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent)}
+li.task input{margin-top:4px;width:18px;height:18px;flex:none}
+li.task input:checked + span{color:var(--md-sys-color-on-surface-variant);text-decoration:line-through}
+
+/* exercises */
+.exhead{margin-top:28px;padding-top:12px;border-top:1px solid var(--md-sys-color-outline-variant);font:500 20px/28px var(--md-font)}
+.ex{border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-shape-m);padding:16px 20px;margin:14px 0;background:var(--md-sys-color-surface)}
+.ex.done{opacity:.65}
+.ex h4{display:flex;align-items:center;gap:10px;margin:0 0 6px;font:500 16px/24px var(--md-font)}
+.ex h4 input{width:18px;height:18px;flex:none;margin:0}
+.ex .num{font:500 12px/20px var(--md-mono);background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container);border-radius:var(--md-shape-xs);padding:0 8px}
+.ex .tag{font:500 12px/20px var(--md-font);color:var(--md-sys-color-on-surface-variant);border:1px solid var(--md-sys-color-outline);border-radius:var(--md-shape-s);padding:0 8px}
+.ex > p{margin:4px 0 8px}
+.ex details{background:var(--md-sys-color-surface-container-low)}
+.expect .lbl{font:500 12px/16px var(--md-font);text-transform:uppercase;letter-spacing:.5px;color:var(--md-sys-color-on-surface-variant);margin-top:10px}
+.out td{font:400 13px var(--md-mono);white-space:pre}
+.out th{font:500 12px var(--md-mono)}
+.rows,.more{font-size:12px;color:var(--md-sys-color-on-surface-variant);margin:-8px 0 6px}
+.lang{font:500 12px/16px var(--md-font);color:var(--md-sys-color-on-surface-variant);margin-top:8px}
+pre.err{color:var(--md-sys-color-error);white-space:pre-wrap}
+.why{font-size:14px;color:var(--md-sys-color-on-surface-variant);margin:8px 0 0}
+details .why{margin:0}
+.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.vs > div > b{display:block;font-size:13px;margin-top:6px}
+
+/* filters and project cards used by the roadmap and curriculum pages */
+nav .barrow{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:0 12px 12px;font-size:14px}
+nav .links{display:flex;flex-direction:column;margin-top:8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:32px;padding:0 12px;border:1px solid var(--md-sys-color-outline);background:none;color:var(--md-sys-color-on-surface-variant);border-radius:var(--md-shape-s);font:500 14px/30px var(--md-font);box-shadow:none}
+.chip:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent);box-shadow:none}
+.chip.on{background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);border-color:transparent}
+button.link{background:none;color:var(--md-sys-color-primary);padding:0 10px;border-radius:20px}
+button.link:hover{background:color-mix(in srgb,var(--md-sys-color-primary) 8%,transparent);box-shadow:none}
+.phase{background:var(--md-sys-color-surface-container-low);border-radius:var(--md-shape-l);padding:24px 28px;margin:16px 0}
+main > #pre:not(:empty),main > #post:not(:empty){background:var(--md-sys-color-surface-container-low);border-radius:var(--md-shape-l);padding:24px 28px;margin:16px 0}
+.phase > h2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:0}
+.phase details.proj{background:var(--md-sys-color-surface)}
+footer{color:var(--md-sys-color-on-surface-variant);font-size:14px;margin-top:24px}
+
+/* "Plan in pseudocode", with the real code behind a hint that opens one line at a time */
+.plan{margin:8px 0 0}
+.plan-t{font:500 12px/16px var(--md-font);text-transform:uppercase;letter-spacing:.5px;color:var(--md-sys-color-on-surface-variant);margin:8px 0 2px}
+pre.pseudo{background:var(--md-sys-color-surface-container-high);border-left:4px solid var(--md-sys-color-primary);border-radius:0 var(--md-shape-m) var(--md-shape-m) 0}
+details.hint{border-style:dashed;margin:6px 0 12px}
+details.hint pre{margin:4px 0}
+.hintbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 2px}
+.hintbar button:disabled{opacity:.45;cursor:default;box-shadow:none}
+.h-count{font-size:12px;color:var(--md-sys-color-on-surface-variant)}
+.hint .ln.off{display:none}
+
+@media (max-width:860px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--md-sys-color-outline-variant);padding:16px 12px}
+  main{padding:20px 12px 60px}
+  main > section,section.module,section.block{padding:18px 16px}
+  .ex{padding:12px 14px}
+  h1,header.hero h1{font-size:30px;line-height:38px}
+}
+@media print{
+  nav{display:none}.layout{display:block}main{padding:0}
+  details{border:0;padding:0}details > *{display:block}
+  main > section,section.module,section.block{break-inside:auto}
+  a{color:inherit}
+}
+
+/* Top app bar with the way back to the index (added by build.js). */
+.md3-bar{position:sticky;top:0;z-index:50;box-sizing:border-box;height:64px;display:flex;align-items:center;gap:8px;padding:8px max(16px,env(safe-area-inset-left));
+  background:var(--md-sys-color-surface-container);color:var(--md-sys-color-on-surface);font-family:var(--md-font)}
+/* The bar stays put, so everything else that sticks or jumps must start below it. */
+:root{--md-bar-h:64px}
+.md3-home{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 12px;border-radius:20px;
+  color:var(--md-sys-color-on-secondary-container);background:var(--md-sys-color-secondary-container);
+  font:500 14px/20px var(--md-font);letter-spacing:.1px;text-decoration:none}
+.md3-home:hover{box-shadow:var(--md-elev-1)}
+.md3-home svg{width:20px;height:20px;fill:currentColor}
+.md3-bar .md3-title{font:400 22px/28px var(--md-font);margin-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:600px){.md3-bar .md3-title{display:none}}
+@media print{.md3-bar{display:none}}
+
+/* algorithm study: definition boxes and the ratio explorer */
+.def{background:var(--md-sys-color-surface-container-high);border-left:4px solid var(--md-sys-color-primary);border-radius:0 var(--md-shape-m) var(--md-shape-m) 0;padding:12px 16px;margin:10px 0}
+.explorer{border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-shape-m);padding:12px 16px;margin:14px 0}
+.explorer select{font:inherit;padding:4px 8px;border-radius:8px;background:var(--md-sys-color-surface);color:inherit;border:1px solid var(--md-sys-color-outline)}
+.exrow label{margin-right:12px}
+
+/* XP, level and badges (theme/game.js) */
+.md3-bar .xp,.hero .xp,.xp{margin:0 0 0 auto;padding:0;border:0;background:none;box-shadow:none;position:relative;font:500 14px/20px var(--md-font)}
+.xp summary{cursor:pointer;list-style:none;white-space:nowrap;padding:6px 14px;border-radius:16px;background:var(--md-sys-color-secondary-container,var(--md-sys-color-surface-container-high));color:var(--md-sys-color-on-surface)}
+.xp summary::-webkit-details-marker{display:none}
+.xp-panel{position:absolute;right:0;top:calc(100% + 8px);width:min(320px,90vw);z-index:40;padding:12px 16px;border-radius:var(--md-shape-m);background:var(--md-sys-color-surface-container-high);color:var(--md-sys-color-on-surface);box-shadow:var(--md-elev-2);font-weight:400}
+.xp-panel ul{list-style:none;margin:8px 0 0;padding:0}
+.xp-panel li{margin:4px 0;opacity:.6}.xp-panel li.got{opacity:1}
+.xp-panel p{margin:6px 0;font-size:12px}
+.xp-bar{height:8px;border-radius:4px;overflow:hidden;background:var(--md-sys-color-outline-variant)}
+.xp-bar span{display:block;height:100%;background:var(--md-sys-color-primary);transition:width .4s}
+.hero .xp{display:inline-block;margin:0 0 0 16px}
+.hero .xp-panel{left:0;right:auto}
+.card .xp-card{font:500 12px/16px var(--md-font);color:var(--md-sys-color-primary)}
+.xp-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:50;padding:12px 20px;border-radius:12px;background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary);font:500 14px/20px var(--md-font);transition:opacity .3s,transform .3s}
+.xp-toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.xp-toast,.xp-bar span{transition:none}}
+.xp summary{margin:0}
+</style>
+</head>
+<body><!--md3-bar--><header class="md3-bar"><a class="md3-home" href="https://artifacts.sjf.gdn/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg>All pages</a><span class="md3-title">C++ from Beginner to Expert</span></header><!--/md3-bar-->
+<div class="layout">
+<nav aria-label="Contents">
+  <div class="brand">C++ from Beginner to Expert</div>
+  <div class="overall"><span id="doneCount">0</span> of <span id="totalCount">0</span> exercises done</div>
+  <div class="bar"><span id="overallBar"></span></div>
+  <ul id="toc"></ul>
+  <div class="tools"><button id="themeBtn" type="button">Light / dark</button><button id="resetBtn" type="button">Reset progress</button></div>
+</nav>
+<main>
+<header class="hero">
+<h1>C++ from Beginner to Expert</h1>
+<p>One language, one tool, four levels. You build <code>sift</code>, which answers questions about big CSV and log files in a small query language. Each level ends with a check that shows whether you are ready for the next one.</p>
+<p class="uses"><b>Checked with:</b> GCC 16.2 with <code>-std=c++26</code> on Linux x86-64. Parts that need a newer standard than C++23 say so.</p>
+</header>
+
+<section id="start"><h2>0. How to use this</h2>
+<p class="lede">C++ is big and old. This guide teaches the modern part first, and the old parts when you can judge them.</p>
+<h3>Is there one tutorial that covers everything?</h3>
+<p>No. The best free one, learncpp.com, is excellent for the language basics, and then stops. The rest is spread over a reference, a set of guidelines, books and talks. This guide puts it in one order, adds tested examples, and gives you one project that needs all of it.</p>
+<div class="tbl"><table class="cmp"><thead><tr><th>Stage</th><th>Best free source</th><th>What it leaves out</th></tr></thead><tbody><tr><td>Beginner</td><td><a href="https://www.learncpp.com/">learncpp.com</a></td><td>Concurrency, coroutines, modules, allocators, most of the library</td></tr>
+<tr><td>Intermediate</td><td><a href="https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines">C++ Core Guidelines</a></td><td>They give rules, they do not teach in order</td></tr>
+<tr><td>Advanced</td><td><a href="https://en.cppreference.com/cpp/language">cppreference</a>, <a href="https://www.youtube.com/@CppCon">CppCon talks</a></td><td>A reference explains all and stresses nothing</td></tr>
+<tr><td>Expert</td><td><a href="https://eel.is/c++draft/">The draft standard</a>, <a href="https://godbolt.org/">Compiler Explorer</a></td><td>Written for people who write compilers</td></tr></tbody></table></div>
+<h3>What you build</h3>
+<div class="tbl"><table class="cmp"><thead><tr><th>Level</th><th><code>sift</code> can now</th><th>You learn</th></tr></thead><tbody><tr><td>Beginner</td><td>Read CSV, choose columns, filter rows</td><td>Values, references, classes, containers, RAII</td></tr>
+<tr><td>Intermediate</td><td>Run queries: <code>where</code>, <code>group by</code>, <code>order by</code>, <code>limit</code></td><td>Ownership, moves, variants, algorithms, errors, tests</td></tr>
+<tr><td>Advanced</td><td>Use typed columns, all cores, and data that never fits in memory</td><td>Templates, concepts, ranges, coroutines, threads</td></tr>
+<tr><td>Expert</td><td>Scan gigabytes per second, from a file it maps into memory</td><td>Memory, allocators, SIMD, atomics, reflection, ABI</td></tr></tbody></table></div>
+<p class="warn"><b>You write it.</b> The page gives steps, ideas and checks, not the finished code. A small working version is in <a href="https://github.com/wildtron/artifacts/tree/main/lang-tools/sift">lang-tools/sift</a>. Use it today on your own files, compare with it after each level, or improve it.</p>
+<p>The same tests run on both. Download <a href="https://github.com/wildtron/artifacts/tree/main/lang-tools/accept.py">accept.py</a>, then <code>python3 accept.py sift path/to/your/sift</code>. It asks <code>sift</code> and SQLite the same questions and compares the answers. At the end of level 2, all 27 checks pass.</p>
+<h3>How each part works</h3>
+<ul><li><b>Read the idea, then run the program.</b> Change it and guess the result before you run it again.</li>
+<li><b>Read</b> the linked page. It has the detail that this page leaves out.</li>
+<li><b>Do the exercises.</b> Each has a clear finish. Tick it when you reach it.</li>
+<li><b>Pass the level check</b> before you go on. You score yourself.</li>
+</ul>
+<h3>What you need</h3>
+<p>GCC 15 or later, or a new Clang, with CMake and <code>gdb</code>. Always build like this while you learn:</p>
+<pre><code>g++ -std=c++26 -Wall -Wextra -g -fsanitize=address,undefined main.cpp -o main</code></pre>
+<p><b>The sanitizers are the most important tool on this page.</b> C++ does not stop you when you break a rule. These two options do, with the line number.</p>
+</section>
+
+<section id="basics"><h2>1. First programs</h2>
+<p class="lede">Types, values, functions and control flow, without the old traps.</p>
+<pre data-run="cpp"><code>#include &lt;print&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+std::string size_name(long bytes) {
+    if (bytes &lt; 1024) return "small";
+    return "big";
+}
+
+int main() {
+    int total{0};                        // always give a first value
+    for (int i = 1; i &lt;= 5; ++i) total += i;
+    const std::vector&lt;std::string&gt; names{"a", "bb"};
+    for (const auto&amp; n : names) std::print("{} ", n.size());
+    std::println("{} {}", total, size_name(4096));
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>1 2 15 big</code></pre>
+<h3>Numbers have traps</h3>
+<pre data-run="cpp"><code>#include &lt;cstdint&gt;
+#include &lt;print&gt;
+#include &lt;utility&gt;
+
+int main() {
+    std::println("{}", 7 / 2);                 // whole numbers divide to whole numbers
+    std::println("{}", -7 % 3);                // the sign of the left side
+    unsigned u = 1;
+    std::println("{}", u - 2 &gt; 0);             // unsigned never goes below 0: it wraps around
+    std::println("{}", std::cmp_less(-1, u));  // compares like a person would
+    std::uint8_t small = 200;
+    std::println("{}", small + 100);           // small types become int first
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>3
+-1
+true
+true
+300</code></pre>
+<p>A <b>signed</b> overflow is worse: it is undefined behaviour. The compiler may assume that it never happens. The sanitizer shows it:</p>
+<pre data-run="cpp" data-flags="-fsanitize=undefined -fno-sanitize-recover=all" data-want="crash" data-text="signed integer overflow"><code>#include &lt;climits&gt;
+#include &lt;print&gt;
+int main(int argc, char**) {
+    int big = INT_MAX;
+    std::println("{}", big + argc);
+}</code></pre>
+<p class="lang">It stops with</p><pre class="err">signed integer overflow</pre>
+<p>Use <code>{}</code> to give a first value. It refuses to lose information. (For a value that is only known at run time, GCC just warns. Treat that warning as an error.)</p>
+<pre data-run="cpp" data-want="no-compile" data-text="narrowing conversion"><code>int main() { int i{3.7}; return i; }</code></pre>
+<p class="lang">The compiler refuses this</p><pre class="err">narrowing conversion</pre>
+<h3>How a program is built</h3>
+<p>Each <code>.cpp</code> file is compiled alone into an object file. The <b>linker</b> joins them. A header is just text that is copied in. So: a declaration may appear many times, but a definition only <b>once</b> in the whole program. "Undefined reference" comes from the linker: you promised a function that nobody wrote. <a href="https://en.cppreference.com/cpp/language/modules">Modules</a> replace much of this, and you meet them at the end.</p>
+<p><b>Read.</b> learncpp chapters 0 to 8, from <a href="https://www.learncpp.com/">the start</a>, <a href="https://en.cppreference.com/cpp/language/types">fundamental types</a>, <a href="https://en.cppreference.com/cpp/language/initialization">initialization</a>, <a href="https://en.cppreference.com/cpp/language/translation_phases">translation phases</a></p>
+<h3>Traps</h3>
+<ul><li>A local <code>int x;</code> has no value. Reading it is a bug that may look fine for years.</li>
+<li><code>=</code> in place of <code>==</code> in an <code>if</code>. <code>-Wall</code> warns you.</li>
+<li>Do not write <code>using namespace std;</code> in a header. Ever.</li>
+</ul>
+<div class="ex" data-ex="p1"><h4><span class="num">1.1</span>Temperature table <span class="tag">beginner</span></h4><p>Print a table from -10 to 40 degrees Celsius in steps of 5, with Fahrenheit beside it, lined up.</p><p><b>Done when</b> -10 gives 14.0 and 40 gives 104.0. Look up width in <a href="https://en.cppreference.com/cpp/utility/format/spec">format</a>.</p></div>
+<div class="ex" data-ex="p2"><h4><span class="num">1.2</span>Safe average <span class="tag">beginner</span></h4><p>Write an average of two <code>int</code> values that is right for the two biggest and the two smallest.</p><p><b>Done when</b> the sanitizers stay quiet. Then read about <a href="https://en.cppreference.com/cpp/numeric/midpoint">std::midpoint</a>.</p></div>
+</section>
+
+<section id="ref"><h2>2. References, pointers and lifetime</h2>
+<p class="lede">In C++ you must know how long things live. The language does not check it for you.</p>
+<h3>Three ways to pass something</h3>
+<div class="tbl"><table class="cmp"><thead><tr><th>Write</th><th>When</th></tr></thead><tbody><tr><td><code>T</code></td><td>It is small, or you want your own copy</td></tr>
+<tr><td><code>const T&amp;</code></td><td>You only read it</td></tr>
+<tr><td><code>T&amp;</code></td><td>You change the caller's object. Use it rarely, and return values in most cases</td></tr>
+<tr><td><code>T*</code></td><td>It may be missing (<code>nullptr</code>). It never means ownership in modern code</td></tr>
+<tr><td><code>std::span&lt;const T&gt;</code>, <code>std::string_view</code></td><td>You read part of a list or text that someone else owns</td></tr></tbody></table></div>
+<pre data-run="cpp"><code>#include &lt;print&gt;
+#include &lt;span&gt;
+#include &lt;string_view&gt;
+#include &lt;vector&gt;
+
+int sum(std::span&lt;const int&gt; v) { int s = 0; for (int x : v) s += x; return s; }
+
+std::string_view first_word(std::string_view s) { return s.substr(0, s.find(' ')); }
+
+const int* find(std::span&lt;const int&gt; v, int want) {
+    for (const int&amp; x : v) if (x == want) return &amp;x;
+    return nullptr;
+}
+
+int main() {
+    std::vector v{1, 2, 3, 4};
+    std::println("{} {}", sum(v), sum(std::span(v).subspan(2)));
+    std::println("{}", first_word("save everything"));
+    if (const int* p = find(v, 3)) std::println("at {}", p - v.data());
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>10 7
+save
+at 2</code></pre>
+<h3>The bug that C++ is famous for</h3>
+<p>A view or reference that outlives its owner <b>dangles</b>. This compiles:</p>
+<pre data-run="cpp" data-flags="-fsanitize=address" data-want="crash" data-text="heap-use-after-free"><code>#include &lt;print&gt;
+#include &lt;vector&gt;
+int main() {
+    std::vector v{1, 2, 3};
+    const int&amp; first = v[0];
+    v.push_back(4);              // moves all items to a new place
+    std::println("{}", first);   // first still points at the old one
+}</code></pre>
+<p class="lang">It stops with</p><pre class="err">heap-use-after-free</pre>
+<p>The same thing happens with a <code>string_view</code> of a temporary string, with a reference to a local variable that you return, and with an iterator after <code>erase</code>. Ask each time: <b>who owns this, and who lives longer?</b></p>
+<p><b>Read.</b> <a href="https://en.cppreference.com/cpp/language/lifetime">Object lifetime</a>, <a href="https://en.cppreference.com/cpp/language/reference">references</a>, <a href="https://en.cppreference.com/cpp/language/pointer">pointers</a>, <a href="https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#fcall-parameter-passing">Core Guidelines on parameters</a></p>
+<div class="ex" data-ex="p3"><h4><span class="num">2.1</span>Ten ways to dangle <span class="tag">beginner</span></h4><p>Write ten tiny programs that use something after it died: return, <code>push_back</code>, <code>erase</code>, <code>string_view</code>, lambda capture...</p><p><b>Done when</b> the address sanitizer reports at least eight, and you know why it misses the others.</p></div>
+<div class="ex" data-ex="p4"><h4><span class="num">2.2</span>Split without copying <span class="tag">beginner</span></h4><p>Write <code>split(std::string_view, char)</code> that gives a <code>std::vector&lt;std::string_view&gt;</code>.</p><p><b>Done when</b> it is right for <code>a,b</code>, <code>,</code>, the empty text and <code>a,</code>, and you wrote down what the caller must keep alive.</p></div>
+</section>
+
+<section id="cls"><h2>3. Classes and RAII</h2>
+<p class="lede">A class keeps a promise about its data. Its destructor cleans up. This is the best idea in C++.</p>
+<h3>The constructor makes the promise, the destructor ends it</h3>
+<p><b>RAII:</b> tie every resource (memory, file, lock) to an object. When the object goes out of scope, the resource is released, also when an error flies past.</p>
+<pre data-run="cpp"><code>#include &lt;print&gt;
+#include &lt;stdexcept&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+
+class Guard {
+public:
+    explicit Guard(std::string n) : name(std::move(n)) { std::println("open {}", name); }
+    ~Guard() { std::println("close {}", name); }
+    Guard(const Guard&amp;) = delete;            // two owners would close it twice
+    Guard&amp; operator=(const Guard&amp;) = delete;
+private:
+    std::string name;
+};
+
+void work() {
+    Guard a("file");
+    Guard b("lock");
+    throw std::runtime_error("disk full");
+}
+
+int main() {
+    try { work(); } catch (const std::exception&amp; e) { std::println("{}", e.what()); }
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>open file
+open lock
+close lock
+close file
+disk full</code></pre>
+<h3>The rule of zero</h3>
+<p>If all members clean up after themselves (<code>std::string</code>, <code>std::vector</code>, <code>std::unique_ptr</code>), write <b>no</b> destructor, copy or move function at all. If you must write one of the five, think about all five.</p>
+<h3>Small things that help every class</h3>
+<ul><li><code>explicit</code> on a constructor with one argument, or it becomes a silent conversion.</li>
+<li><code>const</code> after every method that changes nothing.</li>
+<li>A <code>struct</code> for plain data with no promise, a <code>class</code> when there is one.</li>
+<li>Members are set up in the order they are <b>declared</b>, not in the order of your list.</li>
+<li>Compare with one line: <code>auto operator&lt;=&gt;(const Version&amp;) const = default;</code>.</li>
+</ul>
+<pre data-run="cpp"><code>#include &lt;algorithm&gt;
+#include &lt;print&gt;
+#include &lt;vector&gt;
+struct Version {
+    int major{}, minor{};
+    auto operator&lt;=&gt;(const Version&amp;) const = default; // gives == &lt; &gt; &lt;= &gt;= and !=
+};
+int main() {
+    std::vector&lt;Version&gt; v{{1, 10}, {1, 9}, {0, 99}};
+    std::ranges::sort(v);
+    for (auto [major, minor] : v) std::print("{}.{} ", major, minor);
+    std::println("{}", v[0] == Version{0, 99});
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>0.99 1.9 1.10 true</code></pre>
+<p><b>Read.</b> <a href="https://en.cppreference.com/cpp/language/classes">Classes</a>, <a href="https://en.cppreference.com/cpp/language/raii">RAII</a>, <a href="https://en.cppreference.com/cpp/language/rule_of_three">rule of three, five and zero</a>, <a href="https://en.cppreference.com/cpp/language/default_comparisons">default comparisons</a>, learncpp chapters 14 to 16</p>
+<div class="ex" data-ex="p5"><h4><span class="num">3.1</span>A temporary folder <span class="tag">beginner</span></h4><p>Write <code>TempDir</code>, which makes a folder and removes it at the end. Add <code>keep()</code>, which does not remove it.</p><p><b>Done when</b> the folder also goes away when an exception flies past, and copying it does not compile.</p></div>
+<div class="ex" data-ex="p6"><h4><span class="num">3.2</span>A type that cannot be wrong <span class="tag">beginner</span></h4><p>Write <code>Percent</code>, which holds 0 to 100. Choose what happens with 101.</p><p><b>Done when</b> no public function can leave a wrong value inside, and a test tries.</p></div>
+</section>
+
+<section id="lib"><h2>4. Containers, strings and files</h2>
+<p class="lede">Use <code>std::vector</code>. When you have a reason, use something else.</p>
+<div class="tbl"><table class="cmp"><thead><tr><th>Need</th><th>Use</th></tr></thead><tbody><tr><td>A list</td><td><code>std::vector</code></td></tr>
+<tr><td>A fixed number of items</td><td><code>std::array</code></td></tr>
+<tr><td>Find by key, any order</td><td><code>std::unordered_map</code></td></tr>
+<tr><td>Find by key, sorted</td><td><code>std::map</code>, or <code>std::flat_map</code> for data that rarely changes (C++23)</td></tr>
+<tr><td>Work at both ends</td><td><code>std::deque</code></td></tr>
+<tr><td>Maybe nothing</td><td><code>std::optional</code></td></tr>
+<tr><td>One of several types</td><td><code>std::variant</code></td></tr></tbody></table></div>
+<pre data-run="cpp"><code>#include &lt;fstream&gt;
+#include &lt;map&gt;
+#include &lt;print&gt;
+#include &lt;sstream&gt;
+#include &lt;string&gt;
+
+int main() {
+    std::istringstream in("b a b\nc b"); // an ifstream works the same way
+    std::map&lt;std::string, int&gt; count;
+    for (std::string w; in &gt;&gt; w;) ++count[w]; // [] makes a 0 for a new key
+    for (const auto&amp; [word, n] : count) std::print("{}={} ", word, n);
+    std::println("");
+    if (auto it = count.find("zzz"); it == count.end()) std::println("no zzz");
+    std::println("{}", count.contains("a"));
+    std::ifstream f("/no/such/file");
+    std::println("{}", f ? "open" : "cannot open");
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>a=1 b=3 c=1 
+no zzz
+true
+cannot open</code></pre>
+<h3>Traps</h3>
+<ul><li><code>v[i]</code> does not check. <code>v.at(i)</code> does. With <code>-D_GLIBCXX_ASSERTIONS</code>, GCC's library checks <code>v[i]</code> too.</li>
+<li><code>count["zzz"]</code> <b>adds</b> the key when you only wanted to look.</li>
+<li><code>while (!file.eof())</code> runs once too often. Test the read itself: <code>while (std::getline(in, line))</code>.</li>
+<li>Strings are bytes. <code>size()</code> of "é" is 2.</li>
+</ul>
+<p><b>Read.</b> <a href="https://en.cppreference.com/cpp/container">Containers</a>, <a href="https://en.cppreference.com/cpp/string/basic_string">strings</a>, <a href="https://en.cppreference.com/cpp/io">input and output</a>, <a href="https://en.cppreference.com/cpp/filesystem">filesystem</a>, and which operations <a href="https://en.cppreference.com/cpp/container#Iterator_invalidation">make iterators invalid</a></p>
+<div class="ex" data-ex="p7"><h4><span class="num">4.1</span>Word count <span class="tag">beginner</span></h4><p>Read standard input. Print the ten most common words, with ties in alphabetical order.</p><p><b>Done when</b> it agrees with <code>tr -s ' ' '\n' | sort | uniq -c</code>, and the sanitizers are quiet.</p></div>
+<div class="ex" data-ex="p8"><h4><span class="num">4.2</span>Vector against list <span class="tag">beginner</span></h4><p>Insert 50,000 random numbers so that the list is always sorted, with <code>std::vector</code> and with <code>std::list</code>. Measure both.</p><p><b>Done when</b> you have the numbers, and can explain them with the words "cache" and "pointer".</p></div>
+</section>
+
+<section id="b1"><h2>5. Build sift, level 1: read and filter</h2>
+<p class="lede"><code>sift "select name, ms where ms &gt; 100" log.csv</code> prints the matching rows.</p>
+<p>Start with a folder, <code>git init</code>, and a small <code>CMakeLists.txt</code>. Commit after every step.</p>
+<ol class="steps">
+<li><b>Step 1: the build</b>
+<p>Set the standard, turn on the warnings, and make a second build folder with the sanitizers.</p>
+<p><b>Read.</b> <a href="https://cmake.org/cmake/help/latest/guide/tutorial/index.html">CMake tutorial</a></p>
+<p><b>Check it.</b> <code>cmake -B build &amp;&amp; cmake --build build</code> works from an empty clone.</p>
+</li>
+<li><b>Step 2: read one row</b>
+<p>Write a class <code>Csv</code> with <code>bool next(std::vector&lt;std::string&gt;&amp; row)</code>.</p>
+<p><b>The idea.</b> Splitting at commas is wrong. In <code>1,"a, ""b""",2</code> the middle field is <code>a, "b"</code>. A field in quotes may even hold a line break. So go through the text one character at a time, and know whether you are inside quotes.</p>
+<p><b>Read.</b> <a href="https://www.rfc-editor.org/rfc/rfc4180">RFC 4180</a>, section 2</p>
+<p><b>Check it.</b> Write the tests first: an empty field at the end, <code>""""</code>, Windows line ends, a file with no line break at the end, and a quote that never closes (an error with the row number).</p>
+</li>
+<li><b>Step 3: pick the columns</b>
+<p>The first row has the names. Turn each name in the query into a number, once.</p>
+<p><b>The idea.</b> Looking up a name for each row costs more than all the rest.</p>
+<p><b>Check it.</b> An unknown name gives <code>no column 'nme'</code>, and exit code 1.</p>
+</li>
+<li><b>Step 4: one condition</b>
+<p><code>where COLUMN OP VALUE</code>, with <code>=</code>, <code>!=</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code> and <code>contains</code>.</p>
+<p><b>The idea.</b> Are <code>9</code> and <code>10</code> numbers or text? Decide, and write it down: if both sides are numbers, compare as numbers, else as text. <code>std::from_chars</code> tells you, and you must also check that it used the <b>whole</b> text.</p>
+<p><b>Read.</b> <a href="https://en.cppreference.com/cpp/utility/from_chars">from_chars</a></p>
+<p><b>Check it.</b> <code>ms &gt; 9</code> finds 10. <code>name &gt; 9</code> does not crash.</p>
+</li>
+<li><b>Step 5: write it out again</b>
+<p>Put quotes around a field that needs them, so that the output is good CSV too.</p>
+<p><b>Check it.</b> <code>sift "select *" a.csv | sift "select *" -</code> gives the same as one <code>sift</code>.</p>
+</li></ol>
+<div class="ex" data-ex="p9"><h4><span class="num">5.1</span>Improve it: other separators <span class="tag">beginner</span></h4><p>Add <code>-d ';'</code>, and <code>-t</code> for an output with columns that line up.</p><p><b>Done when</b> <code>accept.py</code> says ok for both. (Names with é may be one off. Why?)</p></div>
+</section>
+
+<section id="c1"><h2>6. Level check 1: beginner</h2>
+<p class="lede">Work without this page, your old code or an AI tool. The compiler and cppreference are allowed.</p>
+<h3>Part A: say it from memory</h3>
+<details><summary>A1. What is RAII?</summary><p>A resource belongs to an object. The constructor gets it, the destructor releases it, also when an exception is thrown.</p></details>
+<details><summary>A2. When may a reference to an item of a vector die?</summary><p>When the vector grows to a new place, when the item or one before it is erased, and when the vector itself ends.</p></details>
+<details><summary>A3. What is the difference between signed and unsigned overflow?</summary><p>Unsigned wraps around by definition. Signed is undefined behaviour.</p></details>
+<details><summary>A4. What is the rule of zero?</summary><p>Use members that clean up by themselves, and write no destructor, copy or move function.</p></details>
+<details><summary>A5. A declaration, a definition: how many of each may a program have?</summary><p>Many declarations. One definition for each normal function or variable.</p></details>
+<h3>Part B: build from an empty file</h3>
+<p>Write <code>logsum</code>: it reads log lines such as <code>2026-01-02 ERROR disk full</code> from a file or standard input, and prints the count for each level, in order of count. Lines that do not fit are counted as <code>unreadable</code>. <code>--level ERROR</code> prints only those lines.</p>
+<h3>Part C: find the bug</h3>
+<p>What was meant, and what happens?</p>
+<pre data-run="cpp" data-flags="-fsanitize=address" data-want="crash" data-text="heap-use-after-free"><code>#include &lt;print&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+std::string load() { return "a setting that is long enough to live on the heap"; }
+int main() {
+    std::string_view name = load();
+    std::println("{}", name);
+}</code></pre>
+<p class="lang">It stops with</p><pre class="err">heap-use-after-free</pre>
+<details><summary>Answer to C</summary><p><code>load()</code> gives a temporary string, which dies at the end of that line. The view then shows freed memory. Keep the string: <code>std::string name = load();</code>. Proof: the address sanitizer.</p></details>
+<h3>Score yourself</h3>
+<div class="score" data-need="11" data-gate="1"><div class="tbl"><table class="cmp"><thead><tr><th>What</th><th>Points</th></tr></thead><tbody><tr><td>Part A: correct answers</td><td><select id="s1-0" aria-label="Points for Part A: correct answers"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select> / 5</td></tr>
+<tr><td>Part B: the counts are right, and so is the order when two counts are equal</td><td><select id="s1-1" aria-label="Points for Part B: the counts are right, and so is the order when two counts are equal"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: no warning with <code>-Wall -Wextra</code>, and no report from the sanitizers</td><td><select id="s1-2" aria-label="Points for Part B: no warning with -Wall -Wextra, and no report from the sanitizers"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: a missing file gives an error with its name, and exit code 1</td><td><select id="s1-3" aria-label="Points for Part B: a missing file gives an error with its name, and exit code 1"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part C: the cause, the fix and the proof</td><td><select id="s1-4" aria-label="Points for Part C: the cause, the fix and the proof"><option>0</option><option>1</option><option>2</option><option>3</option></select> / 3</td></tr></tbody></table></div><p class="note" aria-live="polite"><b>Score: <span class="got">0</span> of 14.</b> <span class="verdict"></span></p></div>
+<div class="ex" data-ex="pc1"><h4><span class="num">6.1</span>Pass the beginner check <span class="tag">beginner</span></h4><p>The pass mark is 11 of 14, with no Part B row at 0. If you fall short, go back to the section of your lowest row and try again with a new file.</p></div>
+</section>
+
+<section id="own"><h2>7. Ownership and moving</h2>
+<p class="lede">Say in the type who owns what. Then hand things over without copying.</p>
+<h3>Smart pointers</h3>
+<ul><li><code>std::unique_ptr&lt;T&gt;</code>: one owner. Costs nothing extra. Your normal choice. Make it with <code>std::make_unique</code>.</li>
+<li><code>std::shared_ptr&lt;T&gt;</code>: the last owner frees it. Use it only if you cannot say who lives longest.</li>
+<li><code>std::weak_ptr&lt;T&gt;</code>: looks at a shared object without keeping it alive. It breaks circles.</li>
+<li><code>T*</code> and <code>T&amp;</code>: no ownership. Never <code>delete</code> one.</li>
+</ul>
+<h3>Moving</h3>
+<p><code>std::move</code> moves nothing. It only marks an object as "you may take what is inside". The move constructor does the taking.</p>
+<pre data-run="cpp"><code>#include &lt;cstddef&gt;
+#include &lt;print&gt;
+#include &lt;utility&gt;
+
+class Buffer {
+public:
+    explicit Buffer(std::size_t n) : data(new char[n]), size(n) { std::println("make"); }
+    ~Buffer() { delete[] data; }
+    Buffer(const Buffer&amp; o) : data(new char[o.size]), size(o.size) {
+        std::copy(o.data, o.data + size, data);
+        std::println("copy");
+    }
+    Buffer(Buffer&amp;&amp; o) noexcept : data(std::exchange(o.data, nullptr)), size(std::exchange(o.size, 0)) {
+        std::println("move");
+    }
+    Buffer&amp; operator=(Buffer o) noexcept { // takes a copy or a move, then swaps: right in every case
+        std::swap(data, o.data);
+        std::swap(size, o.size);
+        return *this;
+    }
+    std::size_t length() const { return size; }
+private:
+    char* data;
+    std::size_t size;
+};
+
+Buffer make() { return Buffer(10); } // no copy and no move: it is built in its final place
+
+int main() {
+    Buffer a = make();
+    Buffer b = a;
+    Buffer c = std::move(a);
+    std::println("{} {} {}", a.length(), b.length(), c.length());
+    b = std::move(c);
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>make
+copy
+move
+0 10 10
+move</code></pre>
+<p>In real code you would hold a <code>std::vector&lt;char&gt;</code> and write none of this. Write it once, so that you know what it does.</p>
+<ul><li>Mark move functions <code>noexcept</code>. If not, <code>std::vector</code> <b>copies</b> your items when it grows.</li>
+<li>After a move, the object still lives, but you do not know what is in it. Give it a new value, or let it end.</li>
+<li>Do not write <code>return std::move(x);</code>. It stops the compiler from building the result in place.</li>
+</ul>
+<h3>Value categories in one line each</h3>
+<p>An <b>lvalue</b> has a name and stays. A <b>prvalue</b> is a fresh result. An <b>xvalue</b> is something that has a name but is marked as finished. <code>T&amp;&amp;</code> binds to the last two.</p>
+<p><b>Read.</b> <a href="https://en.cppreference.com/cpp/language/value_category">Value categories</a>, <a href="https://en.cppreference.com/cpp/language/move_constructor">move constructors</a>, <a href="https://en.cppreference.com/cpp/language/copy_elision">copy elision</a>, <a href="https://en.cppreference.com/cpp/memory/unique_ptr">unique_ptr</a>, <a href="https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#r-resource-management">Core Guidelines on resources</a></p>
+<div class="ex" data-ex="p10"><h4><span class="num">7.1</span>Your own unique_ptr <span class="tag">intermediate</span></h4><p>Write it with a custom deleter. Then use it for a <code>FILE*</code>.</p><p><b>Done when</b> <code>sizeof</code> equals that of a plain pointer when the deleter is empty, and copying does not compile.</p></div>
+<div class="ex" data-ex="p11"><h4><span class="num">7.2</span>A tree that does not overflow <span class="tag">intermediate</span></h4><p>Build a list of a million nodes with <code>unique_ptr&lt;Node&gt; next</code>, and let it end. Explain the crash, then fix the destructor.</p><p><b>Done when</b> ten million nodes end without trouble.</p></div>
+</section>
+
+<section id="poly"><h2>8. Choosing at run time</h2>
+<p class="lede">Three ways to have "one of several kinds": virtual functions, variants, and stored functions.</p>
+<div class="tbl"><table class="cmp"><thead><tr><th></th><th>Virtual functions</th><th><code>std::variant</code></th></tr></thead><tbody><tr><td>New kinds</td><td>Easy, also from other files</td><td>You must change the list</td></tr>
+<tr><td>New operations</td><td>You must change every class</td><td>Easy</td></tr>
+<tr><td>Memory</td><td>One allocation each, in most cases</td><td>All in one place</td></tr></tbody></table></div>
+<pre data-run="cpp"><code>#include &lt;memory&gt;
+#include &lt;numbers&gt;
+#include &lt;print&gt;
+#include &lt;variant&gt;
+#include &lt;vector&gt;
+
+struct Shape {
+    virtual double area() const = 0;
+    virtual ~Shape() = default; // or deleting through Shape* is undefined behaviour
+};
+struct Square final : Shape {
+    explicit Square(double s) : side(s) {}
+    double area() const override { return side * side; } // override: the compiler checks that it does
+    double side;
+};
+
+struct Circle { double r; };
+struct Rect { double w, h; };
+using Any = std::variant&lt;Circle, Rect&gt;;
+template &lt;class... F&gt; struct overloaded : F... { using F::operator()...; };
+
+double area(const Any&amp; s) {
+    return std::visit(overloaded{
+        [](const Circle&amp; c) { return std::numbers::pi * c.r * c.r; },
+        [](const Rect&amp; r) { return r.w * r.h; }, // leave one out, and it does not compile
+    }, s);
+}
+
+int main() {
+    std::vector&lt;std::unique_ptr&lt;Shape&gt;&gt; shapes;
+    shapes.push_back(std::make_unique&lt;Square&gt;(3));
+    std::println("{}", shapes[0]-&gt;area());
+    std::println("{:.2f} {}", area(Circle{1}), area(Rect{2, 3}));
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>9
+3.14 6</code></pre>
+<p>Copy a derived object into a base object by value, and the rest is cut off. This is <b>slicing</b>. Pass such objects by reference.</p>
+<h3>Lambdas and std::function</h3>
+<p>A lambda is an object with <code>operator()</code>. <code>[x]</code> copies, <code>[&amp;x]</code> refers, <code>[p = std::move(p)]</code> moves in. Do not use <code>[&amp;]</code> for a lambda that lives longer than the block. Store one with <code>std::function</code>, or <code>std::move_only_function</code>. Take one as a parameter with a template, or <code>std::function_ref</code> (C++26).</p>
+<p><b>Read.</b> <a href="https://en.cppreference.com/cpp/language/derived_class">Derived classes</a>, <a href="https://en.cppreference.com/cpp/language/virtual">virtual</a>, <a href="https://en.cppreference.com/cpp/utility/variant">variant</a>, <a href="https://en.cppreference.com/cpp/language/lambda">lambdas</a></p>
+<div class="ex" data-ex="p12"><h4><span class="num">8.1</span>Your own function wrapper <span class="tag">intermediate</span></h4><p>Write <code>Function&lt;int(int)&gt;</code> that stores any callable. This is called <b>type erasure</b>.</p><p><b>Done when</b> it works for a lambda that holds a <code>unique_ptr</code>, and small ones need no allocation.</p></div>
+<div class="ex" data-ex="p13"><h4><span class="num">8.2</span>One problem, two designs <span class="tag">intermediate</span></h4><p>Write a calculator for <code>1 + 2 * (3 - x)</code>: once with virtual functions, once with a variant. Then add "print it" to both.</p><p><b>Done when</b> you can say which one you would choose for <code>sift</code>, and why.</p></div>
+</section>
+
+<section id="alg"><h2>9. Algorithms, ranges and errors</h2>
+<p class="lede">Do not write a loop that already has a name.</p>
+<pre data-run="cpp"><code>#include &lt;algorithm&gt;
+#include &lt;print&gt;
+#include &lt;ranges&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+namespace rv = std::views;
+
+struct Hit { std::string path; int ms; };
+
+int main() {
+    std::vector&lt;Hit&gt; hits{{"/a", 120}, {"/b", 8}, {"/c", 300}, {"/d", 45}};
+    std::ranges::sort(hits, std::greater{}, &amp;Hit::ms); // sort by this member
+    for (const auto&amp; [i, h] : hits | rv::filter([](auto&amp; h) { return h.ms &gt; 40; }) | rv::take(2) | rv::enumerate)
+        std::println("{} {}", i, h.path);
+    auto names = hits | rv::transform(&amp;Hit::path) | std::ranges::to&lt;std::vector&gt;();
+    std::println("{}", names);
+    std::erase_if(hits, [](auto&amp; h) { return h.ms &lt; 100; });
+    std::println("{} {}", hits.size(), std::ranges::max(hits, {}, &amp;Hit::ms).path);
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>0 /c
+1 /a
+["/c", "/a", "/d", "/b"]
+2 /c</code></pre>
+<p>A view does its work when you read it, and it does not own the data. So it can dangle, like any other view.</p>
+<h3>Three ways to report a problem</h3>
+<div class="tbl"><table class="cmp"><thead><tr><th>Tool</th><th>For</th></tr></thead><tbody><tr><td>Exceptions</td><td>Problems that most callers cannot handle, and constructors</td></tr>
+<tr><td><code>std::expected&lt;T, E&gt;</code></td><td>Problems that the next caller will handle, such as bad input</td></tr>
+<tr><td><code>assert</code>, contracts (C++26)</td><td>Bugs in your own code</td></tr></tbody></table></div>
+<pre data-run="cpp"><code>#include &lt;charconv&gt;
+#include &lt;expected&gt;
+#include &lt;print&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+std::expected&lt;int, std::string&gt; number(std::string_view s) {
+    int n{};
+    auto [end, ec] = std::from_chars(s.data(), s.data() + s.size(), n);
+    if (ec == std::errc::result_out_of_range) return std::unexpected("too big");
+    if (ec != std::errc{} || end != s.data() + s.size()) return std::unexpected("not a number");
+    return n;
+}
+
+int main() {
+    for (auto t : {"21", "x", "99999999999", "5 "}) {
+        auto r = number(t).transform([](int n) { return n * 2; });
+        std::println("{}", r ? std::to_string(*r) : r.error());
+    }
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>42
+not a number
+too big
+not a number</code></pre>
+<h3>Exception safety</h3>
+<p>Every function gives one of these promises. <b>Basic:</b> nothing leaks, and objects can still be used. <b>Strong:</b> it worked, or nothing changed. <b>No-throw:</b> it cannot fail. For the strong one: do the work on the side, then swap. Destructors must never throw.</p>
+<p><b>Read.</b> <a href="https://en.cppreference.com/cpp/algorithm">Algorithms</a>, <a href="https://en.cppreference.com/cpp/ranges">ranges</a>, <a href="https://en.cppreference.com/cpp/utility/expected">expected</a>, <a href="https://en.cppreference.com/cpp/language/exceptions">exceptions</a></p>
+<div class="ex" data-ex="p14"><h4><span class="num">9.1</span>No raw loops <span class="tag">intermediate</span></h4><p>Take your word count and your CSV code. Replace each loop that has a name in <code>&lt;algorithm&gt;</code>.</p><p><b>Done when</b> you replaced at least four, and put back the ones that became harder to read.</p></div>
+<div class="ex" data-ex="p15"><h4><span class="num">9.2</span>All or nothing <span class="tag">intermediate</span></h4><p>Write <code>add_all(std::vector&lt;T&gt;&amp;, span&lt;const T&gt;)</code> with the strong promise. Test it with a type that throws on the nth copy.</p><p><b>Done when</b> it holds for every n.</p></div>
+</section>
+
+<section id="tools"><h2>10. Tests, builds and tools</h2>
+<p class="lede">A language this sharp needs good tools around it.</p>
+<ul><li><b>Warnings:</b> <code>-Wall -Wextra -Wconversion -Wshadow</code>. Treat each as a bug.</li>
+<li><b>Sanitizers:</b> address and undefined together. Thread in a build of its own. Run all tests with each.</li>
+<li><b>Hardened library:</b> <code>-D_GLIBCXX_ASSERTIONS</code> checks indexes and iterators for a small price. Think about leaving it on in real use.</li>
+<li><b>clang-tidy</b> finds suspicious code, <b>clang-format</b> ends all talk about layout.</li>
+<li><b>Debugger:</b> <code>gdb --args ./sift ...</code>, then <code>break</code>, <code>run</code>, <code>bt</code>, <code>print</code>, <code>watch</code>.</li>
+<li><b>Tests:</b> <a href="https://github.com/catchorg/Catch2">Catch2</a> or <a href="https://google.github.io/googletest/">GoogleTest</a>, run with <code>ctest</code>. For a small tool, a <code>main</code> with <code>assert</code> is fine.</li>
+<li><b>Fuzzing:</b> Clang's <a href="https://llvm.org/docs/LibFuzzer.html">libFuzzer</a> with the sanitizers finds what you did not think of.</li>
+<li><b>Libraries:</b> CMake <code>find_package</code> and <code>FetchContent</code>, or <a href="https://learn.microsoft.com/en-us/vcpkg/">vcpkg</a> or <a href="https://docs.conan.io/2/">Conan</a>.</li>
+</ul>
+<p>CMake works with <b>targets</b>. Say what each one needs with <code>target_link_libraries</code> and <code>target_compile_features</code>, and use <code>PUBLIC</code> only if its users need it too. Do not set global flags.</p>
+<p><b>Read.</b> <a href="https://cmake.org/cmake/help/latest/guide/tutorial/index.html">CMake tutorial</a>, <a href="https://gcc.gnu.org/onlinedocs/gcc/Instrumentation-Options.html">GCC's instrumentation options</a>, <a href="https://clang.llvm.org/extra/clang-tidy/">clang-tidy</a></p>
+<div class="ex" data-ex="p16"><h4><span class="num">10.1</span>Prove that a test can fail <span class="tag">intermediate</span></h4><p>Take five of your tests. Break the code on purpose, in one line each time, and see whether the test notices.</p><p><b>Done when</b> every break is caught, or you wrote the missing test.</p></div>
+<div class="ex" data-ex="p17"><h4><span class="num">10.2</span>Fuzz your CSV reader <span class="tag">intermediate</span></h4><p>Write a fuzz target that reads any bytes, writes them out again, and reads that. Both results must be equal.</p><p><b>Done when</b> it runs for ten minutes with the sanitizers and finds nothing.</p></div>
+</section>
+
+<section id="b2"><h2>11. Build sift, level 2: a query language</h2>
+<p class="lede"><code>select status, count(*), avg(ms) where ms &gt; 10 group by status order by 2 desc limit 5</code></p>
+<ol class="steps">
+<li><b>Step 1: cut the query into words</b>
+<p>Write <code>tokens(query)</code>: names, <code>'text'</code>, and symbols such as <code>&lt;=</code>.</p>
+<p><b>The idea.</b> Keep the kind with each token. Then <code>'and'</code> as text is never the word <code>and</code>.</p>
+<p><b>Check it.</b> <code>'it''s'</code> is one token with the text <code>it's</code>. A quote that never closes is an error.</p>
+</li>
+<li><b>Step 2: a tree for the condition</b>
+<p>An expression is a comparison, an <code>and</code>/<code>or</code> of two expressions, or a <code>not</code>. Use <code>std::variant</code> with <code>std::unique_ptr</code> for the parts.</p>
+<p><b>The idea.</b> A type cannot contain itself, so the parts are behind a pointer. <code>unique_ptr</code> says who owns them, and the whole tree cleans up by itself.</p>
+<p><b>Check it.</b> Build one by hand in a test, and ask whether it matches a row.</p>
+</li>
+<li><b>Step 3: a parser by hand</b>
+<p>One function for each level: <code>either</code> calls <code>both</code>, <code>both</code> calls <code>one</code>, and <code>one</code> handles <code>not</code>, brackets and comparisons.</p>
+<p><b>The idea.</b> This is <b>recursive descent</b>. What binds tighter is called later, so <code>a or b and c</code> comes out right with no table at all.</p>
+<p><b>Read.</b> <a href="https://craftinginterpreters.com/parsing-expressions.html">Parsing expressions, in Crafting Interpreters</a></p>
+<p><b>Check it.</b> Each wrong query gives a message that names the word it did not expect. Then try 100,000 opening brackets: without a limit on the depth, it crashes.</p>
+</li>
+<li><b>Step 4: groups</b>
+<p>Use a map from the key columns to the totals. <code>count</code>, <code>sum</code>, <code>min</code>, <code>max</code>, <code>avg</code>.</p>
+<p><b>The idea.</b> An empty cell means "unknown". It is not zero, so <code>avg</code> leaves it out. Check that every plain column is in <code>group by</code>, or the question makes no sense.</p>
+<p><b>Check it.</b> <code>select count(*)</code> on a file with only a header prints 0, not nothing.</p>
+</li>
+<li><b>Step 5: order and limit</b>
+<p>Use <code>std::ranges::stable_sort</code>, then cut.</p>
+<p><b>The idea.</b> With no <code>order by</code> and no groups you can stop reading at the limit. That makes <code>limit 10</code> quick on a huge file.</p>
+<p><b>Check it.</b> <code>python3 accept.py sift path/to/sift</code> ends with <code>ALL OK</code>. It asks SQLite the same eleven questions.</p>
+</li></ol>
+<div class="ex" data-ex="p18"><h4><span class="num">11.1</span>Improve it: log files <span class="tag">intermediate</span></h4><p>Add <code>-j</code> for files with one JSON object for each line. Columns come from the keys.</p><p><b>Done when</b> <code>sift -j "select up, count(*) group by up" pulse-history.jsonl</code> works on a history file from <a href="https://artifacts.sjf.gdn/go.html">pulse</a>, or on one of your own.</p></div>
+</section>
+
+<section id="c2"><h2>12. Level check 2: intermediate</h2>
+<h3>Part A: say it from memory</h3>
+<details><summary>A1. What does <code>std::move</code> do?</summary><p>It only casts to <code>T&amp;&amp;</code>: it marks the object as one that may be emptied. The move constructor or assignment does the work.</p></details>
+<details><summary>A2. Why should a move constructor be <code>noexcept</code>?</summary><p><code>std::vector</code> moves its items when it grows only if that cannot fail. Otherwise it copies, to keep the strong promise.</p></details>
+<details><summary>A3. When do you need a virtual destructor?</summary><p>When someone may delete a derived object through a pointer to the base.</p></details>
+<details><summary>A4. When is a <code>variant</code> better than virtual functions?</summary><p>When the kinds are known and few, and the operations grow. The compiler checks that you handle all kinds.</p></details>
+<details><summary>A5. What is the strong exception promise?</summary><p>The function works completely, or nothing has changed.</p></details>
+<h3>Part B: build from an empty file</h3>
+<p>Write <code>Lru&lt;K, V&gt;</code>: a cache with a fixed size that drops the item used longest ago. <code>get</code> and <code>put</code> take constant time. Items that can only be moved work too.</p>
+<h3>Part C: find the bug</h3>
+<p>Why does it crash?</p>
+<pre data-run="cpp" data-flags="-fsanitize=address -Wno-all" data-want="crash" data-text="attempting double-free"><code>#include &lt;cstddef&gt;
+class Text {
+public:
+    explicit Text(std::size_t n) : p(new char[n]) {}
+    ~Text() { delete[] p; }
+private:
+    char* p;
+};
+int main() {
+    Text a(10);
+    Text b = a;
+}</code></pre>
+<p class="lang">It stops with</p><pre class="err">attempting double-free</pre>
+<details><summary>Answer to C</summary><p>The compiler wrote a copy constructor that copies only the pointer. Both objects delete the same memory. Rule of zero: hold a <code>std::vector&lt;char&gt;</code> or a <code>std::string</code>. Or write or delete all five functions.</p></details>
+<h3>Score yourself</h3>
+<div class="score" data-need="12" data-gate="2"><div class="tbl"><table class="cmp"><thead><tr><th>What</th><th>Points</th></tr></thead><tbody><tr><td>Part A: correct answers</td><td><select id="s2-0" aria-label="Points for Part A: correct answers"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select> / 5</td></tr>
+<tr><td>Part B: <code>get</code> counts as a use, and the right item is dropped</td><td><select id="s2-1" aria-label="Points for Part B: get counts as a use, and the right item is dropped"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: it works with <code>std::unique_ptr</code> as the value</td><td><select id="s2-2" aria-label="Points for Part B: it works with std::unique_ptr as the value"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: after a copy or a move of the whole cache, both are right (or copying does not compile)</td><td><select id="s2-3" aria-label="Points for Part B: after a copy or a move of the whole cache, both are right (or copying does not compile)"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: a test compares it with a slow simple version on random commands, with the sanitizers on</td><td><select id="s2-4" aria-label="Points for Part B: a test compares it with a slow simple version on random commands, with the sanitizers on"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part C: cause and fix</td><td><select id="s2-5" aria-label="Points for Part C: cause and fix"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr></tbody></table></div><p class="note" aria-live="polite"><b>Score: <span class="got">0</span> of 15.</b> <span class="verdict"></span></p></div>
+<div class="ex" data-ex="pc2"><h4><span class="num">12.1</span>Pass the intermediate check <span class="tag">intermediate</span></h4><p>The pass mark is 12 of 15, with no Part B row at 0.</p></div>
+</section>
+
+<section id="tmpl"><h2>13. Templates and concepts</h2>
+<p class="lede">A template is a recipe. The compiler cooks it once for each type.</p>
+<pre data-run="cpp"><code>#include &lt;concepts&gt;
+#include &lt;print&gt;
+#include &lt;string&gt;
+#include &lt;type_traits&gt;
+#include &lt;vector&gt;
+
+template &lt;class T&gt;
+concept Number = std::integral&lt;T&gt; || std::floating_point&lt;T&gt;;
+
+template &lt;Number T&gt;                       // say what you need,
+T sum(const std::vector&lt;T&gt;&amp; v) {          // and errors are short
+    T s{};
+    for (const T&amp; x : v) s += x;
+    return s;
+}
+
+template &lt;class T&gt;
+concept Sized = requires(const T&amp; t) { { t.size() } -&gt; std::convertible_to&lt;std::size_t&gt;; };
+
+std::string about(const auto&amp; x) {
+    if constexpr (Sized&lt;decltype(x)&gt;) return std::format("{} items", x.size()); // the other branch is not even compiled
+    else return "one thing";
+}
+
+template &lt;class... T&gt; auto total(T... t) { return (t + ... + 0); } // a fold over any number of arguments
+
+template &lt;class T&gt; struct Name { static constexpr auto value = "other"; };
+template &lt;&gt; struct Name&lt;int&gt; { static constexpr auto value = "int"; };                      // one special type
+template &lt;class T&gt; struct Name&lt;std::vector&lt;T&gt;&gt; { static constexpr auto value = "vector"; }; // a whole family
+
+int main() {
+    std::println("{} {}", sum(std::vector{1.5, 2.0}), total(1, 2, 3));
+    std::println("{}, {}", about(std::string("abc")), about(5));
+    std::println("{} {} {}", Name&lt;int&gt;::value, Name&lt;std::vector&lt;char&gt;&gt;::value, Name&lt;char&gt;::value);
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>3.5 6
+3 items, one thing
+int vector other</code></pre>
+<pre data-run="cpp" data-want="no-compile" data-text="constraints not satisfied"><code>#include &lt;concepts&gt;
+template &lt;std::integral T&gt; T half(T x) { return x / 2; }
+int main() { half("text"); }</code></pre>
+<p class="lang">The compiler refuses this</p><pre class="err">constraints not satisfied</pre>
+<h3>Perfect forwarding</h3>
+<p>In a template, <code>T&amp;&amp;</code> accepts everything: it is a <b>forwarding reference</b>. <code>std::forward&lt;T&gt;(x)</code> passes it on as it came, so that a temporary is still a temporary. This is how <code>emplace_back</code> works.</p>
+<h3>What you will meet in older code</h3>
+<ul><li><b>SFINAE</b> and <code>std::enable_if</code>: what people did before concepts. Learn to read it.</li>
+<li><b>CRTP:</b> <code>struct A : Base&lt;A&gt;</code>. The base knows the real type while compiling. "Deducing this" (<code>void f(this auto&amp; self)</code>) often replaces it.</li>
+<li><code>typename T::value_type</code>: inside a template you must say that a dependent name is a type.</li>
+<li><b>Tag types</b> and <b>traits:</b> information about types, kept in types.</li>
+</ul>
+<p><b>Read.</b> <a href="https://en.cppreference.com/cpp/language/templates">Templates</a>, <a href="https://en.cppreference.com/cpp/language/constraints">constraints and concepts</a>, <a href="https://en.cppreference.com/cpp/meta">type traits</a>, <a href="https://en.cppreference.com/cpp/language/template_argument_deduction">template argument deduction</a>, <a href="https://en.cppreference.com/cpp/language/pack">packs</a></p>
+<h3>Traps</h3>
+<ul><li>Templates belong in headers, because each file that uses one must see all of it.</li>
+<li>Each new type makes new code. Keep the part that does not depend on the type in a normal function.</li>
+</ul>
+<div class="ex" data-ex="p19"><h4><span class="num">13.1</span>Your own vector <span class="tag">hard</span></h4><p>Write <code>Vec&lt;T&gt;</code>: memory without objects in it, then <code>push_back</code>, <code>emplace_back</code>, <code>reserve</code>, <code>erase</code>, copy, move.</p><p><b>Done when</b> it works for a type that cannot be copied, one that throws, and the call <code>v.push_back(v[0])</code>, with the sanitizers on.</p></div>
+<div class="ex" data-ex="p20"><h4><span class="num">13.2</span>Units that cannot be mixed <span class="tag">hard</span></h4><p>Write <code>Quantity&lt;Unit, T&gt;</code>, so that metres plus seconds does not compile, and metres divided by seconds is a speed.</p><p><b>Done when</b> a wrong mix gives an error of three lines, and the machine code is that of plain numbers.</p></div>
+</section>
+
+<section id="comp"><h2>14. Work while compiling</h2>
+<p class="lede">What the compiler has already done costs nothing later.</p>
+<pre data-run="cpp"><code>#include &lt;array&gt;
+#include &lt;cstdint&gt;
+#include &lt;print&gt;
+#include &lt;string_view&gt;
+
+consteval std::array&lt;std::uint32_t, 256&gt; make_table() { // consteval: only ever at compile time
+    std::array&lt;std::uint32_t, 256&gt; t{};
+    for (std::uint32_t i = 0; i &lt; 256; ++i) {
+        std::uint32_t c = i;
+        for (int bit = 0; bit &lt; 8; ++bit) c = c &amp; 1 ? 0xEDB88320u ^ (c &gt;&gt; 1) : c &gt;&gt; 1;
+        t[i] = c;
+    }
+    return t;
+}
+constexpr auto table = make_table();
+
+constexpr std::uint32_t crc32(std::string_view s) { // constexpr: at compile time or at run time
+    std::uint32_t c = ~0u;
+    for (unsigned char b : s) c = table[(c ^ b) &amp; 0xff] ^ (c &gt;&gt; 8);
+    return ~c;
+}
+static_assert(crc32("123456789") == 0xcbf43926); // a test that runs while compiling
+
+int main() { std::println("{:08x}", crc32("123456789")); }</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>cbf43926</code></pre>
+<p>Undefined behaviour is an <b>error</b> at compile time. So a <code>static_assert</code> test is also a small sanitizer.</p>
+<h3>Reflection (C++26)</h3>
+<p>The program can look at its own types. <code>^^T</code> gives a value that describes <code>T</code>, and <code>[: r :]</code> turns it back into code. Before this, people used macros. GCC 16 needs <code>-freflection</code>.</p>
+<pre data-run="cpp" data-flags="-freflection"><code>#include &lt;meta&gt;
+#include &lt;print&gt;
+#include &lt;string&gt;
+
+template &lt;class T&gt;
+std::string show(const T&amp; x) {
+    std::string out;
+    template for (constexpr auto m : std::define_static_array(std::meta::nonstatic_data_members_of(^^T, std::meta::access_context::current())))
+        out += std::format("{}={} ", std::meta::identifier_of(m), x.[:m:]);
+    return out;
+}
+
+struct Hit { std::string path; int ms; };
+
+int main() { std::println("{}", show(Hit{"/a", 12})); }</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>path=/a ms=12 </code></pre>
+<p><b>Read.</b> <a href="https://en.cppreference.com/cpp/language/constexpr">constexpr</a>, <a href="https://en.cppreference.com/cpp/language/constant_expression">constant expressions</a>, <a href="https://en.cppreference.com/cpp/language/consteval">consteval</a>, <a href="https://en.cppreference.com/cpp/meta/reflection">the reflection library</a>, <a href="https://wg21.link/p2996">the proposal, with many examples</a></p>
+<div class="ex" data-ex="p21"><h4><span class="num">14.1</span>A format that is checked <span class="tag">hard</span></h4><p>Write <code>match&lt;"a*b?"&gt;(text)</code>, where the pattern is a template parameter that is read while compiling.</p><p><b>Done when</b> a bad pattern is a compile error with your own message.</p></div>
+<div class="ex" data-ex="p22"><h4><span class="num">14.2</span>Names for enums <span class="tag">hard</span></h4><p>Write <code>to_string(E)</code> and <code>from_string&lt;E&gt;(text)</code> for any enum, with reflection.</p><p><b>Done when</b> adding a value to the enum needs no other change.</p></div>
+</section>
+
+<section id="conc"><h2>15. Threads, atomics and the memory model</h2>
+<p class="lede">Two threads that touch the same memory, one of them writing, with no synchronization: undefined behaviour.</p>
+<pre data-run="cpp"><code>#include &lt;condition_variable&gt;
+#include &lt;deque&gt;
+#include &lt;mutex&gt;
+#include &lt;optional&gt;
+#include &lt;print&gt;
+#include &lt;thread&gt;
+#include &lt;vector&gt;
+
+template &lt;class T&gt;
+class Queue {
+public:
+    explicit Queue(std::size_t n) : room(n) {}
+    void push(T v) {
+        std::unique_lock l(m);
+        not_full.wait(l, [&amp;] { return q.size() &lt; room; }); // always wait with a condition: wake-ups can be false
+        q.push_back(std::move(v));
+        not_empty.notify_one();
+    }
+    void close() { { std::scoped_lock l(m); closed = true; } not_empty.notify_all(); }
+    std::optional&lt;T&gt; pop() {
+        std::unique_lock l(m);
+        not_empty.wait(l, [&amp;] { return !q.empty() || closed; });
+        if (q.empty()) return std::nullopt;
+        T v = std::move(q.front());
+        q.pop_front();
+        not_full.notify_one();
+        return v;
+    }
+private:
+    std::mutex m;
+    std::condition_variable not_full, not_empty;
+    std::deque&lt;T&gt; q;
+    std::size_t room;
+    bool closed = false;
+};
+
+int main() {
+    Queue&lt;int&gt; q(4);
+    std::vector&lt;long&gt; sums(3);
+    {
+        std::vector&lt;std::jthread&gt; workers; // a jthread waits for its thread when it ends
+        for (auto&amp; s : sums) workers.emplace_back([&amp;] { while (auto v = q.pop()) s += *v; });
+        for (int i = 1; i &lt;= 1000; ++i) q.push(i);
+        q.close();
+    }
+    std::println("{}", sums[0] + sums[1] + sums[2]);
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>500500</code></pre>
+<p>The thread sanitizer finds races that your tests do not show:</p>
+<pre data-run="cpp" data-flags="-fsanitize=thread" data-want="crash" data-text="data race"><code>#include &lt;print&gt;
+#include &lt;thread&gt;
+int main() {
+    int n = 0;
+    { std::jthread a([&amp;] { for (int i = 0; i &lt; 10000; ++i) ++n; });
+      std::jthread b([&amp;] { for (int i = 0; i &lt; 10000; ++i) ++n; }); }
+    std::println("{}", n);
+}</code></pre>
+<p class="lang">It stops with</p><pre class="err">data race</pre>
+<h3>Atomics</h3>
+<pre data-run="cpp"><code>#include &lt;atomic&gt;
+#include &lt;print&gt;
+#include &lt;thread&gt;
+int data = 0;
+std::atomic&lt;bool&gt; ready{false};
+int main() {
+    std::jthread writer([] {
+        data = 42;
+        ready.store(true, std::memory_order_release); // everything above is visible...
+        ready.notify_one();                           // wakes the waiter; without it, main may sleep for ever
+    });
+    ready.wait(false, std::memory_order_acquire);     // ...to whoever sees it here
+    std::println("{}", data);
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>42</code></pre>
+<ul><li><code>relaxed</code>: the number is right, and nothing else is promised. For counters.</li>
+<li><code>release</code> and <code>acquire</code>: publish data, and see it.</li>
+<li><code>seq_cst</code>: the default. One order for all. Start here, and leave it only with a measurement and a proof.</li>
+</ul>
+<p><code>volatile</code> has nothing to do with threads.</p>
+<p><b>Read.</b> <a href="https://en.cppreference.com/cpp/language/memory_model">Memory model</a>, <a href="https://en.cppreference.com/cpp/atomic/memory_order">memory_order</a>, <a href="https://en.cppreference.com/cpp/thread">the thread library</a>, <a href="https://preshing.com/20120612/an-introduction-to-lock-free-programming/">Preshing on lock-free programming</a></p>
+<h3>Traps</h3>
+<ul><li>Two locks in two orders: deadlock. <code>std::scoped_lock l(a, b);</code> takes both safely.</li>
+<li><code>std::async</code> gives a future whose destructor <b>waits</b>. If you do not keep it, nothing runs at the same time.</li>
+<li>Two counters side by side in memory slow each other down, even with no shared data. This is <b>false sharing</b>. Use <code>alignas(64)</code>.</li>
+</ul>
+<div class="ex" data-ex="p23"><h4><span class="num">15.1</span>A thread pool <span class="tag">hard</span></h4><p>Write a pool with <code>submit(f)</code> that gives a <code>std::future</code>, and a clean stop.</p><p><b>Done when</b> 10,000 jobs run, an exception comes out of the future, and the thread sanitizer is quiet.</p></div>
+<div class="ex" data-ex="p24"><h4><span class="num">15.2</span>A queue without locks <span class="tag">hard</span></h4><p>One producer, one consumer, a ring of fixed size. Use two atomic indexes, on two cache lines.</p><p><b>Done when</b> the thread sanitizer is quiet over a hundred million items, you can defend each memory order, and it beats the queue above by a factor you measured.</p></div>
+</section>
+
+<section id="coro"><h2>16. Coroutines</h2>
+<p class="lede">A function that can stop in the middle and go on later.</p>
+<pre data-run="cpp"><code>#include &lt;generator&gt;
+#include &lt;print&gt;
+#include &lt;ranges&gt;
+#include &lt;string_view&gt;
+
+std::generator&lt;std::string_view&gt; lines(std::string_view text) {
+    while (!text.empty()) {
+        auto end = text.find('\n');
+        co_yield text.substr(0, end); // stops here until the caller wants more
+        text.remove_prefix(end == text.npos ? text.size() : end + 1);
+    }
+}
+
+int main() {
+    for (auto l : lines("one\ntwo\nthree\nfour") | std::views::filter([](auto l) { return l.size() == 3; }))
+        std::println("{}", l);
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>one
+two</code></pre>
+<h3>What is under it</h3>
+<p>The compiler puts the local variables into a <b>frame</b>, in most cases on the heap. A <code>promise_type</code> that you write says what happens at the start, at <code>co_yield</code> and at the end. Here is the smallest one:</p>
+<pre data-run="cpp"><code>#include &lt;coroutine&gt;
+#include &lt;exception&gt;
+#include &lt;print&gt;
+#include &lt;utility&gt;
+
+struct Task {
+    struct promise_type {
+        int value = 0;
+        Task get_return_object() { return Task(std::coroutine_handle&lt;promise_type&gt;::from_promise(*this)); }
+        std::suspend_always initial_suspend() noexcept { return {}; } // do not start yet
+        std::suspend_always final_suspend() noexcept { return {}; }   // keep the frame, so we can read value
+        std::suspend_always yield_value(int v) { value = v; return {}; }
+        void return_void() {}
+        void unhandled_exception() { std::terminate(); }
+    };
+    explicit Task(std::coroutine_handle&lt;promise_type&gt; h) : handle(h) {}
+    Task(Task&amp;&amp; o) noexcept : handle(std::exchange(o.handle, {})) {}
+    ~Task() { if (handle) handle.destroy(); }
+    bool next() { handle.resume(); return !handle.done(); }
+    int value() const { return handle.promise().value; }
+private:
+    std::coroutine_handle&lt;promise_type&gt; handle;
+};
+
+Task squares(int n) { for (int i = 1; i &lt;= n; ++i) co_yield i * i; }
+
+int main() {
+    for (auto t = squares(3); t.next();) std::print("{} ", t.value());
+    std::println("");
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>1 4 9 </code></pre>
+<p class="warn">A coroutine that takes <code>const std::string&amp;</code> keeps a reference. At its first stop the caller may go on and destroy the string. Take parameters of coroutines by value.</p>
+<p>For networks there is still no finished piece in the standard library. Use <a href="https://think-async.com/Asio/">Asio</a>, and read about <a href="https://en.cppreference.com/cpp/execution">std::execution</a>, the new framework in C++26.</p>
+<p><b>Read.</b> <a href="https://en.cppreference.com/cpp/language/coroutines">Coroutines</a>, <a href="https://en.cppreference.com/cpp/coroutine/generator">generator</a>, <a href="https://lewissbaker.github.io/">Lewis Baker's articles</a></p>
+<div class="ex" data-ex="p25"><h4><span class="num">16.1</span>Your own task type <span class="tag">hard</span></h4><p>Write <code>Task&lt;T&gt;</code> with <code>co_await</code>, so that one coroutine can wait for another. Pass on results and exceptions.</p><p><b>Done when</b> a chain of 100,000 tasks does not overflow the stack. (Look up "symmetric transfer".)</p></div>
+</section>
+
+<section id="b3"><h2>17. Build sift, level 3: typed, parallel, streaming</h2>
+<p class="lede">Make it ten times faster, and let it read files that are bigger than your memory.</p>
+<ol class="steps">
+<li><b>Step 1: measure first</b>
+<p>Write a generator for test data, 1 GB, and a script that times five queries. Keep the results in git.</p>
+<p><b>The idea.</b> <code>perf record -g</code>, then <code>perf report</code>. Most likely it is allocation of strings, and turning text into numbers again and again.</p>
+<p><b>Check it.</b> You can name the three most costly functions before you change anything.</p>
+</li>
+<li><b>Step 2: stop copying</b>
+<p>Let fields be <code>std::string_view</code> into the block you read. Only fields with a doubled quote need a string of their own.</p>
+<p><b>Check it.</b> <code>perf stat</code> and a counter for <code>operator new</code>: allocations no longer grow with the number of rows.</p>
+</li>
+<li><b>Step 3: read in blocks</b>
+<p>A coroutine or a class gives blocks of 4 MiB that end at the end of a row. What is left goes to the front of the next block.</p>
+<p><b>The idea.</b> A row end inside quotes is not a row end. You must know the state at the start of the block.</p>
+<p><b>Check it.</b> A file of 20 GB runs in less than 100 MB of memory. With blocks of 7 bytes in a test, all results stay the same.</p>
+</li>
+<li><b>Step 4: typed columns</b>
+<p>Find out the type of each column from the first rows, and store a block as <code>Column&lt;double&gt;</code>, <code>Column&lt;std::int64_t&gt;</code> or <code>Column&lt;std::string_view&gt;</code>.</p>
+<p><b>The idea.</b> A <code>std::variant</code> of vectors, and one <code>std::visit</code> for each block, not for each cell. Inside, a template gets a tight loop.</p>
+<p><b>Check it.</b> If row 900,000 does not fit the type, you still give the right answer.</p>
+</li>
+<li><b>Step 5: all cores</b>
+<p>One thread reads. Workers parse, filter and group their blocks. Join the groups at the end.</p>
+<p><b>The idea.</b> Each worker has its own map, so nothing is shared. This only works if the totals can be joined: keep sum and count for <code>avg</code>, never an average.</p>
+<p><b>Check it.</b> The thread sanitizer is quiet. The output is the same, byte for byte, with 1 and with 8 threads. Beware: a sum of <code>double</code> depends on the order.</p>
+</li>
+<li><b>Step 6: sort more than memory holds</b>
+<p>Sort pieces, write them to temporary files, and merge them.</p>
+<p><b>Check it.</b> <code>order by</code> works on the 20 GB file, and the temporary files are gone after Ctrl-C too.</p>
+</li></ol>
+<div class="ex" data-ex="p26"><h4><span class="num">17.1</span>Improve it: join two files <span class="tag">hard</span></h4><p>Add <code>join other.csv on id</code>. Put the smaller file in a hash table.</p><p><b>Done when</b> SQLite gives the same rows, also when a key appears twice on both sides.</p></div>
+</section>
+
+<section id="c3"><h2>18. Level check 3: advanced</h2>
+<h3>Part A: say it from memory</h3>
+<details><summary>A1. What does a concept give you that a plain template does not?</summary><p>A check at the call, with a short error, and a way to choose between overloads.</p></details>
+<details><summary>A2. What is a forwarding reference?</summary><p><code>T&amp;&amp;</code> where <code>T</code> is deduced. It binds to everything. <code>std::forward&lt;T&gt;</code> passes the value on as it came.</p></details>
+<details><summary>A3. What do release and acquire promise together?</summary><p>If the load sees the stored value, then all that was written before the store is visible after the load.</p></details>
+<details><summary>A4. Why wait on a condition variable with a predicate?</summary><p>It can wake up for no reason, and the signal may come before you wait.</p></details>
+<details><summary>A5. Where do the local variables of a coroutine live?</summary><p>In its frame, in most cases on the heap. They live until the handle is destroyed or the coroutine ends.</p></details>
+<h3>Part B: build from an empty file</h3>
+<p>Write <code>pipeline</code>: <code>source | stage(f, threads) | stage(g, threads) | sink</code>. Queues have a limit, the order stays the same, an exception in one stage stops all and comes out at the end.</p>
+<h3>Part C: find the bug</h3>
+<p>The program is meant to start a background job and go on. What happens, and why?</p>
+<pre data-run="cpp"><code>#include &lt;chrono&gt;
+#include &lt;future&gt;
+#include &lt;print&gt;
+#include &lt;thread&gt;
+using namespace std::chrono_literals;
+int main() {
+    auto start = std::chrono::steady_clock::now();
+    (void)std::async(std::launch::async, [] { std::this_thread::sleep_for(50ms); });
+    (void)std::async(std::launch::async, [] { std::this_thread::sleep_for(50ms); });
+    auto took = std::chrono::steady_clock::now() - start;
+    std::println("{}", took &gt;= 100ms ? "one after the other" : "at the same time");
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>one after the other</code></pre>
+<details><summary>Answer to C</summary><p>The future is a temporary, and the destructor of a future from <code>std::async</code> waits. So each line blocks. Keep both futures in variables. Proof: the time.</p></details>
+<h3>Score yourself</h3>
+<div class="score" data-need="12" data-gate="3"><div class="tbl"><table class="cmp"><thead><tr><th>What</th><th>Points</th></tr></thead><tbody><tr><td>Part A: correct answers</td><td><select id="s3-0" aria-label="Points for Part A: correct answers"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select> / 5</td></tr>
+<tr><td>Part B: the order is kept with 8 threads and random delays</td><td><select id="s3-1" aria-label="Points for Part B: the order is kept with 8 threads and random delays"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: a slow sink does not fill the memory</td><td><select id="s3-2" aria-label="Points for Part B: a slow sink does not fill the memory"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: an exception in the middle ends everything with no deadlock (run it 1000 times)</td><td><select id="s3-3" aria-label="Points for Part B: an exception in the middle ends everything with no deadlock (run it 1000 times)"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: the thread and address sanitizers are quiet</td><td><select id="s3-4" aria-label="Points for Part B: the thread and address sanitizers are quiet"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part C: cause and fix</td><td><select id="s3-5" aria-label="Points for Part C: cause and fix"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr></tbody></table></div><p class="note" aria-live="polite"><b>Score: <span class="got">0</span> of 15.</b> <span class="verdict"></span></p></div>
+<div class="ex" data-ex="pc3"><h4><span class="num">18.1</span>Pass the advanced check <span class="tag">hard</span></h4><p>The pass mark is 12 of 15, with no Part B row at 0.</p></div>
+</section>
+
+<section id="low"><h2>19. Objects, memory and undefined behaviour</h2>
+<p class="lede">Know exactly what the language promises about bytes. Then you may bend it.</p>
+<h3>Undefined behaviour is a contract</h3>
+<p>The compiler assumes that it never happens, and builds on that. So the damage can show <b>before</b> the bad line. The usual ones: going out of bounds, using something dead, signed overflow, a null pointer, a data race, reading memory as the wrong type, no <code>return</code> in a function with a result.</p>
+<h3>Look at bytes the right way</h3>
+<pre data-run="cpp"><code>#include &lt;bit&gt;
+#include &lt;cstddef&gt;
+#include &lt;cstdint&gt;
+#include &lt;memory&gt;
+#include &lt;new&gt;
+#include &lt;print&gt;
+
+struct Loose { char a; std::int32_t b; char c; };
+struct Tight { std::int32_t b; char a, c; };
+struct Empty {};
+struct With { [[no_unique_address]] Empty e; int x; };
+
+int main() {
+    std::println("{} {} {}", sizeof(Loose), sizeof(Tight), sizeof(With));
+    std::println("{:#x}", std::bit_cast&lt;std::uint32_t&gt;(1.0f)); // not a reinterpret_cast: that would be undefined
+    std::println("{}", std::byteswap(std::uint16_t{0x1234}) == 0x3412);
+
+    alignas(Loose) std::byte room[sizeof(Loose)];
+    Loose* p = std::construct_at(reinterpret_cast&lt;Loose*&gt;(room), 'x', 7, 'y'); // an object in memory that you own
+    std::println("{}", p-&gt;b);
+    std::destroy_at(p);
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>12 8 4
+0x3f800000
+true
+7</code></pre>
+<h3>Allocators</h3>
+<p><code>std::pmr</code> lets you choose where a container gets its memory, without a new type. An <b>arena</b> gives out memory in one line and frees it all at once.</p>
+<pre data-run="cpp"><code>#include &lt;array&gt;
+#include &lt;cstddef&gt;
+#include &lt;memory_resource&gt;
+#include &lt;print&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::array&lt;std::byte, 4096&gt; room;
+    std::pmr::monotonic_buffer_resource arena(room.data(), room.size(), std::pmr::null_memory_resource());
+    std::pmr::vector&lt;std::pmr::string&gt; v(&amp;arena); // the strings use the arena too
+    v.reserve(4);
+    v.emplace_back("a text that is too long for the small string buffer");
+    auto* p = reinterpret_cast&lt;const std::byte*&gt;(v[0].data());
+    std::println("{}", p &gt;= room.data() &amp;&amp; p &lt; room.data() + room.size());
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>true</code></pre>
+<p><b>Read.</b> <a href="https://en.cppreference.com/cpp/language/ub">Undefined behaviour</a>, <a href="https://en.cppreference.com/cpp/language/object">objects</a>, <a href="https://en.cppreference.com/cpp/language/reinterpret_cast#Type_accessibility">the aliasing rule</a>, <a href="https://en.cppreference.com/cpp/memory#Memory_resources">memory resources</a>, <a href="https://blog.llvm.org/2011/05/what-every-c-programmer-should-know.html">What every C programmer should know about undefined behavior</a></p>
+<div class="ex" data-ex="p27"><h4><span class="num">19.1</span>See the compiler use it <span class="tag">hard</span></h4><p>Write a function with a null check <b>after</b> the pointer is used. Look at the result with <code>-O2</code> in <a href="https://godbolt.org/">Compiler Explorer</a>.</p><p><b>Done when</b> you found the check that is gone, and can explain which rule allowed it.</p></div>
+<div class="ex" data-ex="p28"><h4><span class="num">19.2</span>Your own arena <span class="tag">hard</span></h4><p>Write an arena with the right alignment, growth, and a check for destructors. Connect it as a <code>std::pmr::memory_resource</code>.</p><p><b>Done when</b> it passes with the sanitizers, and building a <code>std::pmr::map</code> of a million items is measurably faster.</p></div>
+</section>
+
+<section id="fast"><h2>20. Speed</h2>
+<p class="lede">The processor waits for memory most of the time. Arrange the data, then count instructions.</p>
+<ul><li><b>Cache:</b> memory comes in lines of 64 bytes. Next to each other is fast, jumping around is slow.</li>
+<li><b>Layout:</b> one array for each field (<b>struct of arrays</b>) if a loop reads one field of many objects.</li>
+<li><b>Branches:</b> one that the processor guesses wrong costs some 15 cycles. Sorted or branch-free data helps.</li>
+<li><b>Allocations:</b> the cheapest is the one you do not make.</li>
+<li><b>Compiler:</b> <code>-O2</code> or <code>-O3</code>, <code>-march=native</code> if it only runs here, <code>-flto</code>, and <a href="https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html">profile-guided optimization</a>.</li>
+</ul>
+<h3>Many values at once</h3>
+<p>SIMD works on 16 to 64 bytes in one instruction. Often the compiler does it for you. Ask it why not with <code>-fopt-info-vec-missed</code>. By hand, with the instructions of x86:</p>
+<pre data-run="cpp"><code>#include &lt;bit&gt;
+#include &lt;cstddef&gt;
+#include &lt;immintrin.h&gt;
+#include &lt;print&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+std::size_t count(std::string_view s, char c) {
+    std::size_t n = 0, i = 0;
+    const __m128i want = _mm_set1_epi8(c);
+    for (; i + 16 &lt;= s.size(); i += 16) {
+        __m128i block = _mm_loadu_si128(reinterpret_cast&lt;const __m128i*&gt;(s.data() + i));
+        auto hits = static_cast&lt;unsigned&gt;(_mm_movemask_epi8(_mm_cmpeq_epi8(block, want))); // one bit per byte
+        n += static_cast&lt;std::size_t&gt;(std::popcount(hits));
+    }
+    for (; i &lt; s.size(); ++i) n += s[i] == c; // the last few
+    return n;
+}
+
+int main() {
+    std::string s(1003, ',');
+    s[500] = 'x';
+    std::println("{}", count(s, ','));
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>1002</code></pre>
+<p>C++26 brings <a href="https://en.cppreference.com/cpp/numeric/simd">std::simd</a>, which does this for every processor with one source.</p>
+<h3>Measure without fooling yourself</h3>
+<p>Use <a href="https://github.com/google/benchmark">Google Benchmark</a>. Make sure the compiler does not remove the work. Look at <code>perf stat</code>: cycles, instructions, cache misses, wrong guesses. Run it many times, on a quiet machine, and compare distributions.</p>
+<p><b>Read.</b> <a href="https://www.agner.org/optimize/">Agner Fog's optimization manuals</a>, <a href="https://people.freebsd.org/~lstewart/articles/cpumemory.pdf">What every programmer should know about memory</a>, <a href="https://en.algorithmica.org/hpc/">Algorithms for Modern Hardware</a></p>
+<div class="ex" data-ex="p29"><h4><span class="num">20.1</span>Feel the cache <span class="tag">hard</span></h4><p>Sum a matrix of 4096 by 4096 by rows and by columns. Then walk a linked list in order and in random order.</p><p><b>Done when</b> you have a chart, and <code>perf stat</code> explains it.</p></div>
+<div class="ex" data-ex="p30"><h4><span class="num">20.2</span>Find the commas <span class="tag">hard</span></h4><p>Write a function that gives the position of every comma, quote and line end in a block, with SIMD. Compare with the simple loop.</p><p><b>Done when</b> a fuzz test shows that they agree, and you know the speed of both in GB per second.</p></div>
+</section>
+
+<section id="big"><h2>21. Modules, libraries and the ABI</h2>
+<p class="lede">How C++ code lives for years and in many hands.</p>
+<h3>Modules</h3>
+<pre><code>// shapes.cppm
+export module shapes;
+import std;
+export double area(double w, double h) { return w * h; }   // seen by others
+double secret();                                           // not seen
+
+// main.cpp
+import std;
+import shapes;
+int main() { std::println("{}", area(2, 3)); }</code></pre>
+<p>A module is compiled once. Macros do not leak out, and the order of imports does not matter. Support in build tools is still growing: look at <a href="https://cmake.org/cmake/help/latest/manual/cmake-cxxmodules.7.html">CMake's page on modules</a> first.</p>
+<h3>The binary interface</h3>
+<p>Two object files work together only if they agree on the size, layout and names of everything. If you add a member to a class in a shared library, old programs break without an error. So for a library that must stay stable:</p>
+<ul><li><b>Pimpl:</b> the class holds only a <code>unique_ptr</code> to the real data.</li>
+<li>Offer a C interface with <code>extern "C"</code>. No exception may cross it.</li>
+<li>Hide everything, and show only what is public (<code>-fvisibility=hidden</code>).</li>
+<li>Inline functions and templates in your headers are compiled into <b>their</b> program.</li>
+</ul>
+<h3>Contracts (C++26)</h3>
+<pre data-run="cpp" data-flags="-fcontract-evaluation-semantic=enforce" data-want="crash" data-text="contract violation"><code>#include &lt;print&gt;
+int half(const int x)      // a value used in post must be const
+    pre(x % 2 == 0)        // the caller must keep this
+    post(r: r * 2 == x)    // and this is what you promise
+{ return x / 2; }
+int main(int argc, char**) { std::println("{}", half(2 * argc + 1)); }</code></pre>
+<p class="lang">It stops with</p><pre class="err">contract violation</pre>
+<p><b>Read.</b> <a href="https://en.cppreference.com/cpp/language/modules">Modules</a>, <a href="https://en.cppreference.com/cpp/language/pimpl">pimpl</a>, <a href="https://en.cppreference.com/cpp/language/contracts">contracts</a>, <a href="https://en.cppreference.com/cpp/language/definition#One_Definition_Rule">the one-definition rule</a>, <a href="https://itanium-cxx-abi.github.io/cxx-abi/abi.html">the Itanium C++ ABI</a>, <a href="https://www.akkadia.org/drepper/dsohowto.pdf">How to write shared libraries</a></p>
+<div class="ex" data-ex="p31"><h4><span class="num">21.1</span>Break the ABI <span class="tag">hard</span></h4><p>Make a shared library and a program. Add a member to a class in the library, and build only the library again.</p><p><b>Done when</b> you saw it go wrong, and the same change is safe after you used pimpl. <code>abidiff</code> finds it for you.</p></div>
+<div class="ex" data-ex="p32"><h4><span class="num">21.2</span>Read the standard <span class="tag">hard</span></h4><p>Choose three surprises from this page. Find the words in <a href="https://eel.is/c++draft/">the draft standard</a> that allow each one.</p><p><b>Done when</b> you can quote a paragraph number for each.</p></div>
+</section>
+
+<section id="b4"><h2>22. Build sift, level 4: gigabytes per second</h2>
+<p class="lede">Now use everything: mapped files, SIMD, code made at compile time.</p>
+<ol class="steps">
+<li><b>Step 1: map the file</b>
+<p>Use <code>mmap</code> in a class with one owner, and give out a <code>std::span&lt;const std::byte&gt;</code>.</p>
+<p><b>The idea.</b> The pages come in when you touch them, and the system can throw them away again. If another program shortens the file, you get <code>SIGBUS</code>. Write down what you do about it. Standard input cannot be mapped, so keep the block reader.</p>
+<p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/mmap.2.html">mmap(2)</a>, <a href="https://man7.org/linux/man-pages/man2/madvise.2.html">madvise(2)</a></p>
+<p><b>Check it.</b> Compare with <code>read</code> into one buffer, with the file in the cache and not in the cache. Keep the faster one.</p>
+</li>
+<li><b>Step 2: find the fields with SIMD</b>
+<p>First pass: find all commas, quotes and line ends, as bits. Second pass: go from bit to bit.</p>
+<p><b>The idea.</b> Which commas are inside quotes? A running XOR over the quote bits tells you, with no branch. One instruction, <code>_mm_clmulepi64_si128</code>, does 64 at a time.</p>
+<p><b>Read.</b> <a href="https://arxiv.org/abs/1902.08318">Parsing Gigabytes of JSON per Second</a></p>
+<p><b>Check it.</b> It agrees with the simple parser on an hour of fuzzing. You have the speed in GB per second.</p>
+</li>
+<li><b>Step 3: compile the query</b>
+<p>Turn the condition into a list of small steps that each work on a whole block and give a bit for each row. Combine with <code>and</code> and <code>or</code> on the bits.</p>
+<p><b>The idea.</b> No decision for each cell, so the compiler can use SIMD. Databases call this <b>vectorized execution</b>.</p>
+<p><b>Check it.</b> <code>where ms &gt; 10 and status = 500</code> is at least three times faster than the tree.</p>
+</li>
+<li><b>Step 4: your own hash table</b>
+<p>Open addressing, the hash beside the key, memory from an arena.</p>
+<p><b>The idea.</b> <code>std::unordered_map</code> makes a node for each key, and each look-up jumps through memory. Compare the hash first, and the key only if it is equal.</p>
+<p><b>Check it.</b> <code>group by</code> with a million different keys is at least twice as fast. Bad keys on purpose do not make it crawl: use a hash with a random start.</p>
+</li>
+<li><b>Step 5: C++ as the query</b>
+<p>Offer a library too: <code>sift::rows&lt;Hit&gt;("log.csv")</code> fills a struct, with the names of its members found by reflection.</p>
+<p><b>Check it.</b> A member that the file does not have gives a clear error. Adding one to the struct needs no other change.</p>
+</li>
+<li><b>Step 6: compare and release</b>
+<p>Measure against <code>awk</code>, SQLite and <a href="https://duckdb.org/">DuckDB</a>. Write down where you lose.</p>
+<p><b>Check it.</b> Others can repeat your numbers with one script. A build with all sanitizers and a minute of fuzzing runs on each push.</p>
+</li></ol>
+<div class="ex" data-ex="p33"><h4><span class="num">22.1</span>Improve it: look at it live <span class="tag">hard</span></h4><p>Add <code>--follow</code>, which keeps a <code>group by</code> up to date while the file grows, and shows it as a table.</p><p><b>Done when</b> it also survives a log file that is renamed and started again.</p></div>
+</section>
+
+<section id="c4"><h2>23. Level check 4: expert</h2>
+<h3>Part A: say it from memory</h3>
+<details><summary>A1. Why can undefined behaviour change code that runs before it?</summary><p>The compiler assumes that it never happens, so it may draw conclusions for the whole path, and remove or move code.</p></details>
+<details><summary>A2. How do you read the bits of a float as a number?</summary><p><code>std::bit_cast</code>, or <code>memcpy</code>. A <code>reinterpret_cast</code> of the pointer breaks the aliasing rule.</p></details>
+<details><summary>A3. Why is an arena fast, and what is its price?</summary><p>It only moves a pointer, and frees all at once. You cannot give back single items, and it does not run destructors for you.</p></details>
+<details><summary>A4. What breaks the ABI of a class?</summary><p>New or moved data members, a new virtual function, a changed base class or function signature: all that changes size, layout or names.</p></details>
+<details><summary>A5. What is false sharing?</summary><p>Two threads write different variables on the same cache line, and the line jumps between the cores.</p></details>
+<h3>Part B: build from an empty file</h3>
+<p>Write a <code>json</code> reader: from text to a tree that lives in one arena, strings without escapes as views, clear errors with line and column, and numbers that come back exactly.</p>
+<h3>Part C: find the bug</h3>
+<p>The check is there. Why is it worthless?</p>
+<pre data-run="cpp" data-flags="-fsanitize=undefined -fno-sanitize-recover=all" data-want="crash" data-text="signed integer overflow"><code>#include &lt;climits&gt;
+#include &lt;print&gt;
+bool fits(int a, int b) { return a + b &gt;= a; } // "if it wrapped around, it is smaller"
+int main(int argc, char**) { std::println("{}", fits(INT_MAX, argc)); }</code></pre>
+<p class="lang">It stops with</p><pre class="err">signed integer overflow</pre>
+<details><summary>Answer to C</summary><p>For a positive <code>b</code>, the compiler may assume that <code>a + b</code> never overflows. With <code>-O2</code> it can turn the test into <code>b &gt;= 0</code>. Ask before you add: <code>b &lt;= INT_MAX - a</code> (for <code>b &gt;= 0</code>), or use <code>__builtin_add_overflow</code> or <code>std::add_sat</code>.</p></details>
+<h3>Score yourself</h3>
+<div class="score" data-need="12" data-gate="4"><div class="tbl"><table class="cmp"><thead><tr><th>What</th><th>Points</th></tr></thead><tbody><tr><td>Part A: correct answers</td><td><select id="s4-0" aria-label="Points for Part A: correct answers"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select> / 5</td></tr>
+<tr><td>Part B: it passes <a href="https://github.com/nst/JSONTestSuite">JSONTestSuite</a></td><td><select id="s4-1" aria-label="Points for Part B: it passes JSONTestSuite"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: an hour of fuzzing with the sanitizers finds nothing, and deep nesting gives an error, not a crash</td><td><select id="s4-2" aria-label="Points for Part B: an hour of fuzzing with the sanitizers finds nothing, and deep nesting gives an error, not a crash"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: at most one allocation for each block of the arena, shown by a counter</td><td><select id="s4-3" aria-label="Points for Part B: at most one allocation for each block of the arena, shown by a counter"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: a speed in GB per second, and a profile that says what limits it</td><td><select id="s4-4" aria-label="Points for Part B: a speed in GB per second, and a profile that says what limits it"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part C: cause and fix</td><td><select id="s4-5" aria-label="Points for Part C: cause and fix"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr></tbody></table></div><p class="note" aria-live="polite"><b>Score: <span class="got">0</span> of 15.</b> <span class="verdict"></span></p></div>
+<div class="ex" data-ex="pc4"><h4><span class="num">23.1</span>Pass the expert check <span class="tag">hard</span></h4><p>The pass mark is 12 of 15, with no Part B row at 0.</p></div>
+</section>
+
+<section id="cover"><h2>24. Is this really everything?</h2>
+<p class="lede">Here is the whole language reference and every part of the library, and where each belongs in this guide.</p>
+<p>C++ has no edge that you can reach in a year, and nobody uses all of it. But you can see all of it. These tables list every language page and every library page that <a href="https://en.cppreference.com/cpp/language">cppreference</a> has in its two main menus. A test compares them with the live menus, so a new page shows up as a failure. Read each page when you reach its section.</p>
+<details><summary>The language: every page</summary><div class="tbl"><table class="cmp cover" data-cover="cpplang"><thead><tr><th>Here</th><th>Official pages</th></tr></thead><tbody><tr><td><a href="#basics">First programs</a></td><td><a href="https://en.cppreference.com/cpp/language/ascii">ascii</a>, <a href="https://en.cppreference.com/cpp/language/acronyms">acronyms</a>, <a href="https://en.cppreference.com/cpp/language/as_operator">as operator</a>, <a href="https://en.cppreference.com/cpp/language/auto">auto</a>, <a href="https://en.cppreference.com/cpp/language/basic_concepts">basic concepts</a>, <a href="https://en.cppreference.com/cpp/language/bool_literal">bool literal</a>, <a href="https://en.cppreference.com/cpp/language/break">break</a>, <a href="https://en.cppreference.com/cpp/language/character_literal">character literal</a>, <a href="https://en.cppreference.com/cpp/language/charset">charset</a>, <a href="https://en.cppreference.com/cpp/language/constant_initialization">constant initialization</a>, <a href="https://en.cppreference.com/cpp/language/continue">continue</a>, <a href="https://en.cppreference.com/cpp/language/copy_initialization">copy initialization</a>, <a href="https://en.cppreference.com/cpp/language/declarations">declarations</a>, <a href="https://en.cppreference.com/cpp/language/default_arguments">default arguments</a>, <a href="https://en.cppreference.com/cpp/language/default_initialization">default initialization</a>, <a href="https://en.cppreference.com/cpp/language/definition">definition</a>, <a href="https://en.cppreference.com/cpp/language/direct_initialization">direct initialization</a>, <a href="https://en.cppreference.com/cpp/language/do">do</a>, <a href="https://en.cppreference.com/cpp/language/elaborated_type_specifier">elaborated type specifier</a>, <a href="https://en.cppreference.com/cpp/language/enum">enum</a>, <a href="https://en.cppreference.com/cpp/language/escape">escape</a>, <a href="https://en.cppreference.com/cpp/language/eval_order">eval order</a>, <a href="https://en.cppreference.com/cpp/language/expressions">expressions</a>, <a href="https://en.cppreference.com/cpp/language/floating_literal">floating literal</a>, <a href="https://en.cppreference.com/cpp/language/for">for</a>, <a href="https://en.cppreference.com/cpp/language/function">function</a>, <a href="https://en.cppreference.com/cpp/language/functions">functions</a>, <a href="https://en.cppreference.com/cpp/language/goto">goto</a>, <a href="https://en.cppreference.com/cpp/language/history">history</a>, <a href="https://en.cppreference.com/cpp/language/identifiers">identifiers</a>, <a href="https://en.cppreference.com/cpp/language/if">if</a>, <a href="https://en.cppreference.com/cpp/language/implicit_conversion">implicit conversion</a>, <a href="https://en.cppreference.com/cpp/language/initialization">initialization</a>, <a href="https://en.cppreference.com/cpp/language/inline">inline</a>, <a href="https://en.cppreference.com/cpp/language/integer_literal">integer literal</a>, <a href="https://en.cppreference.com/cpp/language/list_initialization">list initialization</a>, <a href="https://en.cppreference.com/cpp/language/main_function">main function</a>, <a href="https://en.cppreference.com/cpp/language/namespace">namespace</a>, <a href="https://en.cppreference.com/cpp/language/namespace_alias">namespace alias</a>, <a href="https://en.cppreference.com/cpp/language/operator_alternative">operator alternative</a>, <a href="https://en.cppreference.com/cpp/language/operator_arithmetic">operator arithmetic</a>, <a href="https://en.cppreference.com/cpp/language/operator_assignment">operator assignment</a>, <a href="https://en.cppreference.com/cpp/language/operator_comparison">operator comparison</a>, <a href="https://en.cppreference.com/cpp/language/operator_incdec">operator incdec</a>, <a href="https://en.cppreference.com/cpp/language/operator_logical">operator logical</a>, <a href="https://en.cppreference.com/cpp/language/operator_other">operator other</a>, <a href="https://en.cppreference.com/cpp/language/operator_precedence">operator precedence</a>, <a href="https://en.cppreference.com/cpp/language/punctuators">punctuators</a>, <a href="https://en.cppreference.com/cpp/language/return">return</a>, <a href="https://en.cppreference.com/cpp/language/scope">scope</a>, <a href="https://en.cppreference.com/cpp/language/statements">statements</a>, <a href="https://en.cppreference.com/cpp/language/static_cast">static cast</a>, <a href="https://en.cppreference.com/cpp/language/storage_duration">storage duration</a>, <a href="https://en.cppreference.com/cpp/language/string_literal">string literal</a>, <a href="https://en.cppreference.com/cpp/language/switch">switch</a>, <a href="https://en.cppreference.com/cpp/language/translation_phases">translation phases</a>, <a href="https://en.cppreference.com/cpp/language/type">type</a>, <a href="https://en.cppreference.com/cpp/language/type_alias">type alias</a>, <a href="https://en.cppreference.com/cpp/language/typedef">typedef</a>, <a href="https://en.cppreference.com/cpp/language/types">types</a>, <a href="https://en.cppreference.com/cpp/language/using_declaration">using declaration</a>, <a href="https://en.cppreference.com/cpp/language/usual_arithmetic_conversions">usual arithmetic conversions</a>, <a href="https://en.cppreference.com/cpp/language/value_initialization">value initialization</a>, <a href="https://en.cppreference.com/cpp/language/while">while</a>, <a href="https://en.cppreference.com/cpp/language/zero_initialization">zero initialization</a></td></tr>
+<tr><td><a href="#ref">References, pointers and lifetime</a></td><td><a href="https://en.cppreference.com/cpp/language/array">array</a>, <a href="https://en.cppreference.com/cpp/language/const_cast">const cast</a>, <a href="https://en.cppreference.com/cpp/language/cv">cv</a>, <a href="https://en.cppreference.com/cpp/language/lifetime">lifetime</a>, <a href="https://en.cppreference.com/cpp/language/nullptr">nullptr</a>, <a href="https://en.cppreference.com/cpp/language/pointer">pointer</a>, <a href="https://en.cppreference.com/cpp/language/range-for">range-for</a>, <a href="https://en.cppreference.com/cpp/language/reference">reference</a>, <a href="https://en.cppreference.com/cpp/language/reference_initialization">reference initialization</a></td></tr>
+<tr><td><a href="#cls">Classes and RAII</a></td><td><a href="https://en.cppreference.com/cpp/language/abstract_class">abstract class</a>, <a href="https://en.cppreference.com/cpp/language/access">access</a>, <a href="https://en.cppreference.com/cpp/language/aggregate_initialization">aggregate initialization</a>, <a href="https://en.cppreference.com/cpp/language/bit_field">bit field</a>, <a href="https://en.cppreference.com/cpp/language/cast_operator">cast operator</a>, <a href="https://en.cppreference.com/cpp/language/class">class</a>, <a href="https://en.cppreference.com/cpp/language/classes">classes</a>, <a href="https://en.cppreference.com/cpp/language/constructor">constructor</a>, <a href="https://en.cppreference.com/cpp/language/converting_constructor">converting constructor</a>, <a href="https://en.cppreference.com/cpp/language/copy_assignment">copy assignment</a>, <a href="https://en.cppreference.com/cpp/language/copy_constructor">copy constructor</a>, <a href="https://en.cppreference.com/cpp/language/data_members">data members</a>, <a href="https://en.cppreference.com/cpp/language/default_comparisons">default comparisons</a>, <a href="https://en.cppreference.com/cpp/language/default_constructor">default constructor</a>, <a href="https://en.cppreference.com/cpp/language/destructor">destructor</a>, <a href="https://en.cppreference.com/cpp/language/explicit">explicit</a>, <a href="https://en.cppreference.com/cpp/language/friend">friend</a>, <a href="https://en.cppreference.com/cpp/language/injected-class-name">injected-class-name</a>, <a href="https://en.cppreference.com/cpp/language/member_functions">member functions</a>, <a href="https://en.cppreference.com/cpp/language/nested_types">nested types</a>, <a href="https://en.cppreference.com/cpp/language/operator_member_access">operator member access</a>, <a href="https://en.cppreference.com/cpp/language/operators">operators</a>, <a href="https://en.cppreference.com/cpp/language/raii">raii</a>, <a href="https://en.cppreference.com/cpp/language/rule_of_three">rule of three</a>, <a href="https://en.cppreference.com/cpp/language/static">static</a>, <a href="https://en.cppreference.com/cpp/language/structured_binding">structured binding</a>, <a href="https://en.cppreference.com/cpp/language/this">this</a></td></tr>
+<tr><td><a href="#own">Ownership and moving</a></td><td><a href="https://en.cppreference.com/cpp/language/copy_elision">copy elision</a>, <a href="https://en.cppreference.com/cpp/language/delete">delete</a>, <a href="https://en.cppreference.com/cpp/language/move_assignment">move assignment</a>, <a href="https://en.cppreference.com/cpp/language/move_constructor">move constructor</a>, <a href="https://en.cppreference.com/cpp/language/move_operator">move operator</a>, <a href="https://en.cppreference.com/cpp/language/new">new</a>, <a href="https://en.cppreference.com/cpp/language/value_category">value category</a></td></tr>
+<tr><td><a href="#poly">Choosing at run time</a></td><td><a href="https://en.cppreference.com/cpp/language/derived_class">derived class</a>, <a href="https://en.cppreference.com/cpp/language/dynamic_cast">dynamic cast</a>, <a href="https://en.cppreference.com/cpp/language/explicit_cast">explicit cast</a>, <a href="https://en.cppreference.com/cpp/language/final">final</a>, <a href="https://en.cppreference.com/cpp/language/lambda">lambda</a>, <a href="https://en.cppreference.com/cpp/language/overload_resolution">overload resolution</a>, <a href="https://en.cppreference.com/cpp/language/override">override</a>, <a href="https://en.cppreference.com/cpp/language/typeid">typeid</a>, <a href="https://en.cppreference.com/cpp/language/virtual">virtual</a></td></tr>
+<tr><td><a href="#alg">Algorithms, ranges and errors</a></td><td><a href="https://en.cppreference.com/cpp/language/catch">catch</a>, <a href="https://en.cppreference.com/cpp/language/except_spec">except spec</a>, <a href="https://en.cppreference.com/cpp/language/exceptions">exceptions</a>, <a href="https://en.cppreference.com/cpp/language/noexcept">noexcept</a>, <a href="https://en.cppreference.com/cpp/language/noexcept_spec">noexcept spec</a>, <a href="https://en.cppreference.com/cpp/language/throw">throw</a>, <a href="https://en.cppreference.com/cpp/language/try">try</a></td></tr>
+<tr><td><a href="#tmpl">Templates and concepts</a></td><td><a href="https://en.cppreference.com/cpp/language/adl">adl</a>, <a href="https://en.cppreference.com/cpp/language/class_template">class template</a>, <a href="https://en.cppreference.com/cpp/language/class_template_argument_deduction">class template argument deduction</a>, <a href="https://en.cppreference.com/cpp/language/constraints">constraints</a>, <a href="https://en.cppreference.com/cpp/language/crtp">crtp</a>, <a href="https://en.cppreference.com/cpp/language/decltype">decltype</a>, <a href="https://en.cppreference.com/cpp/language/dependent_name">dependent name</a>, <a href="https://en.cppreference.com/cpp/language/fold">fold</a>, <a href="https://en.cppreference.com/cpp/language/function_template">function template</a>, <a href="https://en.cppreference.com/cpp/language/lookup">lookup</a>, <a href="https://en.cppreference.com/cpp/language/member_template">member template</a>, <a href="https://en.cppreference.com/cpp/language/pack">pack</a>, <a href="https://en.cppreference.com/cpp/language/pack_indexing">pack indexing</a>, <a href="https://en.cppreference.com/cpp/language/partial_specialization">partial specialization</a>, <a href="https://en.cppreference.com/cpp/language/qualified_lookup">qualified lookup</a>, <a href="https://en.cppreference.com/cpp/language/requires">requires</a>, <a href="https://en.cppreference.com/cpp/language/sfinae">sfinae</a>, <a href="https://en.cppreference.com/cpp/language/sizeof...">sizeof...</a>, <a href="https://en.cppreference.com/cpp/language/template_argument_deduction">template argument deduction</a>, <a href="https://en.cppreference.com/cpp/language/template_metaprogramming">template metaprogramming</a>, <a href="https://en.cppreference.com/cpp/language/template_parameters">template parameters</a>, <a href="https://en.cppreference.com/cpp/language/template_specialization">template specialization</a>, <a href="https://en.cppreference.com/cpp/language/templates">templates</a>, <a href="https://en.cppreference.com/cpp/language/unqualified_lookup">unqualified lookup</a>, <a href="https://en.cppreference.com/cpp/language/user_literal">user literal</a>, <a href="https://en.cppreference.com/cpp/language/vararg_function">vararg function</a>, <a href="https://en.cppreference.com/cpp/language/variable_template">variable template</a></td></tr>
+<tr><td><a href="#comp">Work while compiling</a></td><td><a href="https://en.cppreference.com/cpp/language/consteval">consteval</a>, <a href="https://en.cppreference.com/cpp/language/constexpr">constexpr</a>, <a href="https://en.cppreference.com/cpp/language/constinit">constinit</a>, <a href="https://en.cppreference.com/cpp/language/constant_expression">constant expression</a>, <a href="https://en.cppreference.com/cpp/language/operator_reflection">operator reflection</a>, <a href="https://en.cppreference.com/cpp/language/splice_specifiers">splice specifiers</a>, <a href="https://en.cppreference.com/cpp/language/static_assert">static assert</a>, <a href="https://en.cppreference.com/cpp/language/template_for">template for</a></td></tr>
+<tr><td><a href="#conc">Threads, atomics and the memory model</a></td><td><a href="https://en.cppreference.com/cpp/language/memory_model">memory model</a>, <a href="https://en.cppreference.com/cpp/language/multithread">multithread</a></td></tr>
+<tr><td><a href="#coro">Coroutines</a></td><td><a href="https://en.cppreference.com/cpp/language/coroutines">coroutines</a></td></tr>
+<tr><td><a href="#low">Objects, memory and undefined behaviour</a></td><td><a href="https://en.cppreference.com/cpp/language/alignas">alignas</a>, <a href="https://en.cppreference.com/cpp/language/alignof">alignof</a>, <a href="https://en.cppreference.com/cpp/language/as_if">as if</a>, <a href="https://en.cppreference.com/cpp/language/ebo">ebo</a>, <a href="https://en.cppreference.com/cpp/language/object">object</a>, <a href="https://en.cppreference.com/cpp/language/overloaded_address">overloaded address</a>, <a href="https://en.cppreference.com/cpp/language/reinterpret_cast">reinterpret cast</a>, <a href="https://en.cppreference.com/cpp/language/replacement_function">replacement function</a>, <a href="https://en.cppreference.com/cpp/language/sizeof">sizeof</a>, <a href="https://en.cppreference.com/cpp/language/ub">ub</a>, <a href="https://en.cppreference.com/cpp/language/union">union</a>, <a href="https://en.cppreference.com/cpp/language/Zero-overhead_principle">Zero-overhead principle</a></td></tr>
+<tr><td><a href="#big">Modules, libraries and the ABI</a></td><td><a href="https://en.cppreference.com/cpp/language/attributes">attributes</a>, <a href="https://en.cppreference.com/cpp/language/conflicting_declarations">conflicting declarations</a>, <a href="https://en.cppreference.com/cpp/language/contract_assert">contract assert</a>, <a href="https://en.cppreference.com/cpp/language/contracts">contracts</a>, <a href="https://en.cppreference.com/cpp/language/extending_std">extending std</a>, <a href="https://en.cppreference.com/cpp/language/language_linkage">language linkage</a>, <a href="https://en.cppreference.com/cpp/language/modules">modules</a>, <a href="https://en.cppreference.com/cpp/language/ndr">ndr</a>, <a href="https://en.cppreference.com/cpp/language/pimpl">pimpl</a>, <a href="https://en.cppreference.com/cpp/language/tu_local">tu local</a></td></tr>
+<tr><td>Know that they exist</td><td><a href="https://en.cppreference.com/cpp/language/asm">asm</a>, <a href="https://en.cppreference.com/cpp/language/transactional_memory">transactional memory</a></td></tr></tbody></table></div></details>
+<details><summary>The library: every page</summary><div class="tbl"><table class="cmp cover" data-cover="cpplib"><thead><tr><th>Here</th><th>Official pages</th></tr></thead><tbody><tr><td><a href="#basics">First programs</a></td><td><a href="https://en.cppreference.com/cpp/comment">comment</a>, <a href="https://en.cppreference.com/cpp/keyword">keyword</a>, <a href="https://en.cppreference.com/cpp/standard_library">standard library</a>, <a href="https://en.cppreference.com/cpp/header">header</a>, <a href="https://en.cppreference.com/cpp/preprocessor">preprocessor</a>, <a href="https://en.cppreference.com/cpp/types">types</a>, <a href="https://en.cppreference.com/cpp/types/numeric_limits">types/numeric_limits</a>, <a href="https://en.cppreference.com/cpp/utility">utility</a>, <a href="https://en.cppreference.com/cpp/utility/format">utility/format</a>, <a href="https://en.cppreference.com/cpp/utility/program">utility/program</a>, <a href="https://en.cppreference.com/cpp/numeric">numeric</a>, <a href="https://en.cppreference.com/cpp/numeric/math">numeric/math</a>, <a href="https://en.cppreference.com/cpp/numeric/constants">numeric/constants</a>, <a href="https://en.cppreference.com/cpp/numeric/random">numeric/random</a>, <a href="https://en.cppreference.com/cpp/chrono">chrono</a></td></tr>
+<tr><td><a href="#ref">References, pointers and lifetime</a></td><td><a href="https://en.cppreference.com/cpp/container/span">container/span</a>, <a href="https://en.cppreference.com/cpp/string/basic_string_view">string/basic_string_view</a></td></tr>
+<tr><td><a href="#cls">Classes and RAII</a></td><td><a href="https://en.cppreference.com/cpp/utility/initializer_list">utility/initializer_list</a>, <a href="https://en.cppreference.com/cpp/io/basic_ostream">io/basic_ostream</a></td></tr>
+<tr><td><a href="#lib">Containers, strings and files</a></td><td><a href="https://en.cppreference.com/cpp/container">container</a>, <a href="https://en.cppreference.com/cpp/container/array">container/array</a>, <a href="https://en.cppreference.com/cpp/container/vector">container/vector</a>, <a href="https://en.cppreference.com/cpp/container/deque">container/deque</a>, <a href="https://en.cppreference.com/cpp/container/list">container/list</a>, <a href="https://en.cppreference.com/cpp/container/forward_list">container/forward_list</a>, <a href="https://en.cppreference.com/cpp/container/map">container/map</a>, <a href="https://en.cppreference.com/cpp/container/multimap">container/multimap</a>, <a href="https://en.cppreference.com/cpp/container/set">container/set</a>, <a href="https://en.cppreference.com/cpp/container/multiset">container/multiset</a>, <a href="https://en.cppreference.com/cpp/container/unordered_map">container/unordered_map</a>, <a href="https://en.cppreference.com/cpp/container/unordered_multimap">container/unordered_multimap</a>, <a href="https://en.cppreference.com/cpp/container/unordered_set">container/unordered_set</a>, <a href="https://en.cppreference.com/cpp/container/unordered_multiset">container/unordered_multiset</a>, <a href="https://en.cppreference.com/cpp/string">string</a>, <a href="https://en.cppreference.com/cpp/string/basic_string">string/basic_string</a>, <a href="https://en.cppreference.com/cpp/io">io</a>, <a href="https://en.cppreference.com/cpp/io/basic_istream">io/basic_istream</a>, <a href="https://en.cppreference.com/cpp/io/manip">io/manip</a>, <a href="https://en.cppreference.com/cpp/filesystem">filesystem</a>, <a href="https://en.cppreference.com/cpp/utility/optional">utility/optional</a>, <a href="https://en.cppreference.com/cpp/utility/pair">utility/pair</a>, <a href="https://en.cppreference.com/cpp/utility/tuple">utility/tuple</a>, <a href="https://en.cppreference.com/cpp/utility/bitset">utility/bitset</a>, <a href="https://en.cppreference.com/cpp/utility/hash">utility/hash</a></td></tr>
+<tr><td><a href="#b1">Build sift, level 1: read and filter</a></td><td><a href="https://en.cppreference.com/cpp/text">text</a></td></tr>
+<tr><td><a href="#own">Ownership and moving</a></td><td><a href="https://en.cppreference.com/cpp/memory">memory</a></td></tr>
+<tr><td><a href="#poly">Choosing at run time</a></td><td><a href="https://en.cppreference.com/cpp/utility/variant">utility/variant</a>, <a href="https://en.cppreference.com/cpp/utility/any">utility/any</a>, <a href="https://en.cppreference.com/cpp/utility/functional">utility/functional</a>, <a href="https://en.cppreference.com/cpp/types/type_info">types/type_info</a></td></tr>
+<tr><td><a href="#alg">Algorithms, ranges and errors</a></td><td><a href="https://en.cppreference.com/cpp/algorithm">algorithm</a>, <a href="https://en.cppreference.com/cpp/algorithm/ranges">algorithm/ranges</a>, <a href="https://en.cppreference.com/cpp/ranges">ranges</a>, <a href="https://en.cppreference.com/cpp/iterator">iterator</a>, <a href="https://en.cppreference.com/cpp/utility/expected">utility/expected</a>, <a href="https://en.cppreference.com/cpp/error">error</a>, <a href="https://en.cppreference.com/cpp/error/exception">error/exception</a></td></tr>
+<tr><td><a href="#tools">Tests, builds and tools</a></td><td><a href="https://en.cppreference.com/cpp/utility/basic_stacktrace">utility/basic_stacktrace</a>, <a href="https://en.cppreference.com/cpp/utility/source_location">utility/source_location</a>, <a href="https://en.cppreference.com/cpp/feature_test">feature test</a>, <a href="https://en.cppreference.com/cpp/utility/feature_test">utility/feature_test</a></td></tr>
+<tr><td><a href="#tmpl">Templates and concepts</a></td><td><a href="https://en.cppreference.com/cpp/concepts">concepts</a>, <a href="https://en.cppreference.com/cpp/meta">meta</a>, <a href="https://en.cppreference.com/cpp/meta/type_traits">meta/type_traits</a>, <a href="https://en.cppreference.com/cpp/meta/integer_sequence">meta/integer_sequence</a>, <a href="https://en.cppreference.com/cpp/named_req">named req</a></td></tr>
+<tr><td><a href="#comp">Work while compiling</a></td><td><a href="https://en.cppreference.com/cpp/meta/reflection">meta/reflection</a>, <a href="https://en.cppreference.com/cpp/numeric/ratio">numeric/ratio</a></td></tr>
+<tr><td><a href="#conc">Threads, atomics and the memory model</a></td><td><a href="https://en.cppreference.com/cpp/thread">thread</a>, <a href="https://en.cppreference.com/cpp/thread/thread">thread/thread</a>, <a href="https://en.cppreference.com/cpp/thread/jthread">thread/jthread</a>, <a href="https://en.cppreference.com/cpp/thread/barrier">thread/barrier</a>, <a href="https://en.cppreference.com/cpp/thread/latch">thread/latch</a>, <a href="https://en.cppreference.com/cpp/atomic/atomic">atomic/atomic</a>, <a href="https://en.cppreference.com/cpp/atomic/atomic_flag">atomic/atomic_flag</a>, <a href="https://en.cppreference.com/cpp/atomic/atomic_ref">atomic/atomic_ref</a>, <a href="https://en.cppreference.com/cpp/atomic/memory_order">atomic/memory_order</a></td></tr>
+<tr><td><a href="#coro">Coroutines</a></td><td><a href="https://en.cppreference.com/cpp/coroutine">coroutine</a>, <a href="https://en.cppreference.com/cpp/coroutine/generator">coroutine/generator</a>, <a href="https://en.cppreference.com/cpp/execution">execution</a></td></tr>
+<tr><td><a href="#low">Objects, memory and undefined behaviour</a></td><td><a href="https://en.cppreference.com/cpp/memory/new">memory/new</a>, <a href="https://en.cppreference.com/cpp/utility/bit">utility/bit</a>, <a href="https://en.cppreference.com/cpp/container/inplace_vector">container/inplace_vector</a>, <a href="https://en.cppreference.com/cpp/container/hive">container/hive</a></td></tr>
+<tr><td><a href="#fast">Speed</a></td><td><a href="https://en.cppreference.com/cpp/numeric/simd">numeric/simd</a>, <a href="https://en.cppreference.com/cpp/container/mdspan">container/mdspan</a>, <a href="https://en.cppreference.com/cpp/numeric/linalg">numeric/linalg</a></td></tr>
+<tr><td><a href="#big">Modules, libraries and the ABI</a></td><td><a href="https://en.cppreference.com/cpp/contract">contract</a>, <a href="https://en.cppreference.com/cpp/freestanding">freestanding</a></td></tr>
+<tr><td>Look these up when a job needs them</td><td><a href="https://en.cppreference.com/cpp/locale">locale</a>, <a href="https://en.cppreference.com/cpp/numeric/complex">numeric/complex</a>, <a href="https://en.cppreference.com/cpp/numeric/fenv">numeric/fenv</a>, <a href="https://en.cppreference.com/cpp/numeric/special_functions">numeric/special_functions</a>, <a href="https://en.cppreference.com/cpp/numeric/valarray">numeric/valarray</a>, <a href="https://en.cppreference.com/cpp/regex">regex</a>, <a href="https://en.cppreference.com/cpp/regex/basic_regex">regex/basic_regex</a>, <a href="https://en.cppreference.com/cpp/regex/ecmascript">regex/ecmascript</a>, <a href="https://en.cppreference.com/cpp/string/char_traits">string/char_traits</a>, <a href="https://en.cppreference.com/cpp/string/multibyte">string/multibyte</a>, <a href="https://en.cppreference.com/cpp/string/wide">string/wide</a>, <a href="https://en.cppreference.com/cpp/text/text_encoding">text/text_encoding</a></td></tr>
+<tr><td>Old C ways. Learn to read them</td><td><a href="https://en.cppreference.com/cpp/string/byte">string/byte</a>, <a href="https://en.cppreference.com/cpp/utility/variadic">utility/variadic</a></td></tr></tbody></table></div></details>
+</section>
+
+<section id="proof"><h2>25. Proof</h2>
+<p class="lede">You should not have to believe this page. Here is what was tested, and how you can test it yourself.</p>
+<ul><li><b>Every program runs.</b> Each one was built with GCC 16.2, and what it prints was compared with the page, ten times in a row. Programs that must not compile, and programs that a sanitizer must stop, were checked too, with the error shown.</li>
+<li><b>Every page has a place.</b> The two tables above were compared with the live menus of cppreference.</li>
+<li><b>Every link opens.</b></li>
+<li><b>The tool works.</b> <a href="https://github.com/wildtron/artifacts/tree/main/lang-tools/sift">sift</a> gives the same answers as SQLite to eleven questions about 5,000 random rows, and passes 16 more checks. It does so with the address and undefined behaviour sanitizers on as well.</li>
+<li><b>The facts below</b> are in the sources, word for word.</li>
+</ul>
+<p>Run it: <code>git clone https://github.com/wildtron/artifacts &amp;&amp; cd artifacts/lang-tools &amp;&amp; python3 prove.py cpp</code></p>
+<div class="tbl"><table class="cmp facts"><thead><tr><th>Fact</th><th>The words in the source</th></tr></thead><tbody><tr><td>If you write one of the special functions, think about all five</td><td><a data-says="If a class requires a user-defined destructor, a user-defined copy constructor, or a user-defined copy assignment operator, it almost certainly requires all three." href="https://en.cppreference.com/cpp/language/rule_of_three">“If a class requires a user-defined destructor, a user-defined copy constructor, or a user-defined copy assignment operator, it almost certainly requires all three.”</a></td></tr>
+<tr><td><code>std::move</code> only marks an object</td><td><a data-says="is used to indicate that an object t may be &quot;moved from&quot;" href="https://en.cppreference.com/cpp/utility/move">“is used to indicate that an object t may be "moved from"”</a></td></tr>
+<tr><td>A future from <code>std::async</code> waits in its destructor</td><td><a data-says="the destructor of the std::future will block at the end of the full expression until the asynchronous operation completes" href="https://en.cppreference.com/cpp/thread/async">“the destructor of the std::future will block at the end of the full expression until the asynchronous operation completes”</a></td></tr>
+<tr><td>Undefined behaviour makes the whole program meaningless</td><td><a data-says="Renders the entire program meaningless if certain rules of the language are violated." href="https://en.cppreference.com/cpp/language/ub">“Renders the entire program meaningless if certain rules of the language are violated.”</a></td></tr>
+<tr><td>Destructors must not fail</td><td><a data-says="Destructors, deallocation, swap, and exception type copy/move construction must never fail" href="https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#c36-a-destructor-must-not-fail">“Destructors, deallocation, swap, and exception type copy/move construction must never fail”</a></td></tr>
+<tr><td>Prefer <code>unique_ptr</code></td><td><a data-says="Prefer unique_ptr over shared_ptr unless you need to share ownership" href="https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#r21-prefer-unique_ptr-over-shared_ptr-unless-you-need-to-share-ownership">“Prefer unique_ptr over shared_ptr unless you need to share ownership”</a></td></tr>
+<tr><td>Guard against false wake-ups</td><td><a data-says="Don&#x27;t wait without a condition" href="https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#cp42-dont-wait-without-a-condition">“Don't wait without a condition”</a></td></tr></tbody></table></div>
+<h3>What is not proven</h3>
+<ul><li>The exercises, and levels 3 and 4 of <code>sift</code>, are yours. The working version stops at level 2.</li>
+<li>The module example is shown, not run, because it needs two files. <code>import std;</code> was tried by hand with GCC 16.2, and it works.</li>
+<li>Advice such as "use a vector" is judgement, not fact. The pass marks are my choice.</li>
+<li>Tests show that the programs do what the page says on one compiler. They do not show that the guide suits you. The level checks are for that.</li>
+</ul>
+</section>
+
+<section id="next"><h2>26. Where to go next</h2>
+<ul><li><b>Keep using <code>sift</code>.</b> Ask it about your own logs today. Good next steps: JSON lines, a live view (<a href="https://artifacts.sjf.gdn/tui-development.html">build a terminal screen from scratch</a>), compressed files.</li>
+<li><b>Build a game:</b> <a href="https://artifacts.sjf.gdn/game-development.html">Game development</a> on this site uses C++.</li>
+<li><b>Read good C++:</b> <a href="https://github.com/fmtlib/fmt">fmt</a>, <a href="https://github.com/simdjson/simdjson">simdjson</a>, <a href="https://github.com/duckdb/duckdb">DuckDB</a>.</li>
+<li><b>Stay up to date:</b> <a href="https://isocpp.org/">isocpp.org</a>, <a href="https://en.cppreference.com/cpp/compiler_support">compiler support</a>, <a href="https://godbolt.org/">Compiler Explorer</a>.</li>
+<li><b>Go deeper into the machine:</b> <a href="https://artifacts.sjf.gdn/systems-programming.html">Systems Programming from Scratch</a>, and the sister guides for <a href="https://artifacts.sjf.gdn/rust.html">Rust</a> and <a href="https://artifacts.sjf.gdn/go.html">Go</a>.</li>
+</ul>
+</section>
+</main>
+</div>
+<script>
+(function(){
+  var KEY='cpp-guide-progress';
+  var state={};
+  try{state=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){state={};}
+  function save(){ try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){} }
+  var toc=document.getElementById('toc'), progs=[];
+  document.querySelectorAll('main > section').forEach(function(sec){
+    var a=document.createElement('a'), span=document.createElement('span'), li=document.createElement('li');
+    a.href='#'+sec.id; a.textContent=sec.querySelector('h2').textContent;
+    span.className='prog'; a.appendChild(span); li.appendChild(a); toc.appendChild(li);
+    sec.querySelectorAll('.ex[data-ex]').forEach(function(ex){
+      var box=document.createElement('input'), id=ex.getAttribute('data-ex');
+      box.type='checkbox'; box.dataset.id=id; box.checked=!!state[id];
+      box.setAttribute('aria-label','Done');
+      ex.classList.toggle('done',box.checked);
+      ex.querySelector('h4').prepend(box);
+      box.addEventListener('change',function(){ state[id]=box.checked; ex.classList.toggle('done',box.checked); save(); update(); });
+    });
+    progs.push([sec,span]);
+  });
+  function update(){
+    progs.forEach(function(p){
+      var all=p[0].querySelectorAll('input[data-id]'), done=p[0].querySelectorAll('input[data-id]:checked');
+      p[1].textContent=all.length?done.length+'/'+all.length:'';
+      p[1].classList.toggle('done',all.length>0&&done.length===all.length);
+    });
+    var all=document.querySelectorAll('input[data-id]').length, done=document.querySelectorAll('input[data-id]:checked').length;
+    document.getElementById('doneCount').textContent=done;
+    document.getElementById('totalCount').textContent=all;
+    document.getElementById('overallBar').style.width=(all?100*done/all:0)+'%';
+  }
+  var resetBtn=document.getElementById('resetBtn'), armed=null;
+  resetBtn.addEventListener('click',function(){
+    if(!armed){ resetBtn.textContent='Click again to clear'; armed=setTimeout(function(){ armed=null; resetBtn.textContent='Reset progress'; },3000); return; }
+    clearTimeout(armed); armed=null; resetBtn.textContent='Reset progress';
+    state={}; save();
+    document.querySelectorAll('input[data-id]').forEach(function(b){b.checked=false;});
+    document.querySelectorAll('.ex.done').forEach(function(e){e.classList.remove('done');});
+    update(); });
+  document.getElementById('themeBtn').addEventListener('click',function(){
+    var r=document.documentElement, cur=r.getAttribute('data-theme');
+    var dark=cur?cur==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    r.setAttribute('data-theme',dark?'light':'dark'); });
+  update();
+})();
+</script>
+<script>
+// Level checks: add up the points, remember them, and say whether it is a pass.
+(function(){
+  var KEY='cpp-guide-scores', saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  document.querySelectorAll('.score').forEach(function(box){
+    var id=box.dataset.gate, need=+box.dataset.need, sel=[].slice.call(box.querySelectorAll('select'));
+    (saved[id]||[]).forEach(function(v,i){ if(sel[i]) sel[i].value=v; });
+    function show(){
+      var v=sel.map(function(s){return +s.value;}), sum=v.reduce(function(a,b){return a+b;},0);
+      var zero=v.slice(1,-1).some(function(x){return x===0;});
+      box.querySelector('.got').textContent=sum;
+      box.querySelector('.verdict').textContent= sum===0?'Pass mark: '+need+', with no Part B row at 0.'
+        : sum<need?'Not yet: '+(need-sum)+' more to pass. Go back to your lowest row.'
+        : zero?'Enough points, but a Part B row is at 0, so this is not a pass yet.' : 'Pass. Tick the box below and go on.';
+      saved[id]=v;
+    }
+    sel.forEach(function(s){ s.addEventListener('change',function(){ show(); try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){} }); });
+    show();
+    document.getElementById('resetBtn').addEventListener('click',function(){ setTimeout(function(){
+      if(document.getElementById('resetBtn').textContent!=='Reset progress') return;   // first click only arms it
+      sel.forEach(function(s){s.value='0';}); show(); try{localStorage.removeItem(KEY);}catch(e){} },0); });
+  });
+})();
+</script>
+<script id="md3-game" data-page="cpp.html">
+// XP, levels, streak and badges for every page. It only reads the checkboxes each page already has
+// and keeps its own tally in localStorage 'game'; the pages keep saving their ticks as before.
+(function (root) {
+    'use strict';
+    const PTS = { beginner: 10, intermediate: 20, hard: 30 };
+
+    // Page tally: done = ticked id -> points, seen = every id ever shown. Ids not on screen (a filtered list) are kept.
+    function merge(page, boxes, sections = (page && page.sections) || 0) {
+        const done = { ...(page && page.done) }, seen = { ...(page && page.seen) };
+        for (const b of boxes) {
+            seen[b.id] = 1;
+            if (b.on) done[b.id] = b.pts; else delete done[b.id];
+        }
+        return { done, seen, sections };
+    }
+    const level = (xp) => Math.floor((1 + Math.sqrt(1 + xp / 12.5)) / 2);
+    const floorXp = (l) => 50 * l * (l - 1);
+    const dayBefore = (d) => new Date(Date.parse(d + 'T00:00:00Z') - 864e5).toISOString().slice(0, 10);
+    function streak(days, today) {
+        const has = new Set(days);
+        let d = has.has(today) ? today : dayBefore(today), n = 0;
+        while (has.has(d)) { n++; d = dayBefore(d); }
+        return n;
+    }
+    function stats(store, today) {
+        const pages = Object.values(store.pages || {});
+        let xp = 0, ticks = 0, sections = 0, started = 0, cleared = 0;
+        for (const p of pages) {
+            const got = Object.values(p.done);
+            xp += got.reduce((a, b) => a + b, 0);
+            ticks += got.length;
+            sections += p.sections || 0;
+            if (got.length) started++;
+            if (got.length && got.length >= Object.keys(p.seen).length) cleared++;
+        }
+        const run = streak(store.days || [], today);
+        const badges = [
+            ['First step', 'Tick your first item', ticks >= 1],
+            ['Ten down', '10 items', ticks >= 10],
+            ['Fifty', '50 items', ticks >= 50],
+            ['Century', '100 items', ticks >= 100],
+            ['On a roll', '3 days in a row', run >= 3],
+            ['Full week', '7 days in a row', run >= 7],
+            ['Explorer', 'Ticks on 3 different guides', started >= 3],
+            ['Chapter closed', 'Every item in one section', sections >= 1],
+            ['Page cleared', 'Every item on one page', cleared >= 1],
+        ].map(([name, how, got]) => ({ name, how, got }));
+        const l = level(xp);
+        return { xp, ticks, level: l, into: xp - floorXp(l), span: floorXp(l + 1) - floorXp(l), streak: run, badges };
+    }
+    root.Game = { merge, stats, streak, level };
+    if (typeof document === 'undefined') return;
+
+    // --- page side ---
+    const KEY = 'game';
+    const me = document.getElementById('md3-game').dataset.page;   // set by build.js
+    const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+    const save = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* private mode: XP lasts until reload */ } };
+    const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+    const boxes = () => [...document.querySelectorAll('input[type=checkbox]')];
+    let last = null;
+
+    const hud = document.createElement('details');
+    hud.className = 'xp';
+    hud.innerHTML = '<summary></summary><div class="xp-panel"><div class="xp-bar"><span></span></div><p class="xp-next"></p><ul></ul></div>';
+    const toast = document.createElement('div');
+    toast.className = 'xp-toast';
+    toast.setAttribute('role', 'status');
+
+    function paint(store) {
+        const s = stats(store, today());
+        hud.querySelector('summary').textContent = `Lv ${s.level} · ${s.xp} XP` + (s.streak ? ` · 🔥 ${s.streak}` : '');
+        hud.querySelector('.xp-bar span').style.width = (100 * s.into / s.span) + '%';
+        hud.querySelector('.xp-next').textContent = `${s.span - s.into} XP to level ${s.level + 1}`;
+        hud.querySelector('ul').innerHTML = s.badges.map((b) => `<li class="${b.got ? 'got' : ''}">${b.got ? '★' : '☆'} <b>${b.name}</b> — ${b.how}</li>`).join('');
+        document.querySelectorAll('.card[href]').forEach((card) => {
+            const p = (store.pages || {})[card.getAttribute('href')];
+            let tag = card.querySelector('.xp-card');
+            if (!p || !Object.keys(p.done).length) { if (tag) tag.remove(); return; }
+            if (!tag) { tag = document.createElement('span'); tag.className = 'xp-card'; card.querySelector('.open').before(tag); }
+            tag.textContent = `★ ${Object.keys(p.done).length} of ${Object.keys(p.seen).length} done`;
+        });
+        if (last) {
+            const news = s.badges.filter((b, i) => b.got && !last.badges[i].got).map((b) => `Badge: ${b.name}`);
+            if (s.level > last.level) news.unshift(`Level ${s.level}!`);
+            if (news.length) { toast.textContent = news.join(' · '); toast.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => toast.classList.remove('on'), 3500); }
+        }
+        last = s;
+    }
+
+    function sync(ticked) {
+        const store = load();
+        store.pages = store.pages || {};
+        const all = boxes();
+        if (all.length) {
+            const list = all.map((el, i) => {
+                const tag = el.closest('.ex') && el.closest('.ex').querySelector('.tag');
+                return { id: el.dataset.id || el.id || 'n' + i, on: el.checked, pts: PTS[tag && tag.textContent.trim()] || 10 };
+            });
+            const sections = [...document.querySelectorAll('main section')].filter((sec) => {
+                const own = sec.querySelectorAll('input[type=checkbox]');
+                return own.length > 1 && [...own].every((b) => b.checked);
+            }).length;
+            store.pages[me] = merge(store.pages[me], list, sections);
+        }
+        if (ticked) store.days = [...new Set([...(store.days || []), today()])].slice(-60);
+        save(store);
+        paint(store);
+    }
+
+    const bar = document.querySelector('.md3-bar') || document.querySelector('.hero') || document.body;
+    bar.append(hud);
+    document.body.append(toast);
+    sync(false);
+    // After the page's own handlers have run (they may redraw the list).
+    document.addEventListener('change', (e) => { if (e.target.type === 'checkbox') setTimeout(sync, 0, e.target.checked); });
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest || !e.target.closest('button')) return;
+        const reset = /^reset/i.test(e.target.closest('button').id);
+        setTimeout(() => {
+            // Reset leaves nothing ticked: forget the whole page, including items a filter is hiding.
+            if (reset && boxes().length && !boxes().some((b) => b.checked)) { const s = load(); if (s.pages) delete s.pages[me]; save(s); }
+            sync(false);
+        }, 0);
+    });
+    root.addEventListener('pageshow', () => sync(false));    // back button: the index shows fresh numbers
+})(this);
+</script>
+</body>
+</html>

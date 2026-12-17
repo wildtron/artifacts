@@ -1,0 +1,1724 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rust from Beginner to Expert</title>
+<meta name="claude:search" content="A complete self-study course for the Rust language, from first program to unsafe code, async, macros and FFI. The reader builds hoard, a backup tool, in four levels, with exercises, level checks, progress boxes and a map of every chapter of the official Rust documentation. A long reading page with a side menu.">
+<meta name="description" content="Learn all of Rust, from the first program to unsafe code, async, macros and FFI, while you build hoard, a real backup tool. Every program on the page is tested, and every chapter of the official docs has a place.">
+<meta name="category" content="Programming">
+<style>
+.uses{color:var(--ink)}
+.warn{background:var(--accent-soft);border-radius:8px;padding:10px 14px}
+ol.steps > li{margin:0 0 18px}
+ol.steps p{margin:4px 0}
+.lang{margin-bottom:0} pre.out{border-left:4px solid var(--md-sys-color-success);border-radius:0 12px 12px 0} pre.err{border-left:4px solid var(--md-sys-color-error);border-radius:0 12px 12px 0}
+.cover td:nth-child(2){min-width:240px} .cover td:first-child,.facts td:first-child{white-space:normal}
+.score table.cmp td:first-child{white-space:normal} .score table.cmp td:last-child{white-space:nowrap}
+.score select{font:inherit;min-height:40px;min-width:64px;padding:4px 8px;border-radius:8px;background:var(--md-sys-color-surface);color:inherit;border:1px solid var(--md-sys-color-outline)}
+</style>
+<style id="md3">
+/* Material Design 3 theme for every page on artifacts.sjf.gdn.
+   build.js copies this file into each page (as a style element with id md3), so edit it here, then
+   run `node build.js`. Colours are the M3 baseline scheme; each page's own variable names are
+   mapped onto the M3 colour roles at the bottom, so the pages keep their layouts. */
+@import url("https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..700&family=Roboto+Mono:wght@400;500&display=swap");
+
+:root{
+  --md-font:"Roboto Flex",Roboto,system-ui,sans-serif;
+  --md-mono:"Roboto Mono",ui-monospace,monospace;
+  --md-shape-xs:4px; --md-shape-s:8px; --md-shape-m:12px; --md-shape-l:16px; --md-shape-xl:28px;
+  --md-elev-1:0 1px 2px rgb(0 0 0/.3),0 1px 3px 1px rgb(0 0 0/.15);
+  --md-elev-2:0 1px 2px rgb(0 0 0/.3),0 2px 6px 2px rgb(0 0 0/.15);
+  color-scheme:light;
+  --md-sys-color-primary:#6750a4; --md-sys-color-on-primary:#fff;
+  --md-sys-color-primary-container:#eaddff; --md-sys-color-on-primary-container:#21005d;
+  --md-sys-color-secondary:#625b71; --md-sys-color-secondary-container:#e8def8; --md-sys-color-on-secondary-container:#1d192b;
+  --md-sys-color-tertiary:#7d5260; --md-sys-color-tertiary-container:#ffd8e4; --md-sys-color-on-tertiary-container:#31111d;
+  --md-sys-color-error:#b3261e; --md-sys-color-error-container:#f9dedc;
+  --md-sys-color-success:#386a20; --md-sys-color-success-container:#b8f397;
+  --md-sys-color-warning:#7c5800;
+  --md-sys-color-surface:#fef7ff; --md-sys-color-on-surface:#1d1b20; --md-sys-color-on-surface-variant:#49454f;
+  --md-sys-color-surface-container-lowest:#fff; --md-sys-color-surface-container-low:#f7f2fa;
+  --md-sys-color-surface-container:#f3edf7; --md-sys-color-surface-container-high:#ece6f0;
+  --md-sys-color-surface-container-highest:#e6e0e9;
+  --md-sys-color-outline:#79747e; --md-sys-color-outline-variant:#cac4d0;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --md-sys-color-primary:#d0bcff; --md-sys-color-on-primary:#381e72;
+    --md-sys-color-primary-container:#4f378b; --md-sys-color-on-primary-container:#eaddff;
+    --md-sys-color-secondary:#ccc2dc; --md-sys-color-secondary-container:#4a4458; --md-sys-color-on-secondary-container:#e8def8;
+    --md-sys-color-tertiary:#efb8c8; --md-sys-color-tertiary-container:#633b48; --md-sys-color-on-tertiary-container:#ffd8e4;
+    --md-sys-color-error:#f2b8b5; --md-sys-color-error-container:#8c1d18;
+    --md-sys-color-success:#9dd67d; --md-sys-color-success-container:#205107;
+    --md-sys-color-warning:#f6be48;
+    --md-sys-color-surface:#141218; --md-sys-color-on-surface:#e6e0e9; --md-sys-color-on-surface-variant:#cac4d0;
+    --md-sys-color-surface-container-lowest:#0f0d13; --md-sys-color-surface-container-low:#1d1b20;
+    --md-sys-color-surface-container:#211f26; --md-sys-color-surface-container-high:#2b2930;
+    --md-sys-color-surface-container-highest:#36343b;
+    --md-sys-color-outline:#938f99; --md-sys-color-outline-variant:#49454f;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --md-sys-color-primary:#d0bcff; --md-sys-color-on-primary:#381e72;
+  --md-sys-color-primary-container:#4f378b; --md-sys-color-on-primary-container:#eaddff;
+  --md-sys-color-secondary:#ccc2dc; --md-sys-color-secondary-container:#4a4458; --md-sys-color-on-secondary-container:#e8def8;
+  --md-sys-color-tertiary:#efb8c8; --md-sys-color-tertiary-container:#633b48; --md-sys-color-on-tertiary-container:#ffd8e4;
+  --md-sys-color-error:#f2b8b5; --md-sys-color-error-container:#8c1d18;
+  --md-sys-color-success:#9dd67d; --md-sys-color-success-container:#205107;
+  --md-sys-color-warning:#f6be48;
+  --md-sys-color-surface:#141218; --md-sys-color-on-surface:#e6e0e9; --md-sys-color-on-surface-variant:#cac4d0;
+  --md-sys-color-surface-container-lowest:#0f0d13; --md-sys-color-surface-container-low:#1d1b20;
+  --md-sys-color-surface-container:#211f26; --md-sys-color-surface-container-high:#2b2930;
+  --md-sys-color-surface-container-highest:#36343b;
+  --md-sys-color-outline:#938f99; --md-sys-color-outline-variant:#49454f;
+}
+
+/* Each page family's own variables -> M3 roles. Triple :root beats the pages' own
+   light and dark rules, whatever order they come in. */
+:root:root:root{
+  --bg:var(--md-sys-color-surface);
+  --surface:var(--md-sys-color-surface-container-low);
+  --card:var(--md-sys-color-surface-container-low);
+  --side:var(--md-sys-color-surface-container-low);
+  --node:var(--md-sys-color-surface-container-lowest);
+  --row:var(--md-sys-color-surface-container);
+  --ink:var(--md-sys-color-on-surface);
+  --fg:var(--md-sys-color-on-surface);
+  --muted:var(--md-sys-color-on-surface-variant);
+  --line:var(--md-sys-color-outline-variant);
+  --accent:var(--md-sys-color-primary);
+  --accent-soft:var(--md-sys-color-primary-container);
+  --chip:var(--md-sys-color-secondary-container);
+  --code-bg:var(--md-sys-color-surface-container-highest);
+  --code:var(--md-sys-color-surface-container-highest);
+  --track-a:var(--md-sys-color-secondary);
+  --track-b:var(--md-sys-color-success);
+  --ok:var(--md-sys-color-success);
+  --ok-soft:var(--md-sys-color-success-container);
+  --danger:var(--md-sys-color-error);
+  --danger-soft:var(--md-sys-color-error-container);
+  --warn:var(--md-sys-color-warning);
+  --font:var(--md-font);
+  --mono:var(--md-mono);
+}
+
+/* Colours that only some pages use, as M3 roles or extended colours. */
+:root:root:root{
+  --pg:var(--md-sys-color-primary); --my:var(--md-sys-color-warning); --ora:var(--md-sys-color-error);
+  --blue:#0b57d0; --blue-bg:#d3e3fd; --red:var(--md-sys-color-error); --red-bg:var(--md-sys-color-error-container);
+  --purple:var(--md-sys-color-primary); --purple-bg:var(--md-sys-color-primary-container); --on-team:#fff;
+}
+@media (prefers-color-scheme:dark){:root:root:root:not([data-theme="light"]){--blue:#a8c7fa;--blue-bg:#0842a0;--on-team:#1d1b20}}
+:root:root:root[data-theme="dark"]{--blue:#a8c7fa;--blue-bg:#0842a0;--on-team:#1d1b20}
+
+/* ---------- The shared shell: every page gets this layout, type scale and set of components. ---------- */
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--md-bar-h)}
+body{margin:0;background:var(--md-sys-color-surface);color:var(--md-sys-color-on-surface);font:400 16px/1.6 var(--md-font)}
+a{color:var(--md-sys-color-primary);text-underline-offset:2px;overflow-wrap:anywhere}
+code{font:400 .88em var(--md-mono);background:var(--md-sys-color-surface-container-highest);padding:1px 6px;border-radius:var(--md-shape-xs)}
+h1,h2,h3,h4{font-family:var(--md-font);letter-spacing:0;text-wrap:balance}
+h1{font:400 36px/44px var(--md-font);margin:0 0 8px}
+h2{font:400 28px/36px var(--md-font);margin:0 0 12px;scroll-margin-top:16px}
+h3{font:500 20px/28px var(--md-font);margin:28px 0 10px;scroll-margin-top:16px}
+h4{font:500 16px/24px var(--md-font);margin:20px 0 6px}
+button{font:500 14px/20px var(--md-font);letter-spacing:.1px;height:32px;padding:0 14px;border-radius:var(--md-shape-s);cursor:pointer;
+  background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);border:0}
+button:hover{box-shadow:var(--md-elev-1)}
+
+/* page frame: navigation drawer + content column */
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr);max-width:1320px;margin:0 auto}
+nav{position:sticky;top:var(--md-bar-h);height:calc(100vh - var(--md-bar-h));overflow-y:auto;padding:20px 12px 24px;
+  background:none;border:0;border-right:1px solid var(--md-sys-color-outline-variant)}
+nav .brand{font:500 22px/28px var(--md-font);padding:0 12px;margin-bottom:4px}
+nav .overall{font:400 12px/16px var(--md-font);color:var(--md-sys-color-on-surface-variant);padding:0 12px;margin-bottom:8px}
+nav .bar,.pbar{height:4px;margin:0 12px 16px;border-radius:2px;overflow:hidden;background:var(--md-sys-color-secondary-container)}
+nav .bar span,.pbar i{display:block;height:100%;width:0;background:var(--md-sys-color-primary);transition:width .3s}
+nav ul{list-style:none;margin:0;padding:0}
+nav li a,nav .links a{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border-radius:20px;
+  color:var(--md-sys-color-on-surface-variant);text-decoration:none;font:500 14px/20px var(--md-font);letter-spacing:.1px}
+nav li a:hover,nav .links a:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent);color:var(--md-sys-color-on-surface)}
+nav li a:focus-visible{background:var(--md-sys-color-secondary-container)}
+nav li.part{font:500 12px/16px var(--md-font);letter-spacing:.5px;text-transform:uppercase;color:var(--md-sys-color-on-surface-variant);padding:16px 12px 4px}
+.prog{font-size:12px;color:var(--md-sys-color-on-surface-variant);font-variant-numeric:tabular-nums;white-space:nowrap}
+.prog.done{color:var(--md-sys-color-success);font-weight:500}
+nav .tools{margin:16px 12px 0;display:flex;gap:8px;flex-wrap:wrap}
+main{padding:32px 48px 80px;min-width:0}
+header.hero{margin-bottom:24px}
+header.hero h1{font:400 36px/44px var(--md-font);margin:0 0 8px}
+header.hero p{color:var(--md-sys-color-on-surface-variant);margin:0 0 6px}
+.uses{color:var(--md-sys-color-on-surface)}
+.lede{font-size:18px;line-height:28px;color:var(--md-sys-color-on-surface-variant);margin-top:0}
+
+/* content cards */
+main > section,section.module,section.block{background:var(--md-sys-color-surface-container-low);border:0;border-radius:var(--md-shape-l);
+  padding:24px 28px;margin:16px 0;scroll-margin-top:12px}
+main > section > h2:first-child,section.module > h2:first-child,section.block > h2:first-child{margin-top:0}
+pre{background:var(--md-sys-color-surface-container-highest);padding:12px 16px;border-radius:var(--md-shape-m);overflow-x:auto;font-size:13px;line-height:1.5;margin:8px 0}
+pre code{background:none;padding:0;word-break:normal}
+main p code,main li code,main td code{overflow-wrap:anywhere;word-break:break-word}
+code,pre{font-variant-ligatures:none}
+.tbl{overflow-x:auto;margin:10px 0 16px;border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-shape-m)}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:20px}
+th,td{text-align:left;padding:10px 14px;vertical-align:top;border-bottom:1px solid var(--md-sys-color-outline-variant)}
+th{background:var(--md-sys-color-surface-container-high);font-weight:500;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:first-child code,table.cmp td:first-child,table.cmp th:first-child{white-space:nowrap}
+.note{background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container);border-radius:var(--md-shape-m);padding:12px 16px}
+.note a,.note code{color:inherit}
+details{border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-shape-m);padding:8px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:500}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0}
+.flow span{position:relative;border:1px solid var(--md-sys-color-outline);border-radius:var(--md-shape-s);padding:4px 12px;font:500 14px/24px var(--md-font)}
+.flow span:not(:last-child)::after{content:"→";position:absolute;left:100%;margin-left:5px;color:var(--md-sys-color-primary)}
+.flow span:not(:last-child){margin-right:22px}
+.src{margin:14px 0 -4px;font:500 12px/16px var(--md-mono);color:var(--md-sys-color-on-surface-variant)}
+main li{margin:3px 0}
+dl div{padding:8px 0;border-bottom:1px solid var(--md-sys-color-outline-variant)}
+dt{font-weight:500}dd{margin:0;color:var(--md-sys-color-on-surface-variant)}
+ul.checklist{list-style:none;padding:0;margin:8px 0 16px}
+li.task label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:var(--md-shape-s);cursor:pointer}
+li.task label:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent)}
+li.task input{margin-top:4px;width:18px;height:18px;flex:none}
+li.task input:checked + span{color:var(--md-sys-color-on-surface-variant);text-decoration:line-through}
+
+/* exercises */
+.exhead{margin-top:28px;padding-top:12px;border-top:1px solid var(--md-sys-color-outline-variant);font:500 20px/28px var(--md-font)}
+.ex{border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-shape-m);padding:16px 20px;margin:14px 0;background:var(--md-sys-color-surface)}
+.ex.done{opacity:.65}
+.ex h4{display:flex;align-items:center;gap:10px;margin:0 0 6px;font:500 16px/24px var(--md-font)}
+.ex h4 input{width:18px;height:18px;flex:none;margin:0}
+.ex .num{font:500 12px/20px var(--md-mono);background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container);border-radius:var(--md-shape-xs);padding:0 8px}
+.ex .tag{font:500 12px/20px var(--md-font);color:var(--md-sys-color-on-surface-variant);border:1px solid var(--md-sys-color-outline);border-radius:var(--md-shape-s);padding:0 8px}
+.ex > p{margin:4px 0 8px}
+.ex details{background:var(--md-sys-color-surface-container-low)}
+.expect .lbl{font:500 12px/16px var(--md-font);text-transform:uppercase;letter-spacing:.5px;color:var(--md-sys-color-on-surface-variant);margin-top:10px}
+.out td{font:400 13px var(--md-mono);white-space:pre}
+.out th{font:500 12px var(--md-mono)}
+.rows,.more{font-size:12px;color:var(--md-sys-color-on-surface-variant);margin:-8px 0 6px}
+.lang{font:500 12px/16px var(--md-font);color:var(--md-sys-color-on-surface-variant);margin-top:8px}
+pre.err{color:var(--md-sys-color-error);white-space:pre-wrap}
+.why{font-size:14px;color:var(--md-sys-color-on-surface-variant);margin:8px 0 0}
+details .why{margin:0}
+.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.vs > div > b{display:block;font-size:13px;margin-top:6px}
+
+/* filters and project cards used by the roadmap and curriculum pages */
+nav .barrow{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:0 12px 12px;font-size:14px}
+nav .links{display:flex;flex-direction:column;margin-top:8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:32px;padding:0 12px;border:1px solid var(--md-sys-color-outline);background:none;color:var(--md-sys-color-on-surface-variant);border-radius:var(--md-shape-s);font:500 14px/30px var(--md-font);box-shadow:none}
+.chip:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent);box-shadow:none}
+.chip.on{background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);border-color:transparent}
+button.link{background:none;color:var(--md-sys-color-primary);padding:0 10px;border-radius:20px}
+button.link:hover{background:color-mix(in srgb,var(--md-sys-color-primary) 8%,transparent);box-shadow:none}
+.phase{background:var(--md-sys-color-surface-container-low);border-radius:var(--md-shape-l);padding:24px 28px;margin:16px 0}
+main > #pre:not(:empty),main > #post:not(:empty){background:var(--md-sys-color-surface-container-low);border-radius:var(--md-shape-l);padding:24px 28px;margin:16px 0}
+.phase > h2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:0}
+.phase details.proj{background:var(--md-sys-color-surface)}
+footer{color:var(--md-sys-color-on-surface-variant);font-size:14px;margin-top:24px}
+
+/* "Plan in pseudocode", with the real code behind a hint that opens one line at a time */
+.plan{margin:8px 0 0}
+.plan-t{font:500 12px/16px var(--md-font);text-transform:uppercase;letter-spacing:.5px;color:var(--md-sys-color-on-surface-variant);margin:8px 0 2px}
+pre.pseudo{background:var(--md-sys-color-surface-container-high);border-left:4px solid var(--md-sys-color-primary);border-radius:0 var(--md-shape-m) var(--md-shape-m) 0}
+details.hint{border-style:dashed;margin:6px 0 12px}
+details.hint pre{margin:4px 0}
+.hintbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 2px}
+.hintbar button:disabled{opacity:.45;cursor:default;box-shadow:none}
+.h-count{font-size:12px;color:var(--md-sys-color-on-surface-variant)}
+.hint .ln.off{display:none}
+
+@media (max-width:860px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--md-sys-color-outline-variant);padding:16px 12px}
+  main{padding:20px 12px 60px}
+  main > section,section.module,section.block{padding:18px 16px}
+  .ex{padding:12px 14px}
+  h1,header.hero h1{font-size:30px;line-height:38px}
+}
+@media print{
+  nav{display:none}.layout{display:block}main{padding:0}
+  details{border:0;padding:0}details > *{display:block}
+  main > section,section.module,section.block{break-inside:auto}
+  a{color:inherit}
+}
+
+/* Top app bar with the way back to the index (added by build.js). */
+.md3-bar{position:sticky;top:0;z-index:50;box-sizing:border-box;height:64px;display:flex;align-items:center;gap:8px;padding:8px max(16px,env(safe-area-inset-left));
+  background:var(--md-sys-color-surface-container);color:var(--md-sys-color-on-surface);font-family:var(--md-font)}
+/* The bar stays put, so everything else that sticks or jumps must start below it. */
+:root{--md-bar-h:64px}
+.md3-home{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 12px;border-radius:20px;
+  color:var(--md-sys-color-on-secondary-container);background:var(--md-sys-color-secondary-container);
+  font:500 14px/20px var(--md-font);letter-spacing:.1px;text-decoration:none}
+.md3-home:hover{box-shadow:var(--md-elev-1)}
+.md3-home svg{width:20px;height:20px;fill:currentColor}
+.md3-bar .md3-title{font:400 22px/28px var(--md-font);margin-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:600px){.md3-bar .md3-title{display:none}}
+@media print{.md3-bar{display:none}}
+
+/* algorithm study: definition boxes and the ratio explorer */
+.def{background:var(--md-sys-color-surface-container-high);border-left:4px solid var(--md-sys-color-primary);border-radius:0 var(--md-shape-m) var(--md-shape-m) 0;padding:12px 16px;margin:10px 0}
+.explorer{border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-shape-m);padding:12px 16px;margin:14px 0}
+.explorer select{font:inherit;padding:4px 8px;border-radius:8px;background:var(--md-sys-color-surface);color:inherit;border:1px solid var(--md-sys-color-outline)}
+.exrow label{margin-right:12px}
+
+/* XP, level and badges (theme/game.js) */
+.md3-bar .xp,.hero .xp,.xp{margin:0 0 0 auto;padding:0;border:0;background:none;box-shadow:none;position:relative;font:500 14px/20px var(--md-font)}
+.xp summary{cursor:pointer;list-style:none;white-space:nowrap;padding:6px 14px;border-radius:16px;background:var(--md-sys-color-secondary-container,var(--md-sys-color-surface-container-high));color:var(--md-sys-color-on-surface)}
+.xp summary::-webkit-details-marker{display:none}
+.xp-panel{position:absolute;right:0;top:calc(100% + 8px);width:min(320px,90vw);z-index:40;padding:12px 16px;border-radius:var(--md-shape-m);background:var(--md-sys-color-surface-container-high);color:var(--md-sys-color-on-surface);box-shadow:var(--md-elev-2);font-weight:400}
+.xp-panel ul{list-style:none;margin:8px 0 0;padding:0}
+.xp-panel li{margin:4px 0;opacity:.6}.xp-panel li.got{opacity:1}
+.xp-panel p{margin:6px 0;font-size:12px}
+.xp-bar{height:8px;border-radius:4px;overflow:hidden;background:var(--md-sys-color-outline-variant)}
+.xp-bar span{display:block;height:100%;background:var(--md-sys-color-primary);transition:width .4s}
+.hero .xp{display:inline-block;margin:0 0 0 16px}
+.hero .xp-panel{left:0;right:auto}
+.card .xp-card{font:500 12px/16px var(--md-font);color:var(--md-sys-color-primary)}
+.xp-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:50;padding:12px 20px;border-radius:12px;background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary);font:500 14px/20px var(--md-font);transition:opacity .3s,transform .3s}
+.xp-toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.xp-toast,.xp-bar span{transition:none}}
+.xp summary{margin:0}
+</style>
+</head>
+<body><!--md3-bar--><header class="md3-bar"><a class="md3-home" href="https://artifacts.sjf.gdn/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg>All pages</a><span class="md3-title">Rust from Beginner to Expert</span></header><!--/md3-bar-->
+<div class="layout">
+<nav aria-label="Contents">
+  <div class="brand">Rust from Beginner to Expert</div>
+  <div class="overall"><span id="doneCount">0</span> of <span id="totalCount">0</span> exercises done</div>
+  <div class="bar"><span id="overallBar"></span></div>
+  <ul id="toc"></ul>
+  <div class="tools"><button id="themeBtn" type="button">Light / dark</button><button id="resetBtn" type="button">Reset progress</button></div>
+</nav>
+<main>
+<header class="hero">
+<h1>Rust from Beginner to Expert</h1>
+<p>One language, one tool, four levels. You build <code>hoard</code>, a backup tool that stores every piece of data only once. Each level ends with a check that shows whether you are ready for the next one.</p>
+<p class="uses"><b>Checked with:</b> rustc 1.99 (edition 2024) on Linux x86-64.</p>
+</header>
+
+<section id="start"><h2>0. How to use this</h2>
+<p class="lede">By the end you can write safe Rust, fast Rust and unsafe Rust, and you own a backup tool that you built.</p>
+<h3>Is there one tutorial that covers everything?</h3>
+<p>No. The official books are excellent and free, but each one covers one stage. This guide puts them in one order, fills the gaps with tested examples, and gives you one project that needs all of it.</p>
+<div class="tbl"><table class="cmp"><thead><tr><th>Stage</th><th>Best free source</th><th>What it leaves out</th></tr></thead><tbody><tr><td>Beginner</td><td><a href="https://doc.rust-lang.org/book/title-page.html">The Rust Book</a>, with <a href="https://github.com/rust-lang/rustlings">Rustlings</a> for drills</td><td>Most of unsafe, FFI, memory ordering, how async works inside</td></tr>
+<tr><td>Intermediate</td><td><a href="https://doc.rust-lang.org/rust-by-example/">Rust by Example</a>, <a href="https://doc.rust-lang.org/cargo/">the Cargo Book</a></td><td>Design advice</td></tr>
+<tr><td>Advanced</td><td><a href="https://mara.nl/atomics/">Rust Atomics and Locks</a>, <a href="https://rust-lang.github.io/async-book/intro.html">Async Rust</a>, <a href="https://rust-lang.github.io/api-guidelines/">API Guidelines</a></td><td>Each covers one topic only</td></tr>
+<tr><td>Expert</td><td><a href="https://doc.rust-lang.org/nomicon/intro.html">The Rustonomicon</a>, <a href="https://doc.rust-lang.org/reference/introduction.html">the Reference</a></td><td>They explain rules, they do not teach in order</td></tr></tbody></table></div>
+<h3>What you build</h3>
+<div class="tbl"><table class="cmp"><thead><tr><th>Level</th><th><code>hoard</code> can now</th><th>You learn</th></tr></thead><tbody><tr><td>Beginner</td><td>Find duplicate files: <code>hoard dupes DIR</code></td><td>Ownership, enums, errors, collections</td></tr>
+<tr><td>Intermediate</td><td>Save, list, restore and verify backups</td><td>Traits, lifetimes, iterators, testing, Cargo</td></tr>
+<tr><td>Advanced</td><td>Work in parallel, and send backups to another machine</td><td>Threads, atomics, async, macros, speed</td></tr>
+<tr><td>Expert</td><td>Read files through mapped memory, with your own safe wrapper</td><td>Unsafe, layout, variance, FFI, no_std</td></tr></tbody></table></div>
+<p class="warn"><b>You write it.</b> The page gives steps, ideas and checks, not the finished code. A small working version is in <a href="https://github.com/wildtron/artifacts/tree/main/lang-tools/hoard">lang-tools/hoard</a>. Use it today as your backup tool, compare with it after each level, or improve it.</p>
+<p>The same tests run on both. Download <a href="https://github.com/wildtron/artifacts/tree/main/lang-tools/accept.py">accept.py</a>, then <code>python3 accept.py hoard path/to/your/hoard</code>. At the end of level 2, all 16 checks pass.</p>
+<h3>How each part works</h3>
+<ul><li><b>Read the idea, then run the program.</b> Change it and guess the result before you run it again.</li>
+<li><b>Read</b> the linked chapter. It has the detail that this page leaves out.</li>
+<li><b>Do the exercises.</b> Each has a clear finish. Tick it when you reach it.</li>
+<li><b>Pass the level check</b> before you go on. You score yourself.</li>
+</ul>
+<h3>What you need</h3>
+<p>Install Rust from <a href="https://rustup.rs/">rustup.rs</a>, and an editor with <a href="https://rust-analyzer.github.io/">rust-analyzer</a>. You should know what a variable, a loop and a function are. No other language is needed.</p>
+</section>
+
+<section id="basics"><h2>1. First programs</h2>
+<p class="lede">Get a program running, and learn the small pieces: values, types, functions, loops.</p>
+<h3>Cargo runs everything</h3>
+<p><code>cargo new hello</code>, <code>cd hello</code>, <code>cargo run</code>. Cargo builds your code, fetches libraries and runs tests. Use <code>cargo check</code> while you write: it finds errors without building a program, so it is faster.</p>
+<p><b>Read.</b> <a href="https://doc.rust-lang.org/book/ch01-00-getting-started.html">Getting started</a>, then do <a href="https://doc.rust-lang.org/book/ch02-00-guessing-game-tutorial.html">the guessing game</a></p>
+<h3>Values do not change unless you say so</h3>
+<pre data-run="rust"><code>fn main() {
+    let x = 5;          // cannot change
+    let mut total = 0;  // can change
+    for i in 1..=x {    // ..= includes the end
+        total += i;
+    }
+    let x = format!("sum is {total}"); // a new variable that hides the old one
+    println!("{x}");
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>sum is 15</code></pre>
+<h3>Blocks are values</h3>
+<p><code>if</code>, <code>match</code> and <code>{ }</code> all give a value: the last expression, with no semicolon. A function returns its last expression the same way.</p>
+<pre data-run="rust"><code>fn size_name(bytes: u64) -&gt; &amp;'static str {
+    if bytes &lt; 1024 { "small" } else { "big" }
+}
+fn main() {
+    let n = loop {
+        break 2000; // loop can give a value too
+    };
+    println!("{}", size_name(n));
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>big</code></pre>
+<h3>Numbers are strict</h3>
+<p>There is no automatic conversion between number types. In a debug build an overflow stops the program. In a release build it wraps around, unless you choose. So say what you mean.</p>
+<pre data-run="rust"><code>fn main() {
+    let a: u8 = 250;
+    println!("{:?}", a.checked_add(10));    // None: it does not fit
+    println!("{}", a.saturating_add(10));   // stays at the top
+    println!("{}", a.wrapping_add(10));     // starts again from 0
+    println!("{}", u32::from(a) + 10);      // a bigger type, never fails
+    println!("{}", 300_i32 as u8);          // "as" cuts bits off without a word
+    println!("{:?}", u8::try_from(300_i32).is_err());
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>None
+255
+4
+260
+44
+true</code></pre>
+<p><b>Read.</b> <a href="https://doc.rust-lang.org/book/ch03-00-common-programming-concepts.html">Chapter 3 of the Book</a>, <a href="https://doc.rust-lang.org/reference/expressions/operator-expr.html">operator expressions</a></p>
+<h3>Traps</h3>
+<ul><li>A semicolon after the last line of a function makes it return nothing. The error says "expected <code>u64</code>, found <code>()</code>".</li>
+<li><code>usize</code> is for sizes and indexes. <code>a - b</code> on two <code>usize</code> values stops the program when <code>b</code> is bigger.</li>
+</ul>
+<div class="ex" data-ex="r1"><h4><span class="num">1.1</span>Temperature table <span class="tag">beginner</span></h4><p>Print a table from -10 to 40 degrees Celsius in steps of 5, with Fahrenheit beside it, lined up in columns.</p><p><b>Done when</b> -10 gives 14.0 and 40 gives 104.0, and the numbers line up on the right. Look up width in <a href="https://doc.rust-lang.org/std/fmt/index.html">std::fmt</a>.</p></div>
+<div class="ex" data-ex="r2"><h4><span class="num">1.2</span>Find the overflow <span class="tag">beginner</span></h4><p>Write <code>fn average(a: u32, b: u32) -&gt; u32</code> the obvious way. Find two inputs that break it, then fix it without a bigger type.</p><p><b>Done when</b> <code>average(u32::MAX, u32::MAX)</code> gives <code>u32::MAX</code>.</p></div>
+</section>
+
+<section id="own"><h2>2. Ownership and borrowing</h2>
+<p class="lede">This is the idea that makes Rust different. Take your time here. Everything later rests on it.</p>
+<h3>Every value has one owner</h3>
+<p>When the owner goes out of scope, the value is freed. If you assign a <code>String</code> to another variable or pass it to a function, ownership <b>moves</b>, and the old name is dead. So nothing is freed twice, and there is no garbage collector.</p>
+<pre data-run="rust" data-want="no-compile" data-text="error[E0382]: borrow of moved value: `a`"><code>fn main() {
+    let a = String::from("backup");
+    let b = a;          // the text now belongs to b
+    println!("{a} {b}");
+}</code></pre>
+<p class="lang">The compiler refuses this</p><pre class="err">error[E0382]: borrow of moved value: `a`</pre>
+<p>Small plain values such as numbers are <code>Copy</code>: they are copied, not moved. For the rest, <code>.clone()</code> makes a real copy, and you can see it in the code.</p>
+<h3>Borrow instead of moving</h3>
+<p>A reference uses a value without owning it. There are two kinds:</p>
+<ul><li><code>&amp;T</code>: shared. As many as you like, and nobody may change the value.</li>
+<li><code>&amp;mut T</code>: exclusive. Only one, and nobody else may even look.</li>
+</ul>
+<pre data-run="rust"><code>fn longest&lt;'a&gt;(names: &amp;'a [String]) -&gt; Option&lt;&amp;'a String&gt; {
+    names.iter().max_by_key(|n| n.len())
+}
+fn add(names: &amp;mut Vec&lt;String&gt;, n: &amp;str) {
+    names.push(n.to_string());
+}
+fn main() {
+    let mut names = vec!["a".to_string()];
+    add(&amp;mut names, "photos");
+    println!("{:?} of {}", longest(&amp;names), names.len());
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>Some("photos") of 2</code></pre>
+<h3>Why the rule exists</h3>
+<p>Pushing to a vector may move all its items to a new place in memory. A reference to an old item would then point at freed memory. C++ lets you do that. Rust does not:</p>
+<pre data-run="rust" data-want="no-compile" data-text="error[E0502]: cannot borrow `v` as mutable because it is also borrowed as immutable"><code>fn main() {
+    let mut v = vec![1, 2, 3];
+    let first = &amp;v[0];
+    v.push(4);           // may move the items
+    println!("{first}"); // first would point at old memory
+}</code></pre>
+<p class="lang">The compiler refuses this</p><pre class="err">error[E0502]: cannot borrow `v` as mutable because it is also borrowed as immutable</pre>
+<p>A borrow lasts until its last use, not until the end of the block. Move the <code>println!</code> above the <code>push</code> and it compiles.</p>
+<h3>Slices borrow a part</h3>
+<p><code>&amp;str</code> is a view into text. <code>&amp;[T]</code> is a view into a list. Take these as parameters, not <code>&amp;String</code> and <code>&amp;Vec&lt;T&gt;</code>: then a caller can pass anything that has the data.</p>
+<pre data-run="rust"><code>fn first_word(s: &amp;str) -&gt; &amp;str {
+    s.split(' ').next().unwrap_or("")
+}
+fn main() {
+    let owned = String::from("save everything");
+    println!("{} {}", first_word(&amp;owned), first_word("once only"));
+    let v = [10, 20, 30, 40];
+    println!("{:?}", &amp;v[1..3]);
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>save once
+[20, 30]</code></pre>
+<p><b>Read.</b> <a href="https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html">Chapter 4 of the Book</a>. Read it twice. Then <a href="https://doc.rust-lang.org/nomicon/references.html">references in the Rustonomicon</a> for the exact rule.</p>
+<h3>When the compiler says no</h3>
+<ul><li><b>Use of moved value:</b> borrow it (<code>&amp;x</code>), or clone it if you really need two.</li>
+<li><b>Cannot borrow as mutable:</b> end the first borrow earlier, or copy out the small thing you need from it.</li>
+<li><b>Does not live long enough:</b> you return a reference to something that dies here. Return the owned value.</li>
+<li>Run <code>rustc --explain E0502</code>. Every error number has a page with examples.</li>
+</ul>
+<div class="ex" data-ex="r3"><h4><span class="num">2.1</span>Predict ten errors <span class="tag">beginner</span></h4><p>Write ten tiny programs about moves and borrows. Before you compile each one, write down whether it compiles and why.</p><p><b>Done when</b> your guess is right for the last five in a row.</p></div>
+<div class="ex" data-ex="r4"><h4><span class="num">2.2</span>Split without copying <span class="tag">beginner</span></h4><p>Write <code>fn parts(path: &amp;str) -&gt; (&amp;str, &amp;str)</code> that splits <code>a/b/c.txt</code> into <code>a/b</code> and <code>c.txt</code>, with no <code>String</code> at all.</p><p><b>Done when</b> it also does something sensible for <code>c.txt</code>, <code>/</code> and the empty text, and a test says what.</p></div>
+</section>
+
+<section id="data"><h2>3. Structs, enums and patterns</h2>
+<p class="lede">Describe your data so that wrong states cannot be written down.</p>
+<h3>An enum is one of several things, with data</h3>
+<pre data-run="rust"><code>enum Entry {
+    Dir,
+    Link { to: String },
+    File { size: u64 },
+}
+impl Entry {
+    fn describe(&amp;self) -&gt; String {
+        match self {
+            Entry::Dir =&gt; "folder".into(),
+            Entry::Link { to } =&gt; format!("link to {to}"),
+            Entry::File { size: 0 } =&gt; "empty file".into(),
+            Entry::File { size } if *size &gt; 1000 =&gt; "big file".into(),
+            Entry::File { size } =&gt; format!("{size} bytes"),
+        }
+    }
+}
+fn main() {
+    let all = [Entry::Dir, Entry::Link { to: "/tmp".into() }, Entry::File { size: 0 }, Entry::File { size: 42 }, Entry::File { size: 5000 }];
+    for e in &amp;all {
+        println!("{}", e.describe());
+    }
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>folder
+link to /tmp
+empty file
+42 bytes
+big file</code></pre>
+<p><code>match</code> must cover every case. Add a new kind later, and the compiler shows you every place that has to handle it. That is the main reason to prefer enums to flags.</p>
+<h3>There is no null</h3>
+<p>A value that may be missing is an <code>Option&lt;T&gt;</code>: <code>Some(x)</code> or <code>None</code>. You cannot use the value inside without saying what happens when it is missing.</p>
+<pre data-run="rust"><code>fn extension(name: &amp;str) -&gt; Option&lt;&amp;str&gt; {
+    let (stem, ext) = name.rsplit_once('.')?; // ? returns None early
+    if stem.is_empty() { None } else { Some(ext) }
+}
+fn main() {
+    for n in ["a.tar.gz", ".bashrc", "README"] {
+        let Some(e) = extension(n) else {
+            println!("{n}: none");
+            continue;
+        };
+        println!("{n}: {e}");
+    }
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>a.tar.gz: gz
+.bashrc: none
+README: none</code></pre>
+<h3>Patterns work in many places</h3>
+<p>In <code>match</code>, <code>if let</code>, <code>let else</code>, <code>while let</code>, function parameters and <code>for</code>. They can take apart nested data, match ranges (<code>1..=9</code>), several choices (<code>'a' | 'e'</code>), and the rest of a slice (<code>[first, .., last]</code>). <code>x @ 1..=9</code> tests and keeps the value.</p>
+<p><b>Read.</b> <a href="https://doc.rust-lang.org/book/ch05-00-structs.html">Structs</a>, <a href="https://doc.rust-lang.org/book/ch06-00-enums.html">enums</a>, <a href="https://doc.rust-lang.org/book/ch19-00-patterns.html">patterns</a></p>
+<div class="ex" data-ex="r5"><h4><span class="num">3.1</span>A state that cannot be wrong <span class="tag">beginner</span></h4><p>Model a download: waiting, running with bytes so far and maybe a total, done with a path, failed with a reason and a number of tries. No flags, and no field that only sometimes means something.</p><p><b>Done when</b> you cannot build a "done" download without a path, and <code>progress()</code> gives an <code>Option&lt;f64&gt;</code>.</p></div>
+<div class="ex" data-ex="r6"><h4><span class="num">3.2</span>Shapes of a command line <span class="tag">beginner</span></h4><p>Match on a slice of arguments: <code>["dupes", dir]</code>, <code>["save", store, dirs @ ..]</code> and everything else.</p><p><b>Done when</b> each shape gives its own message, and <code>save</code> with no folder is refused.</p></div>
+</section>
+
+<section id="coll"><h2>4. Collections, text, errors and modules</h2>
+<p class="lede">The tools of everyday Rust.</p>
+<h3>The three you use every day</h3>
+<pre data-run="rust"><code>use std::collections::HashMap;
+fn main() {
+    let sizes = [("a", 10), ("b", 20), ("c", 10)];
+    let mut by_size: HashMap&lt;u32, Vec&lt;&amp;str&gt;&gt; = HashMap::new();
+    for (name, size) in sizes {
+        by_size.entry(size).or_default().push(name); // look up once, insert if missing
+    }
+    let mut groups: Vec&lt;_&gt; = by_size.into_iter().collect();
+    groups.sort(); // a HashMap has no fixed order
+    println!("{groups:?}");
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>[(10, ["a", "c"]), (20, ["b"])]</code></pre>
+<p>Need the keys in order? Use <code>BTreeMap</code>. Need only "have I seen it"? Use <code>HashSet</code>. Need both ends? <code>VecDeque</code>. Need the biggest first? <code>BinaryHeap</code>.</p>
+<h3>Text is UTF-8 bytes</h3>
+<p>So <code>s[0]</code> does not exist: is it a byte, a character, or what a person sees? Choose one.</p>
+<pre data-run="rust"><code>fn main() {
+    let s = "né";
+    println!("{} bytes, {} chars", s.len(), s.chars().count());
+    println!("{:?}", s.bytes().collect::&lt;Vec&lt;u8&gt;&gt;());
+    println!("{:?}", s.get(0..2)); // cuts the é in half: None, where s[0..2] would panic
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>3 bytes, 2 chars
+[110, 195, 169]
+None</code></pre>
+<p>File names on Linux need not be UTF-8 at all. Use <code>Path</code> and <code>OsStr</code> for them, or your backup tool loses files with odd names.</p>
+<h3>Errors are values</h3>
+<p><code>Result&lt;T, E&gt;</code> is <code>Ok(value)</code> or <code>Err(problem)</code>. <code>?</code> passes an error up to the caller. <code>panic!</code> is for bugs, not for a missing file.</p>
+<pre data-run="rust"><code>use std::{fmt, num::ParseIntError};
+
+#[derive(Debug)]
+enum ConfigError {
+    Missing(&amp;'static str),
+    BadNumber(ParseIntError),
+}
+impl fmt::Display for ConfigError {
+    fn fmt(&amp;self, f: &amp;mut fmt::Formatter) -&gt; fmt::Result {
+        match self {
+            Self::Missing(key) =&gt; write!(f, "{key} is missing"),
+            Self::BadNumber(e) =&gt; write!(f, "not a number: {e}"),
+        }
+    }
+}
+impl std::error::Error for ConfigError {}
+impl From&lt;ParseIntError&gt; for ConfigError {
+    fn from(e: ParseIntError) -&gt; Self { Self::BadNumber(e) } // this is what ? calls
+}
+
+fn port(text: &amp;str) -&gt; Result&lt;u16, ConfigError&gt; {
+    let value = text.strip_prefix("port=").ok_or(ConfigError::Missing("port"))?;
+    Ok(value.parse()?)
+}
+fn main() {
+    for t in ["port=80", "prt=80", "port=99999"] {
+        match port(t) {
+            Ok(p) =&gt; println!("{p}"),
+            Err(e) =&gt; println!("{e}"),
+        }
+    }
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>80
+port is missing
+not a number: number too large to fit in target type</code></pre>
+<p>In a library, give callers an enum like this, so they can react. In a program, <code>Box&lt;dyn Error&gt;</code> or the <a href="https://docs.rs/anyhow/latest/anyhow/">anyhow</a> crate is enough. <a href="https://docs.rs/thiserror/latest/thiserror/">thiserror</a> writes the boring parts of the enum for you.</p>
+<h3>Modules decide who sees what</h3>
+<p><code>mod store;</code> loads <code>store.rs</code>. Everything is private to its module until you write <code>pub</code>. <code>pub(crate)</code> means "anywhere in my crate". Start with one file, and split when a part has a name of its own.</p>
+<p><b>Read.</b> <a href="https://doc.rust-lang.org/book/ch08-00-common-collections.html">Collections</a>, <a href="https://doc.rust-lang.org/book/ch09-00-error-handling.html">errors</a>, <a href="https://doc.rust-lang.org/book/ch07-00-managing-growing-projects-with-packages-crates-and-modules.html">modules</a>, <a href="https://doc.rust-lang.org/std/collections/index.html">std::collections on when to use which</a></p>
+<h3>Traps</h3>
+<ul><li><code>unwrap()</code> in real code is a crash that waits. Use <code>?</code>, or <code>expect("why this cannot fail")</code>.</li>
+<li><code>println!</code> panics when the reader closes the pipe, as in <code>hoard dupes . | head -1</code>. Think about what you want there.</li>
+</ul>
+<div class="ex" data-ex="r7"><h4><span class="num">4.1</span>Word count <span class="tag">beginner</span></h4><p>Read standard input. Print the ten most common words, with ties in alphabetical order.</p><p><b>Done when</b> two runs on the same file always print the same thing. Find out why they might not.</p></div>
+<div class="ex" data-ex="r8"><h4><span class="num">4.2</span>Errors that help <span class="tag">beginner</span></h4><p>Write <code>read_config(path)</code> that reads <code>key=value</code> lines. Every error must name the file and the line number.</p><p><b>Done when</b> you get a useful message for a missing file, a bad line, and a file that is not UTF-8, and the function never panics.</p></div>
+</section>
+
+<section id="b1"><h2>5. Build hoard, level 1: find duplicates</h2>
+<p class="lede"><code>hoard dupes DIR</code> lists files with the same content, and how many bytes they waste.</p>
+<p>Start with <code>cargo new hoard</code>. Run <code>git init</code> too, and commit after every step.</p>
+<ol class="steps">
+<li><b>Step 1: read the command line</b>
+<p>Match on the arguments. Print how to use it when they make no sense, to standard error, and exit with 1.</p>
+<p><b>The idea.</b> Let <code>main</code> only print errors and set the exit code. Put the work in <code>run() -&gt; Result&lt;...&gt;</code>, so that <code>?</code> works everywhere. Use <code>args_os</code>, not <code>args</code>: <code>args</code> panics on a name that is not UTF-8.</p>
+<p><b>Read.</b> <a href="https://doc.rust-lang.org/std/env/fn.args_os.html">std::env::args_os</a>, <a href="https://doc.rust-lang.org/book/ch12-00-an-io-project.html">the Book's command-line project</a></p>
+<p><b>Check it.</b> <code>cargo run -- nonsense; echo $?</code> prints the help and 1.</p>
+</li>
+<li><b>Step 2: walk the folder</b>
+<p>Write <code>walk(dir, &amp;mut out)</code>, which calls itself for each folder inside.</p>
+<p><b>The idea.</b> Ask <code>DirEntry::file_type</code>, which does not follow links. If you follow links, a link to its own parent makes you walk for ever.</p>
+<p><b>Read.</b> <a href="https://doc.rust-lang.org/std/fs/fn.read_dir.html">std::fs::read_dir</a>, <a href="https://doc.rust-lang.org/std/fs/fn.symlink_metadata.html">symlink_metadata</a></p>
+<p><b>Check it.</b> Compare the count with <code>find DIR -type f | wc -l</code>. Then run <code>ln -s .. loop</code> inside the folder and try again.</p>
+</li>
+<li><b>Step 3: group by size</b>
+<p>Use a map from size to a list of paths. Drop the groups that hold one file.</p>
+<p><b>The idea.</b> Files of different sizes cannot be equal. That costs one small call per file, and most files never need to be read at all. Do the cheap test first.</p>
+<p><b>Check it.</b> Print how many files are left. On a normal home folder it should be far fewer than all of them.</p>
+</li>
+<li><b>Step 4: group by hash</b>
+<p>Add the <a href="https://docs.rs/sha2/latest/sha2/">sha2</a> crate with <code>cargo add sha2</code>. Read each file in blocks and feed the hasher.</p>
+<p><b>The idea.</b> Do not read whole files into memory: one video would fill it. <code>std::io::copy(&amp;mut file, &amp;mut hasher)</code> does the loop for you, because the hasher is a <code>Write</code>.</p>
+<p><b>Check it.</b> Your hash of a file equals what <code>sha256sum</code> prints.</p>
+</li>
+<li><b>Step 5: do not count hard links</b>
+<p>Two names for one file waste nothing. Keep a set of <code>(device, inode)</code> pairs you have seen.</p>
+<p><b>Read.</b> <a href="https://doc.rust-lang.org/std/os/unix/fs/trait.MetadataExt.html">MetadataExt</a></p>
+<p><b>Check it.</b> <code>python3 accept.py hoard path/to/hoard</code>: the first two checks pass. (It stops where the next commands are missing.)</p>
+</li></ol>
+<div class="ex" data-ex="r9"><h4><span class="num">5.1</span>Improve it: say how sure you are <span class="tag">beginner</span></h4><p>Add <code>--delete-plan</code>, which prints <code>rm</code> commands but runs nothing. Keep the file with the shortest path. Names with spaces and quotes must be safe to paste into a shell.</p><p><b>Done when</b> a file called <code>it's here</code> survives the trip through <code>sh</code>.</p></div>
+</section>
+
+<section id="c1"><h2>6. Level check 1: beginner</h2>
+<p class="lede">Work without this page, your old code or an AI tool. The compiler and the std docs are allowed.</p>
+<h3>Part A: say it from memory</h3>
+<details><summary>A1. What happens to <code>a</code> after <code>let b = a;</code> when <code>a</code> is a <code>String</code>, and when it is a <code>u32</code>?</summary><p>The <code>String</code> moves: <code>a</code> can no longer be used. The <code>u32</code> is <code>Copy</code>: both can be used.</p></details>
+<details><summary>A2. Which references may exist at the same time?</summary><p>Any number of <code>&amp;T</code>, or exactly one <code>&amp;mut T</code>. Never both.</p></details>
+<details><summary>A3. What does <code>?</code> do?</summary><p>On <code>Err</code> (or <code>None</code>) it returns early from the function, and converts the error with <code>From</code>. On <code>Ok</code> (or <code>Some</code>) it gives the value inside.</p></details>
+<details><summary>A4. Why can you not write <code>s[0]</code> on a <code>String</code>?</summary><p>It is UTF-8, and one character may be several bytes. You must choose: <code>bytes()</code>, <code>chars()</code>, or a slice on a character border.</p></details>
+<details><summary>A5. When is <code>panic!</code> right?</summary><p>For a bug: a state that cannot happen if the code is correct. Not for bad input or missing files.</p></details>
+<h3>Part B: build from an empty file</h3>
+<p>Write <code>logsum</code>: it reads log lines such as <code>2026-01-02 ERROR disk full</code> from a file or standard input, and prints the count for each level, in order of count. Lines that do not fit are counted as <code>unreadable</code>. <code>--level ERROR</code> prints only those lines.</p>
+<h3>Part C: find the bug</h3>
+<p>What does this print, what was meant, and how do you fix it?</p>
+<pre data-run="rust"><code>fn main() {
+    let mut names = vec!["b", "a", "b"];
+    names.dedup();
+    println!("{}", names.len());
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>3</code></pre>
+<details><summary>Answer to C</summary><p><code>dedup</code> only removes equal items that are next to each other. Sort first, or use a <code>HashSet</code>. A small test with <code>["b", "a", "b"]</code> proves it.</p></details>
+<h3>Score yourself</h3>
+<div class="score" data-need="11" data-gate="1"><div class="tbl"><table class="cmp"><thead><tr><th>What</th><th>Points</th></tr></thead><tbody><tr><td>Part A: correct answers</td><td><select id="s1-0" aria-label="Points for Part A: correct answers"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select> / 5</td></tr>
+<tr><td>Part B: the counts are right, and so is the order when two counts are equal</td><td><select id="s1-1" aria-label="Points for Part B: the counts are right, and so is the order when two counts are equal"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: a file that is not UTF-8 gives a clear result, not a crash</td><td><select id="s1-2" aria-label="Points for Part B: a file that is not UTF-8 gives a clear result, not a crash"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: a missing file gives an error with its name, and exit code 1</td><td><select id="s1-3" aria-label="Points for Part B: a missing file gives an error with its name, and exit code 1"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part C: the cause, the fix and the proof</td><td><select id="s1-4" aria-label="Points for Part C: the cause, the fix and the proof"><option>0</option><option>1</option><option>2</option><option>3</option></select> / 3</td></tr></tbody></table></div><p class="note" aria-live="polite"><b>Score: <span class="got">0</span> of 14.</b> <span class="verdict"></span></p></div>
+<div class="ex" data-ex="rc1"><h4><span class="num">6.1</span>Pass the beginner check <span class="tag">beginner</span></h4><p>The pass mark is 11 of 14, with no Part B row at 0. If you fall short, go back to the section of your lowest row and try again with a new file.</p></div>
+</section>
+
+<section id="gen"><h2>7. Generics, traits and lifetimes</h2>
+<p class="lede">Write code once for many types, and tell the compiler how long borrows last.</p>
+<h3>A trait is a promise</h3>
+<pre data-run="rust"><code>trait Store {
+    fn put(&amp;mut self, data: &amp;[u8]) -&gt; usize;
+    fn put_text(&amp;mut self, text: &amp;str) -&gt; usize { // a default that every store gets
+        self.put(text.as_bytes())
+    }
+}
+#[derive(Default)]
+struct Memory { pieces: Vec&lt;Vec&lt;u8&gt;&gt; }
+impl Store for Memory {
+    fn put(&amp;mut self, data: &amp;[u8]) -&gt; usize {
+        if let Some(i) = self.pieces.iter().position(|p| p == data) { return i; }
+        self.pieces.push(data.to_vec());
+        self.pieces.len() - 1
+    }
+}
+fn save_all&lt;S: Store&gt;(store: &amp;mut S, items: &amp;[&amp;str]) -&gt; Vec&lt;usize&gt; {
+    items.iter().map(|i| store.put_text(i)).collect()
+}
+fn main() {
+    let mut m = Memory::default();
+    println!("{:?}", save_all(&amp;mut m, &amp;["a", "b", "a"]));
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>[0, 1, 0]</code></pre>
+<h3>Two ways to accept "anything that is a Store"</h3>
+<div class="tbl"><table class="cmp"><thead><tr><th></th><th><code>fn f&lt;S: Store&gt;(s: S)</code></th><th><code>fn f(s: &amp;dyn Store)</code></th></tr></thead><tbody><tr><td>The type is known</td><td>When compiling</td><td>When running</td></tr>
+<tr><td>The compiler makes</td><td>One copy of <code>f</code> per type</td><td>One <code>f</code> and a table of functions</td></tr>
+<tr><td>Good for</td><td>Speed, small functions</td><td>A list of mixed types, smaller programs, plugins</td></tr></tbody></table></div>
+<p>A trait can be used as <code>dyn</code> only if it keeps some rules: for example, no generic methods. The Reference calls this <a href="https://doc.rust-lang.org/reference/items/traits.html#dyn-compatibility">dyn compatibility</a>.</p>
+<h3>Associated types, and traits with parameters</h3>
+<p>Use an <b>associated type</b> when each type has one answer: an iterator has one <code>Item</code>. Use a <b>type parameter</b> when there can be many: a type can be <code>From&lt;u8&gt;</code> and <code>From&lt;u16&gt;</code>.</p>
+<p>You may implement a trait for a type only if the trait or the type is yours. This is the orphan rule. To get around it, wrap the type in your own struct (a <b>newtype</b>).</p>
+<h3>Lifetimes name a borrow</h3>
+<p>A lifetime does not change how long anything lives. It tells the compiler which input the output borrows from.</p>
+<pre data-run="rust"><code>struct Line&lt;'a&gt; { key: &amp;'a str, value: &amp;'a str } // a Line cannot outlive the text it looks into
+
+fn parse(text: &amp;str) -&gt; Option&lt;Line&lt;'_&gt;&gt; {
+    let (key, value) = text.split_once('=')?;
+    Some(Line { key, value })
+}
+fn pick&lt;'a&gt;(a: &amp;'a str, _b: &amp;str) -&gt; &amp;'a str { a } // the result borrows from a only
+
+fn main() {
+    let text = String::from("size=10");
+    let line = parse(&amp;text).unwrap();
+    let k = { let other = String::from("x"); pick(line.key, &amp;other) };
+    println!("{k} {}", line.value);
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>size 10</code></pre>
+<pre data-run="rust" data-want="no-compile" data-text="error[E0597]: `b` does not live long enough"><code>fn pick&lt;'a&gt;(a: &amp;'a str, b: &amp;'a str) -&gt; &amp;'a str { if a.len() &gt; 3 { a } else { b } }
+fn main() {
+    let a = String::from("long");
+    let r;
+    {
+        let b = String::from("b");
+        r = pick(&amp;a, &amp;b); // the result may be b
+    }
+    println!("{r}");
+}</code></pre>
+<p class="lang">The compiler refuses this</p><pre class="err">error[E0597]: `b` does not live long enough</pre>
+<p>Most of the time you write none: the <a href="https://doc.rust-lang.org/reference/lifetime-elision.html">elision rules</a> fill them in. <code>'static</code> means "could live until the program ends".</p>
+<p><b>Read.</b> <a href="https://doc.rust-lang.org/book/ch10-00-generics.html">Chapter 10</a>, <a href="https://doc.rust-lang.org/book/ch18-02-trait-objects.html">trait objects</a>, <a href="https://doc.rust-lang.org/book/ch20-02-advanced-traits.html">advanced traits</a>, <a href="https://doc.rust-lang.org/reference/trait-bounds.html">trait bounds</a></p>
+<h3>More that you will meet</h3>
+<ul><li><b>Blanket impl:</b> <code>impl&lt;T: Display&gt; ToString for T</code>. One impl for every type that fits.</li>
+<li><b>Const generics:</b> <code>struct Block&lt;const N: usize&gt;([u8; N]);</code>. A number as a parameter.</li>
+<li><b>Generic associated types:</b> <code>type Item&lt;'a&gt; where Self: 'a;</code>, for an iterator that lends from itself.</li>
+<li><b>Higher-ranked bounds:</b> <code>F: for&lt;'a&gt; Fn(&amp;'a str) -&gt; &amp;'a str</code>. It works for every lifetime, not for one that the caller picks.</li>
+<li><b>Precise capturing:</b> <code>-&gt; impl Iterator&lt;Item = u8&gt; + use&lt;'a&gt;</code> says what a hidden type may borrow.</li>
+</ul>
+<div class="ex" data-ex="r10"><h4><span class="num">7.1</span>Two stores, one test <span class="tag">intermediate</span></h4><p>Write a <code>Store</code> trait with <code>put</code> and <code>get</code>. Implement it in memory and in a folder. Write the tests once, generic over the store.</p><p><b>Done when</b> both stores pass the same test function.</p></div>
+<div class="ex" data-ex="r11"><h4><span class="num">7.2</span>A parser that copies nothing <span class="tag">intermediate</span></h4><p>Parse a whole config text into <code>Vec&lt;Line&lt;'_&gt;&gt;</code>. Then try to return it from a function that read the file itself. Explain the error, and fix it in two ways.</p><p><b>Done when</b> you can say which way you would choose for a library.</p></div>
+</section>
+
+<section id="iter"><h2>8. Closures and iterators</h2>
+<p class="lede">Say what you want done to each item. The compiler makes a loop that is as good as your own.</p>
+<h3>A closure captures what it uses</h3>
+<div class="tbl"><table class="cmp"><thead><tr><th>Trait</th><th>It can be called</th><th>Because it</th></tr></thead><tbody><tr><td><code>Fn</code></td><td>Many times, even at the same time</td><td>Only reads what it captured</td></tr>
+<tr><td><code>FnMut</code></td><td>Many times</td><td>Changes what it captured</td></tr>
+<tr><td><code>FnOnce</code></td><td>Once</td><td>Uses up what it captured</td></tr></tbody></table></div>
+<p>Ask for the weakest one you can: <code>FnOnce</code> accepts every closure. <code>move</code> makes the closure own what it captures. You need that for threads and for closures you return.</p>
+<pre data-run="rust"><code>fn counter(step: u32) -&gt; impl FnMut() -&gt; u32 {
+    let mut n = 0;
+    move || { n += step; n }
+}
+fn main() {
+    let mut c = counter(5);
+    c();
+    println!("{}", c());
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>10</code></pre>
+<h3>Iterators do nothing until you pull</h3>
+<pre data-run="rust"><code>fn main() {
+    let log = "GET /a 200\nGET /b 500\nbroken\nGET /c 404";
+    let mut bad: Vec&lt;(&amp;str, u16)&gt; = log
+        .lines()
+        .filter_map(|l| {
+            let mut f = l.split(' ').skip(1);
+            Some((f.next()?, f.next()?.parse().ok()?))
+        })
+        .filter(|(_, code)| *code &gt;= 400)
+        .collect();
+    bad.sort_by_key(|b| std::cmp::Reverse(b.1));
+    println!("{bad:?}");
+    let all: Result&lt;Vec&lt;u8&gt;, _&gt; = "1 2 x".split(' ').map(str::parse::&lt;u8&gt;).collect();
+    println!("{}", all.is_err()); // collect stops at the first error
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>[("/b", 500), ("/c", 404)]
+true</code></pre>
+<h3>Write your own</h3>
+<p>You need one method, <code>next</code>. You get about 70 more for free.</p>
+<pre data-run="rust"><code>struct Chunks&lt;'a&gt; { rest: &amp;'a [u8], size: usize }
+impl&lt;'a&gt; Iterator for Chunks&lt;'a&gt; {
+    type Item = &amp;'a [u8];
+    fn next(&amp;mut self) -&gt; Option&lt;&amp;'a [u8]&gt; {
+        if self.rest.is_empty() { return None; }
+        let (now, later) = self.rest.split_at(self.size.min(self.rest.len()));
+        self.rest = later;
+        Some(now)
+    }
+}
+fn main() {
+    let sizes: Vec&lt;usize&gt; = Chunks { rest: &amp;[0; 10], size: 4 }.map(|c| c.len()).collect();
+    println!("{sizes:?}");
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>[4, 4, 2]</code></pre>
+<p><b>Read.</b> <a href="https://doc.rust-lang.org/book/ch13-00-functional-features.html">Chapter 13</a>, <a href="https://doc.rust-lang.org/std/iter/trait.Iterator.html">the Iterator trait</a> (read the whole list once), <a href="https://doc.rust-lang.org/reference/types/closure.html">closure types</a></p>
+<h3>Traps</h3>
+<ul><li><code>.iter()</code> gives <code>&amp;T</code>, <code>.iter_mut()</code> gives <code>&amp;mut T</code>, <code>.into_iter()</code> gives <code>T</code> and uses up the list.</li>
+<li>A <code>map</code> that nobody pulls does nothing. The compiler warns. Believe it.</li>
+</ul>
+<div class="ex" data-ex="r12"><h4><span class="num">8.1</span>Your own adaptor <span class="tag">intermediate</span></h4><p>Write <code>.every_nth(n)</code> as an extension trait, so that it works on any iterator.</p><p><b>Done when</b> <code>(0..10).every_nth(3).collect::&lt;Vec&lt;_&gt;&gt;()</code> gives <code>[0, 3, 6, 9]</code>, and you decided what <code>n = 0</code> does.</p></div>
+<div class="ex" data-ex="r13"><h4><span class="num">8.2</span>Loops and chains <span class="tag">intermediate</span></h4><p>Take your word count. Write it once with loops only and once with one chain. Compare the speed in a release build.</p><p><b>Done when</b> you can say which one you would rather read in a year, and you have both times.</p></div>
+</section>
+
+<section id="ptr"><h2>9. Smart pointers and interior mutability</h2>
+<p class="lede">Own a value in other ways: on the heap, shared, or changed through a shared reference.</p>
+<div class="tbl"><table class="cmp"><thead><tr><th>Type</th><th>Use it when</th></tr></thead><tbody><tr><td><code>Box&lt;T&gt;</code></td><td>The type contains itself, is very big, or is a <code>dyn Trait</code></td></tr>
+<tr><td><code>Rc&lt;T&gt;</code></td><td>Several owners, one thread</td></tr>
+<tr><td><code>Arc&lt;T&gt;</code></td><td>Several owners, many threads</td></tr>
+<tr><td><code>Cell&lt;T&gt;</code></td><td>Change a small <code>Copy</code> value behind <code>&amp;</code></td></tr>
+<tr><td><code>RefCell&lt;T&gt;</code></td><td>Change anything behind <code>&amp;</code>, with the borrow rule checked at run time</td></tr>
+<tr><td><code>OnceCell</code>, <code>LazyLock</code></td><td>Set once, on first use</td></tr>
+<tr><td><code>Weak&lt;T&gt;</code></td><td>Point back to a parent without keeping it alive</td></tr>
+<tr><td><code>Cow&lt;T&gt;</code></td><td>Borrowed most of the time, owned when you must change it</td></tr></tbody></table></div>
+<pre data-run="rust"><code>use std::{cell::RefCell, rc::{Rc, Weak}};
+struct Folder {
+    name: String,
+    parent: RefCell&lt;Weak&lt;Folder&gt;&gt;, // Weak: no circle of owners
+    inside: RefCell&lt;Vec&lt;Rc&lt;Folder&gt;&gt;&gt;,
+}
+impl Folder {
+    fn new(name: &amp;str) -&gt; Rc&lt;Self&gt; {
+        Rc::new(Self { name: name.into(), parent: RefCell::default(), inside: RefCell::default() })
+    }
+    fn add(self: &amp;Rc&lt;Self&gt;, child: Rc&lt;Folder&gt;) {
+        *child.parent.borrow_mut() = Rc::downgrade(self);
+        self.inside.borrow_mut().push(child);
+    }
+}
+impl Drop for Folder {
+    fn drop(&amp;mut self) { println!("drop {}", self.name); }
+}
+fn main() {
+    let root = Folder::new("root");
+    let child = Folder::new("child");
+    root.add(child.clone());
+    println!("{} owners, parent {}", Rc::strong_count(&amp;child), child.parent.borrow().upgrade().unwrap().name);
+    drop(root);
+    println!("parent gone: {}", child.parent.borrow().upgrade().is_none());
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>2 owners, parent root
+drop root
+parent gone: true
+drop child</code></pre>
+<h3>RefCell moves the check to run time</h3>
+<pre data-run="rust" data-want="crash" data-text="already mutably borrowed"><code>use std::cell::RefCell;
+fn main() {
+    let c = RefCell::new(vec![1]);
+    let _w = c.borrow_mut();
+    let _r = c.borrow(); // breaks the rule, but only when it runs
+}</code></pre>
+<p class="lang">It stops with</p><pre class="err">already mutably borrowed</pre>
+<h3>Drop cleans up</h3>
+<p>Variables are dropped in reverse order of creation. Struct fields are dropped in the order they are written. Use it for everything that must be undone: files, locks, temporary folders. An error inside <code>drop</code> has nowhere to go, so offer a <code>close()</code> that returns a <code>Result</code> when it matters.</p>
+<p><b>Read.</b> <a href="https://doc.rust-lang.org/book/ch15-00-smart-pointers.html">Chapter 15</a>, <a href="https://doc.rust-lang.org/reference/destructors.html">destructors</a>, <a href="https://doc.rust-lang.org/std/cell/index.html">std::cell</a>, <a href="https://doc.rust-lang.org/book/ch15-02-deref.html">deref coercion</a></p>
+<div class="ex" data-ex="r14"><h4><span class="num">9.1</span>A temporary folder <span class="tag">intermediate</span></h4><p>Write <code>TempDir</code> that makes a folder and removes it on drop. Add <code>keep(self) -&gt; PathBuf</code>, which does not remove it.</p><p><b>Done when</b> the folder goes away after an early <code>?</code> return and after a panic, and <code>keep</code> works without a leak.</p></div>
+<div class="ex" data-ex="r15"><h4><span class="num">9.2</span>An undo list <span class="tag">intermediate</span></h4><p>Build a text buffer with undo and redo. First with <code>Rc&lt;RefCell&lt;...&gt;&gt;</code>, then with plain indexes into a <code>Vec</code>.</p><p><b>Done when</b> you can say why the second version is usually the better design in Rust.</p></div>
+</section>
+
+<section id="cargo"><h2>10. Tests, docs and Cargo</h2>
+<p class="lede">A tool you trust needs tests. Cargo has nearly everything built in.</p>
+<h3>Three kinds of tests</h3>
+<ul><li><b>Unit tests</b> in the same file, under <code>#[cfg(test)] mod tests</code>. They can see private parts.</li>
+<li><b>Integration tests</b> in <code>tests/*.rs</code>. They use your crate from outside, like a user.</li>
+<li><b>Doc tests:</b> examples in <code>///</code> comments. <code>cargo test</code> runs them, so the docs cannot lie.</li>
+</ul>
+<pre data-run="rust" data-flags="--test"><code>/// Splits "12k" into 12 * 1024.
+pub fn size(text: &amp;str) -&gt; Option&lt;u64&gt; {
+    let (digits, unit) = match text.strip_suffix('k') {
+        Some(d) =&gt; (d, 1024),
+        None =&gt; (text, 1),
+    };
+    digits.parse::&lt;u64&gt;().ok()?.checked_mul(unit)
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn good() { assert_eq!(size("12k"), Some(12288)); }
+    #[test]
+    fn bad() {
+        for t in ["", "k", "-1", "18446744073709551615k"] {
+            assert_eq!(size(t), None, "{t:?}"); // the last part says which one failed
+        }
+    }
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>running 2 tests
+test tests::bad ... ok
+test tests::good ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s</code></pre>
+<h3>Test properties, not only examples</h3>
+<p>"Restore gives back what save took" is true for every input. Let the computer look for the input that breaks it: <a href="https://docs.rs/proptest/latest/proptest/">proptest</a> makes random inputs and shrinks the one that fails. <a href="https://rust-fuzz.github.io/book/cargo-fuzz.html">cargo-fuzz</a> looks for inputs that crash a parser.</p>
+<h3>Cargo you will use</h3>
+<ul><li><b>Profiles:</b> <code>cargo build --release</code> is often ten times faster at run time. Never measure a debug build.</li>
+<li><b>Workspaces:</b> several crates, one lock file, one <code>target</code>.</li>
+<li><b>Features:</b> optional parts. They must only add things, because Cargo joins the features that all users of a crate ask for.</li>
+<li><b>Versions:</b> <code>1.2</code> means "1.2 or later, below 2.0". Commit <code>Cargo.lock</code> for programs.</li>
+<li><b>Editions:</b> <code>edition = "2024"</code> picks the language version for your crate. Crates with different editions work together.</li>
+<li><b>Every day:</b> <code>cargo fmt</code>, <code>cargo clippy</code>, <code>cargo doc --open</code>, <code>cargo tree</code>.</li>
+</ul>
+<p><b>Read.</b> <a href="https://doc.rust-lang.org/book/ch11-00-testing.html">Tests</a>, <a href="https://doc.rust-lang.org/book/ch14-00-more-about-cargo.html">more about Cargo</a>, <a href="https://doc.rust-lang.org/cargo/reference/specifying-dependencies.html">dependencies</a>, <a href="https://doc.rust-lang.org/cargo/reference/features.html">features</a>, <a href="https://doc.rust-lang.org/cargo/reference/profiles.html">profiles</a>, <a href="https://doc.rust-lang.org/cargo/reference/build-scripts.html">build scripts</a></p>
+<div class="ex" data-ex="r16"><h4><span class="num">10.1</span>Prove that a test can fail <span class="tag">intermediate</span></h4><p>Take five of your tests. Break the code on purpose, in one line each time, and see whether the test notices.</p><p><b>Done when</b> every break is caught, or you wrote the missing test.</p></div>
+<div class="ex" data-ex="r17"><h4><span class="num">10.2</span>Document one module fully <span class="tag">intermediate</span></h4><p>Turn on <code>#![warn(missing_docs)]</code>. Give each public item one clear sentence, and an example where it helps.</p><p><b>Done when</b> <code>cargo doc</code> gives no warnings and the doc tests pass.</p></div>
+</section>
+
+<section id="b2"><h2>11. Build hoard, level 2: a real backup store</h2>
+<p class="lede"><code>init</code>, <code>save</code>, <code>list</code>, <code>restore</code> and <code>verify</code>. After this level you can trust it with your files.</p>
+<p>A store is a folder. <code>chunks/ab/&lt;hash&gt;</code> holds pieces of files, and the name of a piece is its SHA-256. <code>snaps/&lt;hash&gt;</code> holds one text file per backup: which paths, and which pieces. This is called <b>content-addressed</b> storage. Git works the same way.</p>
+<ol class="steps">
+<li><b>Step 1: store and load a piece</b>
+<p><code>put(data) -&gt; id</code> and <code>get(id) -&gt; data</code>. If the piece is there already, do not write it again. After reading, hash it again and compare.</p>
+<p><b>The idea.</b> The name is the hash of the content. So equal data has equal names and is stored once, and damage shows itself.</p>
+<p><b>Check it.</b> Store the same data twice: one file. Change one byte of it on disk: <code>get</code> gives an error.</p>
+</li>
+<li><b>Step 2: write safely</b>
+<p>Write to a temporary file, <code>sync_all</code>, rename it into place, then sync the folder.</p>
+<p><b>The idea.</b> A rename is all or nothing. After a power cut you have the old state or the whole new file, never half of one.</p>
+<p><b>Read.</b> <a href="https://doc.rust-lang.org/std/fs/struct.File.html">File::sync_all</a>, <a href="https://doc.rust-lang.org/std/fs/fn.rename.html">std::fs::rename</a>, <a href="https://man7.org/linux/man-pages/man2/rename.2.html">rename(2)</a></p>
+<p><b>Check it.</b> Run <code>strace -f -e trace=openat,write,fsync,rename</code> on a save. The order is write, fsync, rename, fsync of the folder.</p>
+</li>
+<li><b>Step 3: describe a backup</b>
+<p>Make the types first: a <code>Snapshot</code> with entries, and an entry is a folder, a link or a file with a list of pieces. Then write <code>to_text</code> and <code>parse</code>.</p>
+<p><b>The idea.</b> A path can contain spaces, line breaks and bytes that are not UTF-8. Write awkward bytes as <code>%0a</code>, so one entry is always one line.</p>
+<p><b>Check it.</b> A test with the name <code>[b'a', b'\n', b'%', 0xff]</code> gets the same bytes back. Add a property test that does it for random bytes.</p>
+</li>
+<li><b>Step 4: save</b>
+<p>Walk, cut each file into pieces of 1 MiB, put them, and write the snapshot <b>last</b>.</p>
+<p><b>The idea.</b> If you stop half way, there are some unused pieces and no snapshot. That is safe. The other order could leave a backup that points at nothing.</p>
+<p><b>Check it.</b> Save twice: the second run adds 0 new bytes. A folder that contains its own store must not save the store.</p>
+</li>
+<li><b>Step 5: restore without trusting</b>
+<p>Refuse a folder that already has files in it. Set the mode and time of each file. Make links after files, and set folder modes last.</p>
+<p><b>The idea.</b> Maybe the store comes from another machine. A snapshot with the path <code>../../.ssh/authorized_keys</code> must not work, and no file may be written <b>through</b> a link. Check each path when you parse it, so no later code can forget.</p>
+<p><b>Read.</b> <a href="https://doc.rust-lang.org/std/path/struct.Path.html">Path::components</a>, <a href="https://doc.rust-lang.org/std/fs/struct.File.html">File::create_new</a></p>
+<p><b>Check it.</b> <code>parse</code> refuses <code>../x</code>, <code>/etc/x</code> and <code>a/../../x</code>. After a restore, <code>diff -r</code> finds no difference.</p>
+</li>
+<li><b>Step 6: verify</b>
+<p>Read every piece that any snapshot needs, once, and check its hash. On a problem, name the files that need the piece, and exit with 1.</p>
+<p><b>Check it.</b> <code>python3 accept.py hoard path/to/hoard</code> ends with <code>ALL OK</code>. It flips one bit and expects you to notice.</p>
+</li></ol>
+<div class="ex" data-ex="r18"><h4><span class="num">11.1</span>Improve it: forget and clean <span class="tag">intermediate</span></h4><p>Add <code>forget STORE ID</code> and <code>prune STORE</code>. Prune removes the pieces that no snapshot needs.</p><p><b>Done when</b> you can explain what happens if a <code>save</code> runs at the same moment, and you did something about it.</p></div>
+</section>
+
+<section id="c2"><h2>12. Level check 2: intermediate</h2>
+<h3>Part A: say it from memory</h3>
+<details><summary>A1. When do you choose <code>dyn Trait</code> over a generic?</summary><p>For a list of mixed types, for plugins, or to keep the program small. A generic gives one copy per type, and lets the compiler inline.</p></details>
+<details><summary>A2. What does <code>'a</code> in <code>fn f&lt;'a&gt;(x: &amp;'a str) -&gt; &amp;'a str</code> say?</summary><p>The result borrows from <code>x</code>, so <code>x</code> must stay alive and unchanged while the result is used. It does not make anything live longer.</p></details>
+<details><summary>A3. <code>Fn</code>, <code>FnMut</code>, <code>FnOnce</code>: which one accepts the most closures?</summary><p><code>FnOnce</code>. Every closure can be called once.</p></details>
+<details><summary>A4. How can an <code>Rc</code> program leak memory, and what stops it?</summary><p>Two values that own each other keep both counts above zero. Make one direction a <code>Weak</code>.</p></details>
+<details><summary>A5. Why write to a temporary file and rename it?</summary><p>A rename is all or nothing, so a crash cannot leave half a file under the real name. Sync before the rename.</p></details>
+<h3>Part B: build from an empty file</h3>
+<p>Write a small library, <code>kv</code>: a key-value store in one append-only file. <code>open</code>, <code>get</code>, <code>set</code>, <code>remove</code>, <code>compact</code>. Keys and values are any bytes. On opening, it reads the file to rebuild its index, and drops a last record that was cut off.</p>
+<h3>Part C: find the bug</h3>
+<p>A thread-safe-looking cache of one thread. Why does it stop?</p>
+<pre data-run="rust" data-want="crash" data-text="already borrowed"><code>use std::{cell::RefCell, collections::HashMap};
+struct Cache { map: RefCell&lt;HashMap&lt;u32, u64&gt;&gt; }
+impl Cache {
+    fn fib(&amp;self, n: u32) -&gt; u64 {
+        if n &lt; 2 { return n as u64; }
+        if let Some(v) = self.map.borrow().get(&amp;n) { return *v; }
+        let known = self.map.borrow();
+        let v = self.fib(n - 1) + self.fib(n - 2);
+        self.map.borrow_mut().insert(n, v);
+        v + known.len() as u64 * 0
+    }
+}
+fn main() { println!("{}", Cache { map: RefCell::default() }.fib(10)); }</code></pre>
+<p class="lang">It stops with</p><pre class="err">already borrowed</pre>
+<details><summary>Answer to C</summary><p><code>known</code> is a shared borrow that is still alive when <code>borrow_mut</code> runs. Take what you need from it and let it end first, for example inside its own block. The compiler cannot see this, because <code>RefCell</code> checks at run time.</p></details>
+<h3>Score yourself</h3>
+<div class="score" data-need="12" data-gate="2"><div class="tbl"><table class="cmp"><thead><tr><th>What</th><th>Points</th></tr></thead><tbody><tr><td>Part A: correct answers</td><td><select id="s2-0" aria-label="Points for Part A: correct answers"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select> / 5</td></tr>
+<tr><td>Part B: a record that was cut off is dropped, and all earlier ones are there (cut the file at every length in a test)</td><td><select id="s2-1" aria-label="Points for Part B: a record that was cut off is dropped, and all earlier ones are there (cut the file at every length in a test)"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: a wrong checksum in the middle is reported, not skipped in silence</td><td><select id="s2-2" aria-label="Points for Part B: a wrong checksum in the middle is reported, not skipped in silence"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: <code>compact</code> is safe if the program dies at any point</td><td><select id="s2-3" aria-label="Points for Part B: compact is safe if the program dies at any point"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: a generic test checks it against a <code>HashMap</code> with random commands</td><td><select id="s2-4" aria-label="Points for Part B: a generic test checks it against a HashMap with random commands"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part C: cause and fix</td><td><select id="s2-5" aria-label="Points for Part C: cause and fix"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr></tbody></table></div><p class="note" aria-live="polite"><b>Score: <span class="got">0</span> of 15.</b> <span class="verdict"></span></p></div>
+<div class="ex" data-ex="rc2"><h4><span class="num">12.1</span>Pass the intermediate check <span class="tag">intermediate</span></h4><p>The pass mark is 12 of 15, with no Part B row at 0.</p></div>
+</section>
+
+<section id="conc"><h2>13. Threads, locks and atomics</h2>
+<p class="lede">The borrow rules also stop data races. What is left for you is deadlocks and design.</p>
+<h3>Threads that borrow</h3>
+<pre data-run="rust"><code>use std::{sync::Mutex, thread};
+fn main() {
+    let words = ["a", "bb", "ccc", "dddd"];
+    let total = Mutex::new(0);
+    thread::scope(|s| {                     // every thread ends before scope returns,
+        for half in words.chunks(2) {       // so they may borrow words and total
+            let total = &amp;total;
+            s.spawn(move || {
+                let n: usize = half.iter().map(|w| w.len()).sum();
+                *total.lock().unwrap() += n; // the lock opens at the end of this line
+            });
+        }
+    });
+    println!("{}", total.into_inner().unwrap());
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>10</code></pre>
+<h3>Send and Sync</h3>
+<p><code>Send</code>: a value may move to another thread. <code>Sync</code>: <code>&amp;T</code> may be shared between threads. The compiler works them out from the parts. <code>Rc</code> is neither, because its counter is not atomic:</p>
+<pre data-run="rust" data-want="no-compile" data-text="error[E0277]: `Rc&lt;i32&gt;` cannot be sent between threads safely"><code>use std::{rc::Rc, thread};
+fn main() {
+    let r = Rc::new(1);
+    thread::spawn(move || println!("{r}"));
+}</code></pre>
+<p class="lang">The compiler refuses this</p><pre class="err">error[E0277]: `Rc&lt;i32&gt;` cannot be sent between threads safely</pre>
+<h3>Channels pass ownership</h3>
+<p><code>mpsc::channel</code> gives a sender and a receiver. A value that you sent is gone from your side, so you cannot change it by mistake. <code>sync_channel(n)</code> holds at most <code>n</code> values. The sender then waits, which keeps memory under control.</p>
+<pre data-run="rust"><code>use std::{sync::mpsc, thread};
+fn main() {
+    let (tx, rx) = mpsc::sync_channel(2);
+    thread::scope(|s| {
+        for id in 0..3 {
+            let tx = tx.clone();
+            s.spawn(move || tx.send(id * id).unwrap());
+        }
+        drop(tx); // or rx waits for ever: this sender is still open
+        let mut got: Vec&lt;i32&gt; = rx.iter().collect();
+        got.sort();
+        println!("{got:?}");
+    });
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>[0, 1, 4]</code></pre>
+<h3>Atomics and memory order</h3>
+<p>Processors and compilers reorder memory operations. An atomic with the right <b>order</b> stops that where it matters.</p>
+<ul><li><code>Relaxed</code>: the number is right, but it says nothing about other memory. Good for counters.</li>
+<li><code>Release</code> on the store and <code>Acquire</code> on the load: everything written before the store is visible after the load that sees it. Good for "the data is ready".</li>
+<li><code>SeqCst</code>: one single order that all threads agree on. Rarely needed.</li>
+</ul>
+<pre data-run="rust"><code>use std::{sync::atomic::{AtomicBool, AtomicU32, Ordering::*}, thread};
+static DATA: AtomicU32 = AtomicU32::new(0);
+static READY: AtomicBool = AtomicBool::new(false);
+fn main() {
+    thread::scope(|s| {
+        s.spawn(|| {
+            DATA.store(42, Relaxed);
+            READY.store(true, Release);          // publishes DATA
+        });
+        s.spawn(|| {
+            while !READY.load(Acquire) { std::hint::spin_loop(); }
+            println!("{}", DATA.load(Relaxed));  // must be 42
+        });
+    });
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>42</code></pre>
+<p><b>Read.</b> <a href="https://doc.rust-lang.org/book/ch16-00-concurrency.html">Chapter 16</a>, then all of <a href="https://mara.nl/atomics/">Rust Atomics and Locks</a>, <a href="https://doc.rust-lang.org/nomicon/atomics.html">atomics in the Rustonomicon</a>, <a href="https://doc.rust-lang.org/std/sync/index.html">std::sync</a>, <a href="https://docs.rs/rayon/latest/rayon/">rayon</a></p>
+<h3>Traps</h3>
+<ul><li>In <code>if let Some(x) = m.lock().unwrap().pop() { ... }</code> the lock can stay closed through the whole block. Take the value out on its own line first.</li>
+<li>Two locks taken in a different order by two threads: a deadlock. Choose one order, and write it down.</li>
+<li>A panic while a lock is held <b>poisons</b> the <code>Mutex</code>. <code>lock()</code> then returns an error: the data may be half changed.</li>
+</ul>
+<div class="ex" data-ex="r19"><h4><span class="num">13.1</span>A thread pool <span class="tag">hard</span></h4><p>Build a pool: <code>pool.run(job)</code>, a fixed number of threads, and a clean stop that finishes all jobs. Use only the standard library.</p><p><b>Done when</b> 10,000 jobs all run, a job that panics does not kill the pool, and dropping the pool waits. The Book's <a href="https://doc.rust-lang.org/book/ch21-00-final-project-a-web-server.html">last project</a> helps you start.</p></div>
+<div class="ex" data-ex="r20"><h4><span class="num">13.2</span>Your own spin lock <span class="tag">hard</span></h4><p>Write <code>SpinLock&lt;T&gt;</code> with a guard, from <code>AtomicBool</code> and <code>UnsafeCell</code>. Then test it with <a href="https://docs.rs/loom/latest/loom/">loom</a>, which tries all the orders in which threads can run.</p><p><b>Done when</b> loom passes, and it finds the bug when you change <code>Acquire</code> to <code>Relaxed</code>.</p></div>
+</section>
+
+<section id="async"><h2>14. Async</h2>
+<p class="lede">Async lets one thread wait for thousands of things. It is worth the trouble for networks, not for calculations.</p>
+<h3>A future is a state machine that someone polls</h3>
+<p><code>async fn</code> runs nothing. It returns a <code>Future</code>. An <b>executor</b> calls <code>poll</code>. The answer is <code>Ready(value)</code>, or <code>Pending</code> with a promise to call the <b>waker</b> later. Here is a complete executor, so that nothing about it stays magic:</p>
+<pre data-run="rust"><code>use std::{future::Future, pin::{Pin, pin}, sync::Arc, task::{Context, Poll, Wake, Waker}, thread::{self, Thread}};
+
+struct Unpark(Thread);
+impl Wake for Unpark {
+    fn wake(self: Arc&lt;Self&gt;) { self.0.unpark(); }
+}
+fn block_on&lt;F: Future&gt;(f: F) -&gt; F::Output {
+    let mut f = pin!(f);
+    let waker = Waker::from(Arc::new(Unpark(thread::current())));
+    loop {
+        match f.as_mut().poll(&amp;mut Context::from_waker(&amp;waker)) {
+            Poll::Ready(v) =&gt; return v,
+            Poll::Pending =&gt; thread::park(), // sleep until someone calls wake
+        }
+    }
+}
+struct YieldOnce(bool);
+impl Future for YieldOnce {
+    type Output = ();
+    fn poll(mut self: Pin&lt;&amp;mut Self&gt;, cx: &amp;mut Context&lt;'_&gt;) -&gt; Poll&lt;()&gt; {
+        if self.0 { return Poll::Ready(()); }
+        self.0 = true;
+        cx.waker().wake_by_ref(); // forget this line and it hangs
+        Poll::Pending
+    }
+}
+async fn work() -&gt; u32 {
+    println!("before");
+    YieldOnce(false).await;
+    println!("after");
+    7
+}
+fn main() {
+    let f = work();
+    println!("nothing has run yet");
+    println!("{}", block_on(f));
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>nothing has run yet
+before
+after
+7</code></pre>
+<h3>In real programs you use a runtime</h3>
+<p><a href="https://tokio.rs/tokio/tutorial">Tokio</a> is the common one. It brings the executor, timers, sockets and tasks.</p>
+<pre data-run="rust" data-flags="deps tokio = { version = &quot;1&quot;, features = [&quot;full&quot;] }"><code>use std::time::Duration;
+use tokio::{sync::Semaphore, task::JoinSet, time::{sleep, timeout}};
+
+#[tokio::main]
+async fn main() {
+    let gate = std::sync::Arc::new(Semaphore::new(2)); // at most two at a time
+    let mut set = JoinSet::new();
+    for id in 0..4u64 {
+        let gate = gate.clone();
+        set.spawn(async move {
+            let _permit = gate.acquire().await.unwrap();
+            sleep(Duration::from_millis(10)).await;
+            id
+        });
+    }
+    let mut done = set.join_all().await;
+    done.sort();
+    println!("{done:?}");
+    let slow = timeout(Duration::from_millis(10), sleep(Duration::from_secs(60))).await;
+    println!("timed out: {}", slow.is_err()); // the sleep was dropped, so it is cancelled
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>[0, 1, 2, 3]
+timed out: true</code></pre>
+<h3>Dropping a future cancels it</h3>
+<p>At any <code>.await</code> your code may stop and never go on: a <code>timeout</code> or a <code>select!</code> dropped it. So ask at each <code>.await</code>: if this is the last line that runs, is everything still correct? Half a message written to a socket is the classic mistake.</p>
+<p><b>Read.</b> <a href="https://doc.rust-lang.org/book/ch17-00-async-await.html">Chapter 17</a>, <a href="https://tokio.rs/tokio/tutorial">the Tokio tutorial</a> (all of it), <a href="https://rust-lang.github.io/async-book/part-reference/cancellation.html">cancellation</a>, <a href="https://rust-lang.github.io/async-book/part-reference/pinning.html">pinning</a>, <a href="https://rust-lang.github.io/async-book/02_execution/04_executor.html">Async Rust on executors</a></p>
+<h3>Traps</h3>
+<ul><li><code>std::thread::sleep</code>, big calculations and slow file work block the whole thread and all its tasks. Use <code>spawn_blocking</code>.</li>
+<li>Do not hold a <code>std::sync::Mutex</code> guard over an <code>.await</code>. Tokio's <code>spawn</code> refuses it, because the guard is not <code>Send</code>.</li>
+<li>Tasks that nobody waits for lose their errors. Keep their handles in a <code>JoinSet</code>.</li>
+</ul>
+<div class="ex" data-ex="r21"><h4><span class="num">14.1</span>A timer future <span class="tag">hard</span></h4><p>Write <code>Delay</code> with only the standard library: a thread sleeps, then calls the waker. Run it on the <code>block_on</code> above.</p><p><b>Done when</b> a test shows that it also works if it is polled twice with <b>different</b> wakers.</p></div>
+<div class="ex" data-ex="r22"><h4><span class="num">14.2</span>Join two futures by hand <span class="tag">hard</span></h4><p>Write <code>join(a, b)</code> that polls both until both are ready.</p><p><b>Done when</b> two delays of 100 ms take about 100 ms together, not 200.</p></div>
+</section>
+
+<section id="macros"><h2>15. Macros and compile-time code</h2>
+<p class="lede">Write code that writes code. Use a function first, a generic second, a macro last.</p>
+<h3>macro_rules! matches syntax</h3>
+<pre data-run="rust"><code>macro_rules! map {
+    ($($k:expr =&gt; $v:expr),* $(,)?) =&gt; {{
+        let mut m = std::collections::BTreeMap::new();
+        $( m.insert($k, $v); )*   // once for every pair
+        m
+    }};
+}
+fn main() {
+    let m = map! { "a" =&gt; 1, "b" =&gt; 1 + 1, };
+    println!("{m:?}");
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>{"a": 1, "b": 2}</code></pre>
+<p>Names inside a macro do not clash with yours: the <code>m</code> above cannot touch a variable <code>m</code> of the caller. This is called <b>hygiene</b>. Use <code>$crate::</code> to name things from your own crate.</p>
+<h3>Procedural macros are programs</h3>
+<p>They take tokens and return tokens, in a crate of their own. There are three kinds: <code>#[derive(Thing)]</code>, <code>#[thing]</code> and <code>thing!()</code>. You need <a href="https://docs.rs/syn/latest/syn/">syn</a> to read the code and <a href="https://docs.rs/quote/latest/quote/">quote</a> to write it. <code>cargo expand</code> shows what came out.</p>
+<h3>Run normal code at compile time</h3>
+<pre data-run="rust"><code>const fn table() -&gt; [u32; 256] {
+    let mut t = [0; 256];
+    let mut i = 0;
+    while i &lt; 256 {
+        let mut c = i as u32;
+        let mut bit = 0;
+        while bit &lt; 8 {
+            c = if c &amp; 1 == 1 { 0xEDB88320 ^ (c &gt;&gt; 1) } else { c &gt;&gt; 1 };
+            bit += 1;
+        }
+        t[i] = c;
+        i += 1;
+    }
+    t
+}
+static TABLE: [u32; 256] = table(); // ready in the program file
+const _: () = assert!(TABLE[1] == 0x77073096); // a test that runs while compiling
+
+fn crc32(data: &amp;[u8]) -&gt; u32 {
+    !data.iter().fold(!0, |c, b| TABLE[((c ^ *b as u32) &amp; 0xff) as usize] ^ (c &gt;&gt; 8))
+}
+fn main() { println!("{:08x}", crc32(b"123456789")); }</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>cbf43926</code></pre>
+<p><b>Read.</b> <a href="https://doc.rust-lang.org/book/ch20-05-macros.html">Macros in the Book</a>, <a href="https://doc.rust-lang.org/reference/macros-by-example.html">macros by example</a>, <a href="https://doc.rust-lang.org/reference/procedural-macros.html">procedural macros</a>, <a href="https://veykril.github.io/tlborm/">The Little Book of Rust Macros</a>, <a href="https://doc.rust-lang.org/reference/const_eval.html">constant evaluation</a></p>
+<div class="ex" data-ex="r23"><h4><span class="num">15.1</span>Derive a description <span class="tag">hard</span></h4><p>Write <code>#[derive(Describe)]</code> that adds <code>fn describe() -&gt; &amp;'static str</code> with the struct name and its fields. Support generics.</p><p><b>Done when</b> it works on <code>struct Pair&lt;T&gt; { a: T, b: T }</code>, and on an enum it gives a clear error at the right line. <a href="https://docs.rs/trybuild/latest/trybuild/">trybuild</a> tests such errors.</p></div>
+<div class="ex" data-ex="r24"><h4><span class="num">15.2</span>A macro with a clear error <span class="tag">hard</span></h4><p>Write <code>hex!("00ff")</code> that gives a <code>[u8; 2]</code> at compile time with no procedural macro.</p><p><b>Done when</b> <code>hex!("0g")</code> fails to compile, and the message says what is wrong.</p></div>
+</section>
+
+<section id="perf"><h2>16. Speed and good APIs</h2>
+<p class="lede">First measure. Then change one thing. Then measure again.</p>
+<h3>Where time goes</h3>
+<ul><li><b>Find it:</b> <code>perf record --call-graph dwarf ./target/release/hoard ...</code>, then <code>perf report</code>. Set <code>debug = true</code> in the release profile, so that you see names.</li>
+<li><b>Prove it:</b> <a href="https://docs.rs/criterion/latest/criterion/">criterion</a> runs a piece of code many times and tells you if a change is real. Wrap inputs in <code>std::hint::black_box</code>.</li>
+<li><b>Usual wins:</b> fewer allocations (<code>with_capacity</code>, reuse one buffer), <code>BufReader</code> and <code>BufWriter</code>, lock standard output once, a better layout of data, less <code>clone</code>.</li>
+<li><b>Build settings:</b> <code>lto = true</code> and <code>codegen-units = 1</code> often give some speed for a slower build.</li>
+</ul>
+<h3>APIs that are hard to use wrongly</h3>
+<pre data-run="rust" data-want="no-compile" data-text="error[E0599]: no method named `walk_through` found for struct `Door&lt;Closed&gt;` in the current scope"><code>use std::marker::PhantomData;
+struct Open; struct Closed;
+struct Door&lt;State&gt; { _s: PhantomData&lt;State&gt; }
+impl Door&lt;Closed&gt; {
+    fn new() -&gt; Self { Door { _s: PhantomData } }
+    fn open(self) -&gt; Door&lt;Open&gt; { Door { _s: PhantomData } }
+}
+impl Door&lt;Open&gt; { fn walk_through(&amp;self) {} }
+fn main() {
+    let d = Door::new();
+    d.walk_through(); // forgot to open it: this does not compile
+    d.open().walk_through();
+}</code></pre>
+<p class="lang">The compiler refuses this</p><pre class="err">error[E0599]: no method named `walk_through` found for struct `Door&lt;Closed&gt;` in the current scope</pre>
+<p>This is the <b>typestate</b> pattern. The state is a type, and it costs nothing at run time. Other good habits:</p>
+<ul><li>A newtype for each kind of number: <code>struct ChunkSize(u32)</code>. Then nobody passes a count as a size.</li>
+<li>Take <code>impl AsRef&lt;Path&gt;</code> or <code>&amp;str</code>. Return owned values, or <code>impl Iterator</code>.</li>
+<li>A builder when there are more than three options.</li>
+<li><code>#[non_exhaustive]</code> on public enums that may grow, and <code>#[must_use]</code> on results that people forget.</li>
+</ul>
+<p><b>Read.</b> <a href="https://nnethercote.github.io/perf-book/">The Rust Performance Book</a>, <a href="https://rust-lang.github.io/api-guidelines/checklist.html">API Guidelines checklist</a>, <a href="https://rust-unofficial.github.io/patterns/">Rust Design Patterns</a>, <a href="https://doc.rust-lang.org/cargo/reference/semver.html">SemVer rules for Cargo</a></p>
+<div class="ex" data-ex="r25"><h4><span class="num">16.1</span>Make one thing twice as fast <span class="tag">hard</span></h4><p>Profile your word count on a file of 100 MB. Change one thing at a time, and write down each result.</p><p><b>Done when</b> it is twice as fast, the output is the same, and you can say which change did it.</p></div>
+</section>
+
+<section id="b3"><h2>17. Build hoard, level 3: fast and far</h2>
+<p class="lede">Use all the cores, cut files in a smarter way, and keep a copy on another machine.</p>
+<ol class="steps">
+<li><b>Step 1: cut by content</b>
+<p>Today, one byte added at the start of a file moves every border, and the whole file is stored again. Let the content choose the borders: run a <b>rolling hash</b> over the last bytes, and cut where its low 20 bits are zero.</p>
+<p><b>The idea.</b> A border depends only on the bytes near it. Change the start, and the later borders stay where they were. Set a smallest size (256 KiB) and a biggest size (4 MiB).</p>
+<p><b>Read.</b> <a href="https://www.usenix.org/conference/atc16/technical-sessions/presentation/xia">The FastCDC paper</a></p>
+<p><b>Check it.</b> Save a file of 100 MB, add one byte at the front, save again: less than 10 MB is new.</p>
+</li>
+<li><b>Step 2: hash in parallel</b>
+<p>One thread walks and reads. Several threads hash and write. One thread builds the snapshot in a fixed order.</p>
+<p><b>The idea.</b> Connect them with channels of a limited size. Without a limit, a fast disk fills your memory with pieces that wait.</p>
+<p><b>Check it.</b> The snapshot text is the same with 1 thread and with 8. Memory stays under 200 MB for any input. Show the speed for 1, 2, 4 and 8 threads.</p>
+</li>
+<li><b>Step 3: one thing at a time</b>
+<p>Add a lock file, so that <code>prune</code> never runs during a <code>save</code>.</p>
+<p><b>The idea.</b> Use <a href="https://doc.rust-lang.org/std/fs/struct.File.html">File::lock</a>, which the kernel releases when a program dies. A file that just exists stays behind after a crash.</p>
+<p><b>Check it.</b> Start a save, kill it with <code>kill -9</code>, and start another: it works at once.</p>
+</li>
+<li><b>Step 4: hoardd, the server</b>
+<p>With Tokio, offer a store over TCP. Messages are a 4-byte length, a kind byte, and the data. You need: which of these ids do you have, take this piece, take this snapshot, give me this piece.</p>
+<p><b>The idea.</b> Treat every length as an attack: refuse more than 8 MiB before you allocate. Check the hash of each piece that arrives.</p>
+<p><b>Check it.</b> Send a length of 4 GB with <code>printf '\xff\xff\xff\xff' | nc</code>. The server closes that connection and goes on serving the others.</p>
+</li>
+<li><b>Step 5: push and pull</b>
+<p><code>hoard push STORE host:port</code> sends only the missing pieces, then the snapshot.</p>
+<p><b>Check it.</b> Cut the network half way, then run it again: it goes on where it stopped. Use <code>ssh -L</code> or WireGuard to reach the other machine: this protocol has no password yet.</p>
+</li>
+<li><b>Step 6: encrypt</b>
+<p>Encrypt pieces before they leave your machine, with the <a href="https://docs.rs/chacha20poly1305/latest/chacha20poly1305/">chacha20poly1305</a> crate and a key made from a passphrase with <a href="https://docs.rs/argon2/latest/argon2/">argon2</a>.</p>
+<p><b>The idea.</b> Never use a nonce twice with one key. And think about the names: a plain SHA-256 of the content tells the server which known files you have. Use a keyed hash for the names.</p>
+<p><b>Check it.</b> <code>grep -r</code> for a known sentence in the store on the server finds nothing. A wrong passphrase gives a clear error.</p>
+</li></ol>
+<div class="ex" data-ex="r26"><h4><span class="num">17.1</span>Improve it: a timer <span class="tag">hard</span></h4><p>Write a systemd timer or a cron job that saves your home folder each night, and tells you if it fails <b>or did not run</b>.</p><p><b>Done when</b> you restored one real file from it.</p></div>
+</section>
+
+<section id="c3"><h2>18. Level check 3: advanced</h2>
+<h3>Part A: say it from memory</h3>
+<details><summary>A1. <code>Arc&lt;RefCell&lt;T&gt;&gt;</code> does not go to another thread. Why?</summary><p><code>RefCell</code> is not <code>Sync</code>: its borrow flag is not atomic. So <code>Arc</code> of it is not <code>Send</code>. Use <code>Arc&lt;Mutex&lt;T&gt;&gt;</code>.</p></details>
+<details><summary>A2. What do <code>Release</code> and <code>Acquire</code> promise together?</summary><p>If the load sees the value of the store, then everything the first thread wrote before the store is visible to the second thread after the load.</p></details>
+<details><summary>A3. What may happen to your code at an <code>.await</code>?</summary><p>It can be dropped there and never go on, and it can continue on another thread.</p></details>
+<details><summary>A4. Who calls the waker, and what if nobody does?</summary><p>The thing you wait for (a timer, a socket driver, another task). If nobody calls it, the task sleeps for ever.</p></details>
+<details><summary>A5. When is a macro better than a generic function?</summary><p>When you need a different number of arguments, new syntax, or code made from the shape of a type. Otherwise a function.</p></details>
+<h3>Part B: build from an empty file</h3>
+<p>Write a port checker, <code>ports host 1-1024</code>, with Tokio: at most 100 connections at a time, a time limit for each, results in order, and Ctrl-C prints what it has so far.</p>
+<h3>Part C: find the bug</h3>
+<p>Two accounts and two threads. The program is meant to print <code>done</code>. Sometimes it never does. Here is the cause, made certain:</p>
+<pre data-run="rust"><code>use std::{sync::Mutex, thread, time::Duration};
+fn main() {
+    let (a, b) = (Mutex::new(1), Mutex::new(2));
+    thread::scope(|s| {
+        let first = s.spawn(|| { let _x = a.lock().unwrap(); thread::sleep(Duration::from_millis(50)); b.try_lock().is_err() });
+        let second = s.spawn(|| { let _y = b.lock().unwrap(); thread::sleep(Duration::from_millis(50)); a.try_lock().is_err() });
+        println!("{}", first.join().unwrap() || second.join().unwrap());
+    });
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>true</code></pre>
+<details><summary>Answer to C</summary><p>The threads take the locks in opposite orders. With <code>lock</code> in place of <code>try_lock</code>, each waits for the other: a deadlock. Always lock in one order, for example by account number. Proof: attach <code>gdb</code> and see both threads in <code>lock</code>.</p></details>
+<h3>Score yourself</h3>
+<div class="score" data-need="12" data-gate="3"><div class="tbl"><table class="cmp"><thead><tr><th>What</th><th>Points</th></tr></thead><tbody><tr><td>Part A: correct answers</td><td><select id="s3-0" aria-label="Points for Part A: correct answers"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select> / 5</td></tr>
+<tr><td>Part B: the limit of 100 holds (count with <code>ss -tn</code>)</td><td><select id="s3-1" aria-label="Points for Part B: the limit of 100 holds (count with ss -tn)"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: a host that never answers costs only the time limit</td><td><select id="s3-2" aria-label="Points for Part B: a host that never answers costs only the time limit"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: Ctrl-C prints the results so far and exits cleanly</td><td><select id="s3-3" aria-label="Points for Part B: Ctrl-C prints the results so far and exits cleanly"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: a test that uses its own listener, not the internet</td><td><select id="s3-4" aria-label="Points for Part B: a test that uses its own listener, not the internet"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part C: cause and fix</td><td><select id="s3-5" aria-label="Points for Part C: cause and fix"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr></tbody></table></div><p class="note" aria-live="polite"><b>Score: <span class="got">0</span> of 15.</b> <span class="verdict"></span></p></div>
+<div class="ex" data-ex="rc3"><h4><span class="num">18.1</span>Pass the advanced check <span class="tag">hard</span></h4><p>The pass mark is 12 of 15, with no Part B row at 0.</p></div>
+</section>
+
+<section id="unsafe"><h2>19. Unsafe Rust</h2>
+<p class="lede"><code>unsafe</code> does not turn off the rules. It means: here the compiler cannot check them, so I did.</p>
+<h3>What it lets you do</h3>
+<p>Inside <code>unsafe</code> you may read through a raw pointer, call an unsafe function, use a <code>static mut</code>, read a union field, and write an unsafe impl. The borrow checker still runs on everything else.</p>
+<p>Break a rule, and you get <b>undefined behaviour</b>: the compiler assumed that it cannot happen, so anything may. It can work in every test and break with the next compiler.</p>
+<h3>Wrap it in something safe</h3>
+<pre data-run="rust"><code>/// Two halves that can both be changed. Safe code cannot write this with plain indexing.
+fn halves&lt;T&gt;(v: &amp;mut [T], mid: usize) -&gt; (&amp;mut [T], &amp;mut [T]) {
+    assert!(mid &lt;= v.len()); // without this the function would be unsound
+    let (p, len) = (v.as_mut_ptr(), v.len());
+    // SAFETY: mid &lt;= len, so both parts are inside v. They do not overlap, and v stays
+    // borrowed for as long as the two results live.
+    unsafe { (std::slice::from_raw_parts_mut(p, mid), std::slice::from_raw_parts_mut(p.add(mid), len - mid)) }
+}
+fn main() {
+    let mut v = [1, 2, 3, 4];
+    let (a, b) = halves(&amp;mut v, 1);
+    std::mem::swap(&amp;mut a[0], &amp;mut b[2]);
+    println!("{v:?}");
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>[4, 2, 3, 1]</code></pre>
+<p>A function is <b>sound</b> if no safe caller can cause undefined behaviour with it. Write a <code>SAFETY</code> comment at every <code>unsafe</code>: which rule, and why it holds. If safe code in the same module can break it, then the whole module is the border that you must check.</p>
+<h3>Memory that is not filled yet</h3>
+<pre data-run="rust"><code>use std::mem::MaybeUninit;
+fn squares() -&gt; [u32; 4] {
+    let mut a = [const { MaybeUninit::&lt;u32&gt;::uninit() }; 4];
+    for (i, slot) in a.iter_mut().enumerate() { slot.write((i * i) as u32); }
+    // SAFETY: the loop wrote every slot, and the two array types have the same layout.
+    unsafe { std::mem::transmute(a) }
+}
+fn main() { println!("{:?}", squares()); }</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>[0, 1, 4, 9]</code></pre>
+<h3>Let Miri look</h3>
+<p><a href="https://github.com/rust-lang/miri">Miri</a> runs your program step by step and reports undefined behaviour that tests do not show: <code>rustup +nightly component add miri</code>, then <code>cargo +nightly miri test</code>. Run it on everything that has <code>unsafe</code> in it.</p>
+<p><b>Read.</b> <a href="https://doc.rust-lang.org/book/ch20-01-unsafe-rust.html">Unsafe in the Book</a>, <a href="https://doc.rust-lang.org/nomicon/intro.html">the Rustonomicon</a> from the start, <a href="https://doc.rust-lang.org/reference/behavior-considered-undefined.html">the list of undefined behaviour</a>, <a href="https://doc.rust-lang.org/std/ptr/index.html">std::ptr</a></p>
+<h3>Traps</h3>
+<ul><li>Making a <code>&amp;mut T</code> while another reference to the same place is alive is undefined at once, even if you never write. Stay with raw pointers (<code>&amp;raw mut x</code>).</li>
+<li>A panic in the middle of your unsafe code runs <code>drop</code>. What does it see? This is <b>exception safety</b>.</li>
+<li><code>Vec::set_len</code> before the items are written. Write first.</li>
+</ul>
+<div class="ex" data-ex="r27"><h4><span class="num">19.1</span>Your own Vec <span class="tag">hard</span></h4><p>Follow <a href="https://doc.rust-lang.org/nomicon/vec/vec.html">the Rustonomicon's Vec</a>: allocate, grow, push, pop, insert, remove, <code>Deref</code>, <code>IntoIter</code> and <code>Drop</code>. Do it yourself before you read each answer.</p><p><b>Done when</b> it works for <code>String</code>, for a zero-sized type and for a type whose <code>drop</code> panics, and Miri has nothing to say.</p></div>
+<div class="ex" data-ex="r28"><h4><span class="num">19.2</span>Your own Arc <span class="tag">hard</span></h4><p>Follow <a href="https://doc.rust-lang.org/nomicon/arc-mutex/arc.html">the Rustonomicon's Arc</a>. Then add <code>Weak</code>.</p><p><b>Done when</b> you can say why the last <code>drop</code> needs an <code>Acquire</code> fence, and loom passes.</p></div>
+</section>
+
+<section id="deep"><h2>20. The type system at full depth</h2>
+<p class="lede">Layout, variance, drop check and pinning. You need them to write unsafe code that is right.</p>
+<h3>Layout</h3>
+<pre data-run="rust"><code>use std::mem::{align_of, size_of};
+#[allow(dead_code)] struct Free { a: u8, b: u32, c: u8 }          // Rust may reorder the fields
+#[allow(dead_code)] #[repr(C)] struct LikeC { a: u8, b: u32, c: u8 } // C's order, with gaps
+#[allow(dead_code)] #[repr(transparent)] struct Wrap(u32);        // exactly a u32
+fn main() {
+    println!("{} {} {}", size_of::&lt;Free&gt;(), size_of::&lt;LikeC&gt;(), align_of::&lt;LikeC&gt;());
+    println!("{} {}", size_of::&lt;Option&lt;Box&lt;u8&gt;&gt;&gt;(), size_of::&lt;Box&lt;u8&gt;&gt;()); // None is the null address
+    println!("{} {}", size_of::&lt;&amp;str&gt;(), size_of::&lt;&amp;dyn Send&gt;());          // address + length, address + table
+    println!("{}", size_of::&lt;Wrap&gt;());
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>8 12 4
+8 8
+16 16
+4</code></pre>
+<h3>Variance: when may one lifetime stand in for another?</h3>
+<p>A longer borrow can be used as a shorter one. What about types that contain borrows?</p>
+<div class="tbl"><table class="cmp"><thead><tr><th>Type</th><th>In <code>T</code> it is</th><th>So</th></tr></thead><tbody><tr><td><code>&amp;'a T</code>, <code>Box&lt;T&gt;</code>, <code>Vec&lt;T&gt;</code></td><td>covariant</td><td><code>Vec&lt;&amp;'static str&gt;</code> can be used as <code>Vec&lt;&amp;'a str&gt;</code></td></tr>
+<tr><td><code>&amp;'a mut T</code>, <code>Cell&lt;T&gt;</code>, <code>*mut T</code></td><td>invariant</td><td>It must match exactly, or you could store a short borrow in a long place</td></tr>
+<tr><td><code>fn(T)</code></td><td>contravariant</td><td>The other way round</td></tr></tbody></table></div>
+<pre data-run="rust" data-want="no-compile" data-text="borrowed value does not live long enough"><code>fn set&lt;'a&gt;(slot: &amp;mut &amp;'a str, v: &amp;'a str) { *slot = v; }
+fn main() {
+    let mut s: &amp;'static str = "for ever";
+    let slot: &amp;mut &amp;'static str = &amp;mut s;
+    let local = String::from("short");
+    set(slot, &amp;local); // would leave a dead borrow in s
+}</code></pre>
+<p class="lang">The compiler refuses this</p><pre class="err">borrowed value does not live long enough</pre>
+<p><code>PhantomData&lt;T&gt;</code> tells the compiler to treat your type as if it held a <code>T</code>: for variance, for <code>Send</code> and <code>Sync</code>, and for drop check.</p>
+<h3>Pin: a promise not to move</h3>
+<p>An async function can hold a reference to its own local variable. If that state machine moved, the reference would be wrong. <code>Pin&lt;&amp;mut T&gt;</code> promises that the value stays where it is until it is dropped. Types that do not care are <code>Unpin</code>, and nearly all are. You meet it when you write a future by hand, as in the async section.</p>
+<h3>Corners you should know</h3>
+<ul><li><b>Zero-sized types</b> take no memory. <code>HashSet&lt;T&gt;</code> is a <code>HashMap&lt;T, ()&gt;</code>.</li>
+<li><b>Never</b> (<code>!</code>) is the type of code that does not come back. It fits everywhere.</li>
+<li><b>Unsized types</b> (<code>str</code>, <code>[T]</code>, <code>dyn Trait</code>) live behind a pointer. <code>T: ?Sized</code> lets a generic accept them.</li>
+<li><b>Coherence:</b> at most one impl for each trait and type. That is why the orphan rule exists.</li>
+<li><b>Drop check:</b> a value may not be dropped after the things that its <code>Drop</code> can look at.</li>
+</ul>
+<p><b>Read.</b> <a href="https://doc.rust-lang.org/reference/type-layout.html">Type layout</a>, <a href="https://doc.rust-lang.org/nomicon/subtyping.html">variance</a>, <a href="https://doc.rust-lang.org/nomicon/phantom-data.html">PhantomData</a>, <a href="https://doc.rust-lang.org/nomicon/dropck.html">drop check</a>, <a href="https://doc.rust-lang.org/std/pin/index.html">std::pin</a>, <a href="https://doc.rust-lang.org/book/ch20-03-advanced-types.html">advanced types</a></p>
+<div class="ex" data-ex="r29"><h4><span class="num">20.1</span>Predict the size <span class="tag">hard</span></h4><p>Write twelve types: nested enums, <code>Option&lt;NonZeroU8&gt;</code>, <code>Option&lt;char&gt;</code>, a <code>Result</code> with two big sides. Guess size and alignment, then print.</p><p><b>Done when</b> you can explain each wrong guess with the word "niche" or "alignment".</p></div>
+<div class="ex" data-ex="r30"><h4><span class="num">20.2</span>Branded indexes <span class="tag">hard</span></h4><p>Use an invariant lifetime as a brand, so that an index made for one list cannot be used on another list at compile time.</p><p><b>Done when</b> mixing two lists does not compile, and <code>get</code> needs no bounds check. Explain why it is sound.</p></div>
+</section>
+
+<section id="ffi"><h2>21. FFI, no_std and the machine</h2>
+<p class="lede">Talk to C, run without an operating system, and write assembly when nothing else will do.</p>
+<h3>Call C</h3>
+<pre data-run="rust"><code>use std::ffi::{CStr, CString, c_char, c_int};
+unsafe extern "C" {
+    fn setenv(name: *const c_char, value: *const c_char, overwrite: c_int) -&gt; c_int;
+    fn getenv(name: *const c_char) -&gt; *const c_char;
+}
+fn main() {
+    let (k, v) = (CString::new("HOARD").unwrap(), CString::new("yes").unwrap()); // keep them alive
+    // SAFETY: both end with a zero byte and live past the calls, and there is only one thread.
+    unsafe {
+        assert_eq!(setenv(k.as_ptr(), v.as_ptr(), 1), 0);
+        let p = getenv(k.as_ptr());
+        assert!(!p.is_null());
+        println!("{}", CStr::from_ptr(p).to_string_lossy());
+    }
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>yes</code></pre>
+<p><code>CString::new("x").unwrap().as_ptr()</code> on one line is a famous bug: the text is freed at the end of the line, and C gets a dead pointer.</p>
+<h3>Be called from C</h3>
+<p>Use <code>#[unsafe(no_mangle)] pub extern "C" fn</code>. Let no panic cross the border: with <code>extern "C"</code> it stops the whole program, so use <code>catch_unwind</code> and return an error code. The side that allocates must also free. <a href="https://rust-lang.github.io/rust-bindgen/">bindgen</a> writes Rust from C headers, and <a href="https://github.com/mozilla/cbindgen">cbindgen</a> does the opposite.</p>
+<h3>Inline assembly</h3>
+<pre data-run="rust"><code>use std::arch::asm;
+fn main() {
+    let (mut lo, hi): (u64, u64);
+    let (a, b) = (u64::MAX, 2u64);
+    // SAFETY: mul only touches rax, rdx and the flags, and all of them are declared here.
+    unsafe { asm!("mul {b}", b = in(reg) b, inout("rax") a =&gt; lo, out("rdx") hi, options(pure, nomem, nostack)) };
+    lo = lo.wrapping_add(0);
+    println!("{hi} {lo}");
+}</code></pre>
+<p class="lang">It prints</p><pre class="out"><code>1 18446744073709551614</code></pre>
+<h3>Without the standard library</h3>
+<p><code>#![no_std]</code> leaves you <code>core</code>, and <code>alloc</code> if you bring an allocator. You write the panic handler. This is how Rust runs in the Linux kernel and on small chips.</p>
+<p><b>Read.</b> <a href="https://doc.rust-lang.org/nomicon/ffi.html">FFI in the Rustonomicon</a>, <a href="https://doc.rust-lang.org/reference/items/external-blocks.html">external blocks</a>, <a href="https://doc.rust-lang.org/reference/inline-assembly.html">inline assembly</a>, <a href="https://doc.rust-lang.org/reference/linkage.html">linkage</a>, <a href="https://docs.rust-embedded.org/book/">The Embedded Rust Book</a>, <a href="https://os.phil-opp.com/">Writing an OS in Rust</a></p>
+<div class="ex" data-ex="r31"><h4><span class="num">21.1</span>Rust inside another language <span class="tag">hard</span></h4><p>Export your CRC function as a C library, and call it from Python with <code>ctypes</code>.</p><p><b>Done when</b> it handles empty data, and a wrong call gives an error code and not a crash where that is possible. Write down where it is not.</p></div>
+<div class="ex" data-ex="r32"><h4><span class="num">21.2</span>Read the compiler's work <span class="tag">hard</span></h4><p>Put three of your functions into <a href="https://godbolt.org/">Compiler Explorer</a>. Find a bounds check, and change the code so that it goes away without <code>unsafe</code>.</p><p><b>Done when</b> you can point at the instruction that left.</p></div>
+</section>
+
+<section id="b4"><h2>22. Build hoard, level 4: your own unsafe</h2>
+<p class="lede">Replace <code>read</code> with mapped memory, wrap it safely, and prove that it was worth it.</p>
+<ol class="steps">
+<li><b>Step 1: bind mmap yourself</b>
+<p>Declare <code>mmap</code> and <code>munmap</code> in an <code>extern</code> block. Make <code>Mapping</code> with <code>open</code>, <code>Deref&lt;Target = [u8]&gt;</code> and <code>Drop</code>.</p>
+<p><b>The idea.</b> List what must be true: the length is not zero, the address is not <code>MAP_FAILED</code>, and it is unmapped exactly once. Is it <code>Send</code>? <code>Sync</code>? Say why in the <code>unsafe impl</code>.</p>
+<p><b>Read.</b> <a href="https://man7.org/linux/man-pages/man2/mmap.2.html">mmap(2)</a></p>
+<p><b>Check it.</b> An empty file works, and a folder gives an error. <code>strace</code> shows one <code>munmap</code> for each <code>mmap</code>.</p>
+</li>
+<li><b>Step 2: face the hard truth</b>
+<p>Another program can change or shorten the file while you have a <code>&amp;[u8]</code> into it. A shared slice that changes is undefined behaviour, and reading past the new end kills you with <code>SIGBUS</code>.</p>
+<p><b>The idea.</b> No wrapper makes this fully safe. So make <code>open</code> an <code>unsafe fn</code> that says what the caller promises, or copy each piece out before you use it. Read how <a href="https://docs.rs/memmap2/latest/memmap2/struct.Mmap.html">memmap2</a> words it.</p>
+<p><b>Check it.</b> Write a test that shortens the file in the middle. Decide what <code>hoard save</code> does, and write it down.</p>
+</li>
+<li><b>Step 3: measure</b>
+<p>Compare <code>read</code> with a reused buffer against <code>mmap</code>, on files in the cache and not in the cache, big and small.</p>
+<p><b>Check it.</b> You have a table with at least five runs per cell. If <code>mmap</code> does not win, take it out again. That is a good result too.</p>
+</li>
+<li><b>Step 4: fuzz the parsers</b>
+<p>The snapshot parser and the network messages read data that you do not control. Run <code>cargo fuzz</code> on both for an hour.</p>
+<p><b>Check it.</b> No crash, and memory stays small. Keep each input that once crashed as a test.</p>
+</li>
+<li><b>Step 5: hash with the processor</b>
+<p>Use <code>std::arch</code> to compute your rolling hash, or a checksum, with SIMD. Keep the plain version for other processors.</p>
+<p><b>The idea.</b> Ask with <code>is_x86_feature_detected!</code>, then call a function marked <code>#[target_feature(enable = "avx2")]</code>.</p>
+<p><b>Check it.</b> A property test shows that both versions always agree.</p>
+</li>
+<li><b>Step 6: release it</b>
+<p>Split it into the <code>hoard-core</code> library and the <code>hoard</code> program. Write the docs, choose a license, add a changelog, and test on each push.</p>
+<p><b>Check it.</b> A friend can install it and restore a file using only your README.</p>
+</li></ol>
+<div class="ex" data-ex="r33"><h4><span class="num">22.1</span>Improve it: a file system view <span class="tag">hard</span></h4><p>With <a href="https://docs.rs/fuser/latest/fuser/">FUSE</a>, mount a snapshot as a folder that you can only read.</p><p><b>Done when</b> <code>diff -r</code> between the mounted folder and a restored one finds nothing.</p></div>
+</section>
+
+<section id="c4"><h2>23. Level check 4: expert</h2>
+<h3>Part A: say it from memory</h3>
+<details><summary>A1. What does it mean that a safe function is unsound?</summary><p>Some safe caller can cause undefined behaviour with it, even if no one does so today.</p></details>
+<details><summary>A2. Why is <code>&amp;mut T</code> invariant in <code>T</code>?</summary><p>You can write through it. If a longer borrow could be swapped for a shorter one, you could leave a dead reference behind it.</p></details>
+<details><summary>A3. Why does a self-referential future need <code>Pin</code>?</summary><p>It holds a pointer to itself. If it moved, the pointer would still show the old place.</p></details>
+<details><summary>A4. Why does <code>Arc</code> use <code>Release</code> on every decrement and an <code>Acquire</code> fence before freeing?</summary><p>So that all uses by other threads happen before the memory is freed.</p></details>
+<details><summary>A5. Why must a panic not cross into C?</summary><p>C has no idea how to unwind. With <code>extern "C"</code>, Rust aborts instead. Catch it and return an error.</p></details>
+<h3>Part B: build from an empty file</h3>
+<p>Write a ring buffer for one producer and one consumer, with no locks: <code>channel(capacity)</code> gives a <code>Sender</code> and a <code>Receiver</code>. It holds any <code>T</code>, with <code>MaybeUninit</code> slots.</p>
+<h3>Part C: find the bug</h3>
+<p>Your colleague wants to silence this error with <code>unsafe</code>. Then it compiles, and may even print 5. What are the two problems?</p>
+<pre data-run="rust" data-want="no-compile" data-text="error[E0133]: dereference of raw pointer is unsafe and requires unsafe block"><code>fn dangling() -&gt; *const i32 { let x = 5; &amp;raw const x }
+fn main() {
+    let p = dangling();
+    println!("{}", *p);
+}</code></pre>
+<p class="lang">The compiler refuses this</p><pre class="err">error[E0133]: dereference of raw pointer is unsafe and requires unsafe block</pre>
+<details><summary>Answer to C</summary><p>First, reading <code>*p</code> needs <code>unsafe</code>, so the compiler asks you to prove that it is right. Second, it is not right: <code>x</code> died when <code>dangling</code> returned, so this is undefined behaviour. Adding <code>unsafe</code> to silence an error is never the fix. Return the value. Miri reports the dangling pointer.</p></details>
+<h3>Score yourself</h3>
+<div class="score" data-need="12" data-gate="4"><div class="tbl"><table class="cmp"><thead><tr><th>What</th><th>Points</th></tr></thead><tbody><tr><td>Part A: correct answers</td><td><select id="s4-0" aria-label="Points for Part A: correct answers"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select> / 5</td></tr>
+<tr><td>Part B: every item is dropped exactly once, also the ones nobody received</td><td><select id="s4-1" aria-label="Points for Part B: every item is dropped exactly once, also the ones nobody received"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: the orderings are right, and loom agrees</td><td><select id="s4-2" aria-label="Points for Part B: the orderings are right, and loom agrees"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: <code>Sender</code> and <code>Receiver</code> can move to other threads but cannot be cloned, checked at compile time</td><td><select id="s4-3" aria-label="Points for Part B: Sender and Receiver can move to other threads but cannot be cloned, checked at compile time"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part B: a <code>SAFETY</code> comment at each <code>unsafe</code>, and Miri is clean</td><td><select id="s4-4" aria-label="Points for Part B: a SAFETY comment at each unsafe, and Miri is clean"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr>
+<tr><td>Part C: both problems</td><td><select id="s4-5" aria-label="Points for Part C: both problems"><option>0</option><option>1</option><option>2</option></select> / 2</td></tr></tbody></table></div><p class="note" aria-live="polite"><b>Score: <span class="got">0</span> of 15.</b> <span class="verdict"></span></p></div>
+<div class="ex" data-ex="rc4"><h4><span class="num">23.1</span>Pass the expert check <span class="tag">hard</span></h4><p>The pass mark is 12 of 15, with no Part B row at 0.</p></div>
+</section>
+
+<section id="cover"><h2>24. Is this really everything?</h2>
+<p class="lede">Here is the whole of the official documentation, and where each chapter belongs in this guide.</p>
+<p>No page can teach every library. But the <b>language</b> has a fixed edge: its official books. These tables list every chapter of them. A test compares the tables with the live contents pages, so a new chapter shows up as a failure. To know all of Rust, read each chapter when you reach its section.</p>
+<details><summary>The Rust Book: every chapter</summary><div class="tbl"><table class="cmp cover" data-cover="book"><thead><tr><th>Here</th><th>Official pages</th></tr></thead><tbody><tr><td><a href="#basics">First programs</a></td><td><a href="https://doc.rust-lang.org/book/title-page.html">title-page</a>, <a href="https://doc.rust-lang.org/book/foreword.html">foreword</a>, <a href="https://doc.rust-lang.org/book/ch00-00-introduction.html">0.0 introduction</a>, <a href="https://doc.rust-lang.org/book/ch01-00-getting-started.html">1.0 getting started</a>, <a href="https://doc.rust-lang.org/book/ch01-01-installation.html">1.1 installation</a>, <a href="https://doc.rust-lang.org/book/ch01-02-hello-world.html">1.2 hello world</a>, <a href="https://doc.rust-lang.org/book/ch01-03-hello-cargo.html">1.3 hello cargo</a>, <a href="https://doc.rust-lang.org/book/ch02-00-guessing-game-tutorial.html">2.0 guessing game tutorial</a>, <a href="https://doc.rust-lang.org/book/ch03-00-common-programming-concepts.html">3.0 common programming concepts</a>, <a href="https://doc.rust-lang.org/book/ch03-01-variables-and-mutability.html">3.1 variables and mutability</a>, <a href="https://doc.rust-lang.org/book/ch03-02-data-types.html">3.2 data types</a>, <a href="https://doc.rust-lang.org/book/ch03-03-how-functions-work.html">3.3 how functions work</a>, <a href="https://doc.rust-lang.org/book/ch03-04-comments.html">3.4 comments</a>, <a href="https://doc.rust-lang.org/book/ch03-05-control-flow.html">3.5 control flow</a>, <a href="https://doc.rust-lang.org/book/appendix-00.html">appendix-00</a>, <a href="https://doc.rust-lang.org/book/appendix-01-keywords.html">appendix-01-keywords</a>, <a href="https://doc.rust-lang.org/book/appendix-02-operators.html">appendix-02-operators</a></td></tr>
+<tr><td><a href="#own">Ownership and borrowing</a></td><td><a href="https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html">4.0 understanding ownership</a>, <a href="https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html">4.1 what is ownership</a>, <a href="https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html">4.2 references and borrowing</a>, <a href="https://doc.rust-lang.org/book/ch04-03-slices.html">4.3 slices</a></td></tr>
+<tr><td><a href="#data">Structs, enums and patterns</a></td><td><a href="https://doc.rust-lang.org/book/ch05-00-structs.html">5.0 structs</a>, <a href="https://doc.rust-lang.org/book/ch05-01-defining-structs.html">5.1 defining structs</a>, <a href="https://doc.rust-lang.org/book/ch05-02-example-structs.html">5.2 example structs</a>, <a href="https://doc.rust-lang.org/book/ch05-03-method-syntax.html">5.3 method syntax</a>, <a href="https://doc.rust-lang.org/book/ch06-00-enums.html">6.0 enums</a>, <a href="https://doc.rust-lang.org/book/ch06-01-defining-an-enum.html">6.1 defining an enum</a>, <a href="https://doc.rust-lang.org/book/ch06-02-match.html">6.2 match</a>, <a href="https://doc.rust-lang.org/book/ch06-03-if-let.html">6.3 if let</a>, <a href="https://doc.rust-lang.org/book/ch19-00-patterns.html">19.0 patterns</a>, <a href="https://doc.rust-lang.org/book/ch19-01-all-the-places-for-patterns.html">19.1 all the places for patterns</a>, <a href="https://doc.rust-lang.org/book/ch19-02-refutability.html">19.2 refutability</a>, <a href="https://doc.rust-lang.org/book/ch19-03-pattern-syntax.html">19.3 pattern syntax</a></td></tr>
+<tr><td><a href="#coll">Collections, text, errors and modules</a></td><td><a href="https://doc.rust-lang.org/book/ch07-00-managing-growing-projects-with-packages-crates-and-modules.html">7.0 managing growing projects with packages crates and modules</a>, <a href="https://doc.rust-lang.org/book/ch07-01-packages-and-crates.html">7.1 packages and crates</a>, <a href="https://doc.rust-lang.org/book/ch07-02-defining-modules-to-control-scope-and-privacy.html">7.2 defining modules to control scope and privacy</a>, <a href="https://doc.rust-lang.org/book/ch07-03-paths-for-referring-to-an-item-in-the-module-tree.html">7.3 paths for referring to an item in the module tree</a>, <a href="https://doc.rust-lang.org/book/ch07-04-bringing-paths-into-scope-with-the-use-keyword.html">7.4 bringing paths into scope with the use keyword</a>, <a href="https://doc.rust-lang.org/book/ch07-05-separating-modules-into-different-files.html">7.5 separating modules into different files</a>, <a href="https://doc.rust-lang.org/book/ch08-00-common-collections.html">8.0 common collections</a>, <a href="https://doc.rust-lang.org/book/ch08-01-vectors.html">8.1 vectors</a>, <a href="https://doc.rust-lang.org/book/ch08-02-strings.html">8.2 strings</a>, <a href="https://doc.rust-lang.org/book/ch08-03-hash-maps.html">8.3 hash maps</a>, <a href="https://doc.rust-lang.org/book/ch09-00-error-handling.html">9.0 error handling</a>, <a href="https://doc.rust-lang.org/book/ch09-01-unrecoverable-errors-with-panic.html">9.1 unrecoverable errors with panic</a>, <a href="https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html">9.2 recoverable errors with result</a>, <a href="https://doc.rust-lang.org/book/ch09-03-to-panic-or-not-to-panic.html">9.3 to panic or not to panic</a></td></tr>
+<tr><td><a href="#b1">Build hoard, level 1: find duplicates</a></td><td><a href="https://doc.rust-lang.org/book/ch12-00-an-io-project.html">12.0 an io project</a>, <a href="https://doc.rust-lang.org/book/ch12-01-accepting-command-line-arguments.html">12.1 accepting command line arguments</a>, <a href="https://doc.rust-lang.org/book/ch12-02-reading-a-file.html">12.2 reading a file</a>, <a href="https://doc.rust-lang.org/book/ch12-03-improving-error-handling-and-modularity.html">12.3 improving error handling and modularity</a>, <a href="https://doc.rust-lang.org/book/ch12-04-testing-the-librarys-functionality.html">12.4 testing the librarys functionality</a>, <a href="https://doc.rust-lang.org/book/ch12-05-working-with-environment-variables.html">12.5 working with environment variables</a>, <a href="https://doc.rust-lang.org/book/ch12-06-writing-to-stderr-instead-of-stdout.html">12.6 writing to stderr instead of stdout</a></td></tr>
+<tr><td><a href="#gen">Generics, traits and lifetimes</a></td><td><a href="https://doc.rust-lang.org/book/ch10-00-generics.html">10.0 generics</a>, <a href="https://doc.rust-lang.org/book/ch10-01-syntax.html">10.1 syntax</a>, <a href="https://doc.rust-lang.org/book/ch10-02-traits.html">10.2 traits</a>, <a href="https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html">10.3 lifetime syntax</a>, <a href="https://doc.rust-lang.org/book/ch18-00-oop.html">18.0 oop</a>, <a href="https://doc.rust-lang.org/book/ch18-01-what-is-oo.html">18.1 what is oo</a>, <a href="https://doc.rust-lang.org/book/ch18-02-trait-objects.html">18.2 trait objects</a>, <a href="https://doc.rust-lang.org/book/ch18-03-oo-design-patterns.html">18.3 oo design patterns</a>, <a href="https://doc.rust-lang.org/book/ch20-02-advanced-traits.html">20.2 advanced traits</a>, <a href="https://doc.rust-lang.org/book/appendix-03-derivable-traits.html">appendix-03-derivable-traits</a></td></tr>
+<tr><td><a href="#iter">Closures and iterators</a></td><td><a href="https://doc.rust-lang.org/book/ch13-00-functional-features.html">13.0 functional features</a>, <a href="https://doc.rust-lang.org/book/ch13-01-closures.html">13.1 closures</a>, <a href="https://doc.rust-lang.org/book/ch13-02-iterators.html">13.2 iterators</a>, <a href="https://doc.rust-lang.org/book/ch13-03-improving-our-io-project.html">13.3 improving our io project</a>, <a href="https://doc.rust-lang.org/book/ch13-04-performance.html">13.4 performance</a>, <a href="https://doc.rust-lang.org/book/ch20-04-advanced-functions-and-closures.html">20.4 advanced functions and closures</a></td></tr>
+<tr><td><a href="#ptr">Smart pointers and interior mutability</a></td><td><a href="https://doc.rust-lang.org/book/ch15-00-smart-pointers.html">15.0 smart pointers</a>, <a href="https://doc.rust-lang.org/book/ch15-01-box.html">15.1 box</a>, <a href="https://doc.rust-lang.org/book/ch15-02-deref.html">15.2 deref</a>, <a href="https://doc.rust-lang.org/book/ch15-03-drop.html">15.3 drop</a>, <a href="https://doc.rust-lang.org/book/ch15-04-rc.html">15.4 rc</a>, <a href="https://doc.rust-lang.org/book/ch15-05-interior-mutability.html">15.5 interior mutability</a>, <a href="https://doc.rust-lang.org/book/ch15-06-reference-cycles.html">15.6 reference cycles</a></td></tr>
+<tr><td><a href="#cargo">Tests, docs and Cargo</a></td><td><a href="https://doc.rust-lang.org/book/ch11-00-testing.html">11.0 testing</a>, <a href="https://doc.rust-lang.org/book/ch11-01-writing-tests.html">11.1 writing tests</a>, <a href="https://doc.rust-lang.org/book/ch11-02-running-tests.html">11.2 running tests</a>, <a href="https://doc.rust-lang.org/book/ch11-03-test-organization.html">11.3 test organization</a>, <a href="https://doc.rust-lang.org/book/ch14-00-more-about-cargo.html">14.0 more about cargo</a>, <a href="https://doc.rust-lang.org/book/ch14-01-release-profiles.html">14.1 release profiles</a>, <a href="https://doc.rust-lang.org/book/ch14-02-publishing-to-crates-io.html">14.2 publishing to crates io</a>, <a href="https://doc.rust-lang.org/book/ch14-03-cargo-workspaces.html">14.3 cargo workspaces</a>, <a href="https://doc.rust-lang.org/book/ch14-04-installing-binaries.html">14.4 installing binaries</a>, <a href="https://doc.rust-lang.org/book/ch14-05-extending-cargo.html">14.5 extending cargo</a>, <a href="https://doc.rust-lang.org/book/appendix-04-useful-development-tools.html">appendix-04-useful-development-tools</a>, <a href="https://doc.rust-lang.org/book/appendix-05-editions.html">appendix-05-editions</a>, <a href="https://doc.rust-lang.org/book/appendix-06-translation.html">appendix-06-translation</a>, <a href="https://doc.rust-lang.org/book/appendix-07-nightly-rust.html">appendix-07-nightly-rust</a></td></tr>
+<tr><td><a href="#conc">Threads, locks and atomics</a></td><td><a href="https://doc.rust-lang.org/book/ch16-00-concurrency.html">16.0 concurrency</a>, <a href="https://doc.rust-lang.org/book/ch16-01-threads.html">16.1 threads</a>, <a href="https://doc.rust-lang.org/book/ch16-02-message-passing.html">16.2 message passing</a>, <a href="https://doc.rust-lang.org/book/ch16-03-shared-state.html">16.3 shared state</a>, <a href="https://doc.rust-lang.org/book/ch16-04-extensible-concurrency-sync-and-send.html">16.4 extensible concurrency sync and send</a>, <a href="https://doc.rust-lang.org/book/ch21-00-final-project-a-web-server.html">21.0 final project a web server</a>, <a href="https://doc.rust-lang.org/book/ch21-01-single-threaded.html">21.1 single threaded</a>, <a href="https://doc.rust-lang.org/book/ch21-02-multithreaded.html">21.2 multithreaded</a>, <a href="https://doc.rust-lang.org/book/ch21-03-graceful-shutdown-and-cleanup.html">21.3 graceful shutdown and cleanup</a></td></tr>
+<tr><td><a href="#async">Async</a></td><td><a href="https://doc.rust-lang.org/book/ch17-00-async-await.html">17.0 async await</a>, <a href="https://doc.rust-lang.org/book/ch17-01-futures-and-syntax.html">17.1 futures and syntax</a>, <a href="https://doc.rust-lang.org/book/ch17-02-concurrency-with-async.html">17.2 concurrency with async</a>, <a href="https://doc.rust-lang.org/book/ch17-03-more-futures.html">17.3 more futures</a>, <a href="https://doc.rust-lang.org/book/ch17-04-streams.html">17.4 streams</a>, <a href="https://doc.rust-lang.org/book/ch17-05-traits-for-async.html">17.5 traits for async</a>, <a href="https://doc.rust-lang.org/book/ch17-06-futures-tasks-threads.html">17.6 futures tasks threads</a></td></tr>
+<tr><td><a href="#macros">Macros and compile-time code</a></td><td><a href="https://doc.rust-lang.org/book/ch20-05-macros.html">20.5 macros</a></td></tr>
+<tr><td><a href="#unsafe">Unsafe Rust</a></td><td><a href="https://doc.rust-lang.org/book/ch20-00-advanced-features.html">20.0 advanced features</a>, <a href="https://doc.rust-lang.org/book/ch20-01-unsafe-rust.html">20.1 unsafe rust</a></td></tr>
+<tr><td><a href="#deep">The type system at full depth</a></td><td><a href="https://doc.rust-lang.org/book/ch20-03-advanced-types.html">20.3 advanced types</a></td></tr></tbody></table></div></details>
+<details><summary>The Rust Reference: every chapter</summary><div class="tbl"><table class="cmp cover" data-cover="ref"><thead><tr><th>Here</th><th>Official pages</th></tr></thead><tbody><tr><td><a href="#basics">First programs</a></td><td><a href="https://doc.rust-lang.org/reference/introduction.html">introduction</a>, <a href="https://doc.rust-lang.org/reference/notation.html">notation</a>, <a href="https://doc.rust-lang.org/reference/lexical-structure.html">lexical-structure</a>, <a href="https://doc.rust-lang.org/reference/input-format.html">input-format</a>, <a href="https://doc.rust-lang.org/reference/shebang.html">shebang</a>, <a href="https://doc.rust-lang.org/reference/keywords.html">keywords</a>, <a href="https://doc.rust-lang.org/reference/identifiers.html">identifiers</a>, <a href="https://doc.rust-lang.org/reference/comments.html">comments</a>, <a href="https://doc.rust-lang.org/reference/whitespace.html">whitespace</a>, <a href="https://doc.rust-lang.org/reference/tokens.html">tokens</a>, <a href="https://doc.rust-lang.org/reference/variables.html">variables</a>, <a href="https://doc.rust-lang.org/reference/statements-and-expressions.html">statements-and-expressions</a>, <a href="https://doc.rust-lang.org/reference/statements.html">statements</a>, <a href="https://doc.rust-lang.org/reference/expressions.html">expressions</a>, <a href="https://doc.rust-lang.org/reference/expressions/literal-expr.html">expressions/literal-expr</a>, <a href="https://doc.rust-lang.org/reference/expressions/path-expr.html">expressions/path-expr</a>, <a href="https://doc.rust-lang.org/reference/expressions/block-expr.html">expressions/block-expr</a>, <a href="https://doc.rust-lang.org/reference/expressions/operator-expr.html">expressions/operator-expr</a>, <a href="https://doc.rust-lang.org/reference/expressions/grouped-expr.html">expressions/grouped-expr</a>, <a href="https://doc.rust-lang.org/reference/expressions/array-expr.html">expressions/array-expr</a>, <a href="https://doc.rust-lang.org/reference/expressions/tuple-expr.html">expressions/tuple-expr</a>, <a href="https://doc.rust-lang.org/reference/expressions/call-expr.html">expressions/call-expr</a>, <a href="https://doc.rust-lang.org/reference/expressions/loop-expr.html">expressions/loop-expr</a>, <a href="https://doc.rust-lang.org/reference/expressions/range-expr.html">expressions/range-expr</a>, <a href="https://doc.rust-lang.org/reference/expressions/if-expr.html">expressions/if-expr</a>, <a href="https://doc.rust-lang.org/reference/expressions/return-expr.html">expressions/return-expr</a>, <a href="https://doc.rust-lang.org/reference/expressions/underscore-expr.html">expressions/underscore-expr</a>, <a href="https://doc.rust-lang.org/reference/items/functions.html">items/functions</a>, <a href="https://doc.rust-lang.org/reference/types.html">types</a>, <a href="https://doc.rust-lang.org/reference/types/boolean.html">types/boolean</a>, <a href="https://doc.rust-lang.org/reference/types/numeric.html">types/numeric</a>, <a href="https://doc.rust-lang.org/reference/types/char.html">types/char</a>, <a href="https://doc.rust-lang.org/reference/types/tuple.html">types/tuple</a>, <a href="https://doc.rust-lang.org/reference/types/array.html">types/array</a></td></tr>
+<tr><td><a href="#own">Ownership and borrowing</a></td><td><a href="https://doc.rust-lang.org/reference/types/slice.html">types/slice</a>, <a href="https://doc.rust-lang.org/reference/types/str.html">types/str</a>, <a href="https://doc.rust-lang.org/reference/types/pointer.html">types/pointer</a>, <a href="https://doc.rust-lang.org/reference/memory-model.html">memory-model</a>, <a href="https://doc.rust-lang.org/reference/memory-allocation-and-lifetime.html">memory-allocation-and-lifetime</a></td></tr>
+<tr><td><a href="#data">Structs, enums and patterns</a></td><td><a href="https://doc.rust-lang.org/reference/items/structs.html">items/structs</a>, <a href="https://doc.rust-lang.org/reference/items/enumerations.html">items/enumerations</a>, <a href="https://doc.rust-lang.org/reference/expressions/struct-expr.html">expressions/struct-expr</a>, <a href="https://doc.rust-lang.org/reference/expressions/field-expr.html">expressions/field-expr</a>, <a href="https://doc.rust-lang.org/reference/expressions/method-call-expr.html">expressions/method-call-expr</a>, <a href="https://doc.rust-lang.org/reference/expressions/match-expr.html">expressions/match-expr</a>, <a href="https://doc.rust-lang.org/reference/patterns.html">patterns</a>, <a href="https://doc.rust-lang.org/reference/types/struct.html">types/struct</a>, <a href="https://doc.rust-lang.org/reference/types/enum.html">types/enum</a></td></tr>
+<tr><td><a href="#coll">Collections, text, errors and modules</a></td><td><a href="https://doc.rust-lang.org/reference/crates-and-source-files.html">crates-and-source-files</a>, <a href="https://doc.rust-lang.org/reference/items.html">items</a>, <a href="https://doc.rust-lang.org/reference/items/modules.html">items/modules</a>, <a href="https://doc.rust-lang.org/reference/items/extern-crates.html">items/extern-crates</a>, <a href="https://doc.rust-lang.org/reference/items/use-declarations.html">items/use-declarations</a>, <a href="https://doc.rust-lang.org/reference/items/type-aliases.html">items/type-aliases</a>, <a href="https://doc.rust-lang.org/reference/names.html">names</a>, <a href="https://doc.rust-lang.org/reference/names/namespaces.html">names/namespaces</a>, <a href="https://doc.rust-lang.org/reference/names/scopes.html">names/scopes</a>, <a href="https://doc.rust-lang.org/reference/names/preludes.html">names/preludes</a>, <a href="https://doc.rust-lang.org/reference/names/name-resolution.html">names/name-resolution</a>, <a href="https://doc.rust-lang.org/reference/paths.html">paths</a>, <a href="https://doc.rust-lang.org/reference/visibility-and-privacy.html">visibility-and-privacy</a>, <a href="https://doc.rust-lang.org/reference/panic.html">panic</a></td></tr>
+<tr><td><a href="#gen">Generics, traits and lifetimes</a></td><td><a href="https://doc.rust-lang.org/reference/items/traits.html">items/traits</a>, <a href="https://doc.rust-lang.org/reference/items/implementations.html">items/implementations</a>, <a href="https://doc.rust-lang.org/reference/items/generics.html">items/generics</a>, <a href="https://doc.rust-lang.org/reference/items/associated-items.html">items/associated-items</a>, <a href="https://doc.rust-lang.org/reference/trait-bounds.html">trait-bounds</a>, <a href="https://doc.rust-lang.org/reference/lifetime-elision.html">lifetime-elision</a>, <a href="https://doc.rust-lang.org/reference/types/trait-object.html">types/trait-object</a>, <a href="https://doc.rust-lang.org/reference/types/impl-trait.html">types/impl-trait</a>, <a href="https://doc.rust-lang.org/reference/types/parameters.html">types/parameters</a>, <a href="https://doc.rust-lang.org/reference/types/inferred.html">types/inferred</a>, <a href="https://doc.rust-lang.org/reference/type-system.html">type-system</a></td></tr>
+<tr><td><a href="#iter">Closures and iterators</a></td><td><a href="https://doc.rust-lang.org/reference/expressions/closure-expr.html">expressions/closure-expr</a>, <a href="https://doc.rust-lang.org/reference/types/closure.html">types/closure</a>, <a href="https://doc.rust-lang.org/reference/types/function-item.html">types/function-item</a>, <a href="https://doc.rust-lang.org/reference/types/function-pointer.html">types/function-pointer</a></td></tr>
+<tr><td><a href="#ptr">Smart pointers and interior mutability</a></td><td><a href="https://doc.rust-lang.org/reference/destructors.html">destructors</a>, <a href="https://doc.rust-lang.org/reference/interior-mutability.html">interior-mutability</a>, <a href="https://doc.rust-lang.org/reference/type-coercions.html">type-coercions</a>, <a href="https://doc.rust-lang.org/reference/special-types-and-traits.html">special-types-and-traits</a></td></tr>
+<tr><td><a href="#cargo">Tests, docs and Cargo</a></td><td><a href="https://doc.rust-lang.org/reference/attributes.html">attributes</a>, <a href="https://doc.rust-lang.org/reference/attributes/testing.html">attributes/testing</a>, <a href="https://doc.rust-lang.org/reference/attributes/derive.html">attributes/derive</a>, <a href="https://doc.rust-lang.org/reference/attributes/diagnostics.html">attributes/diagnostics</a>, <a href="https://doc.rust-lang.org/reference/conditional-compilation.html">conditional-compilation</a>, <a href="https://doc.rust-lang.org/reference/test-summary.html">test-summary</a></td></tr>
+<tr><td><a href="#conc">Threads, locks and atomics</a></td><td><a href="https://doc.rust-lang.org/reference/items/static-items.html">items/static-items</a></td></tr>
+<tr><td><a href="#async">Async</a></td><td><a href="https://doc.rust-lang.org/reference/expressions/await-expr.html">expressions/await-expr</a></td></tr>
+<tr><td><a href="#macros">Macros and compile-time code</a></td><td><a href="https://doc.rust-lang.org/reference/macros.html">macros</a>, <a href="https://doc.rust-lang.org/reference/macros-by-example.html">macros-by-example</a>, <a href="https://doc.rust-lang.org/reference/procedural-macros.html">procedural-macros</a>, <a href="https://doc.rust-lang.org/reference/macro-ambiguity.html">macro-ambiguity</a>, <a href="https://doc.rust-lang.org/reference/const_eval.html">const eval</a>, <a href="https://doc.rust-lang.org/reference/items/constant-items.html">items/constant-items</a></td></tr>
+<tr><td><a href="#perf">Speed and good APIs</a></td><td><a href="https://doc.rust-lang.org/reference/attributes/codegen.html">attributes/codegen</a>, <a href="https://doc.rust-lang.org/reference/attributes/limits.html">attributes/limits</a>, <a href="https://doc.rust-lang.org/reference/attributes/debugger.html">attributes/debugger</a></td></tr>
+<tr><td><a href="#unsafe">Unsafe Rust</a></td><td><a href="https://doc.rust-lang.org/reference/unsafety.html">unsafety</a>, <a href="https://doc.rust-lang.org/reference/unsafe-keyword.html">unsafe-keyword</a>, <a href="https://doc.rust-lang.org/reference/behavior-considered-undefined.html">behavior-considered-undefined</a>, <a href="https://doc.rust-lang.org/reference/behavior-not-considered-unsafe.html">behavior-not-considered-unsafe</a>, <a href="https://doc.rust-lang.org/reference/items/unions.html">items/unions</a>, <a href="https://doc.rust-lang.org/reference/types/union.html">types/union</a></td></tr>
+<tr><td><a href="#deep">The type system at full depth</a></td><td><a href="https://doc.rust-lang.org/reference/type-layout.html">type-layout</a>, <a href="https://doc.rust-lang.org/reference/subtyping.html">subtyping</a>, <a href="https://doc.rust-lang.org/reference/dynamically-sized-types.html">dynamically-sized-types</a>, <a href="https://doc.rust-lang.org/reference/types/never.html">types/never</a>, <a href="https://doc.rust-lang.org/reference/divergence.html">divergence</a>, <a href="https://doc.rust-lang.org/reference/attributes/type_system.html">attributes/type_system</a></td></tr>
+<tr><td><a href="#ffi">FFI, no_std and the machine</a></td><td><a href="https://doc.rust-lang.org/reference/items/external-blocks.html">items/external-blocks</a>, <a href="https://doc.rust-lang.org/reference/linkage.html">linkage</a>, <a href="https://doc.rust-lang.org/reference/inline-assembly.html">inline-assembly</a>, <a href="https://doc.rust-lang.org/reference/abi.html">abi</a>, <a href="https://doc.rust-lang.org/reference/runtime.html">runtime</a></td></tr>
+<tr><td>For looking things up</td><td><a href="https://doc.rust-lang.org/reference/appendices.html">appendices</a>, <a href="https://doc.rust-lang.org/reference/grammar.html">grammar</a>, <a href="https://doc.rust-lang.org/reference/syntax-index.html">syntax-index</a>, <a href="https://doc.rust-lang.org/reference/influences.html">influences</a>, <a href="https://doc.rust-lang.org/reference/glossary.html">glossary</a></td></tr></tbody></table></div></details>
+<details><summary>The Rustonomicon: every chapter</summary><div class="tbl"><table class="cmp cover" data-cover="nom"><thead><tr><th>Here</th><th>Official pages</th></tr></thead><tbody><tr><td><a href="#unsafe">Unsafe Rust</a></td><td><a href="https://doc.rust-lang.org/nomicon/intro.html">intro</a>, <a href="https://doc.rust-lang.org/nomicon/meet-safe-and-unsafe.html">meet-safe-and-unsafe</a>, <a href="https://doc.rust-lang.org/nomicon/safe-unsafe-meaning.html">safe-unsafe-meaning</a>, <a href="https://doc.rust-lang.org/nomicon/what-unsafe-does.html">what-unsafe-does</a>, <a href="https://doc.rust-lang.org/nomicon/working-with-unsafe.html">working-with-unsafe</a>, <a href="https://doc.rust-lang.org/nomicon/references.html">references</a>, <a href="https://doc.rust-lang.org/nomicon/aliasing.html">aliasing</a>, <a href="https://doc.rust-lang.org/nomicon/uninitialized.html">uninitialized</a>, <a href="https://doc.rust-lang.org/nomicon/checked-uninit.html">checked-uninit</a>, <a href="https://doc.rust-lang.org/nomicon/drop-flags.html">drop-flags</a>, <a href="https://doc.rust-lang.org/nomicon/unchecked-uninit.html">unchecked-uninit</a>, <a href="https://doc.rust-lang.org/nomicon/obrm.html">obrm</a>, <a href="https://doc.rust-lang.org/nomicon/constructors.html">constructors</a>, <a href="https://doc.rust-lang.org/nomicon/destructors.html">destructors</a>, <a href="https://doc.rust-lang.org/nomicon/leaking.html">leaking</a>, <a href="https://doc.rust-lang.org/nomicon/unwinding.html">unwinding</a>, <a href="https://doc.rust-lang.org/nomicon/exception-safety.html">exception-safety</a>, <a href="https://doc.rust-lang.org/nomicon/vec/vec.html">vec/vec</a>, <a href="https://doc.rust-lang.org/nomicon/vec/vec-layout.html">vec/vec-layout</a>, <a href="https://doc.rust-lang.org/nomicon/vec/vec-alloc.html">vec/vec-alloc</a>, <a href="https://doc.rust-lang.org/nomicon/vec/vec-push-pop.html">vec/vec-push-pop</a>, <a href="https://doc.rust-lang.org/nomicon/vec/vec-dealloc.html">vec/vec-dealloc</a>, <a href="https://doc.rust-lang.org/nomicon/vec/vec-deref.html">vec/vec-deref</a>, <a href="https://doc.rust-lang.org/nomicon/vec/vec-insert-remove.html">vec/vec-insert-remove</a>, <a href="https://doc.rust-lang.org/nomicon/vec/vec-into-iter.html">vec/vec-into-iter</a>, <a href="https://doc.rust-lang.org/nomicon/vec/vec-raw.html">vec/vec-raw</a>, <a href="https://doc.rust-lang.org/nomicon/vec/vec-drain.html">vec/vec-drain</a>, <a href="https://doc.rust-lang.org/nomicon/vec/vec-zsts.html">vec/vec-zsts</a>, <a href="https://doc.rust-lang.org/nomicon/vec/vec-final.html">vec/vec-final</a></td></tr>
+<tr><td><a href="#deep">The type system at full depth</a></td><td><a href="https://doc.rust-lang.org/nomicon/data.html">data</a>, <a href="https://doc.rust-lang.org/nomicon/repr-rust.html">repr-rust</a>, <a href="https://doc.rust-lang.org/nomicon/exotic-sizes.html">exotic-sizes</a>, <a href="https://doc.rust-lang.org/nomicon/other-reprs.html">other-reprs</a>, <a href="https://doc.rust-lang.org/nomicon/ownership.html">ownership</a>, <a href="https://doc.rust-lang.org/nomicon/lifetimes.html">lifetimes</a>, <a href="https://doc.rust-lang.org/nomicon/lifetime-mismatch.html">lifetime-mismatch</a>, <a href="https://doc.rust-lang.org/nomicon/lifetime-elision.html">lifetime-elision</a>, <a href="https://doc.rust-lang.org/nomicon/unbounded-lifetimes.html">unbounded-lifetimes</a>, <a href="https://doc.rust-lang.org/nomicon/hrtb.html">hrtb</a>, <a href="https://doc.rust-lang.org/nomicon/subtyping.html">subtyping</a>, <a href="https://doc.rust-lang.org/nomicon/dropck.html">dropck</a>, <a href="https://doc.rust-lang.org/nomicon/phantom-data.html">phantom-data</a>, <a href="https://doc.rust-lang.org/nomicon/borrow-splitting.html">borrow-splitting</a>, <a href="https://doc.rust-lang.org/nomicon/conversions.html">conversions</a>, <a href="https://doc.rust-lang.org/nomicon/coercions.html">coercions</a>, <a href="https://doc.rust-lang.org/nomicon/dot-operator.html">dot-operator</a>, <a href="https://doc.rust-lang.org/nomicon/casts.html">casts</a>, <a href="https://doc.rust-lang.org/nomicon/transmutes.html">transmutes</a></td></tr>
+<tr><td><a href="#conc">Threads, locks and atomics</a></td><td><a href="https://doc.rust-lang.org/nomicon/poisoning.html">poisoning</a>, <a href="https://doc.rust-lang.org/nomicon/concurrency.html">concurrency</a>, <a href="https://doc.rust-lang.org/nomicon/races.html">races</a>, <a href="https://doc.rust-lang.org/nomicon/send-and-sync.html">send-and-sync</a>, <a href="https://doc.rust-lang.org/nomicon/atomics.html">atomics</a>, <a href="https://doc.rust-lang.org/nomicon/arc-mutex/arc-and-mutex.html">arc-mutex/arc-and-mutex</a>, <a href="https://doc.rust-lang.org/nomicon/arc-mutex/arc.html">arc-mutex/arc</a>, <a href="https://doc.rust-lang.org/nomicon/arc-mutex/arc-layout.html">arc-mutex/arc-layout</a>, <a href="https://doc.rust-lang.org/nomicon/arc-mutex/arc-base.html">arc-mutex/arc-base</a>, <a href="https://doc.rust-lang.org/nomicon/arc-mutex/arc-clone.html">arc-mutex/arc-clone</a>, <a href="https://doc.rust-lang.org/nomicon/arc-mutex/arc-drop.html">arc-mutex/arc-drop</a>, <a href="https://doc.rust-lang.org/nomicon/arc-mutex/arc-final.html">arc-mutex/arc-final</a></td></tr>
+<tr><td><a href="#ffi">FFI, no_std and the machine</a></td><td><a href="https://doc.rust-lang.org/nomicon/ffi.html">ffi</a>, <a href="https://doc.rust-lang.org/nomicon/beneath-std.html">beneath-std</a>, <a href="https://doc.rust-lang.org/nomicon/panic-handler.html">panic-handler</a></td></tr></tbody></table></div></details>
+</section>
+
+<section id="proof"><h2>25. Proof</h2>
+<p class="lede">You should not have to believe this page. Here is what was tested, and how you can test it yourself.</p>
+<ul><li><b>Every program runs.</b> Each one was built with the real compiler, and what it prints was compared with the page, ten times in a row. Programs that must <b>not</b> compile were checked too, with the error shown.</li>
+<li><b>Every chapter has a place.</b> The three tables above were compared with the live contents pages of the official books.</li>
+<li><b>Every link opens.</b></li>
+<li><b>The tool works.</b> <a href="https://github.com/wildtron/artifacts/tree/main/lang-tools/hoard">hoard</a> passes 16 acceptance checks, with odd file names, read-only folders and a flipped bit.</li>
+<li><b>The facts below</b> are in the sources, word for word.</li>
+</ul>
+<p>Run it: <code>git clone https://github.com/wildtron/artifacts &amp;&amp; cd artifacts/lang-tools &amp;&amp; python3 prove.py rust</code></p>
+<div class="tbl"><table class="cmp facts"><thead><tr><th>Fact</th><th>The words in the source</th></tr></thead><tbody><tr><td>A future does nothing until it is polled</td><td><a data-says="Futures alone are inert; they must be actively polled for the underlying computation to make progress" href="https://doc.rust-lang.org/std/future/trait.Future.html">“Futures alone are inert; they must be actively polled for the underlying computation to make progress”</a></td></tr>
+<tr><td>Shared and exclusive borrows never overlap</td><td><a data-says="At any given time, you can have either one mutable reference or any number of immutable references." href="https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html">“At any given time, you can have either one mutable reference or any number of immutable references.”</a></td></tr>
+<tr><td>Two references to the same data are judged by the aliasing rules</td><td><a data-says="A mutable reference cannot be aliased" href="https://doc.rust-lang.org/nomicon/references.html">“A mutable reference cannot be aliased”</a></td></tr>
+<tr><td><code>Rc</code> is not for threads</td><td><a data-says="is only for use in single-threaded scenarios" href="https://doc.rust-lang.org/book/ch15-04-rc.html">“is only for use in single-threaded scenarios”</a></td></tr>
+<tr><td>Struct fields drop in the order they are written</td><td><a data-says="The fields of a struct are dropped in declaration order." href="https://doc.rust-lang.org/reference/destructors.html">“The fields of a struct are dropped in declaration order.”</a></td></tr>
+<tr><td>Rust does not promise a field order by default</td><td><a data-says="The only data layout guarantees made by this representation are those required for soundness" href="https://doc.rust-lang.org/reference/type-layout.html">“The only data layout guarantees made by this representation are those required for soundness”</a></td></tr>
+<tr><td>Leaking memory is not unsafe</td><td><a data-says="Leaks of memory and other resources" href="https://doc.rust-lang.org/reference/behavior-not-considered-unsafe.html">“Leaks of memory and other resources”</a></td></tr></tbody></table></div>
+<h3>What is not proven</h3>
+<ul><li>The exercises, and levels 3 and 4 of <code>hoard</code>, are yours. The working version stops at level 2.</li>
+<li>Advice such as "use a function before a macro" is judgement, not fact. The pass marks are my choice.</li>
+<li>Tests show that the programs do what the page says. They do not show that the guide suits you. The level checks are for that.</li>
+</ul>
+</section>
+
+<section id="next"><h2>26. Where to go next</h2>
+<ul><li><b>Keep using <code>hoard</code>.</b> A tool you need every day teaches more than any exercise. Good next steps: compression, a TUI (<a href="https://artifacts.sjf.gdn/tui-development.html">build one from scratch</a>), and macOS support.</li>
+<li><b>Read good Rust:</b> <a href="https://github.com/BurntSushi/ripgrep">ripgrep</a>, <a href="https://github.com/rust-lang/rust/tree/main/library">the standard library</a>, <a href="https://github.com/tokio-rs/tokio">Tokio</a>.</li>
+<li><b>Stay up to date:</b> <a href="https://this-week-in-rust.org/">This Week in Rust</a>, the <a href="https://blog.rust-lang.org/">Rust Blog</a>, and the <a href="https://doc.rust-lang.org/edition-guide/">edition guide</a>.</li>
+<li><b>Go deeper into the machine:</b> <a href="https://artifacts.sjf.gdn/systems-programming.html">Systems Programming from Scratch</a>, and the sister guides for <a href="https://artifacts.sjf.gdn/go.html">Go</a> and <a href="https://artifacts.sjf.gdn/cpp.html">C++</a>.</li>
+</ul>
+</section>
+</main>
+</div>
+<script>
+(function(){
+  var KEY='rust-guide-progress';
+  var state={};
+  try{state=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){state={};}
+  function save(){ try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){} }
+  var toc=document.getElementById('toc'), progs=[];
+  document.querySelectorAll('main > section').forEach(function(sec){
+    var a=document.createElement('a'), span=document.createElement('span'), li=document.createElement('li');
+    a.href='#'+sec.id; a.textContent=sec.querySelector('h2').textContent;
+    span.className='prog'; a.appendChild(span); li.appendChild(a); toc.appendChild(li);
+    sec.querySelectorAll('.ex[data-ex]').forEach(function(ex){
+      var box=document.createElement('input'), id=ex.getAttribute('data-ex');
+      box.type='checkbox'; box.dataset.id=id; box.checked=!!state[id];
+      box.setAttribute('aria-label','Done');
+      ex.classList.toggle('done',box.checked);
+      ex.querySelector('h4').prepend(box);
+      box.addEventListener('change',function(){ state[id]=box.checked; ex.classList.toggle('done',box.checked); save(); update(); });
+    });
+    progs.push([sec,span]);
+  });
+  function update(){
+    progs.forEach(function(p){
+      var all=p[0].querySelectorAll('input[data-id]'), done=p[0].querySelectorAll('input[data-id]:checked');
+      p[1].textContent=all.length?done.length+'/'+all.length:'';
+      p[1].classList.toggle('done',all.length>0&&done.length===all.length);
+    });
+    var all=document.querySelectorAll('input[data-id]').length, done=document.querySelectorAll('input[data-id]:checked').length;
+    document.getElementById('doneCount').textContent=done;
+    document.getElementById('totalCount').textContent=all;
+    document.getElementById('overallBar').style.width=(all?100*done/all:0)+'%';
+  }
+  var resetBtn=document.getElementById('resetBtn'), armed=null;
+  resetBtn.addEventListener('click',function(){
+    if(!armed){ resetBtn.textContent='Click again to clear'; armed=setTimeout(function(){ armed=null; resetBtn.textContent='Reset progress'; },3000); return; }
+    clearTimeout(armed); armed=null; resetBtn.textContent='Reset progress';
+    state={}; save();
+    document.querySelectorAll('input[data-id]').forEach(function(b){b.checked=false;});
+    document.querySelectorAll('.ex.done').forEach(function(e){e.classList.remove('done');});
+    update(); });
+  document.getElementById('themeBtn').addEventListener('click',function(){
+    var r=document.documentElement, cur=r.getAttribute('data-theme');
+    var dark=cur?cur==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    r.setAttribute('data-theme',dark?'light':'dark'); });
+  update();
+})();
+</script>
+<script>
+// Level checks: add up the points, remember them, and say whether it is a pass.
+(function(){
+  var KEY='rust-guide-scores', saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  document.querySelectorAll('.score').forEach(function(box){
+    var id=box.dataset.gate, need=+box.dataset.need, sel=[].slice.call(box.querySelectorAll('select'));
+    (saved[id]||[]).forEach(function(v,i){ if(sel[i]) sel[i].value=v; });
+    function show(){
+      var v=sel.map(function(s){return +s.value;}), sum=v.reduce(function(a,b){return a+b;},0);
+      var zero=v.slice(1,-1).some(function(x){return x===0;});
+      box.querySelector('.got').textContent=sum;
+      box.querySelector('.verdict').textContent= sum===0?'Pass mark: '+need+', with no Part B row at 0.'
+        : sum<need?'Not yet: '+(need-sum)+' more to pass. Go back to your lowest row.'
+        : zero?'Enough points, but a Part B row is at 0, so this is not a pass yet.' : 'Pass. Tick the box below and go on.';
+      saved[id]=v;
+    }
+    sel.forEach(function(s){ s.addEventListener('change',function(){ show(); try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){} }); });
+    show();
+    document.getElementById('resetBtn').addEventListener('click',function(){ setTimeout(function(){
+      if(document.getElementById('resetBtn').textContent!=='Reset progress') return;   // first click only arms it
+      sel.forEach(function(s){s.value='0';}); show(); try{localStorage.removeItem(KEY);}catch(e){} },0); });
+  });
+})();
+</script>
+<script id="md3-game" data-page="rust.html">
+// XP, levels, streak and badges for every page. It only reads the checkboxes each page already has
+// and keeps its own tally in localStorage 'game'; the pages keep saving their ticks as before.
+(function (root) {
+    'use strict';
+    const PTS = { beginner: 10, intermediate: 20, hard: 30 };
+
+    // Page tally: done = ticked id -> points, seen = every id ever shown. Ids not on screen (a filtered list) are kept.
+    function merge(page, boxes, sections = (page && page.sections) || 0) {
+        const done = { ...(page && page.done) }, seen = { ...(page && page.seen) };
+        for (const b of boxes) {
+            seen[b.id] = 1;
+            if (b.on) done[b.id] = b.pts; else delete done[b.id];
+        }
+        return { done, seen, sections };
+    }
+    const level = (xp) => Math.floor((1 + Math.sqrt(1 + xp / 12.5)) / 2);
+    const floorXp = (l) => 50 * l * (l - 1);
+    const dayBefore = (d) => new Date(Date.parse(d + 'T00:00:00Z') - 864e5).toISOString().slice(0, 10);
+    function streak(days, today) {
+        const has = new Set(days);
+        let d = has.has(today) ? today : dayBefore(today), n = 0;
+        while (has.has(d)) { n++; d = dayBefore(d); }
+        return n;
+    }
+    function stats(store, today) {
+        const pages = Object.values(store.pages || {});
+        let xp = 0, ticks = 0, sections = 0, started = 0, cleared = 0;
+        for (const p of pages) {
+            const got = Object.values(p.done);
+            xp += got.reduce((a, b) => a + b, 0);
+            ticks += got.length;
+            sections += p.sections || 0;
+            if (got.length) started++;
+            if (got.length && got.length >= Object.keys(p.seen).length) cleared++;
+        }
+        const run = streak(store.days || [], today);
+        const badges = [
+            ['First step', 'Tick your first item', ticks >= 1],
+            ['Ten down', '10 items', ticks >= 10],
+            ['Fifty', '50 items', ticks >= 50],
+            ['Century', '100 items', ticks >= 100],
+            ['On a roll', '3 days in a row', run >= 3],
+            ['Full week', '7 days in a row', run >= 7],
+            ['Explorer', 'Ticks on 3 different guides', started >= 3],
+            ['Chapter closed', 'Every item in one section', sections >= 1],
+            ['Page cleared', 'Every item on one page', cleared >= 1],
+        ].map(([name, how, got]) => ({ name, how, got }));
+        const l = level(xp);
+        return { xp, ticks, level: l, into: xp - floorXp(l), span: floorXp(l + 1) - floorXp(l), streak: run, badges };
+    }
+    root.Game = { merge, stats, streak, level };
+    if (typeof document === 'undefined') return;
+
+    // --- page side ---
+    const KEY = 'game';
+    const me = document.getElementById('md3-game').dataset.page;   // set by build.js
+    const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+    const save = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* private mode: XP lasts until reload */ } };
+    const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+    const boxes = () => [...document.querySelectorAll('input[type=checkbox]')];
+    let last = null;
+
+    const hud = document.createElement('details');
+    hud.className = 'xp';
+    hud.innerHTML = '<summary></summary><div class="xp-panel"><div class="xp-bar"><span></span></div><p class="xp-next"></p><ul></ul></div>';
+    const toast = document.createElement('div');
+    toast.className = 'xp-toast';
+    toast.setAttribute('role', 'status');
+
+    function paint(store) {
+        const s = stats(store, today());
+        hud.querySelector('summary').textContent = `Lv ${s.level} · ${s.xp} XP` + (s.streak ? ` · 🔥 ${s.streak}` : '');
+        hud.querySelector('.xp-bar span').style.width = (100 * s.into / s.span) + '%';
+        hud.querySelector('.xp-next').textContent = `${s.span - s.into} XP to level ${s.level + 1}`;
+        hud.querySelector('ul').innerHTML = s.badges.map((b) => `<li class="${b.got ? 'got' : ''}">${b.got ? '★' : '☆'} <b>${b.name}</b> — ${b.how}</li>`).join('');
+        document.querySelectorAll('.card[href]').forEach((card) => {
+            const p = (store.pages || {})[card.getAttribute('href')];
+            let tag = card.querySelector('.xp-card');
+            if (!p || !Object.keys(p.done).length) { if (tag) tag.remove(); return; }
+            if (!tag) { tag = document.createElement('span'); tag.className = 'xp-card'; card.querySelector('.open').before(tag); }
+            tag.textContent = `★ ${Object.keys(p.done).length} of ${Object.keys(p.seen).length} done`;
+        });
+        if (last) {
+            const news = s.badges.filter((b, i) => b.got && !last.badges[i].got).map((b) => `Badge: ${b.name}`);
+            if (s.level > last.level) news.unshift(`Level ${s.level}!`);
+            if (news.length) { toast.textContent = news.join(' · '); toast.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => toast.classList.remove('on'), 3500); }
+        }
+        last = s;
+    }
+
+    function sync(ticked) {
+        const store = load();
+        store.pages = store.pages || {};
+        const all = boxes();
+        if (all.length) {
+            const list = all.map((el, i) => {
+                const tag = el.closest('.ex') && el.closest('.ex').querySelector('.tag');
+                return { id: el.dataset.id || el.id || 'n' + i, on: el.checked, pts: PTS[tag && tag.textContent.trim()] || 10 };
+            });
+            const sections = [...document.querySelectorAll('main section')].filter((sec) => {
+                const own = sec.querySelectorAll('input[type=checkbox]');
+                return own.length > 1 && [...own].every((b) => b.checked);
+            }).length;
+            store.pages[me] = merge(store.pages[me], list, sections);
+        }
+        if (ticked) store.days = [...new Set([...(store.days || []), today()])].slice(-60);
+        save(store);
+        paint(store);
+    }
+
+    const bar = document.querySelector('.md3-bar') || document.querySelector('.hero') || document.body;
+    bar.append(hud);
+    document.body.append(toast);
+    sync(false);
+    // After the page's own handlers have run (they may redraw the list).
+    document.addEventListener('change', (e) => { if (e.target.type === 'checkbox') setTimeout(sync, 0, e.target.checked); });
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest || !e.target.closest('button')) return;
+        const reset = /^reset/i.test(e.target.closest('button').id);
+        setTimeout(() => {
+            // Reset leaves nothing ticked: forget the whole page, including items a filter is hiding.
+            if (reset && boxes().length && !boxes().some((b) => b.checked)) { const s = load(); if (s.pages) delete s.pages[me]; save(s); }
+            sync(false);
+        }, 0);
+    });
+    root.addEventListener('pageshow', () => sync(false));    // back button: the index shows fresh numbers
+})(this);
+</script>
+</body>
+</html>
