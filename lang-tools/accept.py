@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Acceptance tests for the tools. They only use the command line, so they test your version too.
-  python3 accept.py hoard /path/to/hoard     (also: pulse, sift, spot, checkup; no path means: build and test the one in this folder)"""
+  python3 accept.py hoard /path/to/hoard     (also: pulse, sift, spot, checkup, chore; no path means: build and test the one in this folder)"""
 import csv, filecmp, http.server, io, json, os, pathlib, random, signal, socket, sqlite3, subprocess, sys, tempfile, threading, time
 HERE = pathlib.Path(__file__).parent
 BUILD = {'hoard': ('cargo build -q --release', 'target/release/hoard'), 'pulse': ('go build', 'pulse'),
-         'sift': ('cmake -B build . >/dev/null && cmake --build build >/dev/null', 'build/sift'), 'spot': ('make -s', 'spot'), 'checkup': ('true', 'checkup')}
+         'sift': ('cmake -B build . >/dev/null && cmake --build build >/dev/null', 'build/sift'), 'spot': ('make -s', 'spot'), 'checkup': ('true', 'checkup'), 'chore': ('make -s', 'chore')}
 fails = 0
 def ok(what, cond, detail=''):
     global fails
@@ -182,12 +182,54 @@ def checkup(b, t):
     for bad in ('nonsense', 'disk_wran=5', 'disk_warn=lots'): (t / 'conf').write_text(bad + '\n'); r = check(); ok(f'a clear error for the setting "{bad}"', r.returncode == 3 and 'line 1' in r.stderr, r)
     ok('a wrong option or a missing settings file: exit 3', [check('-x').returncode, check('-c', t / 'none').returncode, check('extra').returncode] == [3, 3, 3])
 
+def chore(b, t):
+    """Level 1: tasks in order, each once, with clear errors. Level 2: up to date or not, by the times of the files."""
+    def go(text, *args, file='chore.luau'):
+        (t / file).write_text(text); return run(b, *args, cwd=t)
+    said = lambda r: r.stdout.decode().splitlines()
+    names = ['zeta', 'b', 'a', 'mid', 'x1', 'x10', 'x2', 'beta']
+    r = go('return {' + ', '.join(f'{n} = {{run = "true"}}' for n in names) + ', b = {desc = "the b one", run = "true"}}')
+    ok('no task and no default: the tasks, sorted, with what they do', r.returncode == 0 and said(r) == [n + ('  the b one' if n == 'b' else '') for n in sorted(names)], r)
+    diamond = 'return {a = {run = "echo a >> log"}, b = {deps = {"a"}, run = "echo b >> log"}, c = {deps = {"a"}, run = "echo c >> log"}, d = {deps = {"b", "c"}, run = "echo d >> log"}, default = {deps = {"d"}}}'
+    r = go(diamond); ok('each task after the ones it needs, and only once', r.returncode == 0 and (t / 'log').read_text() == 'a\nb\nc\nd\n', r)
+    (t / 'log').unlink(); r = go(diamond, 'c', 'b'); ok('several goals, in the order given', (t / 'log').read_text() == 'a\nc\nb\n', r)
+    r = go('return {a = {run = {"echo one", "echo two"}}}', 'a'); ok('the command line is printed before its output, also when it goes to a pipe', said(r) == ['> echo one', 'one', '> echo two', 'two'], r)
+    r = go('return {a = {run = {"echo one", "false", "echo never"}}, b = {deps = {"a"}, run = "echo never"}}', 'b')
+    ok('a failing command stops everything, with exit 1 and the name of the task', r.returncode == 1 and b'never' not in r.stdout and b' a ' in r.stderr and b'false' in r.stderr, r)
+    r = go('return {a = {deps = {"f", "b"}}, f = {}, b = {deps = {"c"}}, c = {deps = {"a"}}}', 'a'); ok('a cycle is refused and shown, without the tasks that are done', r.returncode == 2 and b'a cycle: a -> b -> c -> a\n' in r.stderr, r)
+    r = go('return {a = {}}', 'x'); ok('an unknown task: exit 2', r.returncode == 2 and b'x' in r.stderr, r)
+    r = go('return {a = {deps = {"nope"}}, b = {run = "echo b"}}', 'b'); ok('a dependency that does not exist: exit 2, even in a task you did not ask for', r.returncode == 2 and b'nope' in r.stderr and not r.stdout, r)
+    r = go('return {a = {dep = {"b"}}}', 'a'); ok('a typo in a field name is caught', r.returncode == 2 and b'dep' in r.stderr, r)
+    for bad, why in (('return {a = {run = 5}}', 'run is not a command'), ('return {a = {outputs = {"x", 3}}}', 'an output is not a string'), ('return {a = "echo"}', 'a task is not a table'), ('return {a = {deps = {"b", nil, "c"}}, b = {}, c = {}}', 'a list has a hole'), ('return {a = {inputs = {x = "y"}}}', 'a list has names'), ('return 7', 'the file returns no table')):
+        r = go(bad, 'a'); ok(f'a clear error when {why}', r.returncode == 2 and r.stderr.startswith(b'chore: ') and not r.stdout, r)
+    r = go('return {\n a = {run = "true"},,\n}', 'a'); ok('a syntax error names the line', r.returncode == 2 and b':2:' in r.stderr, r)
+    r = go('string.upper = nil\nreturn {a = {run = "true"}}', 'a'); ok('the task file cannot change the standard library', r.returncode == 2 and b'readonly' in r.stderr, r)
+    r = go('local t = {}\nfor i = 1, 3 do\n  t["p" .. i] = {run = `echo {i}`}\nend\nreturn t', 'p1', 'p3'); ok('the task file is a program: tasks made in a loop', said(r) == ['> echo 1', '1', '> echo 3', '3'], r)
+    r = go('return {a = {run = "touch made"}}', '-n', 'a'); ok('-n shows the commands and runs nothing', said(r) == ['> touch made'] and not (t / 'made').exists(), r)
+    (t / 'other.luau').write_text('return {x = {run = "echo other"}}'); r = run(b, '-f', 'other.luau', 'x', cwd=t); ok('-f reads another task file', said(r)[-1:] == ['other'], r)
+    ok('a wrong option or a missing task file: exit 2', [run(b, '-z', cwd=t).returncode, run(b, '-f', 'none.luau', cwd=t).returncode] == [2, 2])
+    make = 'return {gen = {run = "echo gen >> log; cp in.txt mid.txt", inputs = {"in.txt"}, outputs = {"mid.txt"}}, out = {deps = {"gen"}, run = "echo out >> log; cp mid.txt out.txt", inputs = {"mid.txt"}, outputs = {"out.txt"}}}'
+    def times(**at):
+        for name, sec in at.items(): os.utime(t / f'{name}.txt', (1e9 + sec, 1e9 + sec))
+    def log(): s = (t / 'log').read_text() if (t / 'log').exists() else ''; (t / 'log').unlink(missing_ok=True); return s
+    log(); (t / 'in.txt').write_text('x'); r = go(make, 'out'); ok('missing outputs: everything runs', log() == 'gen\nout\n', r)
+    times(**{'in': 0, 'mid': 10, 'out': 20}); r = go(make, 'out'); ok('outputs newer than inputs: nothing runs, and it says so', log() == '' and said(r) == ['chore: gen is up to date', 'chore: out is up to date'], r)
+    times(**{'in': 30}); r = go(make, 'out'); ok('a changed input: its task and the tasks after it run again', log() == 'gen\nout\n', r)
+    times(**{'in': 0, 'mid': 10, 'out': 5}); r = go(make, 'out'); ok('only the task with an old output runs', log() == 'out\n', r)
+    (t / 'out.txt').unlink(); times(**{'in': 0, 'mid': 10}); r = go(make, 'out'); ok('a deleted output is made again', log() == 'out\n', r)
+    r = go('return {two = {run = "echo two >> log", inputs = {"in.txt"}, outputs = {"mid.txt", "out.txt"}}}', 'two'); times(**{'in': 5, 'mid': 10, 'out': 0}); r = go('return {two = {run = "echo two >> log", inputs = {"in.txt"}, outputs = {"mid.txt", "out.txt"}}}', 'two')
+    ok('with two outputs, the older one counts', log() == 'two\n', r)
+    r = go('print = function() end\nreturn {a = {run = "true", outputs = {"in.txt"}}}', 'a'); ok('the task file cannot break chore', said(r) == ['chore: a is up to date'], r)
+    (t / 'gone.txt').unlink(missing_ok=True); r = go('return {a = {run = "echo ran >> log", inputs = {"gone.txt"}, outputs = {"in.txt"}}}', 'a'); ok('a missing input: the task runs, so its command can say what is wrong', log() == 'ran\n', r)
+    r = go('greeting = "hi"\nreturn {a = {run = "echo " .. greeting}}', 'a'); ok('the task file can make globals of its own', said(r)[-1:] == ['hi'], r)
+    r = go('return {a = {run = "echo ran >> log", inputs = {"in.txt"}}}', 'a'); go('return {a = {run = "echo ran >> log", inputs = {"in.txt"}}}', 'a'); ok('a task without outputs always runs', log() == 'ran\nran\n', r)
+
 if __name__ == '__main__':
     if len(sys.argv) not in (2, 3) or sys.argv[1] not in BUILD: sys.exit(__doc__)
     tool = sys.argv[1]
     if len(sys.argv) == 3: binary = pathlib.Path(sys.argv[2]).resolve()
     else: subprocess.run(BUILD[tool][0], shell=True, cwd=HERE / tool, check=True); binary = (HERE / tool / BUILD[tool][1]).resolve()
     with tempfile.TemporaryDirectory() as d:
-        try: {'hoard': hoard, 'pulse': pulse, 'sift': sift, 'spot': spot, 'checkup': checkup}[tool](binary, pathlib.Path(d))
+        try: {'hoard': hoard, 'pulse': pulse, 'sift': sift, 'spot': spot, 'checkup': checkup, 'chore': chore}[tool](binary, pathlib.Path(d))
         except Exception as e: ok('the rest could not run: a command above is missing or broken', False, repr(e))
     print('ALL OK' if not fails else f'{fails} FAILED'); sys.exit(bool(fails))

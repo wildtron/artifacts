@@ -651,6 +651,103 @@ def first_process(t):
         elif c == 'stop': res += [f'stop {s}' for s in run[::-1]] + ['power off']; run = []
     return out(res)
 
+# ---- luau.html ----
+def greet(t): return out(f'Hello, {n.strip()}!' for n in lines(t) if n.strip())
+def stats(t):
+    n = list(map(int, t.split()))
+    return f'{plural(len(n), "number")}, sum {sum(n)}, min {min(n)}, max {max(n)}, mean {sum(n) / len(n):.2f}' if n else 'no numbers'
+def ranking(t):
+    rows = sorted(((l.split()[0], int(l.split()[1])) for l in lines(t) if l.strip()), key=lambda x: (-x[1], x[0])); res = []
+    for i, (name, score) in enumerate(rows):
+        place = i + 1 if i == 0 or rows[i - 1][1] != score else place; res.append(f'{place}. {name} {score}')
+    return out(res)
+def template(t):
+    head, _, text = t.partition('\n\n'); values = dict(l.split('=', 1) for l in lines(head))
+    return re.sub(r'\{(\w+)\}', lambda m: values.get(m[1], m[0]), text.rstrip('\n'))
+def plan(t):
+    tasks, goals = {}, []
+    for l in lines(t):
+        if l.startswith('goal '): goals = l.split()[1:]; continue
+        name, _, rest = l.partition(':'); deps, _, cmd = rest.partition('|'); tasks[name.strip()] = (deps.split(), cmd.strip())
+    done, path, res = set(), [], []
+    def visit(n):
+        if n in done: return
+        if n not in tasks: raise ValueError(f'no task named {n}')
+        if n in path: raise ValueError('a cycle: ' + ' -> '.join(path[path.index(n):] + [n]))
+        path.append(n)
+        for d in tasks[n][0]: visit(d)
+        path.pop(); done.add(n); tasks[n][1] and res.append(tasks[n][1])
+    try:
+        for g in goals: visit(g)
+    except ValueError as e: return f'error: {e}'
+    return out(res)
+
+def shapes(t):
+    need = {'circle': 1, 'square': 1, 'rect': 2, 'triangle': 3}; res, total = [], 0
+    for n, l in enumerate(lines(t), 1):
+        if not l.strip(): continue
+        kind, *nums = l.split()
+        if kind not in need: res.append(f'line {n}: unknown shape {kind}'); continue
+        try: x = [float(v) for v in nums]
+        except ValueError: x = []
+        if len(x) != need[kind] or min(x) <= 0: res.append(f'line {n}: {kind} needs {plural(need[kind], "positive number")}'); continue
+        if kind == 'triangle':
+            p = sum(x) / 2; sq = p * (p - x[0]) * (p - x[1]) * (p - x[2])
+            if sq <= 0: res.append(f'line {n}: not a triangle'); continue
+            area = math.sqrt(sq)
+        else: area = {'circle': lambda: math.pi * x[0] ** 2, 'square': lambda: x[0] ** 2, 'rect': lambda: x[0] * x[1]}[kind]()
+        total += area; res.append(f'{kind} {area:.2f}')
+    return out(res + [f'total {total:.2f}'])
+def merge(t):
+    streams = [list(map(int, l.split())) for l in lines(t)]
+    for n, s in enumerate(streams, 1):
+        if s != sorted(s): return f'error: line {n} is not sorted'
+    return row(sorted(x for s in streams for x in s))
+def stale(t):
+    when, res = {}, []
+    for l in lines(t):
+        w = l.split()
+        if w[0] == 'file': when[w[1]] = int(w[2]); continue
+        name, ins, outs = w[1], w[w.index('in') + 1:w.index('out')], w[w.index('out') + 1:]
+        def why():
+            if not outs: return 'no outputs'
+            if gone := [o for o in outs if o not in when]: return f'{gone[0]} is missing'
+            old = min(outs, key=lambda o: when[o])
+            for i in ins:
+                if i not in when: return f'{i} is missing'
+                if when[i] > when[old]: return f'{i} is newer than {old}'
+        r = why(); res.append(f'{name} run ({r})' if r else f'{name} skip')
+    return out(res)
+
+def tiny_check(t):
+    types, res = {}, []
+    def kind(e, n):
+        if re.fullmatch(r'-?\d+', e): return 'number'
+        if re.fullmatch(r'"[^"]*"', e): return 'string'
+        if e in ('true', 'false'): return 'boolean'
+        if e == 'nil': return 'nil'
+        if e in types: return types[e]
+        res.append(f'line {n}: unknown name {e}')
+    def fits(v, d): return v == d or d.endswith('?') and v in (d[:-1], 'nil')
+    for n, l in enumerate(lines(t), 1):
+        if m := re.fullmatch(r'let (\w+): (\w+\??) = (.+)', l): name, want, e = m.groups(); types[name] = want
+        elif m := re.fullmatch(r'(\w+) = (.+)', l):
+            name, e = m.groups(); want = types.get(name)
+            if not want: res.append(f'line {n}: unknown name {name}'); continue
+        v = kind(e, n)
+        if v and not fits(v, want): res.append(f'line {n}: expected {want}, got {v}')
+    return out(res) or 'ok'
+def waves(t):
+    need = {n.strip(): set(d.split()) for n, _, d in (l.partition(':') for l in lines(t))}; res, done = [], set()
+    for n in sorted(need):
+        for d in sorted(need[n]):
+            if d not in need: return f'error: {n} needs {d}, and there is no such task'
+    while len(done) < len(need):
+        now = sorted(n for n in need if n not in done and need[n] <= done)
+        if not now: return out(res + ['error: a cycle among: ' + row(sorted(set(need) - done))])
+        res.append(f'{len(res) + 1}: ' + row(now)); done |= set(now)
+    return out(res)
+
 ANSWERS = {   # the exercise on the page, and its answer above
     # rust.html
     'r1': temperature, 'r2': average, 'r4': split_path, 'r5': download, 'r6': command_line, 'r7': words, 'r8': config, 'r9': delete_plan, 'rc1': logsum,
@@ -676,4 +773,8 @@ ANSWERS = {   # the exercise on the page, and its answer above
     'x9': clean_names, 'x10': options, 'x11': versions, 'x12': fstab, 'x13': raid, 'x14': cron_next, 'x15': start_order, 'x16': network, 'x17': route, 'x18': report_json, 'xc2': keep_backups,
     'x19': command_line_of_kernel, 'x21': volumes, 'x22': changes, 'x23': sshd_audit, 'x24': capabilities, 'x25': cpu_busy, 'x26': percentiles, 'x27': state_changes, 'xc3': ban,
     'x28': config_diff, 'x29': real_limit, 'x31': upper_device, 'x34': oops, 'x35': taint, 'x36': bisect, 'x37': fleet, 'xc4': first_process,
+    # luau.html
+    'u1': greet, 'u2': temperature, 'u3': stats, 'u5': words, 'u6': undo, 'u7': ranking, 'u9': config, 'u10': split_path, 'u11': template, 'u12': glob, 'u13': plan, 'uc1': logsum,
+    'u15': calculator, 'u16': shapes, 'u17': vector, 'u18': lru, 'u20': merge, 'u21': timers, 'u22': retry, 'u23': varint, 'u24': crc, 'u25': broken_tests, 'u26': stale, 'uc2': json_print,
+    'u28': tiny_check, 'u29': stack_machine, 'u31': waves, 'uc3': heap, 'u33': words, 'u34': versions, 'u35': changes, 'uc4': ring,
 }

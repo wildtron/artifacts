@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Proof for rust.html, go.html, cpp.html, c.html and linux.html. Needs Linux, rustc, cargo, go, gcc and g++ 16, cmake, make, curl and the network.
-linux.html needs bubblewrap, shellcheck, and the lab (./lab build) instead of the compilers.
-  python3 prove.py [--local] [rust|go|cpp|c|linux ...]     --local leaves out everything that needs the network
+"""Proof for rust.html, go.html, cpp.html, c.html, linux.html and luau.html. Needs Linux, rustc, cargo, go, gcc and g++ 16, cmake, make, curl and the network.
+linux.html needs bubblewrap, shellcheck, and the lab (./lab build) instead of the compilers. luau.html needs Luau 0.749 with its static libraries.
+  python3 prove.py [--local] [rust|go|cpp|c|linux|luau ...]     --local leaves out everything that needs the network
 It runs every program on the page and compares what it prints, checks the samples of every exercise against the
 reference answers in answers.py, opens every link, looks up every quoted sentence,
 compares the coverage tables with the official tables of contents, and runs the acceptance tests of the tools."""
 import concurrent.futures as cf, functools, html, pathlib, re, subprocess, sys, tempfile, threading, time
 import answers, samples
 HERE = pathlib.Path(__file__).parent
-TOOL = {'rust': 'hoard', 'go': 'pulse', 'cpp': 'sift', 'c': 'spot', 'linux': 'checkup'}
+TOOL = {'rust': 'hoard', 'go': 'pulse', 'cpp': 'sift', 'c': 'spot', 'linux': 'checkup', 'luau': 'chore'}
+LUAU = '-I/usr/include/Luau -no-pie -lLuau.Compiler -lLuau.Bytecode -lLuau.Ast -lLuau.VM -lLuau.Common'   # data-flags="luau": a C++ program that embeds Luau
 fails = 0
 def note(ok, what, detail=''):
     global fails
@@ -23,7 +24,7 @@ def build(lang, flags, d):
         (d / 'Cargo.toml').write_text('[package]\nname = "p"\nversion = "0.1.0"\nedition = "2024"\n[dependencies]\n' + flags.split('deps ')[1].replace(';', '\n'))
         return 'cargo build -q && cp target/debug/p p'
     return {'rust': f'rustc --edition 2024 {flags} p.rs -o p', 'go': f'go mod init p && go mod edit -go=1.27 && go build {flags} -o p .', 'gotest': f'go mod init p && go mod edit -go=1.27 && go vet . && go test -c {flags} -o p .',
-            'cpp': f'g++ -std=c++26 -Wall -Wextra -g {flags} p.cpp -o p -lstdc++exp',
+            'cpp': f'g++ -std=c++26 -Wall -Wextra -g p.cpp -o p {flags.replace("luau", LUAU)} -lstdc++exp',   # flags after the file: a library must come after the code that uses it
             'c': f'gcc -std=gnu23 -Wall -Wextra -g {flags} p.c -o p -lm'}[lang]
 def still(t): return re.sub(r'finished in [\d.]+s', '', t).strip()   # a test run prints how long it took
 def script(lang, d):
@@ -44,6 +45,17 @@ def program(job):
                 except subprocess.TimeoutExpired: return False, name, 'it hangs'
                 if r.returncode or out is None or still(r.stdout) != still(out): return False, name, f'exit {r.returncode}\n--- printed\n{r.stdout}\n--- page says\n{out}'
             return True, name, ''
+        if lang == 'luau':   # the checker first: it must say nothing, or the error the page shows
+            d = pathlib.Path(d); (d / 'p.luau').write_text(code + '\n'); name = f'{page} program {n} (luau): {code.strip().splitlines()[0][:50]}'
+            a = sh('luau-analyze p.luau', d)
+            if want == 'no-compile': return a.returncode != 0 and text in a.stdout + a.stderr, name, a.stdout + a.stderr or 'the checker found nothing'
+            if a.stdout + a.stderr: return False, name, a.stdout + a.stderr
+            for _ in range(10):
+                try: r = sh(f'luau {flags} p.luau', d, 30)
+                except subprocess.TimeoutExpired: return False, name, 'it hangs'
+                good = r.returncode != 0 and text in r.stdout + r.stderr if want == 'crash' else r.returncode == 0 and out is not None and r.stdout.rstrip('\n') == out
+                if not good: break
+            return good, name, f'exit {r.returncode}\n--- printed\n{r.stdout}{r.stderr}\n--- page says\n{out or text}'
         d = pathlib.Path(d); (d / {'rust': 'p.rs', 'go': 'p.go', 'gotest': 'p_test.go', 'cpp': 'p.cpp', 'c': 'p.c'}[lang]).write_text(code + '\n')
         b = sh(build(lang, flags, d), d); name = f'{page} program {n} ({lang}): {code.strip().splitlines()[0][:50]}'
         if want == 'no-compile': return b.returncode != 0 and text in b.stdout + b.stderr, name, b.stderr or 'it compiled'
@@ -81,6 +93,13 @@ def official(kind):
     if kind in ('book', 'ref', 'nom'): return mdbook({'book': 'book', 'ref': 'reference', 'nom': 'nomicon'}[kind])
     if kind in ('lpic1', 'lpic2'): return {html.unescape(i) for i in re.findall(r'<h\d[^>]*\bid="([^"]*\d{3}\.\d_[^"]*)"', fetch(f'https://www.lpi.org/our-certifications/exam-{"1" if kind == "lpic1" else "2"}01-objectives/')) if 'Removed' not in i}
     if kind == 'kadmin': return {p for p in re.findall(r'<li class="toctree-l1"><a class="reference internal" href="([^"]+)\.html"', fetch('https://docs.kernel.org/admin-guide/index.html')) if not p.startswith('../')}
+    if kind == 'luaudoc': return {p for p in re.findall(r'<loc>https://luau\.org/([^<]*)</loc>', fetch('https://luau.org/sitemap-0.xml')) if p and not re.match(r'news|brand', p)}
+    if kind == 'lint': return set(re.findall(r'<h2 id="([a-z]+-\d+)"', fetch('https://luau.org/lint/')))
+    if kind == 'luaulib':   # what Luau really has, and what the library page adds
+        docs = re.findall(r'(?:function\s+|^)([a-z]\w*\.\w+)\s*(?:<[^>()]*>)?\(', html.unescape(re.sub(r'<[^>]+>', '', fetch('https://luau.org/library/'))), re.M)
+        with tempfile.NamedTemporaryFile('w', suffix='.luau') as f:
+            f.write('for k, v in _G do if type(v) == "function" then print(k) end if type(v) == "table" and k ~= "_G" then for f, g in v do if type(g) == "function" then print(k .. "." .. f) end end end end'); f.flush()
+            return set(subprocess.run(['luau', f.name], capture_output=True, text=True).stdout.split()) | set(docs)
     if kind == 'spec': return heads('https://go.dev/ref/spec')
     if kind == 'mem': return heads('https://go.dev/ref/mem')
     if kind == 'gostd': return {p for p in re.findall(r'href="/([a-z0-9/]+)@go1', fetch('https://pkg.go.dev/std')) if 'internal' not in p and p != 'std'}
@@ -107,6 +126,10 @@ def main():
                 try: right = answers.ANSWERS[e](given + '\n')
                 except Exception as x: right = repr(x)
                 note(samples.same(right, want_out), f'{page}: exercise {e}, sample {k}', f'input {given!r}\n--- answer\n{right}\n--- page says\n{want_out}')
+        for e, code in re.findall(r'<pre data-lang="luau" data-solves="(\w+)"><code>([\s\S]*?)</code></pre>', s):   # a full answer on the page: run it the way a reader would
+            with tempfile.TemporaryDirectory() as d:
+                (pathlib.Path(d) / 'answer.luau').write_text(html.unescape(code) + '\n'); r = sh(f'python3 "{HERE}/samples.py" {e} answer.luau', d)
+                note(r.returncode == 0 and r.stdout.count('ok   sample') >= 3, f'{page}: the answer to {e} passes samples.py', r.stdout + r.stderr); total += 3
         print(f'{page}: {len(exs)} exercises, {total} samples checked')
         for a, u in re.findall(r'<a( data-says="[^"]*")? ?href="([^"]+)"', s):
             u = html.unescape(u)
@@ -117,8 +140,8 @@ def main():
         if not local:
             for kind, t in re.findall(r'data-cover="(\w+)"([\s\S]*?)</table>', s):
                 have = re.findall(r'href="([^"#][^"]*)"', t); want = official(kind)
-                cut = {'book': r'book/(.*)\.html', 'ref': r'reference/(.*)\.html', 'nom': r'nomicon/(.*)\.html', 'spec': '#(.*)', 'mem': '#(.*)', 'gostd': r'go\.dev/(.*)', 'cpplang': r'language/(.*)', 'cpplib': r'\.com/cpp/(.*)', 'clang': r'language/(.*)', 'clib': r'\.com/c/(.*)', 'lpic1': '#(.*)', 'lpic2': '#(.*)', 'kadmin': r'admin-guide/(.*)\.html'}[kind]
-                got = [html.unescape(m[1]) for h in have if (m := re.search(cut, h))]
+                cut = {'book': r'book/(.*)\.html', 'ref': r'reference/(.*)\.html', 'nom': r'nomicon/(.*)\.html', 'spec': '#(.*)', 'mem': '#(.*)', 'gostd': r'go\.dev/(.*)', 'cpplang': r'language/(.*)', 'cpplib': r'\.com/cpp/(.*)', 'clang': r'language/(.*)', 'clib': r'\.com/c/(.*)', 'lpic1': '#(.*)', 'lpic2': '#(.*)', 'kadmin': r'admin-guide/(.*)\.html', 'luaudoc': r'luau\.org/(.*)', 'lint': r'lint/#(.*)', 'luaulib': ''}[kind]
+                got = [html.unescape(m[1]) for h in have if (m := re.search(cut, h))] if kind != 'luaulib' else re.findall(r'<code>([^<]+)</code>', t)
                 note(len(want) > 10 and want == set(got) and len(got) == len(set(got)), f'{page}: covers {kind}', f'missing {sorted(want - set(got))} extra {sorted(set(got) - want)} twice {sorted({g for g in got if got.count(g) > 1})}')
                 print(f'{page}: {kind} table of contents: {len(want)} parts, all placed' if want == set(got) else f'{page}: {kind} does not match')
     with cf.ThreadPoolExecutor(6) as ex:
@@ -138,7 +161,7 @@ def main():
         print(f'{len(links) + len(std)} links checked, {len(quotes)} quotes looked up')
     for page in args or TOOL:
         r = sh(f'python3 accept.py {TOOL[page]}', HERE, 600); note(r.returncode == 0, f'{TOOL[page]} acceptance', r.stdout + r.stderr); print(TOOL[page], 'acceptance:', r.stdout.count('ok   '), 'checks passed')
-        unit = {'rust': 'cargo test -q', 'go': 'go vet . && go test -race .'}.get(page)
+        unit = {'rust': 'cargo test -q', 'go': 'go vet . && go test -race .', 'luau': 'luau-analyze runner.luau test.luau && luau test.luau'}.get(page)
         if unit: r = sh(unit, HERE / TOOL[page], 600); note(r.returncode == 0, f'{TOOL[page]} unit tests', r.stdout + r.stderr)
     print('ALL PROVEN' if not fails else f'{fails} FAILED'); return bool(fails)
 if __name__ == '__main__': sys.exit(main())

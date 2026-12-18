@@ -30,6 +30,8 @@ const cases = [
     ['luau', '--[=[ a ]] b ]=] 1_000', `${s('c', '--[=[ a ]] b ]=]')} ${s('n', '1_000')}`],
     ['luau', "a[b[1]] = 'it\\'s' .. `n {x}`", `a[b[${s('n', '1')}]] = ${s('s', "'it\\'s'")} .. ${s('s', '`n {x}`')}`],
     ['luau', '@native local', `${s('t', '@native')} ${s('k', 'local')}`],
+    ['luau', 'type function partial(t)', `${s('k', 'type')} ${s('k', 'function')} ${s('f', 'partial')}(t)`],
+    ['luau', 'local n: number? = s :: any', `${s('k', 'local')} n: ${s('t', 'number')}? = s :: ${s('t', 'any')}`],
     ['cpp', 'R"(a "q" b)" u8', `${s('s', 'R"(a "q" b)"')} u8`],
     ['sh', 'echo "$x" $# a#b # c', `echo ${s('s', '"$x"')} ${s('t', '$#')} a#b ${s('c', '# c')}`],
     ['lab', "if [ \\' = ${a#b} ]; then", `${s('k', 'if')} [ ${s('s', "\\'")} = ${s('t', '${a#b}')} ]; ${s('k', 'then')}`],

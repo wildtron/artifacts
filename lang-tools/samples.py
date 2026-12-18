@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Runs the samples of one exercise against your program. It gives the input on standard input and compares what you print.
   python3 samples.py r7 ./my-word-count        (r7 is in the link "3 samples" under the exercise)
+  python3 samples.py u7 my-word-count.luau     a Luau script gets the input as its argument: local input = ...
   python3 samples.py r7                        shows the samples"""
 import html, pathlib, re, subprocess, sys
 HERE = pathlib.Path(__file__).parent
@@ -16,7 +17,8 @@ def main():
     bad = 0
     for n, (given, want) in enumerate(found[0], 1):
         if len(sys.argv) == 2: print(f'--- sample {n}, input\n{given}\n--- expected\n{want}'); continue
-        try: got = subprocess.run(sys.argv[2:], input=given + '\n', capture_output=True, text=True, timeout=20)
+        cmd = ['luau', sys.argv[2], '-a', given + '\n'] if sys.argv[2].endswith('.luau') and len(sys.argv) == 3 else sys.argv[2:]   # Luau has no standard input
+        try: got = subprocess.run(cmd, input=given + '\n', capture_output=True, text=True, timeout=20)
         except subprocess.TimeoutExpired: bad += 1; print(f'FAIL sample {n}: no end after 20 seconds'); continue
         if same(got.stdout, want): print(f'ok   sample {n}')
         else: bad += 1; print(f'FAIL sample {n}\n--- input\n{given}\n--- expected\n{want}\n--- your program\n{got.stdout}{got.stderr}')
