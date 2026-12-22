@@ -6,10 +6,36 @@
 <title>Algorithms from Beginner to Hard: With Big O and Little o in Depth</title>
 <meta name="description" content="A study guide to algorithms and their analysis. A long, careful treatment of O, Omega, Theta, little o and little omega, then recurrences, data structures, sorting, graphs, dynamic programming, strings, randomness, NP-completeness and advanced topics. Pseudocode and exercises.">
 <meta name="category" content="Programming">
+<script id="md3-mode">
+// Dark is the default; the switch in the top bar makes it light. The choice is kept in localStorage 'theme'.
+// build.js puts this in <head>, so the mode is set before anything is drawn.
+(() => {
+    const root = document.documentElement;
+    const saved = () => { try { return localStorage.getItem('theme') === 'light' ? 'light' : 'dark'; } catch (e) { return 'dark'; } };
+    const show = (mode) => {
+        root.dataset.theme = mode;
+        const button = document.querySelector('.md3-mode');
+        if (button) button.ariaLabel = button.title = `Switch to ${mode === 'dark' ? 'light' : 'dark'} mode`;
+    };
+    const restore = () => show(saved());
+    restore();
+    addEventListener('DOMContentLoaded', restore);     // the button exists now: give it the right label
+    addEventListener('pageshow', restore);             // back button: the choice may have changed on another page
+    addEventListener('storage', restore);              // changed in another tab
+    addEventListener('beforeprint', () => show('light'));
+    addEventListener('afterprint', restore);
+    addEventListener('click', (e) => {
+        if (!e.target.closest('.md3-mode')) return;
+        const mode = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem('theme', mode); } catch (err) { /* private mode: lasts until reload */ }
+        show(mode);
+    });
+})();
+</script>
 <style id="md3">
 /* Material Design 3 theme for every page on artifacts.sjf.gdn.
    build.js copies this file into each page (as a style element with id md3), so edit it here, then
-   run `node build.js`. Colours are the M3 baseline scheme; each page's own variable names are
+   run `node build.js`. Colours are the M3 baseline scheme, dark unless theme/mode.js says light; each page's own variable names are
    mapped onto the M3 colour roles at the bottom, so the pages keep their layouts. */
 @import url("https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..700&family=Roboto+Mono:wght@400;500&display=swap");
 
@@ -19,38 +45,6 @@
   --md-shape-xs:4px; --md-shape-s:8px; --md-shape-m:12px; --md-shape-l:16px; --md-shape-xl:28px;
   --md-elev-1:0 1px 2px rgb(0 0 0/.3),0 1px 3px 1px rgb(0 0 0/.15);
   --md-elev-2:0 1px 2px rgb(0 0 0/.3),0 2px 6px 2px rgb(0 0 0/.15);
-  color-scheme:light;
-  --md-sys-color-primary:#6750a4; --md-sys-color-on-primary:#fff;
-  --md-sys-color-primary-container:#eaddff; --md-sys-color-on-primary-container:#21005d;
-  --md-sys-color-secondary:#625b71; --md-sys-color-secondary-container:#e8def8; --md-sys-color-on-secondary-container:#1d192b;
-  --md-sys-color-tertiary:#7d5260; --md-sys-color-tertiary-container:#ffd8e4; --md-sys-color-on-tertiary-container:#31111d;
-  --md-sys-color-error:#b3261e; --md-sys-color-error-container:#f9dedc;
-  --md-sys-color-success:#386a20; --md-sys-color-success-container:#b8f397;
-  --md-sys-color-warning:#7c5800;
-  --md-sys-color-surface:#fef7ff; --md-sys-color-on-surface:#1d1b20; --md-sys-color-on-surface-variant:#49454f;
-  --md-sys-color-surface-container-lowest:#fff; --md-sys-color-surface-container-low:#f7f2fa;
-  --md-sys-color-surface-container:#f3edf7; --md-sys-color-surface-container-high:#ece6f0;
-  --md-sys-color-surface-container-highest:#e6e0e9;
-  --md-sys-color-outline:#79747e; --md-sys-color-outline-variant:#cac4d0;
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    color-scheme:dark;
-    --md-sys-color-primary:#d0bcff; --md-sys-color-on-primary:#381e72;
-    --md-sys-color-primary-container:#4f378b; --md-sys-color-on-primary-container:#eaddff;
-    --md-sys-color-secondary:#ccc2dc; --md-sys-color-secondary-container:#4a4458; --md-sys-color-on-secondary-container:#e8def8;
-    --md-sys-color-tertiary:#efb8c8; --md-sys-color-tertiary-container:#633b48; --md-sys-color-on-tertiary-container:#ffd8e4;
-    --md-sys-color-error:#f2b8b5; --md-sys-color-error-container:#8c1d18;
-    --md-sys-color-success:#9dd67d; --md-sys-color-success-container:#205107;
-    --md-sys-color-warning:#f6be48;
-    --md-sys-color-surface:#141218; --md-sys-color-on-surface:#e6e0e9; --md-sys-color-on-surface-variant:#cac4d0;
-    --md-sys-color-surface-container-lowest:#0f0d13; --md-sys-color-surface-container-low:#1d1b20;
-    --md-sys-color-surface-container:#211f26; --md-sys-color-surface-container-high:#2b2930;
-    --md-sys-color-surface-container-highest:#36343b;
-    --md-sys-color-outline:#938f99; --md-sys-color-outline-variant:#49454f;
-  }
-}
-:root[data-theme="dark"]{
   color-scheme:dark;
   --md-sys-color-primary:#d0bcff; --md-sys-color-on-primary:#381e72;
   --md-sys-color-primary-container:#4f378b; --md-sys-color-on-primary-container:#eaddff;
@@ -64,6 +58,21 @@
   --md-sys-color-surface-container:#211f26; --md-sys-color-surface-container-high:#2b2930;
   --md-sys-color-surface-container-highest:#36343b;
   --md-sys-color-outline:#938f99; --md-sys-color-outline-variant:#49454f;
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --md-sys-color-primary:#6750a4; --md-sys-color-on-primary:#fff;
+  --md-sys-color-primary-container:#eaddff; --md-sys-color-on-primary-container:#21005d;
+  --md-sys-color-secondary:#625b71; --md-sys-color-secondary-container:#e8def8; --md-sys-color-on-secondary-container:#1d192b;
+  --md-sys-color-tertiary:#7d5260; --md-sys-color-tertiary-container:#ffd8e4; --md-sys-color-on-tertiary-container:#31111d;
+  --md-sys-color-error:#b3261e; --md-sys-color-error-container:#f9dedc;
+  --md-sys-color-success:#386a20; --md-sys-color-success-container:#b8f397;
+  --md-sys-color-warning:#7c5800;
+  --md-sys-color-surface:#fef7ff; --md-sys-color-on-surface:#1d1b20; --md-sys-color-on-surface-variant:#49454f;
+  --md-sys-color-surface-container-lowest:#fff; --md-sys-color-surface-container-low:#f7f2fa;
+  --md-sys-color-surface-container:#f3edf7; --md-sys-color-surface-container-high:#ece6f0;
+  --md-sys-color-surface-container-highest:#e6e0e9;
+  --md-sys-color-outline:#79747e; --md-sys-color-outline-variant:#cac4d0;
 }
 
 /* Each page family's own variables -> M3 roles. Triple :root beats the pages' own
@@ -98,11 +107,10 @@
 /* Colours that only some pages use, as M3 roles or extended colours. */
 :root:root:root{
   --pg:var(--md-sys-color-primary); --my:var(--md-sys-color-warning); --ora:var(--md-sys-color-error);
-  --blue:#0b57d0; --blue-bg:#d3e3fd; --red:var(--md-sys-color-error); --red-bg:var(--md-sys-color-error-container);
-  --purple:var(--md-sys-color-primary); --purple-bg:var(--md-sys-color-primary-container); --on-team:#fff;
+  --blue:#a8c7fa; --blue-bg:#0842a0; --red:var(--md-sys-color-error); --red-bg:var(--md-sys-color-error-container);
+  --purple:var(--md-sys-color-primary); --purple-bg:var(--md-sys-color-primary-container); --on-team:#1d1b20;
 }
-@media (prefers-color-scheme:dark){:root:root:root:not([data-theme="light"]){--blue:#a8c7fa;--blue-bg:#0842a0;--on-team:#1d1b20}}
-:root:root:root[data-theme="dark"]{--blue:#a8c7fa;--blue-bg:#0842a0;--on-team:#1d1b20}
+:root:root:root[data-theme="light"]{--blue:#0b57d0;--blue-bg:#d3e3fd;--on-team:#fff}
 
 /* ---------- The shared shell: every page gets this layout, type scale and set of components. ---------- */
 *{box-sizing:border-box}
@@ -249,6 +257,12 @@ details.hint pre{margin:4px 0}
 .md3-home svg{width:20px;height:20px;fill:currentColor}
 .md3-bar .md3-title{font:400 22px/28px var(--md-font);margin-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:600px){.md3-bar .md3-title{display:none}}
+/* Light/dark switch (theme/mode.js). It shows the mode you would get: a sun in the dark, a moon in the light. */
+.md3-mode{flex:none;width:48px;height:48px;padding:12px;border-radius:24px;margin-left:auto;background:none;color:var(--md-sys-color-on-surface-variant)}
+.md3-mode:hover{background:var(--md-sys-color-surface-container-highest)}
+.md3-mode svg{display:block;width:24px;height:24px;fill:currentColor}
+.md3-mode .moon,[data-theme="light"] .md3-mode .sun{display:none}
+[data-theme="light"] .md3-mode .moon{display:block}
 @media print{.md3-bar{display:none}}
 
 /* algorithm study: definition boxes and the ratio explorer */
@@ -259,6 +273,7 @@ details.hint pre{margin:4px 0}
 
 /* XP, level and badges (theme/game.js) */
 .md3-bar .xp,.hero .xp,.xp{margin:0 0 0 auto;padding:0;border:0;background:none;box-shadow:none;position:relative;font:500 14px/20px var(--md-font)}
+.md3-bar .md3-mode + .xp{margin-left:0}
 .xp summary{cursor:pointer;list-style:none;white-space:nowrap;padding:6px 14px;border-radius:16px;background:var(--md-sys-color-secondary-container,var(--md-sys-color-surface-container-high));color:var(--md-sys-color-on-surface)}
 .xp summary::-webkit-details-marker{display:none}
 .xp-panel{position:absolute;right:0;top:calc(100% + 8px);width:min(320px,90vw);z-index:40;padding:12px 16px;border-radius:var(--md-shape-m);background:var(--md-sys-color-surface-container-high);color:var(--md-sys-color-on-surface);box-shadow:var(--md-elev-2);font-weight:400}
@@ -276,14 +291,14 @@ details.hint pre{margin:4px 0}
 .xp summary{margin:0}
 </style>
 </head>
-<body><!--md3-bar--><header class="md3-bar"><a class="md3-home" href="https://artifacts.sjf.gdn/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg>All pages</a><span class="md3-title">Algorithms from Beginner to Hard: With Big O and Little o in Depth</span></header><!--/md3-bar-->
+<body><!--md3-bar--><header class="md3-bar"><a class="md3-home" href="https://artifacts.sjf.gdn/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg>All pages</a><span class="md3-title">Algorithms from Beginner to Hard: With Big O and Little o in Depth</span><button class="md3-mode" type="button" aria-label="Switch to light mode" title="Switch to light mode"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM11 1h2v3h-2zM11 20h2v3h-2zM1 11h3v2H1zM20 11h3v2h-3zM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4zM16.3 17.7l1.4-1.4 2.1 2.1-1.4 1.4zM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1zM16.3 6.3l2.1-2.1 1.4 1.4-2.1 2.1z"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.5 0-.9-.1-1.4A5.4 5.4 0 0 1 13.4 3.1C12.9 3 12.5 3 12 3z"/></svg></button></header><!--/md3-bar-->
 <div class="layout">
 <nav aria-label="Contents">
   <div class="brand">Algorithms</div>
   <div class="overall"><span id="doneCount">0</span> of <span id="totalCount">0</span> exercises done</div>
   <div class="bar"><span id="overallBar"></span></div>
   <ul id="toc"></ul>
-  <div class="tools"><button id="themeBtn" type="button">Light / dark</button><button id="resetBtn" type="button">Reset progress</button></div>
+  <div class="tools"><button id="resetBtn" type="button">Reset progress</button></div>
 </nav>
 <main>
 <header class="hero">
@@ -1220,10 +1235,6 @@ details.hint pre{margin:4px 0}
     document.querySelectorAll('input[data-id]').forEach(function(b){b.checked=false;});
     document.querySelectorAll('.ex.done').forEach(function(e){e.classList.remove('done');});
     update(); });
-  document.getElementById('themeBtn').addEventListener('click',function(){
-    var r=document.documentElement, cur=r.getAttribute('data-theme');
-    var dark=cur?cur==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
-    r.setAttribute('data-theme',dark?'light':'dark'); });
   update();
 })();
 </script>

@@ -1,4 +1,4 @@
-// Build the site: copy the Material 3 theme and the "All pages" bar into every page, then
+// Build the site: copy the Material 3 theme, the light/dark switch and the "All pages" bar into every page, then
 // write index.html from each page's <title>, description and category meta tags.
 // Safe to run any number of times: it replaces what it added last time.
 import { readdir, readFile, writeFile } from 'node:fs/promises';
@@ -8,7 +8,11 @@ const ORDER = ['Programming', 'AI and machine learning', 'Security', 'Engineerin
 const BACK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg>';
 
 const css = await readFile('theme/md3.css', 'utf8');
-const style = `<style id="md3">\n${css}</style>`;
+const mode = await readFile('theme/mode.js', 'utf8');
+const style = `<script id="md3-mode">\n${mode}</script>\n<style id="md3">\n${css}</style>`;
+const MODE_BUTTON = '<button class="md3-mode" type="button" aria-label="Switch to light mode" title="Switch to light mode">'
+    + '<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM11 1h2v3h-2zM11 20h2v3h-2zM1 11h3v2H1zM20 11h3v2h-3zM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4zM16.3 17.7l1.4-1.4 2.1 2.1-1.4 1.4zM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1zM16.3 6.3l2.1-2.1 1.4 1.4-2.1 2.1z"/></svg>'
+    + '<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.5 0-.9-.1-1.4A5.4 5.4 0 0 1 13.4 3.1C12.9 3 12.5 3 12 3z"/></svg></button>';
 const game = await readFile('theme/game.js', 'utf8');
 const highlight = await readFile('theme/highlight.js', 'utf8');
 // Last thing in <body>, so each page's own script has already drawn its checkboxes.
@@ -25,8 +29,8 @@ for (const file of (await readdir('.')).filter((f) => f.endsWith('.html') && f !
     let s = await readFile(file, 'utf8');
     const title = (s.match(/<title>([^<]*)<\/title>/) || [])[1] || file;   // already HTML-escaped
     const bar = `<!--md3-bar--><header class="md3-bar"><a class="md3-home" href="${SITE}">${BACK_ICON}All pages</a>`
-        + `<span class="md3-title">${title}</span></header><!--/md3-bar-->`;
-    s = s.replace(/<style id="md3">[\s\S]*?<\/style>\n?/, '').replace(/<!--md3-bar-->[\s\S]*?<!--\/md3-bar-->/, '');
+        + `<span class="md3-title">${title}</span>${MODE_BUTTON}</header><!--/md3-bar-->`;
+    s = s.replace(/<script id="md3-mode">[\s\S]*?<\/script>\n?/, '').replace(/<style id="md3">[\s\S]*?<\/style>\n?/, '').replace(/<!--md3-bar-->[\s\S]*?<!--\/md3-bar-->/, '');
     if (!s.includes('</head>') || !/<body[^>]*>/.test(s)) throw new Error(`${file}: no </head> or <body>`);
     s = s.replace('</head>', `${style}\n</head>`).replace(/<body[^>]*>/, (m) => m + bar);
     await writeFile(file, withGame(s, file));
@@ -52,6 +56,7 @@ ${style}
 <style>
 main{max-width:1240px;margin:0 auto;padding:24px max(16px,4vw) 64px}
 main > section{background:none;border-radius:0}
+.hero{position:relative}.hero .md3-mode{position:absolute;top:0;right:0}
 .hero h1{font:400 45px/52px var(--md-font);margin:24px 0 8px}
 .hero p{font:400 16px/24px var(--md-font);color:var(--md-sys-color-on-surface-variant);margin:0 0 16px;max-width:70ch}
 h2{font:400 24px/32px var(--md-font);margin:40px 0 16px}
@@ -71,6 +76,7 @@ h2{font:400 24px/32px var(--md-font);margin:40px 0 16px}
 <body>
 <main>
   <header class="hero">
+    ${MODE_BUTTON}
     <h1>Artifacts</h1>
     <p>Study guides and curricula I use to learn and to sharpen old skills. Most have exercises with real, checked output; your progress is saved in your browser.</p>
     <span class="count">${pages.length} pages</span>
