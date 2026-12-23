@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Development Stages for Tower Adventure</title>
+<meta name="description" content="The build order for Tower Adventure, an online game about hunters escaping a 1000-floor tower: small steps, each one something you can run, from a window to two players fighting the first boss.">
+<meta name="category" content="Projects">
+<style>
+main{max-width:860px;margin:0 auto;padding:24px max(16px,4vw) 64px;font:400 16px/24px var(--md-font);color:var(--md-sys-color-on-surface)}
+h1{font:400 36px/44px var(--md-font);margin:24px 0 8px}
+h2{font:400 24px/32px var(--md-font);margin:40px 0 12px}
+.lead{color:var(--md-sys-color-on-surface-variant);max-width:70ch}
+.count{font:500 14px/20px var(--md-font);color:var(--md-sys-color-on-surface-variant)}
+.stage{display:flex;gap:16px;padding:16px 20px;margin:12px 0;border-radius:var(--md-shape-m);
+  background:var(--md-sys-color-surface-container-low);box-shadow:var(--md-elev-1)}
+.stage.done{background:var(--md-sys-color-success-container)}
+.stage input{width:24px;height:24px;margin:4px 0 0;flex:none;accent-color:var(--md-sys-color-primary);cursor:pointer}
+.stage h3{font:500 18px/26px var(--md-font);margin:0 0 4px}
+.stage p{margin:4px 0}
+.stage .meta{font-size:14px;line-height:20px;color:var(--md-sys-color-on-surface-variant)}
+.milestone{display:inline-block;margin-left:8px;padding:0 10px;border-radius:12px;font:500 12px/22px var(--md-font);
+  background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container)}
+ul.todo{margin:8px 0;padding-left:20px}
+ul.todo li{margin:2px 0}
+code{font-family:var(--md-mono);font-size:.9em}
+a{color:var(--md-sys-color-primary)}
+</style>
+<script id="md3-mode">
+// Dark is the default; the switch in the top bar makes it light. The choice is kept in localStorage 'theme'.
+// build.js puts this in <head>, so the mode is set before anything is drawn.
+(() => {
+    const root = document.documentElement;
+    const saved = () => { try { return localStorage.getItem('theme') === 'light' ? 'light' : 'dark'; } catch (e) { return 'dark'; } };
+    const show = (mode) => {
+        root.dataset.theme = mode;
+        const button = document.querySelector('.md3-mode');
+        if (button) button.ariaLabel = button.title = `Switch to ${mode === 'dark' ? 'light' : 'dark'} mode`;
+    };
+    const restore = () => show(saved());
+    restore();
+    addEventListener('DOMContentLoaded', restore);     // the button exists now: give it the right label
+    addEventListener('pageshow', restore);             // back button: the choice may have changed on another page
+    addEventListener('storage', restore);              // changed in another tab
+    addEventListener('beforeprint', () => show('light'));
+    addEventListener('afterprint', restore);
+    addEventListener('click', (e) => {
+        if (!e.target.closest('.md3-mode')) return;
+        const mode = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem('theme', mode); } catch (err) { /* private mode: lasts until reload */ }
+        show(mode);
+    });
+})();
+</script>
+<style id="md3">
+/* Material Design 3 theme for every page on artifacts.sjf.gdn.
+   build.js copies this file into each page (as a style element with id md3), so edit it here, then
+   run `node build.js`. Colours are the M3 baseline scheme, dark unless theme/mode.js says light; each page's own variable names are
+   mapped onto the M3 colour roles at the bottom, so the pages keep their layouts. */
+@import url("https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..700&family=Roboto+Mono:wght@400;500&display=swap");
+
+:root{
+  --md-font:"Roboto Flex",Roboto,system-ui,sans-serif;
+  --md-mono:"Roboto Mono",ui-monospace,monospace;
+  --md-shape-xs:4px; --md-shape-s:8px; --md-shape-m:12px; --md-shape-l:16px; --md-shape-xl:28px;
+  --md-elev-1:0 1px 2px rgb(0 0 0/.3),0 1px 3px 1px rgb(0 0 0/.15);
+  --md-elev-2:0 1px 2px rgb(0 0 0/.3),0 2px 6px 2px rgb(0 0 0/.15);
+  color-scheme:dark;
+  --md-sys-color-primary:#d0bcff; --md-sys-color-on-primary:#381e72;
+  --md-sys-color-primary-container:#4f378b; --md-sys-color-on-primary-container:#eaddff;
+  --md-sys-color-secondary:#ccc2dc; --md-sys-color-secondary-container:#4a4458; --md-sys-color-on-secondary-container:#e8def8;
+  --md-sys-color-tertiary:#efb8c8; --md-sys-color-tertiary-container:#633b48; --md-sys-color-on-tertiary-container:#ffd8e4;
+  --md-sys-color-error:#f2b8b5; --md-sys-color-error-container:#8c1d18;
+  --md-sys-color-success:#9dd67d; --md-sys-color-success-container:#205107;
+  --md-sys-color-warning:#f6be48;
+  --md-sys-color-surface:#141218; --md-sys-color-on-surface:#e6e0e9; --md-sys-color-on-surface-variant:#cac4d0;
+  --md-sys-color-surface-container-lowest:#0f0d13; --md-sys-color-surface-container-low:#1d1b20;
+  --md-sys-color-surface-container:#211f26; --md-sys-color-surface-container-high:#2b2930;
+  --md-sys-color-surface-container-highest:#36343b;
+  --md-sys-color-outline:#938f99; --md-sys-color-outline-variant:#49454f;
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --md-sys-color-primary:#6750a4; --md-sys-color-on-primary:#fff;
+  --md-sys-color-primary-container:#eaddff; --md-sys-color-on-primary-container:#21005d;
+  --md-sys-color-secondary:#625b71; --md-sys-color-secondary-container:#e8def8; --md-sys-color-on-secondary-container:#1d192b;
+  --md-sys-color-tertiary:#7d5260; --md-sys-color-tertiary-container:#ffd8e4; --md-sys-color-on-tertiary-container:#31111d;
+  --md-sys-color-error:#b3261e; --md-sys-color-error-container:#f9dedc;
+  --md-sys-color-success:#386a20; --md-sys-color-success-container:#b8f397;
+  --md-sys-color-warning:#7c5800;
+  --md-sys-color-surface:#fef7ff; --md-sys-color-on-surface:#1d1b20; --md-sys-color-on-surface-variant:#49454f;
+  --md-sys-color-surface-container-lowest:#fff; --md-sys-color-surface-container-low:#f7f2fa;
+  --md-sys-color-surface-container:#f3edf7; --md-sys-color-surface-container-high:#ece6f0;
+  --md-sys-color-surface-container-highest:#e6e0e9;
+  --md-sys-color-outline:#79747e; --md-sys-color-outline-variant:#cac4d0;
+}
+
+/* Each page family's own variables -> M3 roles. Triple :root beats the pages' own
+   light and dark rules, whatever order they come in. */
+:root:root:root{
+  --bg:var(--md-sys-color-surface);
+  --surface:var(--md-sys-color-surface-container-low);
+  --card:var(--md-sys-color-surface-container-low);
+  --side:var(--md-sys-color-surface-container-low);
+  --node:var(--md-sys-color-surface-container-lowest);
+  --row:var(--md-sys-color-surface-container);
+  --ink:var(--md-sys-color-on-surface);
+  --fg:var(--md-sys-color-on-surface);
+  --muted:var(--md-sys-color-on-surface-variant);
+  --line:var(--md-sys-color-outline-variant);
+  --accent:var(--md-sys-color-primary);
+  --accent-soft:var(--md-sys-color-primary-container);
+  --chip:var(--md-sys-color-secondary-container);
+  --code-bg:var(--md-sys-color-surface-container-highest);
+  --code:var(--md-sys-color-surface-container-highest);
+  --track-a:var(--md-sys-color-secondary);
+  --track-b:var(--md-sys-color-success);
+  --ok:var(--md-sys-color-success);
+  --ok-soft:var(--md-sys-color-success-container);
+  --danger:var(--md-sys-color-error);
+  --danger-soft:var(--md-sys-color-error-container);
+  --warn:var(--md-sys-color-warning);
+  --font:var(--md-font);
+  --mono:var(--md-mono);
+}
+
+/* Colours that only some pages use, as M3 roles or extended colours. */
+:root:root:root{
+  --pg:var(--md-sys-color-primary); --my:var(--md-sys-color-warning); --ora:var(--md-sys-color-error);
+  --blue:#a8c7fa; --blue-bg:#0842a0; --red:var(--md-sys-color-error); --red-bg:var(--md-sys-color-error-container);
+  --purple:var(--md-sys-color-primary); --purple-bg:var(--md-sys-color-primary-container); --on-team:#1d1b20;
+}
+:root:root:root[data-theme="light"]{--blue:#0b57d0;--blue-bg:#d3e3fd;--on-team:#fff}
+
+/* ---------- The shared shell: every page gets this layout, type scale and set of components. ---------- */
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--md-bar-h)}
+body{margin:0;background:var(--md-sys-color-surface);color:var(--md-sys-color-on-surface);font:400 16px/1.6 var(--md-font)}
+a{color:var(--md-sys-color-primary);text-underline-offset:2px;overflow-wrap:anywhere}
+code{font:400 .88em var(--md-mono);background:var(--md-sys-color-surface-container-highest);padding:1px 6px;border-radius:var(--md-shape-xs)}
+h1,h2,h3,h4{font-family:var(--md-font);letter-spacing:0;text-wrap:balance}
+h1{font:400 36px/44px var(--md-font);margin:0 0 8px}
+h2{font:400 28px/36px var(--md-font);margin:0 0 12px;scroll-margin-top:16px}
+h3{font:500 20px/28px var(--md-font);margin:28px 0 10px;scroll-margin-top:16px}
+h4{font:500 16px/24px var(--md-font);margin:20px 0 6px}
+button{font:500 14px/20px var(--md-font);letter-spacing:.1px;height:32px;padding:0 14px;border-radius:var(--md-shape-s);cursor:pointer;
+  background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);border:0}
+button:hover{box-shadow:var(--md-elev-1)}
+
+/* page frame: navigation drawer + content column */
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr);max-width:1320px;margin:0 auto}
+nav{position:sticky;top:var(--md-bar-h);height:calc(100vh - var(--md-bar-h));overflow-y:auto;padding:20px 12px 24px;
+  background:none;border:0;border-right:1px solid var(--md-sys-color-outline-variant)}
+nav .brand{font:500 22px/28px var(--md-font);padding:0 12px;margin-bottom:4px}
+nav .overall{font:400 12px/16px var(--md-font);color:var(--md-sys-color-on-surface-variant);padding:0 12px;margin-bottom:8px}
+nav .bar,.pbar{height:4px;margin:0 12px 16px;border-radius:2px;overflow:hidden;background:var(--md-sys-color-secondary-container)}
+nav .bar span,.pbar i{display:block;height:100%;width:0;background:var(--md-sys-color-primary);transition:width .3s}
+nav ul{list-style:none;margin:0;padding:0}
+nav li a,nav .links a{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border-radius:20px;
+  color:var(--md-sys-color-on-surface-variant);text-decoration:none;font:500 14px/20px var(--md-font);letter-spacing:.1px}
+nav li a:hover,nav .links a:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent);color:var(--md-sys-color-on-surface)}
+nav li a:focus-visible{background:var(--md-sys-color-secondary-container)}
+nav li.part{font:500 12px/16px var(--md-font);letter-spacing:.5px;text-transform:uppercase;color:var(--md-sys-color-on-surface-variant);padding:16px 12px 4px}
+.prog{font-size:12px;color:var(--md-sys-color-on-surface-variant);font-variant-numeric:tabular-nums;white-space:nowrap}
+.prog.done{color:var(--md-sys-color-success);font-weight:500}
+nav .tools{margin:16px 12px 0;display:flex;gap:8px;flex-wrap:wrap}
+main{padding:32px 48px 80px;min-width:0}
+header.hero{margin-bottom:24px}
+header.hero h1{font:400 36px/44px var(--md-font);margin:0 0 8px}
+header.hero p{color:var(--md-sys-color-on-surface-variant);margin:0 0 6px}
+.uses{color:var(--md-sys-color-on-surface)}
+.lede{font-size:18px;line-height:28px;color:var(--md-sys-color-on-surface-variant);margin-top:0}
+
+/* content cards */
+main > section,section.module,section.block{background:var(--md-sys-color-surface-container-low);border:0;border-radius:var(--md-shape-l);
+  padding:24px 28px;margin:16px 0;scroll-margin-top:12px}
+main > section > h2:first-child,section.module > h2:first-child,section.block > h2:first-child{margin-top:0}
+pre{background:var(--md-sys-color-surface-container-highest);padding:12px 16px;border-radius:var(--md-shape-m);overflow-x:auto;font-size:13px;line-height:1.5;margin:8px 0}
+pre code{background:none;padding:0;word-break:normal}
+main p code,main li code,main td code{overflow-wrap:anywhere;word-break:break-word}
+code,pre{font-variant-ligatures:none}
+.tbl{overflow-x:auto;margin:10px 0 16px;border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-shape-m)}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:20px}
+th,td{text-align:left;padding:10px 14px;vertical-align:top;border-bottom:1px solid var(--md-sys-color-outline-variant)}
+th{background:var(--md-sys-color-surface-container-high);font-weight:500;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:first-child code,table.cmp td:first-child,table.cmp th:first-child{white-space:nowrap}
+.note{background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container);border-radius:var(--md-shape-m);padding:12px 16px}
+.note a,.note code{color:inherit}
+details{border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-shape-m);padding:8px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:500}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0}
+.flow span{position:relative;border:1px solid var(--md-sys-color-outline);border-radius:var(--md-shape-s);padding:4px 12px;font:500 14px/24px var(--md-font)}
+.flow span:not(:last-child)::after{content:"→";position:absolute;left:100%;margin-left:5px;color:var(--md-sys-color-primary)}
+.flow span:not(:last-child){margin-right:22px}
+.src{margin:14px 0 -4px;font:500 12px/16px var(--md-mono);color:var(--md-sys-color-on-surface-variant)}
+main li{margin:3px 0}
+dl div{padding:8px 0;border-bottom:1px solid var(--md-sys-color-outline-variant)}
+dt{font-weight:500}dd{margin:0;color:var(--md-sys-color-on-surface-variant)}
+ul.checklist{list-style:none;padding:0;margin:8px 0 16px}
+li.task label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:var(--md-shape-s);cursor:pointer}
+li.task label:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent)}
+li.task input{margin-top:4px;width:18px;height:18px;flex:none}
+li.task input:checked + span{color:var(--md-sys-color-on-surface-variant);text-decoration:line-through}
+
+/* exercises */
+.exhead{margin-top:28px;padding-top:12px;border-top:1px solid var(--md-sys-color-outline-variant);font:500 20px/28px var(--md-font)}
+.ex{border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-shape-m);padding:16px 20px;margin:14px 0;background:var(--md-sys-color-surface)}
+.ex.done{opacity:.65}
+.ex h4{display:flex;align-items:center;gap:10px;margin:0 0 6px;font:500 16px/24px var(--md-font)}
+.ex h4 input{width:18px;height:18px;flex:none;margin:0}
+.ex .num{font:500 12px/20px var(--md-mono);background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container);border-radius:var(--md-shape-xs);padding:0 8px}
+.ex .tag{font:500 12px/20px var(--md-font);color:var(--md-sys-color-on-surface-variant);border:1px solid var(--md-sys-color-outline);border-radius:var(--md-shape-s);padding:0 8px}
+.ex > p{margin:4px 0 8px}
+.ex details{background:var(--md-sys-color-surface-container-low)}
+.expect .lbl{font:500 12px/16px var(--md-font);text-transform:uppercase;letter-spacing:.5px;color:var(--md-sys-color-on-surface-variant);margin-top:10px}
+.out td{font:400 13px var(--md-mono);white-space:pre}
+.out th{font:500 12px var(--md-mono)}
+.rows,.more{font-size:12px;color:var(--md-sys-color-on-surface-variant);margin:-8px 0 6px}
+.lang{font:500 12px/16px var(--md-font);color:var(--md-sys-color-on-surface-variant);margin-top:8px}
+pre.err{color:var(--md-sys-color-error);white-space:pre-wrap}
+.why{font-size:14px;color:var(--md-sys-color-on-surface-variant);margin:8px 0 0}
+details .why{margin:0}
+.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.vs > div > b{display:block;font-size:13px;margin-top:6px}
+
+/* filters and project cards used by the roadmap and curriculum pages */
+nav .barrow{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:0 12px 12px;font-size:14px}
+nav .links{display:flex;flex-direction:column;margin-top:8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:32px;padding:0 12px;border:1px solid var(--md-sys-color-outline);background:none;color:var(--md-sys-color-on-surface-variant);border-radius:var(--md-shape-s);font:500 14px/30px var(--md-font);box-shadow:none}
+.chip:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent);box-shadow:none}
+.chip.on{background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);border-color:transparent}
+button.link{background:none;color:var(--md-sys-color-primary);padding:0 10px;border-radius:20px}
+button.link:hover{background:color-mix(in srgb,var(--md-sys-color-primary) 8%,transparent);box-shadow:none}
+.phase{background:var(--md-sys-color-surface-container-low);border-radius:var(--md-shape-l);padding:24px 28px;margin:16px 0}
+main > #pre:not(:empty),main > #post:not(:empty){background:var(--md-sys-color-surface-container-low);border-radius:var(--md-shape-l);padding:24px 28px;margin:16px 0}
+.phase > h2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:0}
+.phase details.proj{background:var(--md-sys-color-surface)}
+footer{color:var(--md-sys-color-on-surface-variant);font-size:14px;margin-top:24px}
+
+/* "Plan in pseudocode", with the real code behind a hint that opens one line at a time */
+.plan{margin:8px 0 0}
+.plan-t{font:500 12px/16px var(--md-font);text-transform:uppercase;letter-spacing:.5px;color:var(--md-sys-color-on-surface-variant);margin:8px 0 2px}
+pre.pseudo{background:var(--md-sys-color-surface-container-high);border-left:4px solid var(--md-sys-color-primary);border-radius:0 var(--md-shape-m) var(--md-shape-m) 0}
+details.hint{border-style:dashed;margin:6px 0 12px}
+details.hint pre{margin:4px 0}
+.hintbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 2px}
+.hintbar button:disabled{opacity:.45;cursor:default;box-shadow:none}
+.h-count{font-size:12px;color:var(--md-sys-color-on-surface-variant)}
+.hint .ln.off{display:none}
+
+@media (max-width:860px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--md-sys-color-outline-variant);padding:16px 12px}
+  main{padding:20px 12px 60px}
+  main > section,section.module,section.block{padding:18px 16px}
+  .ex{padding:12px 14px}
+  h1,header.hero h1{font-size:30px;line-height:38px}
+}
+@media print{
+  nav{display:none}.layout{display:block}main{padding:0}
+  details{border:0;padding:0}details > *{display:block}
+  main > section,section.module,section.block{break-inside:auto}
+  a{color:inherit}
+}
+
+/* Top app bar with the way back to the index (added by build.js). */
+.md3-bar{position:sticky;top:0;z-index:50;box-sizing:border-box;height:64px;display:flex;align-items:center;gap:8px;padding:8px max(16px,env(safe-area-inset-left));
+  background:var(--md-sys-color-surface-container);color:var(--md-sys-color-on-surface);font-family:var(--md-font)}
+/* The bar stays put, so everything else that sticks or jumps must start below it. */
+:root{--md-bar-h:64px}
+.md3-home{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 12px;border-radius:20px;
+  color:var(--md-sys-color-on-secondary-container);background:var(--md-sys-color-secondary-container);
+  font:500 14px/20px var(--md-font);letter-spacing:.1px;text-decoration:none}
+.md3-home:hover{box-shadow:var(--md-elev-1)}
+.md3-home svg{width:20px;height:20px;fill:currentColor}
+.md3-bar .md3-title{font:400 22px/28px var(--md-font);margin-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:600px){.md3-bar .md3-title{display:none}}
+/* Light/dark switch (theme/mode.js). It shows the mode you would get: a sun in the dark, a moon in the light. */
+.md3-mode{flex:none;width:48px;height:48px;padding:12px;border-radius:24px;margin-left:auto;background:none;color:var(--md-sys-color-on-surface-variant)}
+.md3-mode:hover{background:var(--md-sys-color-surface-container-highest)}
+.md3-mode svg{display:block;width:24px;height:24px;fill:currentColor}
+.md3-mode .moon,[data-theme="light"] .md3-mode .sun{display:none}
+[data-theme="light"] .md3-mode .moon{display:block}
+@media print{.md3-bar{display:none}}
+
+/* algorithm study: definition boxes and the ratio explorer */
+.def{background:var(--md-sys-color-surface-container-high);border-left:4px solid var(--md-sys-color-primary);border-radius:0 var(--md-shape-m) var(--md-shape-m) 0;padding:12px 16px;margin:10px 0}
+.explorer{border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-shape-m);padding:12px 16px;margin:14px 0}
+.explorer select{font:inherit;padding:4px 8px;border-radius:8px;background:var(--md-sys-color-surface);color:inherit;border:1px solid var(--md-sys-color-outline)}
+.exrow label{margin-right:12px}
+
+/* XP, level and badges (theme/game.js) */
+.md3-bar .xp,.hero .xp,.xp{margin:0 0 0 auto;padding:0;border:0;background:none;box-shadow:none;position:relative;font:500 14px/20px var(--md-font)}
+.md3-bar .md3-mode + .xp{margin-left:0}
+.xp summary{cursor:pointer;list-style:none;white-space:nowrap;padding:6px 14px;border-radius:16px;background:var(--md-sys-color-secondary-container,var(--md-sys-color-surface-container-high));color:var(--md-sys-color-on-surface)}
+.xp summary::-webkit-details-marker{display:none}
+.xp-panel{position:absolute;right:0;top:calc(100% + 8px);width:min(320px,90vw);z-index:40;padding:12px 16px;border-radius:var(--md-shape-m);background:var(--md-sys-color-surface-container-high);color:var(--md-sys-color-on-surface);box-shadow:var(--md-elev-2);font-weight:400}
+.xp-panel ul{list-style:none;margin:8px 0 0;padding:0}
+.xp-panel li{margin:4px 0;opacity:.6}.xp-panel li.got{opacity:1}
+.xp-panel p{margin:6px 0;font-size:12px}
+.xp-bar{height:8px;border-radius:4px;overflow:hidden;background:var(--md-sys-color-outline-variant)}
+.xp-bar span{display:block;height:100%;background:var(--md-sys-color-primary);transition:width .4s}
+.hero .xp{display:inline-block;margin:0 0 0 16px}
+.hero .xp-panel{left:0;right:auto}
+.card .xp-card{font:500 12px/16px var(--md-font);color:var(--md-sys-color-primary)}
+.xp-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:50;padding:12px 20px;border-radius:12px;background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary);font:500 14px/20px var(--md-font);transition:opacity .3s,transform .3s}
+.xp-toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.xp-toast,.xp-bar span{transition:none}}
+.xp summary{margin:0}
+</style>
+</head>
+<body><!--md3-bar--><header class="md3-bar"><a class="md3-home" href="https://artifacts.sjf.gdn/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg>All pages</a><span class="md3-title">Development Stages for Tower Adventure</span><button class="md3-mode" type="button" aria-label="Switch to light mode" title="Switch to light mode"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM11 1h2v3h-2zM11 20h2v3h-2zM1 11h3v2H1zM20 11h3v2h-3zM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4zM16.3 17.7l1.4-1.4 2.1 2.1-1.4 1.4zM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1zM16.3 6.3l2.1-2.1 1.4 1.4-2.1 2.1z"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.5 0-.9-.1-1.4A5.4 5.4 0 0 1 13.4 3.1C12.9 3 12.5 3 12 3z"/></svg></button></header><!--/md3-bar-->
+<main>
+<header>
+  <h1>Development Stages for Tower Adventure</h1>
+  <p class="lead">Hunters try to escape a tower with 1000 floors. Every floor is a random dungeon with one boss, and once anyone beats it, the next floor opens for everyone. The game uses my own engine, in C++ on SDL3.</p>
+  <p class="lead">Each stage ends with something you can run and see. Don't start the next stage until the one before it works. Tick a stage when it's done; ticks are saved in this browser.</p>
+  <span class="count"><span id="doneCount">0</span> of <span id="allCount">0</span> stages done</span>
+</header>
+
+<section id="stages">
+<h2>Stages</h2>
+
+<div class="stage" data-id="s0">
+  <input type="checkbox" aria-label="Stage 0 done">
+  <div>
+    <h3>0. Finish moving to SDL's callbacks</h3>
+    <p>Move <code>main.cpp</code> from a hand-written <code>while</code> loop to <code>SDL_AppInit</code>, <code>SDL_AppIterate</code>, <code>SDL_AppEvent</code> and <code>SDL_AppQuit</code>.</p>
+    <ul class="todo">
+      <li><code>#define SDL_MAIN_USE_CALLBACKS</code> above <code>#include &lt;SDL3/SDL_main.h&gt;</code>.</li>
+      <li>One <code>struct AppState { SDL_Window* window; SDL_GPUDevice* gpu; };</code>, made in <code>AppInit</code> and handed back with <code>*app_state = new AppState{...}</code>.</li>
+      <li>The GPU setup moves into <code>AppInit</code>; the drawing moves into <code>AppIterate</code>.</li>
+      <li>Every callback returns a result: <code>SDL_APP_CONTINUE</code>, <code>SDL_APP_SUCCESS</code> (quit, Escape) or <code>SDL_APP_FAILURE</code>.</li>
+      <li><code>AppQuit</code> frees the GPU and the window, then deletes the state. SDL calls <code>SDL_Quit</code> itself.</li>
+      <li>Delete <code>main()</code>: SDL provides it now.</li>
+    </ul>
+    <p class="meta"><b>Done when:</b> the same purple window opens, Escape closes it, and <code>build.sh</code> and <code>run.sh</code> are committed.</p>
+  </div>
+</div>
+
+<div class="stage" data-id="s1">
+  <input type="checkbox" aria-label="Stage 1 done">
+  <div>
+    <h3>1. A triangle</h3>
+    <p>Write a vertex shader and a fragment shader, compile them to SPIR-V with <code>glslc</code>, build a graphics pipeline and draw from a vertex buffer.</p>
+    <p class="meta"><b>You learn:</b> the SDL_GPU pipeline. This is the hardest wall; it gets easier after it. · <b>Read:</b> <a href="game-development.html#gpu">Renderer II: the GPU with SDL_GPU</a></p>
+    <p class="meta"><b>Done when:</b> a coloured triangle sits in the window.</p>
+  </div>
+</div>
+
+<div class="stage" data-id="s2">
+  <input type="checkbox" aria-label="Stage 2 done">
+  <div>
+    <h3>2. A spinning cube</h3>
+    <p>Add a depth buffer and a camera made with glm (view and projection matrices, sent as uniforms).</p>
+    <p class="meta"><b>You learn:</b> 3D math and uniforms. · <b>Read:</b> <a href="game-development.html#math">Math you actually use</a>, <a href="game-development.html#camera">The 3D camera</a></p>
+    <p class="meta"><b>Done when:</b> a cube turns, and its far faces never draw over its near ones.</p>
+  </div>
+</div>
+
+<div class="stage" data-id="s3">
+  <input type="checkbox" aria-label="Stage 3 done">
+  <div>
+    <h3>3. Walk around</h3>
+    <p>WASD to move, the mouse to look. Update the game at a fixed rate (say 30 times a second), apart from drawing.</p>
+    <p class="meta"><b>You learn:</b> a game loop that can run on a server later. Keep game state (positions, HP) out of the drawing code; stage 8 depends on it. · <b>Read:</b> <a href="game-development.html#loop">The game loop and time</a>, <a href="game-development.html#input">Input</a></p>
+    <p class="meta"><b>Done when:</b> you move at the same speed whatever the frame rate.</p>
+  </div>
+</div>
+
+<div class="stage" data-id="s4">
+  <input type="checkbox" aria-label="Stage 4 done">
+  <div>
+    <h3>4. One of your models</h3>
+    <p>Export a model from Blender as glTF, load it with cgltf, and draw it with its texture (<code>SDL_LoadPNG</code>).</p>
+    <p class="meta"><b>You learn:</b> the path from your art to the screen. · <b>Read:</b> <a href="game-development.html#assets">Meshes, textures and assets</a>, <a href="game-development.html#light">Lighting</a></p>
+    <p class="meta"><b>Done when:</b> your own model stands in the scene, lit.</p>
+  </div>
+</div>
+
+<div class="stage" data-id="s5">
+  <input type="checkbox" aria-label="Stage 5 done">
+  <div>
+    <h3>5. One generated floor</h3>
+    <p>Turn a seed into rooms on a grid, joined by corridors, then into floor and wall boxes. The same seed always gives the same floor.</p>
+    <p class="meta"><b>You learn:</b> the heart of 1000 floors: nobody builds them by hand.</p>
+    <p class="meta"><b>Done when:</b> a key press makes a new floor, and typing an old seed brings the old floor back.</p>
+  </div>
+</div>
+
+<div class="stage" data-id="s6">
+  <input type="checkbox" aria-label="Stage 6 done">
+  <div>
+    <h3>6. Collision</h3>
+    <p>The player stops at walls and slides along them.</p>
+    <p class="meta"><b>Read:</b> <a href="game-development.html#physics">Collision and physics</a></p>
+    <p class="meta"><b>Done when:</b> you can't walk through any wall on any seed.</p>
+  </div>
+</div>
+
+<div class="stage" data-id="s7">
+  <input type="checkbox" aria-label="Stage 7 done">
+  <div>
+    <h3>7. One boss <span class="milestone">The game exists</span></h3>
+    <p>It has HP and one attack, and you can kill it. When it dies, stairs appear, and taking them loads the next seed.</p>
+    <p class="meta"><b>Read:</b> <a href="game-development.html#arch">Game objects and architecture</a>, <a href="game-development.html#ai">Game AI</a>, <a href="game-development.html#ui">UI and HUD</a></p>
+    <p class="meta"><b>Done when:</b> you can climb floor 1 → 2 → 3 alone, and it's a little fun.</p>
+  </div>
+</div>
+
+<div class="stage" data-id="s8">
+  <input type="checkbox" aria-label="Stage 8 done">
+  <div>
+    <h3>8. Two players</h3>
+    <p>Split the game into a server and a client with GameNetworkingSockets. The server owns the floor seed and the boss's HP; clients send input and draw what the server says.</p>
+    <p class="meta"><b>Read:</b> <a href="game-development.html#ship">Saving, shipping and online play</a></p>
+    <p class="meta"><b>Done when:</b> two windows see each other, fight the same boss, and both go up when it dies.</p>
+  </div>
+</div>
+</section>
+
+<section id="later">
+<h2>After the first boss</h2>
+<p>In about this order, one at a time:</p>
+<ul class="todo">
+  <li><b>Luau scripting</b>: move boss behaviour into scripts (planned for after the first boss works in C++).</li>
+  <li><b>Sound</b> with miniaudio: steps, hits, the boss's roar, placed in 3D.</li>
+  <li><b>Become the boss</b>: a player takes the boss's place on a floor.</li>
+  <li><b>Roles</b>: anyone can be anything, and switch whenever they want.</li>
+  <li><b>Shared world progress</b>: the highest floor reached is saved on the server, for everyone.</li>
+</ul>
+</section>
+
+<section id="why">
+<h2>Why this order</h2>
+<p>A game with 1000 floors for many players is huge, and planning all of it first is how projects stall. A tiny game that works, grown one step at a time, beats a big design that never runs. The one early choice that matters is in stage 3: keep the game's rules apart from its drawing, so they can move to the server later without a rewrite.</p>
+</section>
+</main>
+<script>
+(function(){
+  var KEY='tower-adventure-progress', state={};
+  try{state=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){state={};}
+  var stages=document.querySelectorAll('.stage[data-id]');
+  function update(){
+    var done=0;
+    stages.forEach(function(s){ var on=s.querySelector('input').checked; s.classList.toggle('done',on); if(on)done++; });
+    document.getElementById('doneCount').textContent=done;
+    document.getElementById('allCount').textContent=stages.length;
+  }
+  stages.forEach(function(s){
+    var box=s.querySelector('input'), id=s.getAttribute('data-id');
+    box.dataset.id='tower-'+id; box.checked=!!state[id];
+    box.addEventListener('change',function(){ state[id]=box.checked; try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){} update(); });
+  });
+  update();
+})();
+</script>
+<script id="md3-game" data-page="tower-adventure.html">
+// XP, levels, streak and badges for every page. It only reads the checkboxes each page already has
+// and keeps its own tally in localStorage 'game'; the pages keep saving their ticks as before.
+(function (root) {
+    'use strict';
+    const PTS = { beginner: 10, intermediate: 20, hard: 30 };
+
+    // Page tally: done = ticked id -> points, seen = every id ever shown. Ids not on screen (a filtered list) are kept.
+    function merge(page, boxes, sections = (page && page.sections) || 0) {
+        const done = { ...(page && page.done) }, seen = { ...(page && page.seen) };
+        for (const b of boxes) {
+            seen[b.id] = 1;
+            if (b.on) done[b.id] = b.pts; else delete done[b.id];
+        }
+        return { done, seen, sections };
+    }
+    const level = (xp) => Math.floor((1 + Math.sqrt(1 + xp / 12.5)) / 2);
+    const floorXp = (l) => 50 * l * (l - 1);
+    const dayBefore = (d) => new Date(Date.parse(d + 'T00:00:00Z') - 864e5).toISOString().slice(0, 10);
+    function streak(days, today) {
+        const has = new Set(days);
+        let d = has.has(today) ? today : dayBefore(today), n = 0;
+        while (has.has(d)) { n++; d = dayBefore(d); }
+        return n;
+    }
+    function stats(store, today) {
+        const pages = Object.values(store.pages || {});
+        let xp = 0, ticks = 0, sections = 0, started = 0, cleared = 0;
+        for (const p of pages) {
+            const got = Object.values(p.done);
+            xp += got.reduce((a, b) => a + b, 0);
+            ticks += got.length;
+            sections += p.sections || 0;
+            if (got.length) started++;
+            if (got.length && got.length >= Object.keys(p.seen).length) cleared++;
+        }
+        const run = streak(store.days || [], today);
+        const badges = [
+            ['First step', 'Tick your first item', ticks >= 1],
+            ['Ten down', '10 items', ticks >= 10],
+            ['Fifty', '50 items', ticks >= 50],
+            ['Century', '100 items', ticks >= 100],
+            ['On a roll', '3 days in a row', run >= 3],
+            ['Full week', '7 days in a row', run >= 7],
+            ['Explorer', 'Ticks on 3 different guides', started >= 3],
+            ['Chapter closed', 'Every item in one section', sections >= 1],
+            ['Page cleared', 'Every item on one page', cleared >= 1],
+        ].map(([name, how, got]) => ({ name, how, got }));
+        const l = level(xp);
+        return { xp, ticks, level: l, into: xp - floorXp(l), span: floorXp(l + 1) - floorXp(l), streak: run, badges };
+    }
+    root.Game = { merge, stats, streak, level };
+    if (typeof document === 'undefined') return;
+
+    // --- page side ---
+    const KEY = 'game';
+    const me = document.getElementById('md3-game').dataset.page;   // set by build.js
+    const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+    const save = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* private mode: XP lasts until reload */ } };
+    const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+    const boxes = () => [...document.querySelectorAll('input[type=checkbox]')];
+    let last = null;
+
+    const hud = document.createElement('details');
+    hud.className = 'xp';
+    hud.innerHTML = '<summary></summary><div class="xp-panel"><div class="xp-bar"><span></span></div><p class="xp-next"></p><ul></ul></div>';
+    const toast = document.createElement('div');
+    toast.className = 'xp-toast';
+    toast.setAttribute('role', 'status');
+
+    function paint(store) {
+        const s = stats(store, today());
+        hud.querySelector('summary').textContent = `Lv ${s.level} · ${s.xp} XP` + (s.streak ? ` · 🔥 ${s.streak}` : '');
+        hud.querySelector('.xp-bar span').style.width = (100 * s.into / s.span) + '%';
+        hud.querySelector('.xp-next').textContent = `${s.span - s.into} XP to level ${s.level + 1}`;
+        hud.querySelector('ul').innerHTML = s.badges.map((b) => `<li class="${b.got ? 'got' : ''}">${b.got ? '★' : '☆'} <b>${b.name}</b> — ${b.how}</li>`).join('');
+        document.querySelectorAll('.card[href]').forEach((card) => {
+            const p = (store.pages || {})[card.getAttribute('href')];
+            let tag = card.querySelector('.xp-card');
+            if (!p || !Object.keys(p.done).length) { if (tag) tag.remove(); return; }
+            if (!tag) { tag = document.createElement('span'); tag.className = 'xp-card'; card.querySelector('.open').before(tag); }
+            tag.textContent = `★ ${Object.keys(p.done).length} of ${Object.keys(p.seen).length} done`;
+        });
+        if (last) {
+            const news = s.badges.filter((b, i) => b.got && !last.badges[i].got).map((b) => `Badge: ${b.name}`);
+            if (s.level > last.level) news.unshift(`Level ${s.level}!`);
+            if (news.length) { toast.textContent = news.join(' · '); toast.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => toast.classList.remove('on'), 3500); }
+        }
+        last = s;
+    }
+
+    function sync(ticked) {
+        const store = load();
+        store.pages = store.pages || {};
+        const all = boxes();
+        if (all.length) {
+            const list = all.map((el, i) => {
+                const tag = el.closest('.ex') && el.closest('.ex').querySelector('.tag');
+                return { id: el.dataset.id || el.id || 'n' + i, on: el.checked, pts: PTS[tag && tag.textContent.trim()] || 10 };
+            });
+            const sections = [...document.querySelectorAll('main section')].filter((sec) => {
+                const own = sec.querySelectorAll('input[type=checkbox]');
+                return own.length > 1 && [...own].every((b) => b.checked);
+            }).length;
+            store.pages[me] = merge(store.pages[me], list, sections);
+        }
+        if (ticked) store.days = [...new Set([...(store.days || []), today()])].slice(-60);
+        save(store);
+        paint(store);
+    }
+
+    const bar = document.querySelector('.md3-bar') || document.querySelector('.hero') || document.body;
+    bar.append(hud);
+    document.body.append(toast);
+    sync(false);
+    // After the page's own handlers have run (they may redraw the list).
+    document.addEventListener('change', (e) => { if (e.target.type === 'checkbox') setTimeout(sync, 0, e.target.checked); });
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest || !e.target.closest('button')) return;
+        const reset = /^reset/i.test(e.target.closest('button').id);
+        setTimeout(() => {
+            // Reset leaves nothing ticked: forget the whole page, including items a filter is hiding.
+            if (reset && boxes().length && !boxes().some((b) => b.checked)) { const s = load(); if (s.pages) delete s.pages[me]; save(s); }
+            sync(false);
+        }, 0);
+    });
+    root.addEventListener('pageshow', () => sync(false));    // back button: the index shows fresh numbers
+})(this);
+</script>
+</body>
+</html>
