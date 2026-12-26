@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Development Stages for Tower Adventure</title>
+<meta name="description" content="Build Tower Adventure step by step in C++ and SDL3: from an empty window to two players fighting the first boss. Every step shows what to type, where it goes and what you should see.">
+<meta name="category" content="Projects">
+<style>
+main{max-width:900px;margin:0 auto;padding:24px max(16px,4vw) 64px;font:400 16px/26px var(--md-font);color:var(--md-sys-color-on-surface)}
+main p,main li{max-width:72ch}
+h1{font:400 36px/44px var(--md-font);margin:24px 0 8px}
+h2{font:400 24px/32px var(--md-font);margin:40px 0 12px}
+.lead{color:var(--md-sys-color-on-surface-variant)}
+.count{font:500 14px/20px var(--md-font);color:var(--md-sys-color-on-surface-variant)}
+#stages{background:none;padding:0}
+details.stage{border:0;padding:0;margin:12px 0;border-radius:var(--md-shape-m);background:var(--md-sys-color-surface-container-low);box-shadow:var(--md-elev-1)}
+.stage > summary{padding:16px 20px;cursor:pointer;min-height:24px;scroll-margin-top:72px}
+.stage > summary b{font:500 18px/26px var(--md-font)}
+.stage > summary span{display:block;color:var(--md-sys-color-on-surface-variant);font-size:14px;line-height:20px}
+.stage.done > summary b::after{content:" ✓ done";color:var(--md-sys-color-success)}
+.stage .body{padding:0 20px 20px}
+.stage h3{font:500 20px/28px var(--md-font);margin:36px 0 4px}
+.stage h4{font:500 17px/24px var(--md-font);margin:28px 0 4px}
+.stage img{display:block;width:100%;max-width:640px;height:auto;border-radius:var(--md-shape-m);margin:12px 0}
+.goal{padding:12px 16px;border-radius:var(--md-shape-m);background:var(--md-sys-color-surface-container-high)}
+.run{padding:12px 16px;margin:20px 0;border-radius:var(--md-shape-m);background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container)}
+.run p{margin:4px 0}
+.finish{display:flex;gap:12px;align-items:flex-start;margin:28px 0 0;padding:16px;border-radius:var(--md-shape-m);cursor:pointer;
+  background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container)}
+.finish input{width:24px;height:24px;margin:1px 0 0;flex:none;accent-color:var(--md-sys-color-primary)}
+.file{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:16px 0 0;font:500 14px/20px var(--md-mono)}
+.file span{font:400 14px/20px var(--md-font);color:var(--md-sys-color-on-surface-variant)}
+.file + pre{margin-top:4px}
+pre{tab-size:4}
+pre.diff{padding:12px 0}
+pre.diff code{display:block;width:max-content;min-width:100%}
+pre.diff span{display:block;padding:0 16px 0 28px;position:relative;white-space:pre}
+pre.diff .ctx,pre.diff .gap{opacity:.6}
+pre.diff .add{background:color-mix(in srgb,var(--md-sys-color-success-container) 45%,transparent);color:var(--md-sys-color-on-surface)}
+pre.diff .del{color:var(--md-sys-color-error);text-decoration:line-through}
+pre.diff .add::before,pre.diff .del::before{position:absolute;left:12px}
+pre.diff .add::before{content:"+"}
+pre.diff .del::before{content:"−"}
+.copy{margin-left:auto;height:32px;padding:0 12px;border-radius:16px;border:0;cursor:pointer;font:500 13px/20px var(--md-font);
+  background:var(--md-sys-color-surface-container-highest);color:var(--md-sys-color-on-surface)}
+.flow{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:16px 0;list-style:none;counter-reset:f}
+.flow li{margin:0;flex:1 1 140px;padding:12px;border-radius:var(--md-shape-m);background:var(--md-sys-color-surface-container-high);font-size:14px;line-height:20px;counter-increment:f}
+.flow b{display:block;font-size:15px}
+.flow b::before{content:counter(f) ". "}
+.table{overflow-x:auto}
+table{border-collapse:collapse;font-size:15px;line-height:22px}
+th,td{text-align:left;vertical-align:top;padding:8px 16px 8px 0;border-bottom:1px solid var(--md-sys-color-outline-variant)}
+svg.axes{display:block;max-width:320px;width:100%;margin:12px 0;color:var(--md-sys-color-on-surface)}
+code{font-family:var(--md-mono);font-size:.9em}
+a{color:var(--md-sys-color-primary)}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Development Stages for Tower Adventure</h1>
+  <p class="lead">Hunters try to escape a tower with 1000 floors. This page builds that game with you, one small step at a time. It starts from your own code as it was when you finished stage 0.</p>
+  <span class="count"><span id="doneCount">0</span> of <span id="allCount">0</span> stages done</span>
+</header>
+
+<section id="how">
+<h2>How to follow a step</h2>
+<p>Each step says what you are doing and why, then shows the code:</p>
+<pre class="diff"><code><span class="ctx">grey: already in your file. It shows you the place.</span><span class="del">red: delete this line</span><span class="add">green: type this line</span></code></pre>
+<ul>
+  <li><b>Type it yourself</b> when you can. You remember more than when you paste.</li>
+  <li><b>Build only at a “Run it” box.</b> Between two boxes the code can be half done, so errors there are normal.</li>
+  <li><b>Lost?</b> Each part ends with the finished files, so you can compare.</li>
+  <li>Your code will drift from mine as you make it yours. That's fine: read what a step does, then fit it in.</li>
+</ul>
+</section>
+
+<section id="stages">
+<h2>Stages</h2>
+
+<details class="stage" id="s0" data-id="s0"><summary><b>0. An empty window</b><span>SDL calls your code, and a purple window opens</span></summary><div class="body">
+<p>You have done this one. SDL calls four functions of yours, and everything later goes into one of them:</p>
+<div class="table"><table>
+<tr><th>Function</th><th>When SDL calls it</th><th>What goes in it</th></tr>
+<tr><td><code>SDL_AppInit</code></td><td>once, at the start</td><td>make things: window, shaders, buffers</td></tr>
+<tr><td><code>SDL_AppIterate</code></td><td>every frame</td><td>move the game, then draw it</td></tr>
+<tr><td><code>SDL_AppEvent</code></td><td>for each key press, mouse move, …</td><td>react to it</td></tr>
+<tr><td><code>SDL_AppQuit</code></td><td>once, at the end</td><td>clean up</td></tr>
+</table></div>
+<label class="finish"><input type="checkbox"> <span>Done: the purple window opens, and Escape closes it.</span></label>
+</div></details>
+
+<details class="stage" id="s1" data-id="s1"><summary><b>1. A triangle</b><span>Your first shaders, and your first shape on screen</span></summary><div class="body">
+{{img s1|A triangle with a red, a green and a blue corner on a dark background}}
+<p class="goal"><b>The goal:</b> this picture. Every 3D model is only a lot of triangles, so once one works, you have the hard part.</p>
+<p>We do it in two parts. <b>Part A</b> gets a triangle on screen the shortest way. <b>Part B</b> feeds it points from your C++ code, which you need for real models.</p>
+
+<h3>The idea first</h3>
+<p>The CPU runs your C++. The GPU draws. You can't tell the GPU “draw a triangle here” in one call. You give it two tiny programs, called <b>shaders</b>, and it runs them like a factory line:</p>
+<ol class="flow">
+  <li><b>Vertex shader</b>Runs once for each corner. It answers: where on the screen is this corner?</li>
+  <li><b>The GPU itself</b>Finds every pixel inside the three corners. You write nothing here.</li>
+  <li><b>Fragment shader</b>Runs once for each of those pixels. It answers: what colour is it?</li>
+</ol>
+<p>A <b>vertex</b> is a corner. A <b>fragment</b> is, more or less, a pixel. The settings of the whole line together are called a <b>pipeline</b>. You make it once, at the start.</p>
+<p>The vertex shader answers in screen units that don't depend on the window's size. The middle is 0, and each edge is 1 or -1:</p>
+<svg class="axes" viewBox="0 0 320 200" role="img" aria-label="The screen runs from -1 to 1 both ways. The triangle's corners are at 0, 0.5 and -0.5, -0.5 and 0.5, -0.5."><g fill="none" stroke="currentColor"><rect x="20" y="20" width="280" height="160"/><path d="M160 20v160M20 100h280" stroke-dasharray="4 4" opacity=".5"/><path d="M160 60L90 140h140z" stroke-width="2"/></g><g fill="currentColor" font-size="12"><text x="166" y="56">(0, 0.5)</text><text x="62" y="156">(-0.5, -0.5)</text><text x="200" y="156">(0.5, -0.5)</text><text x="24" y="96">x = -1</text><text x="262" y="96">x = 1</text><text x="166" y="34">y = 1</text><text x="166" y="175">y = -1</text></g></svg>
+
+<h3>Part A: the shortest way to a triangle</h3>
+
+<h4>Step 1. Write the vertex shader</h4>
+<p>Make a folder <code>shaders</code> next to <code>src</code>. Shaders are written in <b>GLSL</b>, which looks a lot like C.</p>
+{{new s1a shaders/triangle.vert}}
+<ul>
+  <li><code>gl_VertexIndex</code> is given to you: 0, 1 or 2, for the first, second and third corner.</li>
+  <li><code>gl_Position</code> is where you put the answer. Its 4 numbers are x, y, z and w. Leave w at 1 for now; stage 2 uses it.</li>
+  <li><code>out_color</code> is sent along to the fragment shader.</li>
+</ul>
+
+<h4>Step 2. Write the fragment shader</h4>
+{{new s1a shaders/triangle.frag}}
+<p>Only the three corners have a colour. For the pixels between them, the GPU mixes the three. That is where the smooth blend comes from.</p>
+<p>The names don't connect the two files. The number does: <code>location = 0</code> going out of one is <code>location = 0</code> coming into the other.</p>
+
+<h4>Step 3. Let CMake compile the shaders</h4>
+<p>The GPU can't read GLSL text. The tool <code>glslc</code> turns it into a compact form called <b>SPIR-V</b>, in files ending in <code>.spv</code>. Add this to the end of <code>CMakeLists.txt</code>, and it happens on every build:</p>
+{{diff s1a CMakeLists.txt 0 1}}
+<div class="run"><p><b>Run it:</b> <code>./build.sh &amp;&amp; ls build/debug/shaders</code></p><p>You should see <code>triangle.frag.spv</code> and <code>triangle.vert.spv</code>. A typing mistake in a shader shows up here, with its line number.</p></div>
+
+<h4>Step 4. Ask only for SPIR-V</h4>
+<p>Your code told SDL that the game has shaders for every platform. Now that shaders are real, that must be true. On Windows, SDL could pick a system that wants a format we don't have. You can add the others when you make them.</p>
+{{diff s1a src/main.cpp 6}}
+
+<h4>Step 5. Load a shader file</h4>
+<p>Swap one include at the top. The oldnames one is only for porting old SDL2 code:</p>
+{{diff s1a src/main.cpp 0 1}}
+<p>This function reads one <code>.spv</code> file and gives it to the GPU. Put it above <code>SDL_AppInit</code>:</p>
+{{diff s1a src/main.cpp 4}}
+<ul>
+  <li><code>SDL_GetBasePath()</code> is the folder the game itself is in. So it finds its shaders from wherever you start it.</li>
+  <li><code>SDL_GPUShaderCreateInfo info{};</code> is how all of SDL's GPU code works: make a form, fill it in, hand it over. The <code>{}</code> sets every field you skip to zero. Never leave it out.</li>
+</ul>
+
+<h4>Step 6. Build the pipeline</h4>
+<p>Right below it, add the function that joins both shaders into a pipeline:</p>
+{{diff s1a src/main.cpp 5}}
+<p><code>TRIANGLELIST</code> means: every 3 corners make one triangle.</p>
+
+<h4>Step 7. Keep it, and clean it up</h4>
+<p>The pipeline must live as long as the game, so it goes in <code>AppState</code>. It also has to be released before the GPU device is, and your destructor is the right place:</p>
+{{diff s1a src/main.cpp 2 3}}
+
+<h4>Step 8. Make it at the start</h4>
+<p>In <code>SDL_AppInit</code>. We also check that claiming the window worked, because the pipeline asks for the window's format:</p>
+{{diff s1a src/main.cpp 7}}
+
+<h4>Step 9. Draw</h4>
+<p>Your old line began a render pass and ended it at once, which only clears the window. Now we do something in between:</p>
+{{diff s1a src/main.cpp 8}}
+<div class="run"><p><b>Run it:</b> <code>./run.sh</code></p><p>You should see the triangle from the top of this stage. Shaders, a pipeline and a draw call all work now. Commit it.</p></div>
+
+<h4>If it doesn't work</h4>
+<div class="table"><table>
+<tr><th>What you see</th><th>Look here</th></tr>
+<tr><td>“Can't read …/triangle.vert.spv”</td><td>Step 3. Is the file in <code>build/debug/shaders</code>? Is the name in <code>SHADERS</code> the same as in <code>load_shader</code>?</td></tr>
+<tr><td>Only the purple window</td><td>Step 9. The bind and draw lines must sit between <code>Begin</code> and <code>End</code>, and draw 3 points, not 0.</td></tr>
+<tr><td>It closes at once</td><td>Read the last line in the terminal. Each error we log says which part failed.</td></tr>
+<tr><td>An error you don't understand</td><td>Install Vulkan's checker with <code>sudo emerge --ask media-libs/vulkan-layers</code>. Your <code>DEBUG_MODE</code> already turns it on, and it explains mistakes in words.</td></tr>
+</table></div>
+{{full s1a}}
+
+<h3>Part B: points from your own code</h3>
+<p>So far the points are locked inside the shader. A model from Blender has thousands, so they must come from C++. They go into a <b>vertex buffer</b>: a piece of the GPU's own memory.</p>
+
+<h4>Step 10. Say what one corner looks like</h4>
+<p>Put this above your <code>Transform</code> struct:</p>
+{{diff s1b src/main.cpp 0}}
+<p>That is 6 floats, or 24 bytes. The buffer is simply many of these in a row.</p>
+
+<h4>Step 11. Take the points as input</h4>
+<p>The shader now receives a position and a colour, instead of looking them up:</p>
+{{diff s1b shaders/triangle.vert 0 1 2}}
+
+<h4>Step 12. Explain the bytes to the GPU</h4>
+<p>To the GPU, a buffer is just bytes. In <code>create_pipeline</code>, tell it how to cut them up: a new vertex every 24 bytes, the position at byte 0, the colour at byte 12.</p>
+{{diff s1b src/main.cpp 3 4}}
+<p><code>offsetof</code> works out the 0 and the 12 for you, so they stay right when the struct changes.</p>
+
+<h4>Step 13. Get the points into GPU memory</h4>
+<p>The CPU can't write to the GPU's fast memory. Think of a warehouse: you put the boxes on the <b>loading dock</b> (the transfer buffer), and a worker carries them in (the copy pass). Add this below <code>create_pipeline</code>:</p>
+{{diff s1b src/main.cpp 5}}
+<p>You will use this dock again for pictures in stage 4, so take a minute to see the four numbered parts.</p>
+
+<h4>Step 14. Keep the buffer</h4>
+{{diff s1b src/main.cpp 1 2}}
+
+<h4>Step 15. Fill it at the start</h4>
+{{diff s1b src/main.cpp 6}}
+
+<h4>Step 16. Use it when drawing</h4>
+{{diff s1b src/main.cpp 7}}
+<div class="run"><p><b>Run it:</b> <code>./run.sh</code></p><p>The very same triangle. The difference: the points are now yours to change in C++.</p></div>
+
+<h4>Play with it</h4>
+<ol>
+  <li>Move the top corner to the right edge. Which number is it?</li>
+  <li>Make all three corners yellow.</li>
+  <li>Draw a square. <details class="hint"><summary>Hint</summary>A square is two triangles, so 6 vertices. <code>vertex_count</code> follows by itself.</details></li>
+</ol>
+{{full s1b}}
+<label class="finish"><input type="checkbox"> <span>Done: the triangle's points come from my C++ code, and I changed one to see it move.</span></label>
+</div></details>
+
+<details class="stage" id="s2" data-id="s2"><summary><b>2. A spinning cube</b><span>From flat to 3D: a camera, and what is in front of what</span></summary><div class="body">
+{{img s2|A solid cube with a white top, a blue side and a red side}}
+<p class="goal"><b>The goal:</b> a solid cube that turns. Part A makes it spin and shows a famous bug. Part B fixes it.</p>
+
+<h3>The idea first</h3>
+<p>The screen only knows x and y from -1 to 1. To show a 3D point, we move it three times:</p>
+<ol class="flow">
+  <li><b>Model</b>Put the object in the world: turn it, move it, scale it.</li>
+  <li><b>View</b>Look from the camera. “Camera goes back” is the same as “the world goes away from it”.</li>
+  <li><b>Projection</b>Make far things smaller.</li>
+</ol>
+<p>Each move is a <b>matrix</b>: a grid of 4 × 4 numbers that moves points. You don't fill in the numbers; <code>glm</code> does. The nice trick is that you can multiply the three into one. That one is called the <b>MVP</b>.</p>
+<p>One matrix is the same for all corners of the cube. Data like that, which stays the same for a whole draw call, is called a <b>uniform</b>.</p>
+
+<h3>Part A: make it spin</h3>
+
+<h4>Step 1. Rename the shaders</h4>
+<p>They won't draw a triangle for long. In the terminal:</p>
+<pre data-lang="sh"><code>git mv shaders/triangle.vert shaders/world.vert
+git mv shaders/triangle.frag shaders/world.frag</code></pre>
+{{gone s2a shaders/triangle.vert}}{{gone s2a shaders/triangle.frag}}
+<p>Tell CMake about the new names. While you are there, add one setting for <code>glm</code>: SDL measures depth from 0 to 1.</p>
+{{diff s2a CMakeLists.txt 0 1}}
+
+<h4>Step 2. Use the matrix in the shader</h4>
+<p><code>world.vert</code> gets a uniform block, and multiplies with it:</p>
+{{new s2a shaders/world.vert}}
+<p><code>set = 1</code> isn't a free choice. SDL has fixed places: vertex shader uniforms are in set 1, fragment shader uniforms in set 3.</p>
+<p><code>world.frag</code> stays as it was:</p>
+{{new s2a shaders/world.frag}}
+
+<h4>Step 3. The same block in C++</h4>
+{{diff s2a src/main.cpp 0 1}}
+
+<h4>Step 4. Tell SDL the shader has a uniform</h4>
+<p>SDL can't see inside a shader, so you have to say how many uniform blocks it has. If you forget, the matrix never arrives.</p>
+{{diff s2a src/main.cpp 2 3}}
+{{diff s2a src/main.cpp 4 5}}
+
+<h4>Step 5. Make a cube</h4>
+<p>A cube has 8 corners and 6 sides, and each side is 2 triangles. Write down the corners once, then list which 4 make each side. Put this above <code>SDL_AppInit</code>:</p>
+{{diff s2a src/main.cpp 6}}
+<p>Then use it instead of the triangle:</p>
+{{diff s2a src/main.cpp 7 8}}
+
+<h4>Step 6. Ask for the window's size</h4>
+<p>A wide window must show more, not a stretched cube. So the projection needs the width and height, and SDL gives them with the swapchain texture (the window's picture):</p>
+{{diff s2a src/main.cpp 9 10}}
+
+<h4>Step 7. Build the matrix every frame</h4>
+{{diff s2a src/main.cpp 11}}
+<ul>
+  <li><code>lookAt</code> takes: where the camera is, what it looks at, and which way is up.</li>
+  <li><code>perspective</code> takes: how wide it sees, the window's shape, and the nearest and farthest distance it draws.</li>
+  <li><b>Read a matrix product from right to left:</b> the point meets <code>model</code> first, then <code>view</code>, then <code>projection</code>. A different order gives a different picture.</li>
+</ul>
+<div class="run"><p><b>Run it:</b> <code>./run.sh</code></p><p>It spins, but it looks broken, as if you can see inside:</p></div>
+{{img s2-wrong|The cube with its far sides wrongly drawn over its near sides}}
+<p>That's right for now! The GPU draws the triangles in the order you list them, and later ones paint over earlier ones, even when they are behind.</p>
+{{full s2a}}
+
+<h3>Part B: near things hide far things</h3>
+<p>The fix is a second picture, as big as the window, that you never see. For each pixel it stores <b>how far away</b> the thing drawn there is. A new pixel is only painted if it is nearer. This is the <b>depth buffer</b>.</p>
+
+<h4>Step 8. A place to keep it</h4>
+{{diff s2b src/main.cpp 0}}
+{{diff s2b src/main.cpp 1 2}}
+
+<h4>Step 9. Make it, and remake it when the window changes size</h4>
+<p>Put this above <code>make_cube</code>:</p>
+{{diff s2b src/main.cpp 4}}
+
+<h4>Step 10. Turn the test on in the pipeline</h4>
+{{diff s2b src/main.cpp 3}}
+<p><code>LESS</code> means: paint only if the new distance is less than the stored one.</p>
+
+<h4>Step 11. Use it in the render pass</h4>
+<p>Each frame starts with every pixel “as far as possible”, which is 1:</p>
+{{diff s2b src/main.cpp 5 6 7}}
+<div class="run"><p><b>Run it:</b> <code>./run.sh</code></p><p>A solid cube. Drag the window bigger and smaller: it must stay a cube and not stretch.</p></div>
+
+<h4>If it doesn't work</h4>
+<div class="table"><table>
+<tr><th>What you see</th><th>Look here</th></tr>
+<tr><td>Nothing, or a crash</td><td>Step 4: is the last number 1 for the vertex shader? Step 2: is it <code>set = 1</code>?</td></tr>
+<tr><td>A strange, stretched shape</td><td>Step 7: the order is <code>projection * view * model</code>.</td></tr>
+<tr><td>The background, but no cube</td><td>Step 11: is <code>clear_depth</code> 1? With 0, nothing is ever nearer.</td></tr>
+</table></div>
+
+<h4>Play with it</h4>
+<ol>
+  <li>Move the camera to <code>(0, 5, 1)</code>. What do you see?</li>
+  <li>Change 60 degrees to 20, then to 120.</li>
+  <li>Draw a second cube beside the first. <details class="hint"><summary>Hint</summary>Make a second model matrix that starts with <code>glm::translate</code>, push the uniform again, then draw again. You don't need a second buffer.</details></li>
+</ol>
+{{full s2b}}
+<label class="finish"><input type="checkbox"> <span>Done: the cube turns, and its far sides never show through.</span></label>
+</div></details>
+
+<details class="stage" id="s3" data-id="s3"><summary><b>3. Walk around</b><span>Keys, mouse, a camera that follows, and a steady game clock</span></summary><div class="body">
+{{img s3|A blue box standing on a grey chess board, seen from above and behind}}
+<p class="goal"><b>The goal:</b> you walk a box over a big floor with WASD, and turn the camera with the mouse.</p>
+
+<h3>The idea first</h3>
+<p><b>Keep the rules apart from the drawing.</b> The rules (where is the player, who has how much health) go into their own files, without any SDL. In stage 8 a server with no window runs those same files. It is the most important choice on this page.</p>
+<p><b>Give the game its own clock.</b> One screen shows 60 frames a second, another 240. If you move the player a bit each frame, they run four times faster on the second screen. So time goes into a <b>bank</b>:</p>
+<ol class="flow">
+  <li><b>Pay in</b>Each frame, add the time that passed.</li>
+  <li><b>Spend</b>While there is at least 1/30 second in the bank, take that out and move the game one <b>tick</b>.</li>
+  <li><b>Blend</b>What is left says how far we are between two ticks. Draw the player there, so it looks smooth.</li>
+</ol>
+
+<h4>Step 1. The rules</h4>
+{{new s3 src/game.hpp}}
+{{new s3 src/game.cpp}}
+<p>Each tick is always exactly 1/30 second. The same input always gives the same result, on every computer.</p>
+{{diff s3 CMakeLists.txt 0}}
+
+<h4>Step 2. Give each thing its own colour</h4>
+<p>We will draw one cube many times, as floor tiles and as the player. A <code>tint</code> in the uniform colours each one:</p>
+{{diff s3 shaders/world.vert 0 1}}
+{{diff s3 src/main.cpp 0 1}}
+<p>Your <code>Transform</code> struct can go now, because <code>Player</code> does its job:</p>
+{{diff s3 src/main.cpp 2}}
+<p>The cube's own colours become greys. A brighter top already looks like light from above:</p>
+{{diff s3 src/main.cpp 5}}
+
+<h4>Step 3. Keep the game and the camera</h4>
+<p>We keep the last two ticks, to blend between them:</p>
+{{diff s3 src/main.cpp 3 4}}
+
+<h4>Step 4. Read the keys</h4>
+<p>Put these next three pieces below <code>make_cube</code>, one after the other. First the keys:</p>
+{{diff s3 src/main.cpp 6}}
+<p><code>yaw</code> is how far the camera is turned to the side. W must mean “away from the camera”, whichever way it looks. The sine and cosine turn that angle into a direction.</p>
+
+<h4>Step 5. A camera that follows</h4>
+{{diff s3 src/main.cpp 7}}
+
+<h4>Step 6. Draw a box anywhere</h4>
+{{diff s3 src/main.cpp 8}}
+<p>Again from right to left: first scale the cube, then turn it, then move it to its place.</p>
+
+<h4>Step 7. Draw the world</h4>
+{{diff s3 src/main.cpp 9}}
+
+<h4>Step 8. Catch the mouse</h4>
+<p>In <code>SDL_AppInit</code>, drop the old list and hold the mouse. Escape still quits, so you can always get out:</p>
+{{diff s3 src/main.cpp 10 11}}
+<p>And turn the camera when it moves:</p>
+{{diff s3 src/main.cpp 15}}
+
+<h4>Step 9. The bank</h4>
+<p>At the top of <code>SDL_AppIterate</code>:</p>
+{{diff s3 src/main.cpp 12}}
+<p>Why never more than a quarter second? If your computer freezes for 10 seconds, the game would have to play 300 ticks at once. That takes long, so the next frame has even more to catch up on.</p>
+
+<h4>Step 10. Draw it</h4>
+{{diff s3 src/main.cpp 13 14}}
+<div class="run"><p><b>Run it:</b> <code>./run.sh</code></p><p>Walk with WASD, look with the mouse. Then change <code>TICK</code> to 1/10 for a moment: you still walk at the same speed, and it still looks smooth. Put it back.</p></div>
+
+<h4>If it doesn't work</h4>
+<div class="table"><table>
+<tr><th>What you see</th><th>Look here</th></tr>
+<tr><td>Everything is black</td><td>Step 2: is <code>tint</code> in both the shader and the C++ struct, in the same order?</td></tr>
+<tr><td>W goes the wrong way after turning</td><td>Step 4: check the minus sign in <code>ahead</code>.</td></tr>
+<tr><td>Moving is jerky</td><td>Step 9: <code>previous = game</code> must come before <code>step</code>.</td></tr>
+</table></div>
+
+<h4>Play with it</h4>
+<ol>
+  <li>Walk twice as fast while Shift is held. <details class="hint"><summary>Hint</summary>Shift is a wish of the player, so it goes in <code>Input</code>. The speed is a rule, so it goes in <code>game.cpp</code>.</details></li>
+  <li>Zoom with the mouse wheel. <details class="hint"><summary>Hint</summary>The event is <code>SDL_EVENT_MOUSE_WHEEL</code>, and <code>DISTANCE</code> must move into <code>AppState</code>.</details></li>
+</ol>
+{{full s3}}
+<label class="finish"><input type="checkbox"> <span>Done: I walk at the same speed whatever the frame rate, and no SDL is in <code>game.cpp</code>.</span></label>
+</div></details>
+
+<details class="stage" id="s4" data-id="s4"><summary><b>4. One of your models</b><span>From Blender to the screen, with its picture and light</span></summary><div class="body">
+{{img s4|A yellow duck model with shading, standing on the chess board}}
+<p class="goal"><b>The goal:</b> your own model walks around. Until you have one, a free test duck does the job.</p>
+
+<h3>The idea first</h3>
+<ul>
+  <li>A <b>glTF</b> model is three files: <code>.gltf</code> (the list of what is inside), <code>.bin</code> (the points) and <code>.png</code> (the picture).</li>
+  <li><b>UV</b>: each corner says which spot of the picture belongs to it. (0, 0) is the top left, (1, 1) the bottom right. Like wrapping paper on a box.</li>
+  <li><b>Normal</b>: each corner has an arrow that says which way the surface faces. Facing the sun is bright, turned away is dark.</li>
+</ul>
+
+<h4>Step 1. Get a model</h4>
+<p>Start with the duck, so you know the code works before you test your art. In the terminal, from the project folder:</p>
+<pre data-lang="sh"><code>mkdir -p assets
+cd assets
+url=https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/Duck/glTF
+curl -f -o hero.gltf $url/Duck.gltf
+curl -f -O $url/Duck0.bin
+curl -f -O $url/DuckCM.png
+cd ..</code></pre>
+<p><b>Later, for your own model</b> (Blender is <code>sudo emerge --ask media-gfx/blender</code>): choose File → Export → glTF 2.0, and set Format to <b>glTF Separate</b>. Save it as <code>hero.gltf</code> in <code>assets</code>. Use one PNG picture, no spaces in file names, and let the model look along −Y in Blender (front view), so it walks forwards.</p>
+
+<h4>Step 2. Copy it next to the game</h4>
+{{diff s4 CMakeLists.txt 0 1 2}}
+
+<h4>Step 3. Read the file</h4>
+<p>A vertex now has a normal and a UV instead of a colour. It moves to its own file:</p>
+{{new s4 src/model.hpp}}
+<p>The library <code>cgltf</code> does the reading. Our part is to walk through what it found:</p>
+{{new s4 src/model.cpp}}
+<p>Part 4 is there because models come in all sizes. Whatever its size in the file, ours ends up 1.8 metres tall and with its feet on the floor.</p>
+
+<h4>Step 4. The shaders: picture and light</h4>
+<p>The vertex shader turns the normal along with the object, and passes the UV on:</p>
+{{diff s4 shaders/world.vert 0 1 2 3}}
+<p>The fragment shader looks up the picture and works out the light:</p>
+{{diff s4 shaders/world.frag 0 1 2}}
+<p><code>dot</code> compares two arrows of length 1. It gives 1 when they point the same way, 0 when they are square to each other, and less than 0 when they point apart. That is just what light does. <code>max</code> throws away the less-than-0 part.</p>
+
+<h4>Step 5. The same in C++</h4>
+<p>A <b>mesh</b> is points plus a picture. It takes the place of the old <code>Vertex</code>:</p>
+{{diff s4 src/main.cpp 0}}
+{{diff s4 src/main.cpp 1 2}}
+{{diff s4 src/main.cpp 3 4}}
+
+<h4>Step 6. Tell SDL what the shaders use</h4>
+<p>The fragment shader now has 1 uniform block and 1 picture. SDL calls a picture plus the way to read it a <b>sampler</b>.</p>
+{{diff s4 src/main.cpp 5 6}}
+{{diff s4 src/main.cpp 7 8}}
+<p>And the new shape of a vertex:</p>
+{{diff s4 src/main.cpp 9 10 11 12}}
+
+<h4>Step 7. Load the picture</h4>
+<p>You know this road: onto the dock, then into the GPU. Put it below <code>create_vertex_buffer</code>:</p>
+{{diff s4 src/main.cpp 13}}
+
+<h4>Step 8. The cube gets normals too</h4>
+<p>The same light now shines on the floor, so the greys can go:</p>
+{{diff s4 src/main.cpp 14 15 16 17}}
+
+<h4>Step 9. Draw any mesh</h4>
+<p><code>draw_box</code> keeps its job, but the drawing itself moves into <code>draw_mesh</code>, so the hero can use it as well:</p>
+{{diff s4 src/main.cpp 18 19 20 21 22 23}}
+{{diff s4 src/main.cpp 24}}
+
+<h4>Step 10. Load both, and use them</h4>
+{{diff s4 src/main.cpp 25 26}}
+{{diff s4 src/main.cpp 27 28}}
+<div class="run"><p><b>Run it:</b> <code>./run.sh</code></p><p>A duck on the floor, bright on top and darker below. It walks sideways, and that's the duck's fault: its file looks to the side.</p></div>
+
+<h4>If it doesn't work</h4>
+<div class="table"><table>
+<tr><th>What you see</th><th>Look here</th></tr>
+<tr><td>“Can't load model”</td><td>Are <code>hero.gltf</code> and its <code>.bin</code> both in <code>build/debug/assets</code>? The <code>.bin</code> must keep its own name.</td></tr>
+<tr><td>“Can't load picture”</td><td>Is it a PNG? <code>SDL_LoadPNG</code> reads nothing else.</td></tr>
+<tr><td>The picture is scrambled</td><td>Step 6: the offsets and formats of the three attributes.</td></tr>
+<tr><td>Your model is all one colour</td><td>It has no picture in Blender's material. The code then uses white.</td></tr>
+</table></div>
+
+<h4>Play with it</h4>
+<ol>
+  <li>Move the sun to the side in <code>world.frag</code>.</li>
+  <li>Change the hero's tint in <code>draw_world</code>. You will use that in stage 8.</li>
+</ol>
+{{full s4}}
+<label class="finish"><input type="checkbox"> <span>Done: a model with its picture walks around, and its sides have light and shadow.</span></label>
+</div></details>
+
+<details class="stage" id="s5" data-id="s5"><summary><b>5. One generated floor</b><span>A number goes in, a dungeon comes out</span></summary><div class="body">
+{{img s5|The duck in a dungeon with purple walls, rooms and corridors}}
+<p class="goal"><b>The goal:</b> press N for a new floor. Nobody builds 1000 floors by hand, so this is the heart of the tower.</p>
+
+<h3>The idea first</h3>
+<p>The map is a grid, like squared paper. Everything starts as solid rock, and we dig:</p>
+<ol class="flow">
+  <li><b>Rooms</b>Throw a rectangle at a random place. If it touches another room, throw again.</li>
+  <li><b>Corridors</b>Dig from each room to the next, first sideways, then up or down.</li>
+  <li><b>Walls</b>Rock that touches open floor is a wall. There's nothing to store.</li>
+</ol>
+<p>Each room is joined to the one before it, so you can always reach them all.</p>
+<p>A <b>seed</b> is the number the dice start from. The same seed gives the same rolls, so the same floor. Later, the server sends players one number instead of a whole map.</p>
+
+<h4>Step 1. The floor maker</h4>
+{{new s5 src/floor.hpp}}
+{{new s5 src/floor.cpp}}
+
+<h4>Step 2. Test it before you draw it</h4>
+<p>You can't look at 1000 floors, but a small program can. It checks that every open cell can be reached, and that a seed gives the same floor twice. Make a folder <code>tests</code>:</p>
+{{new s5 tests/floor_test.cpp}}
+{{diff s5 CMakeLists.txt 0 1 2}}
+<div class="run"><p><b>Run it:</b> <code>./build.sh &amp;&amp; ./build/debug/floor_test</code></p><p>You should read “0 problems on 1000 floors”. Now break it: comment out the second <code>while</code> loop in <code>make_floor</code> and run it again. It must complain. A test that can't fail tells you nothing. Put the loop back.</p></div>
+
+<h4>Step 3. Put the floor in the game</h4>
+{{diff s5 src/game.hpp 0 1 2}}
+{{diff s5 src/game.cpp 0}}
+
+<h4>Step 4. Draw it</h4>
+<p>This takes the place of the chess board:</p>
+{{diff s5 src/main.cpp 0 1 2}}
+{{diff s5 src/main.cpp 5}}
+
+<h4>Step 5. Pick a floor</h4>
+<p>Above <code>SDL_AppInit</code>, and then near its end:</p>
+{{diff s5 src/main.cpp 3}}
+{{diff s5 src/main.cpp 4}}
+<p>And N for a surprise, in <code>SDL_AppEvent</code>:</p>
+{{diff s5 src/main.cpp 6}}
+<div class="run"><p><b>Run it:</b> <code>./run.sh</code></p><p>Press N a few times. The window's title shows the seed. Remember one, quit, and run <code>./build/debug/tower_adventure</code> with that number behind it. You get the same floor back. (You still walk through walls. That's next.)</p></div>
+
+<h4>Play with it</h4>
+<ol>
+  <li>Make 12 small rooms instead of 8. Run the test again. (If you ask for too many, <code>make_floor</code> never finds a place and hangs.)</li>
+  <li>Give each room its own floor colour.</li>
+</ol>
+{{full s5}}
+<label class="finish"><input type="checkbox"> <span>Done: N gives a new floor, an old seed brings the old floor back, and the test passes.</span></label>
+</div></details>
+
+<details class="stage" id="s6" data-id="s6"><summary><b>6. Walls that stop you</b><span>A short stage with a neat trick</span></summary><div class="body">
+<p class="goal"><b>The goal:</b> you can't walk through walls, and when you push against one at an angle, you slide along it.</p>
+
+<h3>The idea first</h3>
+<p>Before moving, ask: could I stand there? If not, don't go. But then you would stick to a wall whenever you touch it. The trick is to ask <b>twice</b>: once for the sideways part of the step, and once for the forward part. The wall blocks one, and the other still moves you.</p>
+
+<h4>Step 1. Can I stand there?</h4>
+<p>In <code>game.cpp</code>, above <code>step</code>:</p>
+{{diff s6 src/game.cpp 0}}
+
+<h4>Step 2. Use it</h4>
+{{diff s6 src/game.cpp 1}}
+
+<h4>Step 3. Test it on every floor</h4>
+<p>The test pushes a player around for a minute of game time on each of the 1000 floors:</p>
+{{diff s6 tests/floor_test.cpp 0 1}}
+{{diff s6 tests/floor_test.cpp 2}}
+{{diff s6 tests/floor_test.cpp 3}}
+{{diff s6 CMakeLists.txt 0}}
+<div class="run"><p><b>Run it:</b> <code>./run.sh</code>, and <code>./build/debug/floor_test</code></p><p>Walk into a wall at an angle: you slide. The test says 0 problems.</p></div>
+
+<h4>Play with it</h4>
+<ol>
+  <li>Try to move x and z in one go instead of apart. Feel how you stick.</li>
+  <li>How fast could a player go before one tick jumps right over a wall? <details class="hint"><summary>Hint</summary>A wall is 2 metres thick, and there are 30 ticks a second.</details></li>
+</ol>
+{{full s6}}
+<label class="finish"><input type="checkbox"> <span>Done: I can't walk through a wall, and I slide along it.</span></label>
+</div></details>
+
+<details class="stage" id="s7" data-id="s7"><summary><b>7. One boss</b><span>After this one, it is a game</span></summary><div class="body">
+{{img s7|The duck next to an orange boss that is about to hit, both with red health bars}}
+<p class="goal"><b>The goal:</b> find the boss, beat it, take the stairs to the next floor.</p>
+
+<h3>The idea first</h3>
+<p>The boss is always in one of three <b>states</b>, and each has a rule for when to leave it:</p>
+<ol class="flow">
+  <li><b>Chase</b>Walk to the player. Close enough? Go to windup.</li>
+  <li><b>Windup</b>Duck and turn orange for 0.6 seconds. Then hit whoever is still near.</li>
+  <li><b>Rest</b>Do nothing for 1 second. Then chase again.</li>
+</ol>
+<p>This is called a <b>state machine</b>. The windup is what makes it fair: you can see the hit coming and step away. The rest is your turn.</p>
+
+<h4>Step 1. What the game has to remember</h4>
+{{diff s7 src/game.hpp 0 1 2 3 4 5}}
+<p><code>seed</code> now picks the whole tower, and <code>number</code> is the floor you are on.</p>
+
+<h4>Step 2. Starting a floor</h4>
+<p>You start in the first room, the boss in the last:</p>
+{{diff s7 src/game.cpp 0}}
+{{diff s7 src/game.cpp 1 2 3}}
+
+<h4>Step 3. The player can hit</h4>
+<p>The old <code>step</code> becomes <code>step_player</code>, with an attack at its end. The <b>cooldown</b> is the pause between two hits:</p>
+{{diff s7 src/game.cpp 4 5}}
+
+<h4>Step 4. The boss</h4>
+{{diff s7 src/game.cpp 6}}
+
+<h4>Step 5. One tick of everything</h4>
+{{diff s7 src/game.cpp 7}}
+
+<h4>Step 6. Fight it in a test first</h4>
+<p>The rules don't need a window, so a test can play the whole fight in an instant:</p>
+{{new s7 tests/game_test.cpp}}
+{{diff s7 CMakeLists.txt 0}}
+<p>The wall test needs two small changes, because floors have a number and a boss now:</p>
+{{diff s7 tests/floor_test.cpp 0 1}}
+
+<h4>Step 7. Draw the boss and the health bars</h4>
+<p>Space or the left mouse button attacks:</p>
+{{diff s7 src/main.cpp 0}}
+{{diff s7 src/main.cpp 1 2 3}}
+
+<h4>Step 8. Show the floor's number</h4>
+{{diff s7 src/main.cpp 4 5}}
+{{diff s7 src/main.cpp 6}}
+{{diff s7 src/main.cpp 8}}
+<p>On a new floor, the player must appear at the start and not slide there:</p>
+{{diff s7 src/main.cpp 7}}
+<div class="run"><p><b>Run it:</b> <code>./build.sh &amp;&amp; ./build/debug/game_test</code>, then <code>./run.sh</code></p><p>Every line of the test starts with “ok”. Then find the boss yourself. When it turns orange, step back. When it stands up again, hit it.</p></div>
+
+<h4>Play with it</h4>
+<ol>
+  <li>Is it fun? Change the numbers at the top of <code>step_boss</code> until it is. That is real game design.</li>
+  <li>Make the boss stronger on higher floors. <details class="hint"><summary>Hint</summary><code>start_floor</code> knows <code>number</code>. Keep the full health in <code>Boss</code>, so the bar stays right.</details></li>
+</ol>
+{{full s7}}
+<label class="finish"><input type="checkbox"> <span>Done: I climbed floors 1, 2 and 3 alone, and it was a little fun.</span></label>
+</div></details>
+
+<details class="stage" id="s8" data-id="s8"><summary><b>8. Two players</b><span>A server owns the tower, and the games connect to it</span></summary><div class="body">
+{{img s8|Two ducks in one room, one yellow and one green, each with a health bar}}
+<p class="goal"><b>The goal:</b> two windows, two hunters, one boss.</p>
+
+<h3>The idea first</h3>
+<p>If each player's game decided what happens, the two would soon disagree, and cheating would be easy. So one program decides: the <b>server</b>. It runs the rules you already have. A player's game only does this:</p>
+<ol class="flow">
+  <li><b>Send</b>“I want to go this way, and I'm attacking.” 30 times a second.</li>
+  <li><b>Receive</b>A <b>snapshot</b>: where everyone is, and how much health they have.</li>
+  <li><b>Draw</b>Blend between the last two snapshots.</li>
+</ol>
+<p>This is where stage 3 pays off: the rules move to the server without a rewrite.</p>
+
+<h3>Part A: rules for more than one player</h3>
+<p>The next “Run it” box is at the end of Part B, so take your time.</p>
+
+<h4>Step 1. Four places instead of one</h4>
+{{diff s8 src/game.hpp 0 1 2 3 4}}
+
+<h4>Step 2. Joining</h4>
+{{diff s8 src/game.cpp 0 1}}
+
+<h4>Step 3. Each player gets a turn</h4>
+{{diff s8 src/game.cpp 2 3}}
+<p>The boss goes for whoever is nearest:</p>
+{{diff s8 src/game.cpp 4 5 6}}
+{{diff s8 src/game.cpp 7 8 9 10}}
+
+<h4>Step 4. Fix the tests</h4>
+<p>The rules are the same; only the player moved into a list.</p>
+{{diff s8 tests/floor_test.cpp 0 1 2 3}}
+{{diff s8 tests/game_test.cpp 0 1 2 3 4 5 6 7}}
+
+<h3>Part B: the network</h3>
+
+<h4>Step 5. The messages</h4>
+{{new s8 src/net.hpp}}
+<p><b>Reliable or not?</b> The network can lose a message. A reliable one is sent again until it arrives, but newer ones wait behind it. For positions, an old message is useless anyway, so we send unreliable ones and simply use the next.</p>
+
+<h4>Step 6. The server</h4>
+<p>It is long, but it has five clear parts: who comes and goes, reading, sending, starting up, and the loop.</p>
+{{new s8 src/server.cpp}}
+<p>See how <code>read_inputs</code> trusts nobody. It checks the size, throws out numbers that aren't numbers, and limits the rest. Anyone can send anything to a server.</p>
+{{diff s8 CMakeLists.txt 0 1}}
+
+<h4>Step 7. The player's side</h4>
+{{new s8 src/client.hpp}}
+{{new s8 src/client.cpp}}
+
+<h4>Step 8. Use it in the game</h4>
+{{diff s8 src/main.cpp 0}}
+{{diff s8 src/main.cpp 1}}
+<p>A snapshot arrives; make it the game we draw. This replaces <code>show_floor_number</code> and <code>start_tower</code>:</p>
+{{diff s8 src/main.cpp 4 5}}
+<p>Connect at the start:</p>
+{{diff s8 src/main.cpp 6}}
+<p>The loop no longer calls <code>step</code>. It sends, listens and blends:</p>
+{{diff s8 src/main.cpp 7 8 9 10 11}}
+<p>Draw everyone, each with a tint, and let the camera follow you:</p>
+{{diff s8 src/main.cpp 2 3}}
+{{diff s8 src/main.cpp 12 13}}
+<p>N can go. One player can't change the floor for everyone any more:</p>
+{{diff s8 src/main.cpp 14}}
+<div class="run"><p><b>Run it</b> in three terminals. Build first with <code>./build.sh</code>.</p>
+<p>1: <code>./build/debug/tower_server</code><br>2: <code>./build/debug/tower_adventure</code><br>3: <code>./build/debug/tower_adventure</code></p>
+<p>The server says “player 0 joined” and “player 1 joined”. Walk in one window and watch the other. Then beat the boss together.</p>
+<p>From another computer in your house, put the server's address behind the game: <code>tower_adventure 192.168.1.20</code>. It has to be the same build, and the server's firewall must let UDP port 27020 in.</p></div>
+
+<h4>If it doesn't work</h4>
+<div class="table"><table>
+<tr><th>What you see</th><th>Look here</th></tr>
+<tr><td>“No connection to the server”</td><td>Is the server running? Start it first.</td></tr>
+<tr><td>“port 27020 is taken”</td><td>An old server is still running. Stop it with Ctrl+C.</td></tr>
+<tr><td>You see the floor, but walls are in the wrong place</td><td>The server is an older build, so it makes other floors. Restart it.</td></tr>
+</table></div>
+
+<h4>What is still missing</h4>
+<p>This is good for your house, not yet for the whole world. On a slow connection you will feel a delay between pressing W and moving. The cure is called <b>client-side prediction</b>: your game moves you at once, and corrects itself when the server answers. Do it when you feel the delay, not before.</p>
+{{full s8}}
+<label class="finish"><input type="checkbox"> <span>Done: two windows see each other, fight the same boss, and both go up when it dies.</span></label>
+</div></details>
+</section>
+
+<section id="later">
+<h2>After the first boss</h2>
+<p>In about this order, one at a time:</p>
+<ul>
+  <li><b>Luau scripting</b>: move the boss's behaviour into scripts.</li>
+  <li><b>Sound</b> with miniaudio: steps, hits and the boss's roar, placed in 3D.</li>
+  <li><b>Become the boss</b>: a player takes the boss's place on a floor.</li>
+  <li><b>Roles</b>: anyone can be anything, and switch whenever they want.</li>
+  <li><b>Shared world progress</b>: the highest floor reached is saved on the server, for everyone.</li>
+</ul>
+</section>
+
+<section id="sources">
+<h2>The tutorials behind this page</h2>
+<p>You don't need them to follow the steps. They are good when you want a second explanation. LearnOpenGL uses a different graphics library, so read it for the ideas, not for the code.</p>
+<ul>
+  <li><b>Stage 1:</b> <a href="https://github.com/TheSpydog/SDL_gpu_examples">SDL_gpu_examples</a>, <a href="https://collectivesolver.com/99940/how-to-render-a-triangle-using-sdl_gpu-in-c">a triangle with SDL_GPU in C++</a>, and LearnOpenGL's <a href="https://learnopengl.com/Getting-started/Hello-Triangle">Hello Triangle</a></li>
+  <li><b>Stage 2:</b> LearnOpenGL's <a href="https://learnopengl.com/Getting-started/Coordinate-Systems">Coordinate Systems</a></li>
+  <li><b>Stage 3:</b> <a href="https://gafferongames.com/post/fix_your_timestep/">Fix Your Timestep!</a></li>
+  <li><b>Stage 4:</b> LearnOpenGL's <a href="https://learnopengl.com/Getting-started/Textures">Textures</a> and <a href="https://learnopengl.com/Lighting/Basic-Lighting">Basic Lighting</a></li>
+  <li><b>Stage 5:</b> <a href="https://rogueliketutorials.com/tutorials/tcod/v2/part-3/">Roguelike tutorial, part 3: generating a dungeon</a></li>
+  <li><b>Stage 8:</b> <a href="https://gafferongames.com/post/what_every_programmer_needs_to_know_about_game_networking/">What every programmer needs to know about game networking</a>, and the <a href="https://github.com/ValveSoftware/GameNetworkingSockets/blob/master/examples/example_chat.cpp">chat example</a> of GameNetworkingSockets</li>
+</ul>
+</section>
+</main>
+<script>
+(function(){
+  var KEY='tower-adventure-progress', state={};
+  try{state=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){state={};}
+  var stages=[].slice.call(document.querySelectorAll('.stage[data-id]'));
+  var box=function(s){ return s.querySelector('.finish input'); };
+  function update(){
+    stages.forEach(function(s){ s.classList.toggle('done',box(s).checked); });
+    document.getElementById('doneCount').textContent=stages.filter(function(s){return box(s).checked;}).length;
+    document.getElementById('allCount').textContent=stages.length;
+  }
+  stages.forEach(function(s){
+    var b=box(s), id=s.getAttribute('data-id');
+    b.dataset.id='tower-'+id; b.checked=!!state[id];
+    b.addEventListener('change',function(){ state[id]=b.checked; try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){} update(); });
+  });
+  update();
+  // Open the stage in the link, or the first one that isn't done.
+  var open=document.querySelector('details.stage'+(/^#s\d$/.test(location.hash)?location.hash:'#none'))||stages.filter(function(s){return !box(s).checked;})[0];
+  if(open) open.open=true;
+  // A copy button above each piece of code. For a change, it copies only the green lines.
+  document.querySelectorAll('.file').forEach(function(f){
+    var pre=f.nextElementSibling, b=document.createElement('button'), added=pre.querySelectorAll('.add');
+    if(pre.classList.contains('diff')&&!added.length) return;
+    b.type='button'; b.className='copy'; b.textContent=added.length?'Copy green':'Copy';
+    b.addEventListener('click',function(){
+      var text=added.length?[].map.call(added,function(l){return l.textContent===' '?'':l.textContent;}).join('\n'):pre.textContent;
+      navigator.clipboard.writeText(text+'\n').then(function(){ var t=b.textContent; b.textContent='Copied'; setTimeout(function(){b.textContent=t;},1500); });
+    });
+    f.append(b);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+cmake_minimum_required(VERSION 3.25)
+project(tower_adventure LANGUAGES C CXX)  # C: some deps (SDL, upb, miniaudio) are written in C
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+# No `make install`: the game ships as a folder. Also avoids GNS install rules
+# failing because our in-tree Protobuf has no install export.
+set(CMAKE_SKIP_INSTALL_RULES ON)
+
+include(cmake/dependencies.cmake)
+
+add_executable(tower_adventure src/main.cpp)
+target_link_libraries(tower_adventure PRIVATE SDL3::SDL3 glm::glm cgltf miniaudio
+    GameNetworkingSockets::static)
+target_compile_options(tower_adventure PRIVATE -Wall -Wextra -Wpedantic)
