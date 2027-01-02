@@ -1,6 +1,7 @@
-// Build the site: copy the Material 3 theme, the light/dark switch and the "All pages" bar into every page, then
-// write index.html from each page's <title>, description and category meta tags.
+// Build the site: copy the Material 3 theme, the light/dark switch, the "All pages" bar and the self-update into every
+// page, then write index.html from each page's <title>, description and category meta tags, and versions.json.
 // Safe to run any number of times: it replaces what it added last time.
+import { createHash } from 'node:crypto';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 
 const SITE = 'https://artifacts.sjf.gdn/';   // absolute, so the link also works in copies hosted elsewhere
@@ -15,12 +16,17 @@ const MODE_BUTTON = '<button class="md3-mode" type="button" aria-label="Switch t
     + '<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.5 0-.9-.1-1.4A5.4 5.4 0 0 1 13.4 3.1C12.9 3 12.5 3 12 3z"/></svg></button>';
 const game = await readFile('theme/game.js', 'utf8');
 const highlight = await readFile('theme/highlight.js', 'utf8');
+const fresh = await readFile('theme/fresh.js', 'utf8');
+const versions = {};   // page -> short hash of its text, so an open page can tell that it is old
 // Last thing in <body>, so each page's own script has already drawn its checkboxes.
 const withGame = (s, page) => {
-    s = s.replace(/<script id="md3-(?:game|code)"[\s\S]*?<\/script>\n?/g, '');
+    s = s.replace(/<script id="md3-(?:game|code|fresh)"[\s\S]*?<\/script>\n?/g, '');
     const at = s.lastIndexOf('</body>');
     const code = /<pre data-(?:run|lang)=/.test(s) ? `<script id="md3-code">\n${highlight}</script>\n` : '';   // colours for code samples
-    return `${s.slice(0, at)}${code}<script id="md3-game" data-page="${page}">\n${game}</script>\n${s.slice(at)}`;
+    const done = (version) => `${s.slice(0, at)}${code}<script id="md3-game" data-page="${page}">\n${game}</script>\n`
+        + `<script id="md3-fresh" data-page="${page}" data-version="${version}">\n${fresh}</script>\n${s.slice(at)}`;
+    versions[page] = createHash('sha256').update(done('')).digest('hex').slice(0, 12);
+    return done(versions[page]);
 };
 const meta = (s, name) => (s.match(new RegExp(`<meta name="${name}" content="([^"]*)"`)) || [])[1] || '';
 
@@ -86,4 +92,5 @@ ${cats.map((c) => `  <section>\n    <h2>${c}</h2>\n    <div class="grid">${cards
 </body>
 </html>
 `, 'index.html'));
+await writeFile('versions.json', JSON.stringify(versions, null, 1) + '\n');
 console.log(`themed ${pages.length} pages, wrote index.html`);

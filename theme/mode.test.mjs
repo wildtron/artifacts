@@ -1,5 +1,5 @@
 // Dark is the default and one switch in the top bar changes it, on every page, in a real browser.
-// Needs playwright (npm i --no-save playwright). node build.js && node --test theme/mode.test.mjs   (SHOTS=dir for pictures)
+// Needs playwright (npm i --no-save playwright). node build.js && node --test theme/mode.test.mjs   (SHOTS=dir for pictures, CHROME=path for your own Chrome)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
@@ -13,7 +13,7 @@ const mode = (page) => page.evaluate(() => {
     return r + g + b < 384 ? 'dark' : 'light';
 });
 const open = async (t, options = {}) => {
-    const browser = await chromium.launch();
+    const browser = await chromium.launch({ executablePath: process.env.CHROME });
     t.after(() => browser.close());
     const context = await browser.newContext(options);
     await context.route(/^https?:/, (r) => r.abort());   // no web fonts: the test must not need the network
